@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#050705">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Niky Delivery","servesCuisine":["Pizzas","Hamburguesas","Milanesas","Empanadas"],
@@ -168,6 +169,34 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .opciones input:checked + label { background: var(--vivo); border-color: var(--vivo); color: var(--negro); }
 .opciones input:focus-visible + label { outline: 3px solid var(--vivo); outline-offset: 2px; }
 .oculto { display: none !important; }
+
+/* Entrada: cómo quiere el pedido, y mapa para fijar la dirección */
+.capa { position: fixed; inset: 0; z-index: 90; background: rgba(5,7,5,.78); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; }
+.capa[hidden] { display: none; }
+.elegir { background: var(--papel); border: 2px solid var(--vivo); border-radius: 20px; padding: 26px 22px 22px; width: min(420px, 100%); text-align: center; box-shadow: 0 0 40px rgba(92,240,42,.25); }
+.elegir h2 { transform: none; font-size: 34px; color: var(--vivo); }
+.elegir p { margin: 8px 0 18px; color: var(--gris); font-size: 15px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dos button { min-height: 108px; border-radius: 14px; border: 2px solid var(--linea); background: #1b2119; color: var(--texto); font: 700 17px var(--sans); cursor: pointer; display: grid; place-content: center; gap: 6px; }
+.dos button span { font-size: 30px; }
+.dos button small { font-weight: 500; font-size: 13px; color: var(--gris); }
+.dos button:hover, .dos button:focus-visible { border-color: var(--vivo); outline: none; }
+.dos .prim { background: var(--vivo); border-color: var(--vivo); color: var(--negro); }
+.dos .prim small { color: #1d3a12; }
+.local { margin-top: 14px; text-align: left; border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #c3ccbf; }
+.local b { color: var(--texto); display: block; font-size: 15px; }
+.mapa-caja { position: relative; width: min(880px, 100%); height: min(640px, 88vh); border-radius: 20px; overflow: hidden; border: 2px solid var(--vivo); background: #1b2119; }
+#mapa-pin { position: absolute; inset: 0; }
+.pin { position: absolute; left: 50%; top: 50%; z-index: 500; width: 34px; height: 46px; margin: -46px 0 0 -17px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.ayuda { position: absolute; z-index: 600; top: 14px; left: 14px; right: 70px; max-width: 420px; background: var(--negro); color: var(--texto); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+.ayuda b { display: block; font-family: var(--cartel); font-weight: 400; font-size: 20px; letter-spacing: .01em; }
+.cerrar { position: absolute; z-index: 600; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--texto); color: var(--negro); font-size: 22px; cursor: pointer; }
+.confirmar { position: absolute; z-index: 600; left: 14px; right: 14px; bottom: 14px; margin: 0 auto; max-width: 560px; background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; text-align: center; }
+.confirmar h3 { font-family: var(--sans); font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+.confirmar input { width: 100%; min-height: 46px; border-radius: 10px; border: 1.5px solid #333d31; background: #1b2119; color: #fff; padding: 0 12px; font: 400 16px var(--sans); }
+.confirmar .boton { width: 100%; margin-top: 12px; }
+.confirmar .otra { margin-top: 10px; background: none; border: 0; color: var(--texto); text-decoration: underline; font: 600 14px var(--sans); cursor: pointer; }
+.leaflet-container { background: #1b2119; font-family: var(--sans); }
 /* Pantalla de carga: el sello de Niky mientras carga la carta */
 .carga { position: fixed; inset: 0; z-index: 100; background: var(--negro); display: grid; place-content: center; justify-items: center; gap: 22px; transition: opacity .4s, visibility .4s; }
 .carga.fuera { opacity: 0; visibility: hidden; }
@@ -244,6 +273,31 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
 </svg>
 
+<div class="capa" id="capa-elegir" role="dialog" aria-modal="true" aria-labelledby="t-elegir">
+  <div class="elegir">
+    <h2 id="t-elegir">¿Cómo querés tu pedido?</h2>
+    <p>Llega en 30 a 45 min · Sin pedido mínimo</p>
+    <div class="dos">
+      <button type="button" class="prim" id="ir-envio"><span>🛵</span>Delivery<small>Te lo llevamos</small></button>
+      <button type="button" id="ir-retiro"><span>🛍️</span>Retiro<small>Lo pasás a buscar</small></button>
+    </div>
+    <div class="local"><b>Niky · cocina</b>Dirección de ejemplo, San Fernando del Valle de Catamarca · listo en 20 a 30 min</div>
+  </div>
+</div>
+<div class="capa" id="capa-mapa" role="dialog" aria-modal="true" aria-labelledby="t-mapa" hidden>
+  <div class="mapa-caja">
+    <div id="mapa-pin"></div>
+    <svg class="pin" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0Z" fill="#5cf02a"/><circle cx="17" cy="16.5" r="7" fill="#050705"/></svg>
+    <div class="ayuda"><b>Ajustá tu ubicación en el mapa</b>Mové el mapa hasta dejar el pin en la puerta de tu casa.</div>
+    <button type="button" class="cerrar" id="mapa-cerrar" aria-label="Cerrar el mapa">✕</button>
+    <div class="confirmar">
+      <h3 id="t-mapa">Confirmá tu dirección</h3>
+      <input type="text" id="mapa-dir" placeholder="Calle y número" autocomplete="street-address">
+      <button type="button" class="boton vivo" id="mapa-ok">Confirmar</button>
+      <button type="button" class="otra" id="mapa-otra">Pedir para otra dirección</button>
+    </div>
+  </div>
+</div>
 <header class="cabecera">
   <div class="envase">
     <a class="marca" href="#inicio"><b>Niky</b><span>Delivery de comida</span></a>
@@ -337,7 +391,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <div class="campo" id="c-dir">
             <label for="direccion">Dirección</label>
             <input type="text" id="direccion" autocomplete="street-address" placeholder="Calle, número y entre calles">
-            <button type="button" class="ubic" id="ubic">📍 Usar mi ubicación</button>
+            <button type="button" class="ubic" id="ubic">📍 Marcar en el mapa</button>
             <p class="ubic-nota" id="ubic-nota" aria-live="polite">Así el repartidor llega directo a tu puerta.</p>
           </div>
           <div class="campo">
@@ -506,17 +560,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   });
 
   var f = document.getElementById('pedido'), ubic = '';
-  document.getElementById('ubic').addEventListener('click', function () {
-    var nota = document.getElementById('ubic-nota'), b = this;
-    if (!navigator.geolocation) { nota.textContent = 'Tu navegador no comparte la ubicación. Escribí la dirección.'; return; }
-    b.textContent = 'Buscando tu ubicación…';
-    navigator.geolocation.getCurrentPosition(function (p) {
-      ubic = p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
-      b.textContent = '📍 Ubicación agregada'; nota.textContent = 'Va en el pedido como link de Google Maps.'; pintar();
-    }, function () {
-      b.textContent = '📍 Usar mi ubicación'; nota.textContent = 'No pudimos tomar la ubicación. Escribí la dirección o permití el acceso.';
-    }, { enableHighAccuracy: true, timeout: 10000 });
-  });
+  window.ubicNiky = function (v) { ubic = v; document.getElementById('ubic').textContent = '📍 Ubicación marcada ✓ (cambiar)'; document.getElementById('ubic-nota').textContent = 'Va en el pedido como link de Google Maps.'; pintar(); };
+  document.getElementById('ubic').addEventListener('click', function () { window.abrirMapaNiky(!ubic); });
   function val(n) { var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : ''; }
 
   function pintar() {
@@ -603,6 +648,47 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   var carga = document.getElementById('carga');
   function sacarCarga() { setTimeout(function () { carga.classList.add('fuera'); }, 700); }
   if (document.readyState === 'complete') sacarCarga(); else window.addEventListener('load', sacarCarga);
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  var elegir = document.getElementById('capa-elegir'), capa = document.getElementById('capa-mapa');
+  var CENTRO = [-28.4696, -65.7795], mapa = null, buscando = 0;
+  function marcar(v) { var r = document.querySelector('input[name="entrega"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  document.getElementById('ir-retiro').onclick = function () { marcar('retiro'); elegir.hidden = true; };
+  document.getElementById('ir-envio').onclick = function () { marcar('envio'); elegir.hidden = true; abrirMapa(true); };
+  function direccion(ll) {
+    var n = ++buscando, inp = document.getElementById('mapa-dir');
+    inp.placeholder = 'Buscando la dirección…';
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=es&lat=' + ll.lat + '&lon=' + ll.lng)
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (n !== buscando) return; var a = j.address || {};
+        inp.value = [a.road, a.house_number].filter(Boolean).join(' ');
+        inp.placeholder = 'Calle y número';
+      }).catch(function () { inp.placeholder = 'Calle y número'; });
+  }
+  function abrirMapa(pedirUbic) {
+    capa.hidden = false;
+    if (!mapa) {
+      mapa = L.map('mapa-pin').setView(CENTRO, 15);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OpenStreetMap · © CARTO' }).addTo(mapa);
+      mapa.zoomControl.setPosition('bottomright');
+      mapa.on('moveend', function () { direccion(mapa.getCenter()); });
+    }
+    setTimeout(function () { mapa.invalidateSize(); }, 50);
+    if (pedirUbic && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { mapa.setView([p.coords.latitude, p.coords.longitude], 17); }, function () { direccion(mapa.getCenter()); }, { enableHighAccuracy: true, timeout: 10000 });
+    else direccion(mapa.getCenter());
+  }
+  window.abrirMapaNiky = abrirMapa;
+  document.getElementById('mapa-cerrar').onclick = function () { capa.hidden = true; };
+  document.getElementById('mapa-otra').onclick = function () { var i = document.getElementById('mapa-dir'); i.value = ''; i.focus(); };
+  document.getElementById('mapa-ok').onclick = function () {
+    var c = mapa.getCenter(), d = document.getElementById('direccion');
+    d.value = document.getElementById('mapa-dir').value; window.ubicNiky(c.lat.toFixed(6) + ',' + c.lng.toFixed(6));
+    capa.hidden = true; d.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { capa.hidden = true; elegir.hidden = true; } });
 })();
 </script>
 </body>
