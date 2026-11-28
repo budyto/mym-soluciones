@@ -553,7 +553,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     document.getElementById('c-prog').classList.toggle('oculto', !prog);
     document.getElementById('prog-nota').classList.toggle('oculto', !prog);
     var hs = document.getElementById('hora');
-    msg.push(prog && hs.value ? 'Lo quiero para el ' + document.getElementById('dia').selectedOptions[0].text.toLowerCase() + ' a las ' + hs.value + ' (programado).' : 'Lo quiero lo antes posible.');
+    msg.push(prog && hs.value ? 'Lo quiero para ' + (function (t) { return /^(Hoy|Mañana)$/.test(t) ? t.toLowerCase() : 'el ' + t.toLowerCase(); })(document.getElementById('dia').selectedOptions[0].text) + ' a las ' + hs.value + ' (programado).' : 'Lo quiero lo antes posible.');
     msg.push('Pago con ' + val('pago') + '.');
     var a = document.getElementById('enviar');
     a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg.join('\n'));
