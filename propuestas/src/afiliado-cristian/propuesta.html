@@ -122,6 +122,33 @@ b{font-weight:700}
 .firma{margin-top:auto;border-radius:3mm;background:var(--ink);color:#fff;padding:4mm 4.2mm}
 .firma p{font-size:9pt;margin-bottom:2mm}
 .firma .chico{color:#b9c4dc;margin:0}
+
+/* la más elegida */
+.estrella-pag{background:linear-gradient(180deg,#eef3ff 0%,#fff 58%)}
+.sello{display:inline-block;align-self:flex-start;font:700 7.4pt Archivo;color:#fff;background:linear-gradient(120deg,#2458e6,#007a6a);border-radius:99px;padding:.9mm 3mm;margin-bottom:3mm}
+.promo-precio{display:flex;align-items:baseline;gap:2mm;margin:1mm 0 1mm}
+.promo-precio strong{font:800 34pt/1 Archivo;font-stretch:78%;letter-spacing:-.01em;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.promo-precio span{font-size:8.2pt;line-height:1.3;color:var(--ink2)}
+.incluye{list-style:none;margin:2mm 0 0;border-top:1.5px solid var(--ink)}
+.incluye li{display:flex;gap:2.4mm;padding:1.6mm 0;border-bottom:1px solid var(--line);font-size:8.5pt;line-height:1.35}
+.incluye li:before{content:"";flex:none;width:1.6mm;height:1.6mm;margin-top:1.5mm;border-radius:50%;background:var(--agua)}
+.incluye li.regalo{font-weight:700}
+.vos-ganas{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:3mm;background:var(--ink);color:#fff;border-radius:3mm;padding:3.6mm 4mm}
+.vos-ganas p{margin:0;font-size:8.2pt;line-height:1.35;color:#dfe6f5}
+.vos-ganas strong{font:800 20pt/1 Archivo;font-stretch:80%;white-space:nowrap;text-align:right}
+.vos-ganas strong small{display:block;font:500 7pt Archivo;color:#b9c4dc;margin-top:.6mm}
+
+/* catálogo */
+.ficha{display:grid;grid-template-columns:1fr auto;gap:0 3mm;padding:2.3mm 0;border-bottom:1px solid var(--line)}
+.sub+.ficha{border-top:1.5px solid var(--ink)}
+.ficha h3{margin:0 0 .5mm;font-size:9.2pt}
+.ficha .que{font-size:7.7pt;line-height:1.36;color:var(--ink2);margin:0}
+.ficha .que b{color:var(--ink);font-weight:600}
+.ficha .val{text-align:right;white-space:nowrap}
+.ficha .val .pre{font-weight:700;font-size:8.6pt;line-height:1.2;margin-bottom:.6mm}
+.ficha .val .pre small{display:block;font-weight:500;font-size:6.5pt;color:var(--ink3)}
+.ficha .gan{grid-column:1/-1;justify-self:start;margin-top:1.2mm;display:inline-block;font-size:6.8pt;font-weight:700;color:var(--aguat);background:#e3f7f3;border-radius:1.2mm;padding:.5mm 1.6mm}
+.sub{font-size:7.6pt;line-height:1.4;color:var(--ink3);margin:-1mm 0 2.4mm}
 </style>
 </head>
 <body>
@@ -140,12 +167,13 @@ b{font-weight:700}
   </div>
   <ol class="port-indice">
     <li><span>Qué hacés vos y qué hacemos nosotros</span><span>2</span></li>
-    <li><span>Qué podés ofrecer</span><span>3</span></li>
-    <li><span>Cuánto ganás</span><span>4</span></li>
-    <li><span>Cuándo cobrás y las reglas</span><span>5</span></li>
-    <li><span>Cómo arrancamos</span><span>6</span></li>
+    <li><span>La más elegida: Redes + WhatsApp</span><span>3</span></li>
+    <li><span>Todo lo que podés ofrecer</span><span>4</span></li>
+    <li><span>Cuánto ganás</span><span>7</span></li>
+    <li><span>Cuándo cobrás y las reglas</span><span>8</span></li>
+    <li><span>Cómo arrancamos</span><span>9</span></li>
   </ol>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>1 de 6</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>1 de 9</span></div>
 </section>
 
 <!-- 2. Quién hace qué -->
@@ -160,48 +188,68 @@ b{font-weight:700}
     <li class="mym"><div class="quien">MyM</div><p>Instalamos, lo atendemos y lo cuidamos todos los meses. Cada mes que paga, vos cobrás.</p></li>
   </ol>
   <div class="nota">Si un negocio necesita algo a medida (un sistema propio, varios agentes de IA), le conseguís el diagnóstico gratis de 30 minutos y lo cotizamos nosotros.</div>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>2 de 6</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>2 de 9</span></div>
 </section>
 
-<!-- 3. Qué podés ofrecer -->
+<!-- 3. La más elegida -->
+<section class="pag estrella-pag">
+  <span class="sello">La más elegida</span>
+  <h2>Promo Redes + WhatsApp</h2>
+  <p class="lead" style="margin-bottom:1mm">Redes en automático Premium y el Bot de WhatsApp, juntos: le armamos y publicamos el contenido, le manejamos la publicidad en Meta y un asistente le contesta el WhatsApp al instante.</p>
+  <div class="promo-precio"><strong>$ 650.000</strong><span>por mes, final con IVA.<br>Sin instalación y sin permanencia.</span></div>
+  <ul class="incluye">
+    <li>12 reels animados, 14 carruseles y 40 historias por mes, en Instagram, Facebook y TikTok.</li>
+    <li>El dueño aprueba cada pieza antes de que salga.</li>
+    <li>Gestión de su publicidad en Meta: campañas a WhatsApp con sus mejores reels.</li>
+    <li>Bot de WhatsApp que contesta al instante y le pasa la charla cuando hace falta.</li>
+    <li>Respuesta automática al «Comentá PALABRA», que lleva a su WhatsApp.</li>
+    <li>Reporte con el costo por consulta y una reunión mensual de 30 minutos.</li>
+    <li class="regalo">Y la landing de ventas, de regalo.</li>
+  </ul>
+  <p class="chico" style="margin-top:2mm">La inversión en publicidad la paga el cliente aparte, directo a Meta.</p>
+  <div class="vos-ganas"><p>Lo que ganás vos por cada cliente de la promo, todos los meses que siga con nosotros</p><strong>$ 65.000<small>por mes</small></strong></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>3 de 9</span></div>
+</section>
+
+<!-- 4. Catálogo: WhatsApp y web -->
 <section class="pag">
-  <h2>Qué podés ofrecer</h2>
-  <p>Precios finales en pesos, con IVA incluido, los mismos que ve el cliente en mymsoluciones.online. Sin permanencia: el cliente se puede ir cuando quiera.</p>
-  <table class="tabla">
-    <thead><tr><th>Servicio</th><th>Instalación</th><th>Por mes</th></tr></thead>
-    <tbody>
-      <tr class="estrella"><td><b>Promo Redes + WhatsApp</b><span>La más pedida: Redes Premium y Bot de WhatsApp, con la landing de regalo</span></td><td class="num">sin costo</td><td class="num">$ 650.000</td></tr>
-      <tr><td><b>Bot de WhatsApp + Seguimiento</b><span>Contesta solo a cualquier hora y le escribe a quien no compró</span></td><td class="num">$ 150.000</td><td class="num">$ 44.900</td></tr>
-      <tr><td><b>Landing de ventas</b><span>Una página para un producto o una campaña</span></td><td class="num">$ 150.000</td><td class="num">$ 35.000</td></tr>
-      <tr><td><b>Página web institucional</b><span>Varias secciones, según el negocio</span></td><td class="num">desde $ 299.900</td><td class="num">$ 45.000</td></tr>
-      <tr><td><b>Paquete completo</b><span>Landing, bot y seguimiento, conectados</span></td><td class="num">$ 259.900</td><td class="num">$ 69.900</td></tr>
-      <tr class="grupo"><td colspan="3">Redes en automático, sin instalación</td></tr>
-      <tr><td><b>Esencial</b></td><td class="num">—</td><td class="num">$ 250.000</td></tr>
-      <tr><td><b>Profesional</b></td><td class="num">—</td><td class="num">$ 400.000</td></tr>
-      <tr><td><b>Premium</b></td><td class="num">—</td><td class="num">$ 650.000</td></tr>
-    </tbody>
-  </table>
-  <p class="chico" style="margin-top:3mm">Los consumos de Meta y de la inteligencia artificial del bot los paga el cliente aparte, como dice la web. Si un precio cambia, te avisamos antes.</p>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>3 de 6</span></div>
+  <h2>Todo lo que podés ofrecer</h2>
+  <p class="sub">Precios finales con IVA, iguales a los de mymsoluciones.online. Al lado de cada uno, lo que ganás vos.</p>
+  <div class="ficha"><div><h3>Bot de WhatsApp + Seguimiento</h3><p class="que">Contesta al instante a cualquier hora con sus precios y horarios, agenda y pasa la charla a una persona. Le vuelve a escribir al que preguntó y no compró: al día siguiente, a los 3 y a los 7 días.</p></div><div class="val"><div class="pre">$ 150.000<small>instalación</small></div><div class="pre">$ 44.900<small>por mes</small></div></div><span class="gan">Vos ganás $ 15.000 al instalar y $ 4.490 por mes</span></div>
+  <div class="ficha"><div><h3>Landing de ventas</h3><p class="que">Una página para un producto o una campaña, pensada para sus anuncios, con botón directo a su WhatsApp.</p></div><div class="val"><div class="pre">$ 150.000<small>instalación</small></div><div class="pre">$ 35.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 15.000 al instalar y $ 3.500 por mes</span></div>
+  <div class="ficha"><div><h3>Página web institucional</h3><p class="que">Su empresa en internet: quiénes son, qué hacen y cómo contactarlos, conectada a su WhatsApp. El precio final depende de las secciones.</p></div><div class="val"><div class="pre">desde $ 299.900<small>instalación</small></div><div class="pre">$ 45.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 29.990 al instalar y $ 4.500 por mes</span></div>
+  <div class="ficha"><div><h3>Paquete completo</h3><p class="que">Landing, Bot de WhatsApp y Seguimiento, conectados y con una sola puesta en marcha.</p></div><div class="val"><div class="pre">$ 259.900<small>instalación</small></div><div class="pre">$ 69.900<small>por mes</small></div></div><span class="gan">Vos ganás $ 25.990 al instalar y $ 6.990 por mes</span></div>
+  <p class="chico" style="margin-top:2.4mm">El abono de la landing y la web incluye el hosting y los cambios chicos. Los consumos de Meta y de la inteligencia artificial del bot van aparte, como dice la web.</p>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>4 de 9</span></div>
 </section>
 
-<!-- 4. Cuánto ganás -->
+<!-- 5. Catálogo: redes -->
+<section class="pag">
+  <h2>Redes en automático</h2>
+  <p class="sub">Sin instalación y sin permanencia: se paga por mes.</p>
+  <div class="ficha"><div><h3>Esencial</h3><p class="que">Para publicar con constancia: <b>4 reels, 4 carruseles y 20 historias</b> por mes en Instagram y Facebook, estrategia del mes, respuesta automática al «Comentá PALABRA» y reporte mensual.</p></div><div class="val"><div class="pre">$ 250.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 25.000 por mes</span></div>
+  <div class="ficha"><div><h3>Profesional</h3><p class="que">Todo lo del Esencial con <b>8 reels, 10 carruseles y 30 historias</b>. Cada semana mide qué gancho retiene más, suma historias de comunidad y publica a la hora pico.</p></div><div class="val"><div class="pre">$ 400.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 40.000 por mes</span></div>
+  <div class="ficha"><div><h3>Premium</h3><p class="que">Todo lo del Profesional con <b>12 reels, 14 carruseles y 40 historias</b>, también en TikTok, y gestión de la publicidad en Meta. La inversión en publicidad va aparte.</p></div><div class="val"><div class="pre">$ 650.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 65.000 por mes</span></div>
+  <div class="nota" style="margin-top:4mm">Por el mismo precio que el Premium, la <b>promo Redes + WhatsApp</b> suma el Bot de WhatsApp y la landing de regalo. Por eso es la más elegida.</div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>5 de 9</span></div>
+</section>
+
+<!-- 6. Catálogo: empresas -->
+<section class="pag">
+  <h2>Inteligencia artificial para empresas</h2>
+  <p class="sub">Para negocios más grandes. Vos le conseguís el diagnóstico gratis de 30 minutos; ahí definimos el precio final y vos cobrás el 10 % de lo que se cierre.</p>
+  <div class="ficha"><div><h3>Orquestador</h3><p class="que">Hasta 3 agentes de inteligencia artificial armados para su empresa. Proponen y el dueño aprueba por WhatsApp o Telegram; arranca mirando, sin ejecutar, hasta que confíe.</p></div><div class="val"><div class="pre">desde $ 249.900<small>instalación</small></div><div class="pre">desde $ 69.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 24.990 al instalar y $ 6.990 por mes</span></div>
+  <div class="ficha"><div><h3>Empresa en automático</h3><p class="que">El Orquestador más el Paquete completo, conectados: el bot atiende, el seguimiento insiste y el orquestador coordina.</p></div><div class="val"><div class="pre">desde $ 329.900<small>instalación</small></div><div class="pre">desde $ 99.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 32.990 al instalar y $ 9.990 por mes</span></div>
+  <div class="ficha"><div><h3>Agente extra</h3><p class="que">Un agente más para otro proceso: cobros, stock, pedidos, conciliación o facturación.</p></div><div class="val"><div class="pre">desde $ 39.900<small>instalación</small></div><div class="pre">desde $ 14.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 3.990 al instalar y $ 1.490 por mes</span></div>
+  <div class="ficha"><div><h3>Software a medida</h3><p class="que">Sistemas y paneles de gestión, automatizaciones, integraciones y tableros. Se cotiza en el diagnóstico y el alcance va por escrito antes de empezar.</p></div><div class="val"><div class="pre">a cotizar</div></div><span class="gan">Vos ganás el 10 % de lo que se cotice</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>6 de 9</span></div>
+</section>
+
+<!-- 7. Cuánto ganás -->
 <section class="pag">
   <h2>Cuánto ganás</h2>
-  <p>El 10 % de lo que el cliente paga, con el IVA incluido: una vez por la instalación y otra por cada mes que pague, mientras siga con nosotros.</p>
-  <table class="tabla gana">
-    <thead><tr><th>Servicio</th><th>Al instalar</th><th>Cada mes</th></tr></thead>
-    <tbody>
-      <tr class="estrella"><td><b>Promo Redes + WhatsApp</b></td><td class="num">—</td><td class="num">$ 65.000</td></tr>
-      <tr><td><b>Bot + Seguimiento</b></td><td class="num">$ 15.000</td><td class="num">$ 4.490</td></tr>
-      <tr><td><b>Landing de ventas</b></td><td class="num">$ 15.000</td><td class="num">$ 3.500</td></tr>
-      <tr><td><b>Página web</b></td><td class="num">desde $ 29.990</td><td class="num">$ 4.500</td></tr>
-      <tr><td><b>Paquete completo</b></td><td class="num">$ 25.990</td><td class="num">$ 6.990</td></tr>
-      <tr><td><b>Redes Esencial</b></td><td class="num">—</td><td class="num">$ 25.000</td></tr>
-      <tr><td><b>Redes Profesional</b></td><td class="num">—</td><td class="num">$ 40.000</td></tr>
-      <tr><td><b>Redes Premium</b></td><td class="num">—</td><td class="num">$ 65.000</td></tr>
-    </tbody>
-  </table>
+  <p class="lead">El 10 % de lo que el cliente paga, con el IVA incluido: una vez por la instalación y otra por cada mes que pague, mientras siga con nosotros.</p>
+  <p>Al lado de cada servicio está lo que ganás. Si el cliente se da de baja, cobraste los meses que pagó y no devolvés nada.</p>
   <div class="liq">
     <div class="liq-papel">
       <div class="liq-cab"><b>Liquidación del 10 de marzo</b><span>ejemplo</span></div>
@@ -211,10 +259,10 @@ b{font-weight:700}
     </div>
     <p class="liq-pie">Es un ejemplo de cálculo, no una promesa de ingresos: lo que ganes depende de lo que vendas y de cuánto se quede cada cliente. Son dos ventas de la promo en febrero. En abril esos dos clientes te vuelven a dejar $ 130.000 si siguen pagando, y cada venta nueva se suma.</p>
   </div>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>4 de 6</span></div>
+    <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>7 de 9</span></div>
 </section>
 
-<!-- 5. Cuándo cobrás y reglas -->
+<!-- 8. Cuándo cobrás y reglas -->
 <section class="pag">
   <h2>Cuándo cobrás</h2>
   <ol class="linea">
@@ -238,10 +286,10 @@ b{font-weight:700}
       <li>Llamar o escribir en frío, ni pautar con el nombre de MyM.</li>
     </ul></div>
   </div>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>5 de 6</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>8 de 9</span></div>
 </section>
 
-<!-- 6. Cómo arrancamos -->
+<!-- 9. Cómo arrancamos -->
 <section class="pag">
   <h2>Cómo arrancamos</h2>
   <p>Entrar no cuesta nada. No hay mínimos, horarios, zona ni exclusividad: trabajás por tu cuenta y cuando quieras.</p>
@@ -256,7 +304,7 @@ b{font-weight:700}
     <div class="logo" style="margin-bottom:2mm"><span class="logo-mym">MyM</span><span class="logo-sol" style="color:#fff">SOLUCIONES</span></div>
     <p class="chico">mymsoluciones.online</p>
   </div>
-  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>6 de 6</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>9 de 9</span></div>
 </section>
 
 </body>
