@@ -672,7 +672,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     capa.hidden = false;
     if (!mapa) {
       mapa = L.map('mapa-pin').setView(CENTRO, 15);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OpenStreetMap · © CARTO' }).addTo(mapa);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
       mapa.zoomControl.setPosition('bottomright');
       mapa.on('moveend', function () { direccion(mapa.getCenter()); });
     }
