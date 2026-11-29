@@ -3,693 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Niky Delivery · Demo</title>
-<meta name="description" content="Demo de MyM Soluciones: comida por delivery con pedido armado por WhatsApp.">
-<meta property="og:title" content="Niky Delivery · Comida con envíos">
-<meta property="og:description" content="Pizzas, hamburguesas y milanesas a tu puerta. Armá tu pedido y mandalo por WhatsApp.">
-<meta property="og:image" content="img/hamburguesa.jpg">
-<meta name="theme-color" content="#050705">
+<meta name="robots" content="noindex, nofollow">
+<title>Niky · Pedí online</title>
+<meta name="description" content="Demo de MyM Soluciones: carta, promos y pedido por WhatsApp para un delivery de comida.">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Restaurant","name":"Niky Delivery","servesCuisine":["Pizzas","Hamburguesas","Milanesas","Empanadas"],
-"telephone":"+54 9 383 479-4483","areaServed":["San Fernando del Valle de Catamarca"],
-"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:00","closes":"15:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"20:00","closes":"23:59"}]}
-</script>
-<style>
-/* Layout: franja verde de portada, promos en fila, carta con pedido al costado (pegado al scroll en compu), envíos con mapa. */
-:root {
-  --fondo: #0a0d09;
-  --papel: #131a11;
-  --negro: #050705;
-  --texto: #f2f7ee;
-  --gris: #aab8a5;
-  --linea: #26331f;
-  --verde: #0d2a10;
-  --vivo: #5cf02a;
-  --verde-2: #5cf02a;
-  --whatsapp: #1fa855;
-  --brocha: "Permanent Marker", "Anton", sans-serif;
-  --cartel: "Anton", "Impact", "Arial Narrow", sans-serif;
-  --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
-  --ancho: 1180px;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
-img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--vivo); outline-offset: 3px; border-radius: 4px; }
-.envase { max-width: var(--ancho); margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { margin: 0; font-family: var(--cartel); font-weight: 400; line-height: 1; letter-spacing: .005em; text-wrap: balance; }
-h2 { font-family: var(--brocha); font-size: clamp(34px, 5vw, 54px); text-transform: uppercase; line-height: 1.05; transform: rotate(-2deg); transform-origin: left center; }
-h2::after { content: ""; display: block; width: 3.2em; max-width: 70%; height: 6px; margin-top: 10px; border-radius: 6px; background: var(--vivo); transform: skewX(-20deg); box-shadow: 0 0 18px rgba(92,240,42,.55); }
-p { margin: 0; }
-.bajada { color: var(--gris); font-size: 18px; max-width: 56ch; }
-.precio { font-family: var(--cartel); font-size: 22px; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 12px; font: 700 16px var(--sans); text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: background .2s, color .2s; }
-.boton svg { width: 20px; height: 20px; flex: none; }
-.boton.wa { background: var(--whatsapp); color: #fff; }
-.boton.wa:hover { background: #178a45; }
-.boton.vivo { background: var(--vivo); color: var(--negro); box-shadow: 0 0 22px rgba(92,240,42,.45); }
-.boton.vivo:hover { background: #fff; }
-.boton.borde { border-color: currentColor; background: transparent; }
-.boton.borde:hover { background: var(--vivo); color: var(--negro); border-color: var(--vivo); }
-
-/* Encabezado */
-.cabecera { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--negro); color: #fff; border-bottom: 2px solid var(--vivo); box-shadow: 0 6px 24px -10px rgba(92,240,42,.5); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--negro); }
-.cabecera .envase { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; }
-.marca { text-decoration: none; display: flex; align-items: baseline; gap: 10px; }
-.marca b { font-family: var(--brocha); font-weight: 400; font-size: 28px; color: var(--vivo); line-height: 1; transform: rotate(-3deg); display: inline-block; text-shadow: 0 0 14px rgba(92,240,42,.5); }
-.marca span { font-size: 13px; color: #b7c2b3; }
-.menu { display: flex; gap: 26px; font-weight: 600; font-size: 15px; }
-.menu a { text-decoration: none; color: #d8e0d4; }
-.menu a:hover { color: #fff; }
-.cabecera .boton { min-height: 42px; padding: 0 16px; font-size: 15px; }
-@media (max-width: 900px) { .menu { display: none; } }
-@media (max-width: 420px) { .marca span { display: none; } }
-
-/* Portada: el banner de la marca arriba y el texto abajo */
-.banner { margin: 0; background: var(--negro); border-bottom: 2px solid var(--vivo); }
-.banner img { width: 100%; max-width: 1600px; margin: 0 auto; aspect-ratio: 1600 / 562; object-fit: cover; }
-.portada { background: radial-gradient(ellipse at 50% 0%, rgba(92,240,42,.16), transparent 60%), var(--fondo); color: #fff; padding-block: 44px 56px; }
-.portada .envase { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
-.estado { display: inline-flex; align-items: center; gap: 10px; background: var(--papel); border: 1px solid var(--linea); border-radius: 999px; padding: 7px 14px 7px 12px; font-size: 15px; font-weight: 600; }
-.estado i { width: 10px; height: 10px; border-radius: 50%; background: #b7c2b3; }
-.estado.abierto i { background: var(--vivo); box-shadow: 0 0 0 4px rgba(92,240,42,.25); }
-.estado.cerrado i { background: #ff8a7a; }
-.portada h1 { font-size: clamp(40px, 6vw, 76px); margin-top: 18px; text-transform: uppercase; line-height: .95; font-style: italic; }
-.portada h1 span { color: var(--vivo); text-shadow: 0 0 22px rgba(92,240,42,.55); }
-.portada .bajada { margin: 18px 0 26px; font-size: 19px; }
-.acciones { display: flex; flex-wrap: wrap; gap: 12px; }
-.portada .boton.borde { color: #fff; }
-.zonas-cortas { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
-.zonas-cortas span { border: 1px solid var(--vivo); color: var(--vivo); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; }
-.foto-real { margin: 0; justify-self: center; width: min(100%, 300px); transform: rotate(3deg); background: #fff; padding: 10px 10px 14px; border-radius: 14px; box-shadow: 0 0 40px -6px rgba(92,240,42,.55); }
-.foto-real img { border-radius: 8px; width: 100%; aspect-ratio: 361 / 520; object-fit: cover; object-position: center 70%; }
-.foto-real figcaption { color: var(--negro); font-weight: 700; font-size: 15px; margin-top: 10px; text-align: center; }
-@media (max-width: 860px) {
-  .banner img { aspect-ratio: 4 / 3; object-position: center; }
-  .portada { padding-block: 30px 44px; }
-  .portada .envase { grid-template-columns: 1fr; gap: 36px; }
-  .foto-real { width: min(72%, 280px); }
-}
-
-/* Promos */
-.promos { padding-block: 72px 24px; }
-.fila-promos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
-.promo { background: var(--papel); border: 1.5px solid var(--linea); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-.promo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.promo .txt { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.promo h3 { font-size: 30px; text-transform: uppercase; font-style: italic; }
-.promo p { color: var(--gris); font-size: 16px; }
-.promo .pie-promo { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.promo .precio { font-size: 34px; color: var(--vivo); font-style: italic; text-shadow: 0 0 16px rgba(92,240,42,.45); }
-.sumar { min-height: 42px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--vivo); color: var(--negro); font-weight: 700; cursor: pointer; }
-.sumar:hover { background: #fff; }
-.promo.jueves { border-color: var(--vivo); box-shadow: 0 0 28px -6px rgba(92,240,42,.5); }
-.promo.jueves p { color: #c3ccbf; }
-.promo.jueves .precio { color: var(--vivo); }
-
-.etiqueta-dia { align-self: flex-start; background: var(--vivo); color: var(--negro); font-weight: 700; font-size: 13px; border-radius: 6px; padding: 3px 8px; }
-@media (max-width: 900px) { .fila-promos { grid-template-columns: 1fr 1fr; } .promo.jueves { grid-column: span 2; } }
-@media (max-width: 560px) { .promos { padding-block: 56px 16px; } .fila-promos { grid-template-columns: 1fr; } .promo.jueves { grid-column: auto; } }
-
-/* Carta y pedido */
-.carta { padding-block: 56px 80px; }
-.carta-grilla { display: grid; grid-template-columns: 1fr 380px; gap: 36px; align-items: start; margin-top: 32px; }
-.cat { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; }
-.cat + .cat { margin-top: 18px; }
-.cat-cab { display: grid; grid-template-columns: 150px 1fr; align-items: stretch; border-bottom: 1px solid var(--linea); }
-.cat-cab img { width: 100%; height: 100%; min-height: 110px; object-fit: cover; }
-.cat-cab div { padding: 18px 20px; align-self: center; }
-.cat-cab h3 { font-size: 32px; text-transform: uppercase; font-style: italic; }
-.cat-cab p { color: var(--gris); font-size: 15px; margin-top: 4px; }
-.items { list-style: none; margin: 0; padding: 4px 20px; }
-.item { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 16px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--linea); }
-.item:last-child { border-bottom: 0; }
-.item b { font-weight: 700; font-size: 17px; }
-.item small { display: block; color: var(--gris); font-size: 14px; line-height: 1.4; }
-.item .precio { font-size: 21px; color: var(--vivo); font-style: italic; }
-.item .precio.consultar { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--gris); }
-.paso { display: inline-flex; align-items: center; border: 1.5px solid var(--linea); border-radius: 10px; overflow: hidden; }
-.paso button { width: 38px; height: 38px; border: 0; background: var(--fondo); color: var(--texto); cursor: pointer; font-size: 20px; font-weight: 700; line-height: 1; }
-.paso button:hover { background: var(--linea); }
-.paso output { min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-.item.lleno .paso { border-color: var(--verde-2); }
-@media (max-width: 560px) {
-  .cat-cab { grid-template-columns: 1fr; }
-  .cat-cab img { aspect-ratio: 16 / 8; min-height: 0; }
-  .item { grid-template-columns: 1fr auto; }
-  .item .precio { grid-column: 1; grid-row: 2; }
-  .item .paso { grid-column: 2; grid-row: 1 / span 2; }
-  .items { padding: 4px 16px; }
-}
-
-.pedido { position: sticky; top: 86px; background: var(--negro); color: #fff; border: 2px solid var(--vivo); box-shadow: 0 0 30px -8px rgba(92,240,42,.45); border-radius: 18px; padding: 24px; display: grid; gap: 18px; }
-.pedido h3 { font-family: var(--brocha); font-size: 32px; color: var(--vivo); text-transform: uppercase; }
-.lista-pedido { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
-.lista-pedido li { display: flex; justify-content: space-between; gap: 12px; }
-.lista-pedido .vacio { color: #9aa696; }
-.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #2c342a; padding-top: 14px; }
-.total .precio { font-size: 34px; color: var(--vivo); }
-.total small { display: block; color: #9aa696; font-size: 13px; }
-.campo label, .campo .etq { display: block; font-weight: 600; font-size: 14px; color: #c3ccbf; margin-bottom: 6px; }
-.campo input, .campo select { width: 100%; min-height: 46px; border-radius: 10px; border: 1.5px solid #333d31; background: #1b2119; color: #fff; padding: 0 12px; font: 400 16px var(--sans); }
-.opciones { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
-.opciones input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.opciones label { margin: 0; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #333d31; cursor: pointer; color: #e3e9e0; font-weight: 600; font-size: 14px; }
-.opciones input:checked + label { background: var(--vivo); border-color: var(--vivo); color: var(--negro); }
-.opciones input:focus-visible + label { outline: 3px solid var(--vivo); outline-offset: 2px; }
-.oculto { display: none !important; }
-
-/* Entrada: cómo quiere el pedido, y mapa para fijar la dirección */
-.capa { position: fixed; inset: 0; z-index: 90; background: rgba(5,7,5,.78); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; }
-.capa[hidden] { display: none; }
-.elegir { background: var(--papel); border: 2px solid var(--vivo); border-radius: 20px; padding: 26px 22px 22px; width: min(420px, 100%); text-align: center; box-shadow: 0 0 40px rgba(92,240,42,.25); }
-.elegir h2 { transform: none; font-size: 34px; color: var(--vivo); }
-.elegir p { margin: 8px 0 18px; color: var(--gris); font-size: 15px; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.dos button { min-height: 108px; border-radius: 14px; border: 2px solid var(--linea); background: #1b2119; color: var(--texto); font: 700 17px var(--sans); cursor: pointer; display: grid; place-content: center; gap: 6px; }
-.dos button span { font-size: 30px; }
-.dos button small { font-weight: 500; font-size: 13px; color: var(--gris); }
-.dos button:hover, .dos button:focus-visible { border-color: var(--vivo); outline: none; }
-.dos .prim { background: var(--vivo); border-color: var(--vivo); color: var(--negro); }
-.dos .prim small { color: #1d3a12; }
-.local { margin-top: 14px; text-align: left; border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #c3ccbf; }
-.local b { color: var(--texto); display: block; font-size: 15px; }
-.mapa-caja { position: relative; width: min(880px, 100%); height: min(640px, 88vh); border-radius: 20px; overflow: hidden; border: 2px solid var(--vivo); background: #1b2119; }
-#mapa-pin { position: absolute; inset: 0; }
-.pin { position: absolute; left: 50%; top: 50%; z-index: 500; width: 34px; height: 46px; margin: -46px 0 0 -17px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
-.ayuda { position: absolute; z-index: 600; top: 14px; left: 14px; right: 70px; max-width: 420px; background: var(--negro); color: var(--texto); border-radius: 14px; padding: 12px 16px; font-size: 14px; }
-.ayuda b { display: block; font-family: var(--cartel); font-weight: 400; font-size: 20px; letter-spacing: .01em; }
-.cerrar { position: absolute; z-index: 600; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--texto); color: var(--negro); font-size: 22px; cursor: pointer; }
-.confirmar { position: absolute; z-index: 600; left: 14px; right: 14px; bottom: 14px; margin: 0 auto; max-width: 560px; background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; text-align: center; }
-.confirmar h3 { font-family: var(--sans); font-weight: 700; font-size: 17px; margin-bottom: 10px; }
-.confirmar input { width: 100%; min-height: 46px; border-radius: 10px; border: 1.5px solid #333d31; background: #1b2119; color: #fff; padding: 0 12px; font: 400 16px var(--sans); }
-.confirmar .boton { width: 100%; margin-top: 12px; }
-.confirmar .otra { margin-top: 10px; background: none; border: 0; color: var(--texto); text-decoration: underline; font: 600 14px var(--sans); cursor: pointer; }
-.leaflet-container { background: #1b2119; font-family: var(--sans); }
-/* Pantalla de carga: el sello de Niky mientras carga la carta */
-.carga { position: fixed; inset: 0; z-index: 100; background: var(--negro); display: grid; place-content: center; justify-items: center; gap: 22px; transition: opacity .4s, visibility .4s; }
-.carga.fuera { opacity: 0; visibility: hidden; }
-.sello { width: 168px; height: 168px; border-radius: 50%; border: 3px solid var(--vivo); display: grid; place-content: center; text-align: center; box-shadow: 0 0 40px rgba(92,240,42,.35), inset 0 0 0 8px var(--negro), inset 0 0 0 10px rgba(92,240,42,.5); }
-.sello b { font-family: var(--brocha); font-weight: 400; font-size: 54px; color: var(--vivo); transform: rotate(-4deg); line-height: .9; }
-.sello span { font-size: 12px; font-weight: 700; color: var(--texto); letter-spacing: .04em; margin-top: 6px; }
-.puntos { display: flex; gap: 10px; }
-.puntos i { width: 9px; height: 9px; border-radius: 50%; background: var(--vivo); animation: latido 1s infinite ease-in-out; }
-.puntos i:nth-child(2) { animation-delay: .15s; } .puntos i:nth-child(3) { animation-delay: .3s; }
-@keyframes latido { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .puntos i { animation: none; opacity: .7; } .carga { transition: none; } }
-.ubic { margin-top: 8px; width: 100%; min-height: 44px; border-radius: 10px; border: 1.5px dashed var(--vivo); background: transparent; color: var(--vivo); font: 600 15px var(--sans); cursor: pointer; }
-.ubic:focus-visible { outline: 3px solid var(--vivo); outline-offset: 2px; }
-.ubic-nota { margin: 6px 0 0; font-size: 13px; color: var(--gris); }
-.prog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.prog-nota { margin: 8px 0 0; font-size: 13px; color: var(--gris); }
-.datos-envio { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: #c3ccbf; font-size: 15px; }
-.datos-envio b { color: var(--texto); }
-.pedido .boton.wa { width: 100%; }
-.pedido .boton.wa[aria-disabled="true"] { background: #2c342a; color: #8f9a8c; pointer-events: none; }
-.aviso { font-size: 13px; color: #9aa696; text-align: center; }
-@media (max-width: 960px) { .carta-grilla { grid-template-columns: 1fr; } .pedido { position: static; } }
-
-/* Envíos */
-.envios { background: var(--papel); border-block: 1px solid var(--linea); padding-block: 80px; }
-.envios .envase { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: center; }
-.zonas { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
-.zonas li { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; text-transform: uppercase; font-style: italic; }
-.zonas li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--vivo); box-shadow: 0 0 0 4px rgba(95,209,43,.2); }
-.zonas li.alr { font-weight: 500; color: var(--gris); font-size: 17px; }
-.horario { margin-top: 28px; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-variant-numeric: tabular-nums; }
-.horario dt { color: var(--gris); }
-.horario dd { margin: 0; font-weight: 700; }
-.mapa { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; max-width: 100%; border: 1px solid var(--linea); background: var(--linea); }
-.mapa img, .mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-.mapa-nota { font-size: 14px; color: var(--gris); margin-top: 10px; }
-@media (max-width: 860px) { .envios { padding-block: 60px; } .envios .envase { grid-template-columns: 1fr; gap: 32px; } }
-
-/* Historia */
-.historia { padding-block: 80px; }
-.historia .envase { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-.historia img { border-radius: 16px; aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
-.historia p { color: var(--gris); margin-top: 16px; max-width: 54ch; font-size: 18px; }
-.historia p strong { color: var(--vivo); }
-@media (max-width: 860px) { .historia { padding-block: 60px; } .historia .envase { grid-template-columns: 1fr; gap: 28px; } }
-
-/* Pie */
-.pie { background: var(--negro); color: #fff; border-top: 2px solid var(--vivo); padding-block: 60px calc(30px + env(safe-area-inset-bottom, 0px)); }
-.pie-grilla { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 36px; }
-.pie .marca b { font-size: 46px; }
-.pie p { color: #b7c2b3; margin-top: 12px; max-width: 32ch; }
-.pie h3 { font-family: var(--sans); font-size: 14px; font-weight: 600; color: #8f9a8c; margin-bottom: 14px; }
-.pie ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.pie ul a { text-decoration: none; font-weight: 600; }
-.pie ul a:hover { text-decoration: underline; }
-.pie ul small { display: block; color: #8f9a8c; font-weight: 400; font-size: 13px; }
-.pie .boton { margin-top: 22px; }
-.pie-final { border-top: 1px solid #2c342a; margin-top: 44px; padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; font-size: 13px; color: #8f9a8c; }
-.pie-final a { color: #d8e0d4; }
-@media (max-width: 960px) { .pie-grilla { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { .pie-grilla { grid-template-columns: 1fr; } }
-
-/* Barra de pedido en el celu */
-.barra-pedido { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--negro); color: #fff; border-top: 2px solid var(--vivo); padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: none; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 -10px 30px -12px rgba(0,0,0,.5); }
-.barra-pedido .precio { color: var(--vivo); font-size: 26px; }
-.barra-pedido small { display: block; color: #9aa696; font-size: 13px; }
-.barra-pedido .boton { min-height: 46px; }
-@media (max-width: 960px) { .barra-pedido.ver { display: flex; } }
-</style>
+<link rel="stylesheet" href="tienda.css?v=202611291300">
 </head>
 <body>
-<div class="carga" id="carga" role="status" aria-label="Cargando la carta"><div class="sello"><b>Niky</b><span>Delivery de comida</span></div><div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
-</svg>
+<!-- Carga: el nombre con un brillo que lo recorre (idea del componente «Shimmer Text» de Motion Brew, MIT). -->
+<div class="carga" id="carga" role="status" aria-label="Cargando la carta"><span class="carga-nombre">Niky</span></div>
 
-<div class="capa" id="capa-elegir" role="dialog" aria-modal="true" aria-labelledby="t-elegir">
-  <div class="elegir">
-    <h2 id="t-elegir">¿Cómo querés tu pedido?</h2>
-    <p>Llega en 30 a 45 min · Sin pedido mínimo</p>
-    <div class="dos">
-      <button type="button" class="prim" id="ir-envio"><span>🛵</span>Delivery<small>Te lo llevamos</small></button>
-      <button type="button" id="ir-retiro"><span>🛍️</span>Retiro<small>Lo pasás a buscar</small></button>
-    </div>
-    <div class="local"><b>Niky · cocina</b>Dirección de ejemplo, San Fernando del Valle de Catamarca · listo en 20 a 30 min</div>
-  </div>
-</div>
-<div class="capa" id="capa-mapa" role="dialog" aria-modal="true" aria-labelledby="t-mapa" hidden>
-  <div class="mapa-caja">
-    <div id="mapa-pin"></div>
-    <svg class="pin" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0Z" fill="#5cf02a"/><circle cx="17" cy="16.5" r="7" fill="#050705"/></svg>
-    <div class="ayuda"><b>Ajustá tu ubicación en el mapa</b>Mové el mapa hasta dejar el pin en la puerta de tu casa.</div>
-    <button type="button" class="cerrar" id="mapa-cerrar" aria-label="Cerrar el mapa">✕</button>
-    <div class="confirmar">
-      <h3 id="t-mapa">Confirmá tu dirección</h3>
-      <input type="text" id="mapa-dir" placeholder="Calle y número" autocomplete="street-address">
-      <button type="button" class="boton vivo" id="mapa-ok">Confirmar</button>
-      <button type="button" class="otra" id="mapa-otra">Pedir para otra dirección</button>
-    </div>
-  </div>
-</div>
-<header class="cabecera">
-  <div class="envase">
-    <a class="marca" href="#inicio"><b>Niky</b><span>Delivery de comida</span></a>
-    <nav class="menu" aria-label="Secciones">
-      <a href="#promos">Promos</a>
-      <a href="#carta">Carta</a>
-      <a href="#envios">Envíos y horario</a>
-      <a href="#historia">Cómo pedir</a>
-    </nav>
-    <a class="boton wa" data-wa="Hola, les escribo desde la web. Quería hacer un pedido." href="#"><svg><use href="#i-wa"/></svg>Pedir</a>
+<header class="barra">
+  <div class="barra-in">
+    <a class="logo" href="#arriba" data-n="nombre">Niky</a>
+    <span class="estado" id="estado"><i></i><span>Cargando horario</span></span>
+    <button type="button" class="cuenta-btn" id="cuenta-btn" aria-label="Mi cuenta"><span id="cuenta-ini">Ingresar</span></button>
+    <button type="button" class="carrito-btn" id="abrir-carrito" aria-label="Ver tu pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="carrito-cant" id="carrito-cant">0</span>
+    </button>
   </div>
 </header>
 
-<main id="inicio">
+<main id="arriba">
   <section class="portada">
-    <div class="envase">
-      <div>
-        <span class="estado" id="estado"><i></i><span>Todos los días de 11 a 15 y de 20 a 0</span></span>
-        <h1>Pizzas, hamburguesas y milanesas <span>a tu puerta</span></h1>
-        <p class="bajada">Comida casera, porciones grandes y precios de barrio. Armá tu pedido acá y te llega por WhatsApp en un toque.</p>
-        <div class="acciones">
-          <a class="boton vivo" href="#carta">Armá tu pedido</a>
-          <a class="boton wa" data-wa="Hola, les escribo desde la web. Quería hacer un pedido." href="#"><svg><use href="#i-wa"/></svg>383 479-4483</a>
-        </div>
-        <p class="datos-envio"><span>Llega en <b>30 a 45 min</b></span><span><b>Sin pedido mínimo</b></span><span>También podés <b>programarlo</b></span></p>
-        <div class="zonas-cortas" aria-label="Zonas de envío"><span>Centro</span><span>Barrio norte</span><span>Valle Viejo</span><span>y alrededores</span></div>
-      </div>
-      <figure class="foto-real">
-        <img src="img/hamburguesa.jpg" width="800" height="534" alt="Hamburguesa con cheddar y papas fritas" style="aspect-ratio:3/4;object-fit:cover">
-        <figcaption>Combo con papas</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="promos" id="promos" aria-labelledby="t-promos">
-    <div class="envase">
-      <h2 id="t-promos">Las promos de la semana</h2>
-      <div class="fila-promos">
-        <article class="promo">
-          <img src="img/pizza.jpg" width="800" height="1200" loading="lazy" alt="Pizza de muzzarella cortada en porciones">
-          <div class="txt"><h3>3 pizzas grandes de muzza</h3><p>Para la familia o para juntarse con amigos.</p>
-            <div class="pie-promo"><span class="precio">$25.000</span><button class="sumar" data-id="pz3muzza">Sumar</button></div></div>
-        </article>
-        <article class="promo">
-          <img src="img/hamburguesa.jpg" width="800" height="534" loading="lazy" alt="Hamburguesa con cheddar y papas fritas">
-          <div class="txt"><h3>Combo Familia</h3><p>2 simples con cheddar, 2 completas y papas.</p>
-            <div class="pie-promo"><span class="precio">$24.000</span><button class="sumar" data-id="cfamilia">Sumar</button></div></div>
-        </article>
-        <article class="promo jueves">
-          <img src="img/hamburjueves.jpg" width="800" height="534" loading="lazy" alt="Hamburguesa con huevo frito, panceta y queso">
-          <div class="txt"><span class="etiqueta-dia">Sólo los jueves</span><h3>Hamburjueves</h3><p>Hamburguesa con huevo frito, queso, lechuga y tomate, con papas.</p>
-            <div class="pie-promo"><span class="precio">$7.000</span><button class="sumar" data-id="hjueves">Sumar</button></div></div>
-        </article>
+    <div class="disco-caja" aria-hidden="true"><div class="giro" id="giro"></div></div>
+    <div class="portada-in">
+      <h1 data-n="nombre">Niky</h1>
+      <p class="bajada" data-n="bajada">Comida casera con envío a domicilio</p>
+      <ul class="datos">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="dato-demora">30 a 45 min</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg><span id="dato-minimo">Sin pedido mínimo</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h2m14 0h2M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm8 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM11 17h4l-2-6H9l-2 3"/></svg><span id="dato-envio">Envío gratis</span></li>
+      </ul>
+      <div class="vitrina" id="vitrina" aria-roledescription="carrusel" aria-label="Lo que hay en la carta">
+        <button type="button" class="vitrina-plato" id="vitrina-plato" aria-live="polite">
+          <small id="vit-cat"></small><b id="vit-nombre"></b><span id="vit-precio"></span>
+        </button>
+        <div class="vitrina-puntos" id="vitrina-puntos" role="tablist" aria-label="Elegí una comida"></div>
       </div>
     </div>
   </section>
 
-  <section class="carta" id="carta" aria-labelledby="t-carta">
-    <div class="envase">
-      <h2 id="t-carta">Armá tu pedido</h2>
-      <p class="bajada" style="margin-top:12px">Sumá lo que quieras con el +. Al final elegís cómo pagar y nos llega todo por WhatsApp.</p>
-      <div class="carta-grilla">
-        <div id="carta-lista"></div>
-        <aside class="pedido" id="pedido" aria-labelledby="t-pedido">
-          <h3 id="t-pedido">Tu pedido</h3>
-          <ul class="lista-pedido" id="lista-pedido"><li class="vacio">Todavía no sumaste nada.</li></ul>
-          <div class="total"><div>Total<small>Sin el envío</small></div><span class="precio" id="total">$0</span></div>
-          <div class="campo">
-            <span class="etq" id="e-entrega">¿Cómo lo querés?</span>
-            <div class="opciones" role="radiogroup" aria-labelledby="e-entrega">
-              <input type="radio" name="entrega" id="en1" value="envio" checked><label for="en1">Con envío</label>
-              <input type="radio" name="entrega" id="en2" value="retiro"><label for="en2">Lo retiro</label>
-            </div>
-          </div>
-          <div class="campo">
-            <span class="etq" id="e-cuando">¿Para cuándo?</span>
-            <div class="opciones" role="radiogroup" aria-labelledby="e-cuando">
-              <input type="radio" name="cuando" id="cu1" value="ya" checked><label for="cu1">Lo antes posible</label>
-              <input type="radio" name="cuando" id="cu2" value="prog"><label for="cu2">Programar pedido</label>
-            </div>
-            <div class="prog oculto" id="c-prog">
-              <select id="dia" aria-label="Día"></select>
-              <select id="hora" aria-label="Horario"></select>
-            </div>
-            <p class="prog-nota oculto" id="prog-nota">Lo preparamos para que llegue en ese horario.</p>
-          </div>
-          <div class="campo" id="c-zona">
-            <label for="zona">Zona</label>
-            <select id="zona"><option>Centro</option><option>Barrio norte</option><option>Valle Viejo</option><option>Otra zona cercana</option></select>
-          </div>
-          <div class="campo" id="c-dir">
-            <label for="direccion">Dirección</label>
-            <input type="text" id="direccion" autocomplete="street-address" placeholder="Calle, número y entre calles">
-            <button type="button" class="ubic" id="ubic">📍 Marcar en el mapa</button>
-            <p class="ubic-nota" id="ubic-nota" aria-live="polite">Así el repartidor llega directo a tu puerta.</p>
-          </div>
-          <div class="campo">
-            <span class="etq" id="e-pago">¿Cómo pagás?</span>
-            <div class="opciones" role="radiogroup" aria-labelledby="e-pago">
-              <input type="radio" name="pago" id="pg1" value="efectivo" checked><label for="pg1">Efectivo</label>
-              <input type="radio" name="pago" id="pg2" value="transferencia"><label for="pg2">Transferencia</label>
-            </div>
-          </div>
-          <div class="campo">
-            <label for="nombre">Tu nombre</label>
-            <input type="text" id="nombre" autocomplete="given-name" placeholder="Para saber a quién le llevamos">
-          </div>
-          <a class="boton wa" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true"><svg><use href="#i-wa"/></svg>Mandar pedido por WhatsApp</a>
-          <p class="aviso">Te confirmamos el pedido, el costo del envío y la demora por WhatsApp.</p>
-        </aside>
-      </div>
-    </div>
-  </section>
+  <div class="modo" role="radiogroup" aria-label="Cómo querés tu pedido">
+    <button type="button" role="radio" class="modo-op" data-modo="envio" aria-checked="true">Delivery</button>
+    <button type="button" role="radio" class="modo-op" data-modo="retiro" aria-checked="false">Retiro en el local</button>
+  </div>
 
-  <section class="envios" id="envios" aria-labelledby="t-envios">
-    <div class="envase">
-      <div>
-        <h2 id="t-envios">Envíos y horario</h2>
-        <ul class="zonas">
-          <li>Centro</li>
-          <li>Barrio norte</li>
-          <li>Valle Viejo</li>
-          <li class="alr">y alrededores: preguntá si llegamos a tu casa</li>
-        </ul>
-        <dl class="horario">
-          <dt>Mediodía</dt><dd>Todos los días de 11 a 15</dd>
-          <dt>Noche</dt><dd>Todos los días de 20 a 0</dd>
-        </dl>
-        <div class="acciones" style="margin-top:28px">
-          <a class="boton wa" data-wa="Hola, ¿llegan con el envío a mi zona? Estoy en " href="#"><svg><use href="#i-wa"/></svg>Preguntar por mi zona</a>
-        </div>
-      </div>
-      <div>
-        <div class="mapa">
-          <iframe title="Mapa de la zona de envíos" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=San%20Fernando%20del%20Valle%20de%20Catamarca&amp;z=13&amp;hl=es&amp;output=embed"></iframe>
-        </div>
-        <p class="mapa-nota">La zona donde llegamos con el envío. Los pedidos se toman sólo por WhatsApp.</p>
-      </div>
+  <!-- Menú: siempre visible arriba al bajar -->
+  <nav class="menu" id="menu" aria-label="Categorías de la carta">
+    <div class="menu-in">
+      <button type="button" class="menu-todo" id="menu-todo" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menú
+      </button>
+      <div class="menu-tabs" id="menu-tabs"></div>
+      <button type="button" class="menu-buscar" id="menu-buscar" aria-label="Buscar en la carta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      </button>
     </div>
-  </section>
+    <div class="buscador" id="buscador" hidden>
+      <input type="search" id="buscar" placeholder="Buscá una comida" autocomplete="off" aria-label="Buscá una comida">
+    </div>
+  </nav>
 
-  <section class="historia" id="historia" aria-labelledby="t-historia">
-    <div class="envase">
-      <img src="img/envio.jpg" width="800" height="534" loading="lazy" alt="Repartidor en moto con la caja de envíos">
-      <div>
-        <h2 id="t-historia">Pedir es así de fácil</h2>
-        <p>Elegís de la carta, ves el total y <strong>el pedido te llega armado al WhatsApp</strong>: qué quiere, adónde va y cómo paga. Sin idas y vueltas ni pedidos perdidos.</p>
-        <p>Y si alguien escribe de noche o cuando están a full, el asistente le contesta solo con la carta, los precios y la demora.</p>
-        <div class="acciones" style="margin-top:24px">
-          <a class="boton vivo" href="#carta">Probar el pedido</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="cuerpo">
+    <div class="carta" id="carta"></div>
+    <aside class="pedido-lateral" id="pedido-lateral" aria-label="Tu pedido"></aside>
+  </div>
+
+  <footer class="pie">
+    <p><b data-n="nombre">Niky</b> · <span data-n="direccion"></span></p>
+    <p class="pie-demo">Demo de <a href="https://mymsoluciones.online" target="_blank" rel="noopener">MyM Soluciones</a>. Carta, precios y zonas de ejemplo. Fotos de ejemplo y de Pexels.</p>
+  </footer>
 </main>
 
-<footer class="pie">
-  <div class="envase">
-    <div class="pie-grilla">
-      <div>
-        <a class="marca" href="#inicio"><b>Niky</b></a>
-        <p>Pizzas, hamburguesas, milanesas y empanadas con envío a domicilio.</p>
-        <a class="boton wa" data-wa="Hola, les escribo desde la web. Quería hacer un pedido." href="#"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>
-      </div>
-      <div>
-        <h3>Pedidos</h3>
-        <ul>
-          <li><a data-wa="Hola, les escribo desde la web. Quería hacer un pedido." href="#">WhatsApp<small>383 479-4483</small></a></li>
-          <li><a href="#carta">Armá tu pedido<small>Con la carta y el total</small></a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Redes</h3>
-        <ul>
-          <li><a href="#inicio">Instagram<small>Tu usuario va acá</small></a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Horario y envíos</h3>
-        <ul>
-          <li><span style="font-weight:600">Todos los días<small>11 a 15 y 20 a 0</small></span></li>
-          <li><a href="#envios">Zonas de envío<small>Centro, Barrio norte, Valle Viejo</small></a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="pie-final">
-      <span>Fotos de comida y reparto en Unsplash: <a href="https://unsplash.com/photos/7wM-Ad3p56E" target="_blank" rel="noopener">Artem Mihailov</a>, <a href="https://unsplash.com/photos/8l8Yl2ruUsg" target="_blank" rel="noopener">Jonathan Borba</a>, <a href="https://unsplash.com/photos/bIqYQWqBZbo" target="_blank" rel="noopener">Stefan Vibes</a>, <a href="https://unsplash.com/photos/MyfbM2QYF4o" target="_blank" rel="noopener">Mark König</a>, <a href="https://unsplash.com/photos/zPU61huC8Gc" target="_blank" rel="noopener">fellipe teixeira</a>, <a href="https://unsplash.com/photos/bG8sQGD8Bi8" target="_blank" rel="noopener">Lee Milo</a>, <a href="https://unsplash.com/photos/7ntwSjz8HZE" target="_blank" rel="noopener">Ana Beatriz</a> y <a href="https://unsplash.com/photos/4_Ha_neGOEY" target="_blank" rel="noopener">Nurulloh A.A</a>. Carta, precios y zonas de ejemplo.</span>
-      <span>Demo de <a href="https://mymsoluciones.online" target="_blank" rel="noopener">MyM Soluciones</a></span>
-    </div>
-  </div>
-</footer>
-
-<div class="barra-pedido" id="barra-pedido">
-  <div><small id="barra-cant">0 productos</small><span class="precio" id="barra-total">$0</span></div>
-  <a class="boton vivo" href="#pedido">Ver pedido</a>
+<div class="barra-pedido" id="barra-pedido" hidden>
+  <button type="button" class="btn prim ancho" id="ver-pedido"><span id="barra-cant">1 producto</span><span>Ver pedido</span><span id="barra-total">$0</span></button>
 </div>
 
-<script>
-(function () {
-  var WA = '5493834794483';
-  var CARTA = [
-    { cat: 'Pizzas', img: 'img/pizza.jpg', alt: 'Pizza de muzzarella', desc: 'Grandes, para compartir.', items: [
-      { id: 'pz3muzza', n: 'Promo 3 grandes de muzza', p: 25000 },
-      { id: 'pz3elec', n: 'Promo 3 pizzas a elección', d: '1 muzza y 2 a elección: jamón, fugazza con muzza, tomate o huevo duro.', p: 30000 }
-    ]},
-    { cat: 'Hamburguesas y combos', img: 'img/hamburguesa.jpg', alt: 'Hamburguesa con papas fritas', desc: 'Todos los combos vienen con papas.', items: [
-      { id: 'hsimple', n: 'Hamburguesa simple con papas', d: 'Cheddar, panceta, cebolla, barbacoa y salsa especial.', p: 7000 },
-      { id: 'hdoble', n: 'Hamburguesa doble con papas', d: 'Cheddar, panceta, cebolla, barbacoa y salsa especial.', p: 13000 },
-      { id: 'ctranqui', n: 'Combo Tranqui', d: '2 simples con cheddar y papas.', p: 12000 },
-      { id: 'cpareja', n: 'Combo Pareja', d: '2 simples con cheddar y panceta, y papas.', p: 14000 },
-      { id: 'cmix', n: 'Combo Mix', d: '1 simple con cheddar, 1 completa y papas.', p: 15000 },
-      { id: 'cfamilia', n: 'Combo Familia', d: '2 simples con cheddar, 2 completas y papas.', p: 24000 },
-      { id: 'camigos', n: 'Combo Amigos', d: '4 hamburguesas simples a elección y papas.', p: 30000 }
-    ]},
-    { cat: 'Milanesas', img: 'img/milanesa.jpg', alt: 'Milanesa con papas', desc: 'Con papas fritas.', items: [
-      { id: 'milind', n: 'Milanesa individual a gusto con papas', p: 12000 },
-      { id: 'milbox', n: 'Box de 3 milanesas con papas', d: 'Napolitana, cheddar y fugazza con muzza.', p: null },
-      { id: 'milched', n: 'Milanesa de cheddar para dos', d: 'Con verdeo y papas fritas.', p: null }
-    ]},
-    { cat: 'Papas y para picar', img: 'img/papas-cheddar.jpg', alt: 'Papas fritas con cheddar y panceta', desc: 'Salsas: Big Mac, cheddar o barbacoa.', items: [
-      { id: 'papas', n: 'Papas simples', p: 5000 },
-      { id: 'papasched', n: 'Papas con cheddar, panceta y verdeo', p: 7500 },
-      { id: 'nuggets', n: 'Nuggets con dos salsas', p: 7000 }
-    ]},
-    { cat: 'Los jueves', img: 'img/hamburjueves.jpg', alt: 'Hamburguesa con huevo frito', desc: 'Promos que salen sólo los jueves.', items: [
-      { id: 'hjueves', n: 'Hamburjueves', d: 'Pan, medallón, lechuga, tomate, huevo frito, queso y papas redondas.', p: 7000 },
-      { id: 'pancho', n: 'Pancho especial', d: 'Con cheddar, panceta crocante y verdeo.', p: 4000 }
-    ]},
-    { cat: 'Empanadas', img: 'img/empanadas.jpg', alt: 'Empanadas doradas en un plato', desc: 'Por unidad o por docena.', items: [
-      { id: 'empanadas', n: 'Empanadas', d: 'Preguntá los sabores del día.', p: null }
-    ]}
-  ];
+<!-- Hojas: en el celular suben desde abajo, en tablet y compu son ventanas centradas -->
+<div class="hoja-fondo" id="hoja-fondo" hidden></div>
 
-  var porId = {}, cant = {};
-  var fmt = function (n) { return '$' + n.toLocaleString('es-AR'); };
-  var cont = document.getElementById('carta-lista');
-  CARTA.forEach(function (c) {
-    var sec = document.createElement('section'); sec.className = 'cat';
-    sec.innerHTML = '<div class="cat-cab"><img src="' + c.img + '" alt="' + c.alt + '" loading="lazy"><div><h3>' + c.cat + '</h3><p>' + c.desc + '</p></div></div><ul class="items"></ul>';
-    var ul = sec.querySelector('ul');
-    c.items.forEach(function (it) {
-      porId[it.id] = it; cant[it.id] = 0;
-      var li = document.createElement('li'); li.className = 'item'; li.dataset.id = it.id;
-      li.innerHTML = '<div><b>' + it.n + '</b>' + (it.d ? '<small>' + it.d + '</small>' : '') + '</div>' +
-        (it.p ? '<span class="precio">' + fmt(it.p) + '</span>' : '<span class="precio consultar">A consultar</span>') +
-        '<span class="paso"><button type="button" data-menos aria-label="Sacar uno de ' + it.n + '">−</button><output aria-live="polite">0</output><button type="button" data-mas aria-label="Sumar uno de ' + it.n + '">+</button></span>';
-      ul.appendChild(li);
-    });
-    cont.appendChild(sec);
-  });
+<section class="hoja" id="hoja-entrada" role="dialog" aria-modal="true" aria-labelledby="t-entrada" hidden>
+  <div class="hoja-cuerpo entrada">
+    <h2 id="t-entrada">¿Cómo querés tu pedido?</h2>
+    <div class="entrada-ops">
+      <button type="button" class="entrada-op" data-modo="envio">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="34" r="5"/><circle cx="36" cy="34" r="5"/><path d="M18 34h13l4-11h-7"/><path d="M28 23 24 14h-6"/><path d="M8 24h11l3 6"/></svg>
+        <b>Delivery</b><span id="entrada-demora">Llega en 30 a 45 min</span>
+      </button>
+      <button type="button" class="entrada-op" data-modo="retiro">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 17h26l-2 22H13l-2-22Z"/><path d="M18 17v-2a6 6 0 0 1 12 0v2"/></svg>
+        <b>Retiro</b><span id="entrada-retiro">Listo en 20 a 30 min</span>
+      </button>
+    </div>
+    <p class="entrada-local"><span data-n="direccion"></span></p>
+  </div>
+</section>
 
-  function cambiar(id, d) { cant[id] = Math.max(0, (cant[id] || 0) + d); pintar(); }
-  cont.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var id = b.closest('.item').dataset.id;
-    cambiar(id, b.hasAttribute('data-mas') ? 1 : -1);
-  });
-  document.querySelectorAll('.sumar').forEach(function (b) {
-    b.addEventListener('click', function () { cambiar(b.dataset.id, 1); b.textContent = 'Sumado'; setTimeout(function () { b.textContent = 'Sumar'; }, 1200); });
-  });
+<section class="hoja" id="hoja-categorias" role="dialog" aria-modal="true" aria-labelledby="t-cat" hidden>
+  <div class="hoja-cab"><h2 id="t-cat">Menú</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <ul class="hoja-cuerpo lista-cat" id="lista-cat"></ul>
+</section>
 
-  var f = document.getElementById('pedido'), ubic = '';
-  window.ubicNiky = function (v) { ubic = v; document.getElementById('ubic').textContent = '📍 Ubicación marcada ✓ (cambiar)'; document.getElementById('ubic-nota').textContent = 'Va en el pedido como link de Google Maps.'; pintar(); };
-  document.getElementById('ubic').addEventListener('click', function () { window.abrirMapaNiky(!ubic); });
-  function val(n) { var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : ''; }
+<section class="hoja ficha" id="hoja-producto" role="dialog" aria-modal="true" aria-labelledby="t-prod" hidden>
+  <header class="ficha-top" id="ficha-top">
+    <button type="button" class="volver" data-cerrar aria-label="Volver a la carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <span class="ficha-top-titulo" id="ficha-top-titulo"></span>
+  </header>
+  <div class="ficha-scroll" id="ficha-scroll">
+    <div class="ficha-media"><div class="prod-foto"><img id="prod-img" alt=""><p class="ficha-sobre" id="ficha-sobre"></p></div></div>
+    <div class="ficha-info">
+      <h2 id="t-prod"></h2>
+      <p class="prod-desc" id="prod-desc"></p>
+      <div class="ficha-sellos" id="ficha-sellos"></div>
+      <p class="ficha-precio"><b id="ficha-precio"></b> <s id="ficha-antes"></s></p>
+      <div id="prod-opciones"></div>
+      <label class="campo nota-cocina"><span>Algo para la cocina <small>(opcional)</small></span>
+        <textarea id="prod-nota" rows="2" placeholder="Sin sal, bien cocida…"></textarea></label>
+      <section class="combina" id="prod-combina" aria-labelledby="t-combina" hidden>
+        <h3 id="t-combina">Otras personas lo combinaron con</h3>
+        <ul id="combina-lista"></ul>
+      </section>
+    </div>
+  </div>
+  <footer class="ficha-pie">
+    <div class="ficha-pie-tot"><b>Tu producto</b><span><s id="prod-total-antes"></s><b id="prod-total"></b></span></div>
+    <div class="ficha-pie-acc">
+      <div class="paso" aria-label="Cantidad">
+        <button type="button" id="prod-menos" aria-label="Uno menos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <output id="prod-cant">1</output>
+        <button type="button" id="prod-mas" aria-label="Uno más"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+      <button type="button" class="btn prim crece" id="prod-sumar">Agregar</button>
+    </div>
+  </footer>
+</section>
 
-  function pintar() {
-    var lista = document.getElementById('lista-pedido'), total = 0, unidades = 0, consultar = false, lineas = [];
-    lista.innerHTML = '';
-    Object.keys(cant).forEach(function (id) {
-      var q = cant[id], it = porId[id];
-      document.querySelector('.item[data-id="' + id + '"] output').textContent = q;
-      document.querySelector('.item[data-id="' + id + '"]').classList.toggle('lleno', q > 0);
-      if (!q) return;
-      unidades += q;
-      if (it.p) total += it.p * q; else consultar = true;
-      var li = document.createElement('li');
-      li.innerHTML = '<span>' + q + ' × ' + it.n + '</span><span>' + (it.p ? fmt(it.p * q) : 'a consultar') + '</span>';
-      lista.appendChild(li);
-      lineas.push('• ' + q + ' × ' + it.n + (it.p ? ' (' + fmt(it.p * q) + ')' : ''));
-    });
-    if (!unidades) lista.innerHTML = '<li class="vacio">Todavía no sumaste nada.</li>';
-    var envio = val('entrega') === 'envio';
-    document.getElementById('c-zona').classList.toggle('oculto', !envio);
-    document.getElementById('c-dir').classList.toggle('oculto', !envio);
-    document.getElementById('total').textContent = fmt(total) + (consultar ? ' + a consultar' : '');
-    document.getElementById('barra-total').textContent = fmt(total);
-    document.getElementById('barra-cant').textContent = unidades + (unidades === 1 ? ' producto' : ' productos');
-    document.getElementById('barra-pedido').classList.toggle('ver', unidades > 0);
+<section class="hoja alta" id="hoja-pedido" role="dialog" aria-modal="true" aria-labelledby="t-pedido" hidden>
+  <div class="hoja-cab"><h2 id="t-pedido">Tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="hoja-cuerpo" id="pedido-movil"></div>
+</section>
 
-    var nom = document.getElementById('nombre').value.trim();
-    var dir = document.getElementById('direccion').value.trim();
-    var msg = ['Hola Niky' + (nom ? ', soy ' + nom : '') + '. Quiero hacer este pedido:'].concat(lineas);
-    msg.push('Total: ' + fmt(total) + (consultar ? ' más lo que tengo que consultar' : '') + '.');
-    msg.push(envio ? 'Con envío a ' + document.getElementById('zona').value + (dir ? ', ' + dir : '') + '.' : 'Lo paso a retirar.');
-    if (envio && ubic) msg.push('Mi ubicación: https://maps.google.com/?q=' + ubic);
-    var prog = val('cuando') === 'prog';
-    document.getElementById('c-prog').classList.toggle('oculto', !prog);
-    document.getElementById('prog-nota').classList.toggle('oculto', !prog);
-    var hs = document.getElementById('hora');
-    msg.push(prog && hs.value ? 'Lo quiero para ' + (function (t) { return /^(Hoy|Mañana)$/.test(t) ? t.toLowerCase() : 'el ' + t.toLowerCase(); })(document.getElementById('dia').selectedOptions[0].text) + ' a las ' + hs.value + ' (programado).' : 'Lo quiero lo antes posible.');
-    msg.push('Pago con ' + val('pago') + '.');
-    var a = document.getElementById('enviar');
-    a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg.join('\n'));
-    a.setAttribute('aria-disabled', unidades ? 'false' : 'true');
-  }
-  f.addEventListener('input', pintar); f.addEventListener('change', pintar);
+<section class="hoja mapa-hoja" id="hoja-mapa" role="dialog" aria-modal="true" aria-labelledby="t-mapa" hidden>
+  <div class="ubic-pre" id="ubic-pre">
+    <div class="hoja-cab"><h2 id="t-mapa">Marcá dónde te lo llevamos</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="hoja-cuerpo">
+      <p>Con tu ubicación, el repartidor llega directo a tu puerta y no tiene que llamarte para preguntar.</p>
+      <ol class="pasos">
+        <li>Tocá <b>Usar mi ubicación</b>.</li>
+        <li>Tu navegador te va a preguntar si nos deja ver dónde estás. Elegí <b id="txt-permitir">Permitir</b>.</li>
+        <li>Mové el mapa hasta que el pin quede en tu puerta y confirmá.</li>
+      </ol>
+      <p class="nota">La usamos solo para este pedido. Si preferís, escribí la dirección a mano.</p>
+      <p class="aviso-error" id="ubic-error" hidden></p>
+    </div>
+    <div class="hoja-pie columna">
+      <button type="button" class="btn prim ancho" id="ubic-si">Usar mi ubicación</button>
+      <button type="button" class="btn sec ancho" id="ubic-no">Escribir la dirección a mano</button>
+    </div>
+  </div>
+  <div class="ubic-mapa" id="ubic-mapa" hidden>
+    <div class="mapa-zona">
+      <div id="mapa"></div>
+      <svg class="pin" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 1C8.2 1 1 8 1 16.6 1 28.2 17 45 17 45s16-16.8 16-28.4C33 8 25.8 1 17 1Z"/><circle cx="17" cy="16.5" r="6"/></svg>
+      <p class="mapa-ayuda">Mové el mapa hasta dejar el pin en tu puerta</p>
+      <button type="button" class="cerrar sobre" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="mapa-form">
+      <h2>Confirmá tu dirección</h2>
+      <label class="campo"><span>Calle y número</span><input type="text" id="mapa-dir" autocomplete="street-address"></label>
+      <label class="campo"><span>Piso, depto o referencia <small>(opcional)</small></span><input type="text" id="mapa-ref" placeholder="Casa con portón negro"></label>
+      <button type="button" class="btn prim ancho" id="mapa-ok">Confirmar dirección</button>
+    </div>
+  </div>
+</section>
 
-  document.querySelectorAll('[data-wa]').forEach(function (a) {
-    a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(a.dataset.wa);
-    a.target = '_blank'; a.rel = 'noopener';
-  });
+<section class="hoja alta" id="hoja-revisar" role="dialog" aria-modal="true" aria-labelledby="t-revisar" hidden>
+  <div class="hoja-cab"><h2 id="t-revisar">Revisá tu pedido</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="hoja-cuerpo" id="revisar-cuerpo"></div>
+  <div class="hoja-pie"><button type="button" class="btn prim ancho" id="confirmar">Confirmar pedido · <span id="confirmar-total"></span></button></div>
+</section>
 
-  // Abierto o cerrado según la hora de Buenos Aires: 11 a 15 y 20 a 0, todos los días.
-  try {
-    var v = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Argentina/Buenos_Aires', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (p) { v[p.type] = p.value; });
-    var m = parseInt(v.hour, 10) * 60 + parseInt(v.minute, 10), est = document.getElementById('estado'), t = est.querySelector('span');
-    if ((m >= 660 && m < 900) || m >= 1200) { est.classList.add('abierto'); t.textContent = 'Abierto ahora · tomamos pedidos hasta las ' + (m >= 1200 ? '0' : '15'); }
-    else { est.classList.add('cerrado'); t.textContent = 'Cerrado ahora · abrimos ' + (m < 660 ? 'a las 11' : 'a las 20'); }
-  } catch (e) {}
+<section class="hoja alta" id="hoja-listo" role="dialog" aria-modal="true" aria-labelledby="t-listo" hidden>
+  <div class="hoja-cab"><span></span><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="hoja-cuerpo" id="listo-cuerpo"></div>
+</section>
 
-  // Días y horarios para programar: turnos de 11 a 15 y de 20 a 0, cada 30 min, desde 45 min a partir de ahora.
-  (function () {
-    var dSel = document.getElementById('dia'), hSel = document.getElementById('hora');
-    var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-    var ahora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
-    var minAhora = ahora.getHours() * 60 + ahora.getMinutes() + 45;
-    var turnos = []; for (var m = 660; m < 900; m += 30) turnos.push(m); for (m = 1200; m < 1440; m += 30) turnos.push(m);
-    function libres(i) { return turnos.filter(function (t) { return i > 0 || t >= minAhora; }); }
-    for (var i = 0; i < 4; i++) {
-      if (!libres(i).length) continue;
-      var d = new Date(ahora); d.setDate(d.getDate() + i);
-      var o = document.createElement('option'); o.value = i;
-      o.textContent = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DIAS[d.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + d.getDate();
-      dSel.appendChild(o);
-    }
-    function llenar() {
-      hSel.innerHTML = '';
-      libres(+dSel.value).forEach(function (t) {
-        var h = Math.floor(t / 60), mm = t % 60, o = document.createElement('option');
-        o.textContent = o.value = (h < 10 ? '0' : '') + h + ':' + (mm ? '30' : '00'); hSel.appendChild(o);
-      });
-    }
-    dSel.addEventListener('change', llenar); llenar();
-  })();
+<!-- Chat con el asistente (IA real de la plataforma de bots de MyM): atiende como el WhatsApp del local -->
+<button type="button" class="chat-btn" id="chat-btn" aria-label="Escribinos por WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.5 9.5c.3 2.6 2.4 4.7 5 5l1.2-1.2 2 1-.4 1.6c-4.3.4-8.6-3.9-8.2-8.2l1.6-.4 1 2Z"/></svg>
+  <span>¿Dudas? Escribinos</span>
+</button>
+<section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chat-nombre" hidden>
+  <header class="chat-cab">
+    <button type="button" class="chat-cerrar" id="chat-cerrar" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <span class="chat-avatar" aria-hidden="true">N</span>
+    <span class="chat-quien"><b id="chat-nombre">Niky</b><small id="chat-estado">en línea</small></span>
+  </header>
+  <div class="chat-msgs" id="chat-msgs" aria-live="polite"></div>
+  <div class="chat-sug" id="chat-sug"></div>
+  <form class="chat-pie" id="chat-form">
+    <input type="text" id="chat-texto" placeholder="Escribí un mensaje" autocomplete="off" aria-label="Mensaje" maxlength="800">
+    <button type="submit" class="chat-enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7-8-1Z"/></svg></button>
+  </form>
+  <p class="chat-aviso">Demo: el asistente usa la carta, los horarios y las promos del panel.</p>
+</section>
 
-  pintar();
-  var carga = document.getElementById('carga');
-  function sacarCarga() { setTimeout(function () { carga.classList.add('fuera'); }, 700); }
-  if (document.readyState === 'complete') sacarCarga(); else window.addEventListener('load', sacarCarga);
-})();
-</script>
+<section class="hoja" id="hoja-ingreso" role="dialog" aria-modal="true" aria-labelledby="t-ingreso" hidden>
+  <div class="hoja-cab"><h2 id="t-ingreso">Ingresá para pedir</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="hoja-cuerpo ingreso">
+    <div id="ing-inicio">
+      <p class="ing-bajada">Así guardamos tus datos y tus direcciones para la próxima, y te avisamos cómo va tu pedido.</p>
+      <button type="button" class="btn sec ancho btn-google" id="ing-google"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continuar con Google</button>
+      <div class="o"><span>o</span></div>
+      <button type="button" class="btn ancho btn-wa" id="ing-wa">Recibir un código por WhatsApp</button>
+      <p class="aviso-error" id="ing-error" hidden></p>
+    </div>
+    <form id="ing-tel-form" hidden>
+      <label class="campo"><span>Tu WhatsApp</span><input type="tel" id="ing-tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 383 412-3456" required></label>
+      <p class="nota">Te mandamos un código de 6 números por WhatsApp.</p>
+      <button type="submit" class="btn prim ancho">Mandarme el código</button>
+    </form>
+    <form id="ing-cod-form" hidden>
+      <p>Escribí el código que te llegó al <b id="ing-tel-ver"></b>.</p>
+      <label class="campo"><span>Código</span><input type="text" id="ing-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required class="cod"></label>
+      <button type="submit" class="btn prim ancho">Ingresar</button>
+      <button type="button" class="btn-link" id="ing-otro">Usar otro número</button>
+    </form>
+    <form id="ing-datos-form" hidden>
+      <p>¡Listo! Completá tus datos para el pedido.</p>
+      <label class="campo"><span>Tu nombre</span><input type="text" id="ing-nombre" autocomplete="name" required></label>
+      <label class="campo" id="ing-datos-tel"><span>Tu WhatsApp</span><input type="tel" id="ing-tel2" inputmode="tel" autocomplete="tel" placeholder="Ej. 383 412-3456"></label>
+      <button type="submit" class="btn prim ancho">Guardar y seguir</button>
+    </form>
+  </div>
+</section>
+
+<section class="hoja" id="hoja-cuenta" role="dialog" aria-modal="true" aria-labelledby="t-cuenta" hidden>
+  <div class="hoja-cab"><h2 id="t-cuenta">Mi cuenta</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="hoja-cuerpo" id="cuenta-cuerpo"></div>
+</section>
+
+<div class="noti-wa" id="noti-wa" role="status" aria-live="assertive" hidden><span class="noti-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg></span><span><b>WhatsApp · Niky</b><span id="noti-txt"></span></span></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-(function () {
-  var elegir = document.getElementById('capa-elegir'), capa = document.getElementById('capa-mapa');
-  var CENTRO = [-28.4696, -65.7795], mapa = null, buscando = 0;
-  function marcar(v) { var r = document.querySelector('input[name="entrega"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-  document.getElementById('ir-retiro').onclick = function () { marcar('retiro'); elegir.hidden = true; };
-  document.getElementById('ir-envio').onclick = function () { marcar('envio'); elegir.hidden = true; abrirMapa(true); };
-  function direccion(ll) {
-    var n = ++buscando, inp = document.getElementById('mapa-dir');
-    inp.placeholder = 'Buscando la dirección…';
-    fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=es&lat=' + ll.lat + '&lon=' + ll.lng)
-      .then(function (r) { return r.json(); }).then(function (j) {
-        if (n !== buscando) return; var a = j.address || {};
-        inp.value = [a.road, a.house_number].filter(Boolean).join(' ');
-        inp.placeholder = 'Calle y número';
-      }).catch(function () { inp.placeholder = 'Calle y número'; });
-  }
-  function abrirMapa(pedirUbic) {
-    capa.hidden = false;
-    if (!mapa) {
-      mapa = L.map('mapa-pin').setView(CENTRO, 15);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
-      mapa.zoomControl.setPosition('bottomright');
-      mapa.on('moveend', function () { direccion(mapa.getCenter()); });
-    }
-    setTimeout(function () { mapa.invalidateSize(); }, 50);
-    if (pedirUbic && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { mapa.setView([p.coords.latitude, p.coords.longitude], 17); }, function () { direccion(mapa.getCenter()); }, { enableHighAccuracy: true, timeout: 10000 });
-    else direccion(mapa.getCenter());
-  }
-  window.abrirMapaNiky = abrirMapa;
-  document.getElementById('mapa-cerrar').onclick = function () { capa.hidden = true; };
-  document.getElementById('mapa-otra').onclick = function () { var i = document.getElementById('mapa-dir'); i.value = ''; i.focus(); };
-  document.getElementById('mapa-ok').onclick = function () {
-    var c = mapa.getCenter(), d = document.getElementById('direccion');
-    d.value = document.getElementById('mapa-dir').value; window.ubicNiky(c.lat.toFixed(6) + ',' + c.lng.toFixed(6));
-    capa.hidden = true; d.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { capa.hidden = true; elegir.hidden = true; } });
-})();
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="datos.js?v=202611291300"></script>
+<script src="tienda.js?v=202611291300"></script>
 </body>
 </html>
