@@ -613,47 +613,71 @@
   }
   function abrirPedido() { $('#pedido-movil').innerHTML = pedidoHTML(); abrir('hoja-pedido'); }
 
-  // Portada: carrusel con una comida de cada categoría (sale de la carta del panel). Pasa sola cada 4,5 s,
-  // se frena con el mouse encima o con la pestaña oculta, y no se mueve si la persona pidió menos movimiento.
+  // Portada (30/11): hasta 5 platos recomendados, con la foto entera de la carta. Salen de los que el panel marca
+  // para la portada: primero los que tienen cartel o promo (hasta 2 por categoría), después uno de cada categoría.
+  // Pasan solos cada 6 s hasta que la persona elige uno; se frenan con el mouse encima o la pestaña oculta,
+  // y no se mueven si la persona pidió menos movimiento. En el celular también se pasan deslizando la foto.
   var QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function vitrina() {
-    var platos = [];
+    var todos = [];
     C.categorias.forEach(function (c) {
-      c.productos.forEach(function (p) { if (p.disco && p.disponible !== false) platos.push({ cat: c.nombre, p: p }); });
+      c.productos.forEach(function (p) { if (p.disco && p.foto && p.disponible !== false) todos.push({ cat: c.nombre, p: p, dest: !!(p.etiqueta || p.promo) }); });
     });
-    var giro = $('#giro'), puntos = $('#vitrina-puntos'), i = 0, reloj = null;
-    if (!platos.length) { $('#vitrina').hidden = true; return; }
-    // La pizza tiene su versión recortada en disco; las demás fotos se recortan en círculo.
-    giro.innerHTML = platos.map(function (x, k) {
-      return '<img class="disco e' + (k % 7 + 1) + '" src="' + esc(x.p.disco) + '" alt="" width="900" height="900"' + (k ? ' loading="lazy"' : '') + '>';
+    var porCat = {}, platos = [];
+    function sumar(x, tope) { if (platos.length < 5 && platos.indexOf(x) < 0 && (porCat[x.cat] || 0) < tope) { porCat[x.cat] = (porCat[x.cat] || 0) + 1; platos.push(x); } }
+    todos.forEach(function (x) { if (x.dest) sumar(x, 2); });   // con cartel o promo: hasta 2 por categoría
+    todos.forEach(function (x) { sumar(x, 1); });               // después, uno de cada categoría que falte
+    todos.forEach(function (x) { sumar(x, 2); });               // si todavía hay lugar
+    if (!platos.length) { $('#vitrina').hidden = true; $('#vitrina-lista').hidden = true; return; }
+    // Se muestran en el orden de la carta, así quedan agrupados por categoría.
+    platos.sort(function (a, b) { return todos.indexOf(a) - todos.indexOf(b); });
+    var foto = $('#vitrina-foto'), lista = $('#vitrina-platos'), i = -1, reloj = null, elegido = false;
+    foto.innerHTML = platos.map(function (x, k) {
+      return '<img src="' + esc(x.p.foto) + '" alt="' + esc(x.p.nombre) + '" width="800" height="800"' + (k ? ' loading="lazy"' : ' fetchpriority="high"') + '>';
     }).join('');
-    puntos.innerHTML = platos.map(function (x, k) { return '<button type="button" role="tab" aria-label="' + esc(x.cat) + '" aria-selected="false"></button>'; }).join('');
-    var imgs = $$('.disco', giro), bots = $$('button', puntos);
+    lista.innerHTML = platos.map(function (x) {
+      return '<button type="button" role="tab" aria-selected="false" aria-label="' + esc(x.p.nombre) + '"><img src="' + esc(x.p.foto) + '" alt="" width="58" height="58" loading="lazy">' +
+        '<span class="vp-txt"><b>' + esc(x.p.nombre) + '</b><span>' + plata(precioUnidad(x.p)) + (textoPromo(x.p) ? ' · ' + textoPromo(x.p) : '') + '</span></span></button>';
+    }).join('');
+    $('#vitrina-lista').hidden = platos.length < 2;
+    var imgs = $$('img', foto), bots = $$('button', lista);
     function mostrar(k) {
-      imgs.forEach(function (im, j) { im.classList.toggle('ver', j === k); im.classList.toggle('sale', j === i && j !== k); });
-      setTimeout(function () { imgs.forEach(function (im, j) { if (j !== k) im.classList.remove('sale'); }); }, 1000);
+      if (k === i) return;
+      imgs.forEach(function (im, j) { im.classList.toggle('ver', j === k); });
       bots.forEach(function (b, j) { b.setAttribute('aria-selected', j === k); });
-      var x = platos[k];
+      var x = platos[k], unidad = precioUnidad(x.p);
       $('#vit-cat').textContent = x.cat; $('#vit-nombre').textContent = x.p.nombre;
-      $('#vit-precio').textContent = plata(precioUnidad(x.p)) + (textoPromo(x.p) ? ' · ' + textoPromo(x.p) : '');
-      $('#vitrina-plato').dataset.prod = x.p.id;
+      $('#vit-precio').textContent = plata(unidad);
+      $('#vit-antes').textContent = unidad < x.p.precio ? plata(x.p.precio) : '';
+      $('#vit-promo').textContent = textoPromo(x.p);
+      $('#vitrina-pedir').setAttribute('aria-label', 'Pedir ' + x.p.nombre);
       i = k;
     }
-    function seguir() { parar(); if (!QUIETO && platos.length > 1) reloj = setInterval(function () { if (!document.hidden) mostrar((i + 1) % platos.length); }, 4500); }
+    function seguir() { parar(); if (!QUIETO && !elegido && platos.length > 1) reloj = setInterval(function () { if (!document.hidden) mostrar((i + 1) % platos.length); }, 6000); }
     function parar() { clearInterval(reloj); }
-    bots.forEach(function (b, k) { b.addEventListener('click', function () { mostrar(k); seguir(); }); });
+    function elegir(k) { elegido = true; parar(); mostrar((k + platos.length) % platos.length); }
+    bots.forEach(function (b, k) {
+      b.addEventListener('click', function () { elegir(k); });
+      b.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (d) { e.preventDefault(); elegir(k + d); bots[i].focus(); }
+      });
+    });
+    function pedir() { abrirProducto(platos[i].p.id); }
+    $('#vitrina-pedir').addEventListener('click', pedir);
+    var x0 = null, y0 = 0, movio = false;
+    foto.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; movio = false; }, { passive: true });
+    foto.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { movio = true; elegir(i + (dx < 0 ? 1 : -1)); }
+    });
+    foto.addEventListener('click', function () { if (!movio) pedir(); movio = false; });
     var portada = $('.portada');
     portada.addEventListener('mouseenter', parar); portada.addEventListener('mouseleave', seguir);
     portada.addEventListener('focusin', parar);
-    setTimeout(function () { mostrar(0); seguir(); }, 750);
+    mostrar(0); seguir();
   }
-  // Al bajar, el plato que se ve gira con el scroll.
-  (function () {
-    if (QUIETO) return;
-    var g = $('#giro'), pend = false;
-    function girar() { pend = false; var y = window.scrollY; if (y < 1200) g.style.transform = 'rotate(' + (y * 0.22) + 'deg)'; }
-    window.addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(girar); } }, { passive: true });
-  })();
 
   // ---------- Cuenta: Google o código por WhatsApp ----------
   // Google entra con Firebase (base del Grupo MyM). El código por WhatsApp, en la demo, llega como notificación en la

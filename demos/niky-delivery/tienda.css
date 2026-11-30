@@ -25,7 +25,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 :focus-visible { outline: 3px solid var(--albahaca); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--titulo); margin: 0; line-height: 1.1; letter-spacing: -0.01em; }
 [hidden] { display: none !important; }
-button, .tab, .op, .chip, legend, .prod, .vitrina-plato, .entrada-op { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button, .tab, .op, .chip, legend, .prod, .vitrina-platos button, .entrada-op { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body { caret-color: transparent; }
 input, textarea { caret-color: auto; }
 
@@ -50,40 +50,70 @@ input, textarea { caret-color: auto; }
 .carrito-cant { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--albahaca); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .carrito-cant:empty, .carrito-cant[data-cero] { display: none; }
 
-/* Portada: el nombre gigante y la pizza entera, que gira cuando bajás */
-.portada { position: relative; background: #17150f; color: #fff; overflow: hidden; isolation: isolate; }
-.portada::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 80% at 78% 40%, rgba(214,140,56,.28), transparent 70%); }
-.disco-caja { position: absolute; z-index: 0; top: 50%; right: -18vw; width: min(78vw, 760px); aspect-ratio: 1; transform: translateY(-50%); }
-.giro { position: absolute; inset: 0; will-change: transform; }
-/* Cada plato del carrusel: entra rodando desde la derecha y sale girando hacia la izquierda */
-.disco { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)) saturate(1.06) contrast(1.03);
-  opacity: 0; transition: transform 1.15s cubic-bezier(.16,.84,.24,1), opacity .55s ease; }
-/* Cada plato entra a su manera; el de antes sale girando hacia la izquierda */
-.disco.e1 { transform: translateX(60%) rotate(-160deg) scale(.9); }
-.disco.e2 { transform: translateY(-75%) rotate(140deg) scale(.85); }
-.disco.e3 { transform: translateY(70%) rotate(-120deg) scale(.9); }
-.disco.e4 { transform: rotate(300deg) scale(.15); }
-.disco.e5 { transform: translateX(-70%) rotate(180deg) scale(.9); }
-.disco.e6 { transform: perspective(900px) rotateY(85deg) rotate(-40deg) scale(.95); }
-.disco.e7 { transform: translate(45%, -55%) rotate(-220deg) scale(.6); }
-.disco.ver { opacity: 1; transform: none; }
-.disco.sale { opacity: 0; transform: translateX(-40%) rotate(170deg) scale(.8); transition-duration: .9s, .5s; }
-.vitrina { margin-top: 26px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.vitrina-plato { display: grid; text-align: left; gap: 1px; padding: 12px 18px 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); backdrop-filter: blur(8px); color: #fff; cursor: pointer; min-width: 220px; transition: background .2s; }
-.vitrina-plato:hover { background: rgba(255,255,255,.14); }
-.vitrina-plato small { font-size: 13px; color: rgba(255,255,255,.7); font-weight: 600; }
-.vitrina-plato b { font-family: var(--titulo); font-size: 20px; font-weight: 700; }
-.vitrina-plato span { font-weight: 700; color: #f3c37a; }
-.vitrina-puntos { display: flex; gap: 6px; }
-.vitrina-puntos button { width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
-.vitrina-puntos button::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.35); transition: width .3s, background .3s; }
-.vitrina-puntos button[aria-selected="true"]::before { width: 24px; background: #fff; }
-.portada-in { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 56px 16px 34px; min-height: min(78vh, 640px); display: flex; flex-direction: column; justify-content: flex-end; }
-.portada h1 { font-size: clamp(110px, 30vw, 300px); font-weight: 800; letter-spacing: -0.065em; line-height: .78; margin-left: -0.04em; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
-.portada .bajada { margin: 18px 0 0; font-size: clamp(18px, 2.2vw, 22px); color: rgba(255,255,255,.88); max-width: 30ch; }
-.datos { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; font-weight: 600; }
-.datos li { display: inline-flex; align-items: center; gap: 7px; }
-.datos svg { width: 18px; height: 18px; }
+/* Portada (30/11): la comida manda. La foto del plato va entera, cuadrada y grande; el nombre, la propuesta y los
+   datos van al costado (compu) o arriba (celular), nunca encima de la foto. Fondo tostado oscuro, como el de las fotos. */
+.portada { background: #1c1814; color: #f6efe6; }
+.portada-in { max-width: 1240px; margin: 0 auto; padding: 22px 16px 26px; display: grid; gap: 18px;
+  grid-template-areas: "texto" "vitrina" "lista"; }
+.portada-texto { grid-area: texto; }
+.portada h1 { font-size: clamp(48px, 13vw, 60px); font-weight: 800; letter-spacing: -0.045em; line-height: .9; }
+.portada .bajada { margin: 8px 0 0; font-size: 18px; line-height: 1.35; color: rgba(246,239,230,.86); max-width: 32ch; }
+.datos { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; font-weight: 600; }
+.datos li { display: inline-flex; align-items: center; gap: 6px; }
+.datos svg { width: 17px; height: 17px; color: #f3c37a; }
+
+.vitrina { grid-area: vitrina; width: 100%; }
+.vitrina-foto { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #2a241e; cursor: pointer;
+  box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); touch-action: pan-y; }
+.vitrina-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03);
+  transition: opacity .55s ease, transform 1.2s cubic-bezier(.16,.84,.24,1); }
+.vitrina-foto img.ver { opacity: 1; transform: none; }
+.vitrina-pie { display: flex; align-items: center; gap: 14px; padding: 14px 2px 0; }
+.vitrina-info { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.vitrina-info small { font-size: 13px; font-weight: 600; color: rgba(246,239,230,.62); }
+.vitrina-info b { font-family: var(--titulo); font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.vitrina-precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-weight: 700; font-size: 17px; color: #f3c37a; }
+.vitrina-precio s { font-weight: 500; font-size: 14px; color: rgba(246,239,230,.5); }
+.vitrina-precio em { font-style: normal; font-size: 13px; padding: 2px 8px; border-radius: 6px; background: #f3c37a; color: #1c1814; }
+.vitrina-precio s:empty, .vitrina-precio em:empty { display: none; }
+.vitrina-pedir { flex: none; min-width: 112px; }
+
+.vitrina-lista { grid-area: lista; }
+.vitrina-titulo { font-size: 15px; font-weight: 700; color: rgba(246,239,230,.62); margin-bottom: 8px; }
+.vitrina-platos { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.vitrina-platos::-webkit-scrollbar { display: none; }
+.vitrina-platos button { flex: none; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; border-radius: 12px; }
+.vitrina-platos img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; opacity: .62; transition: opacity .2s; outline: 2px solid transparent; outline-offset: 2px; }
+.vitrina-platos button[aria-selected="true"] img { opacity: 1; outline-color: #f3c37a; }
+.vitrina-platos button:hover img { opacity: 1; }
+.vitrina-platos .vp-txt { display: none; }
+
+/* Celular grande: la misma columna, centrada */
+@media (min-width: 600px) and (max-width: 759px) {
+  .portada-in { max-width: 608px; padding: 32px 24px 34px; }
+}
+
+/* Tablet y compu: texto y recomendados a la izquierda, el plato grande a la derecha */
+@media (min-width: 760px) {
+  .portada-in { padding: 40px 24px 44px; column-gap: clamp(32px, 4vw, 56px); row-gap: 32px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "texto vitrina" "lista vitrina"; grid-template-rows: auto 1fr; }
+  .portada h1 { font-size: clamp(72px, 9vw, 132px); }
+  .portada .bajada { margin-top: 14px; font-size: 22px; }
+  .datos { margin-top: 20px; font-size: 15px; gap: 8px 20px; }
+  .vitrina { width: clamp(380px, calc(100svh - 300px), 600px); max-width: 52vw; }
+  .vitrina-info b { font-size: 26px; }
+  .vitrina-lista { align-self: end; }
+  .vitrina-platos { flex-direction: column; gap: 4px; overflow: visible; max-width: 380px; }
+  .vitrina-platos button { width: 100%; padding: 6px; }
+  .vitrina-platos button[aria-selected="true"] { background: rgba(246,239,230,.08); }
+  .vitrina-platos button:hover { background: rgba(246,239,230,.06); }
+  .vitrina-platos img { width: 52px; height: 52px; border-radius: 10px; outline: 0; }
+  .vitrina-platos .vp-txt { display: grid; gap: 0; min-width: 0; }
+  .vp-txt b { font-weight: 600; font-size: 16px; color: rgba(246,239,230,.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vp-txt span { font-size: 14px; font-weight: 600; color: rgba(246,239,230,.55); }
+  .vitrina-platos button[aria-selected="true"] .vp-txt b { color: #f6efe6; }
+  .vitrina-platos button[aria-selected="true"] .vp-txt span { color: #f3c37a; }
+}
 
 /* Delivery o retiro */
 .modo { max-width: 1240px; margin: 16px auto 0; padding: 0 16px; display: flex; gap: 8px; }
@@ -412,7 +442,6 @@ main { flex: 1; display: flex; flex-direction: column; }
   .mapa-hoja:has(.ubic-mapa:not([hidden])) { height: 86vh; }
   @keyframes aparecer { from { opacity: 0; transform: translate(-50%, -48%); } }
   .prod-foto img { height: 320px; }
-  .portada-in { padding-top: 110px; }
 }
 
 /* Compu: el pedido fijo a la derecha */
@@ -440,10 +469,9 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .carga-nombre { animation: none; color: var(--tinta); background: none; }
-  .disco { transition: opacity .3s; transform: none !important; }
+  .vitrina-foto img { transition: none; transform: none; }
   .hoja { animation: none; }
 }
 
-/* Repaso del 29/11: en el celular, el estado corto y los puntos del carrusel en una barra que no se sale */
+/* Repaso del 29/11: en el celular, el estado corto */
 @media (max-width: 520px) { .estado .largo { display: none; } }
-@media (max-width: 699px) { .vitrina-puntos { gap: 0; } .vitrina-puntos button { width: 15px; } .vitrina-puntos button::before { width: 6px; height: 6px; } .vitrina-puntos button[aria-selected="true"]::before { width: 12px; } }
