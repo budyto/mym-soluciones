@@ -1,0 +1,52 @@
+/* Precios y comisiones de la sección de afiliados (30/11/2026).
+   Un solo lugar: las páginas de /afiliados/ no escriben precios a mano, los leen de acá.
+   Son los publicados en index.html (precios finales con IVA incluido). Si cambia un precio en la web,
+   se cambia acá el mismo día (Ley 24.240: el mismo precio en todos lados).
+   Pendiente al 30/11: la PR budyto/mym-soluciones#46 sube los abonos de landing y web a $ 35.000 y $ 45.000;
+   el combo Bot + Seguimiento ($ 150.000 + $ 44.900) y la landing de regalo de la promo no están publicados.
+   Comisión del afiliado: 10 % del precio final con IVA, de la instalación y de cada mes, mientras el cliente siga
+   (Matías, 28/11/2026). */
+(function () {
+  var COMISION = 0.10;
+
+  // instalacion / mes: precio final en pesos. desde: el precio puede ser mayor. aCotizar: se define en el diagnóstico.
+  var P = {
+    promo:        { nombre: 'Promo Redes + WhatsApp', instalacion: 0, mes: 650000 },
+    bot:          { nombre: 'Bot de WhatsApp', instalacion: 99900, mes: 29900 },
+    seguimiento:  { nombre: 'Seguimiento de clientes', instalacion: 49900, mes: 24900 },
+    paquete:      { nombre: 'Paquete completo', instalacion: 259900, mes: 69900 },
+    llamadas:     { nombre: 'Bot de llamadas de WhatsApp', aCotizar: true },
+    landing:      { nombre: 'Landing de ventas', instalacion: 150000, mes: 25000 },
+    web:          { nombre: 'Página web institucional', instalacion: 299900, mes: 25000, desde: true },
+    orquestador:  { nombre: 'Orquestador', instalacion: 249900, mes: 69900, desde: true },
+    empresa:      { nombre: 'Empresa en automático', instalacion: 329900, mes: 99900, desde: true },
+    agente:       { nombre: 'Agente extra', instalacion: 39900, mes: 14900, desde: true },
+    aMedida:      { nombre: 'Software a medida', aCotizar: true },
+    redesEsencial:    { nombre: 'Redes en automático Esencial', instalacion: 0, mes: 250000 },
+    redesProfesional: { nombre: 'Redes en automático Profesional', instalacion: 0, mes: 400000 },
+    redesPremium:     { nombre: 'Redes en automático Premium', instalacion: 0, mes: 650000 }
+  };
+
+  function pesos(n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); }
+  function gana(n) { return Math.round(n * COMISION); }
+
+  // <span data-p="bot.instalacion"></span>  → precio
+  // <span data-g="bot.mes"></span>           → lo que gana el afiliado con ese precio
+  function pintar(raiz) {
+    (raiz || document).querySelectorAll('[data-p],[data-g]').forEach(function (el) {
+      var esG = el.hasAttribute('data-g');
+      var par = (el.getAttribute(esG ? 'data-g' : 'data-p') || '').split('.');
+      var s = P[par[0]];
+      if (!s) return;
+      if (s.aCotizar) { el.textContent = esG ? '10 % de lo que se cierre' : 'a cotizar'; return; }
+      var v = s[par[1]];
+      if (typeof v !== 'number') return;
+      var txt = pesos(esG ? gana(v) : v);
+      el.textContent = (s.desde && el.hasAttribute('data-desde') ? 'desde ' : '') + txt;
+    });
+  }
+
+  window.AFI = { COMISION: COMISION, P: P, pesos: pesos, gana: gana, pintar: pintar };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { pintar(); });
+  else pintar();
+})();
