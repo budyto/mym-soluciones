@@ -1,0 +1,10 @@
+{
+  "nota": "Fotos de Unsplash (licencia libre) usadas mientras Cerrajería Puán no suba fotos propias del local y de sus trabajos.",
+  "fotos": [
+    {"archivo": "llaves.jpg", "autor": "Andrei Castanha", "url": "https://unsplash.com/photos/Jy60hQjoFbc"},
+    {"archivo": "auto.jpg", "autor": "Janne Aspegren", "url": "https://unsplash.com/photos/OaM8NXJrE3g"},
+    {"archivo": "auto2.jpg", "autor": "Barry A", "url": "https://unsplash.com/photos/0A_Yx4qwSb8"},
+    {"archivo": "puerta.jpg", "autor": "Maria Ziegler", "url": "https://unsplash.com/photos/1AmEImwtnFk"},
+    {"archivo": "hogar.jpg", "autor": "Derek Nelson", "url": "https://unsplash.com/photos/XsJaBZtwhp4"}
+  ]
+}

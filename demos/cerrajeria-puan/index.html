@@ -4,286 +4,399 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Cerrajería Puán · Caseros</title>
-<meta name="description" content="Cerrajería del automotor y del hogar en Caseros. Urgencias las 24 horas, todos los días, en CABA y zona oeste. Llaves de auto, aperturas y cerraduras. Puán 5093.">
+<title>Cerrajería Puán · Caseros · Urgencias 24 horas</title>
+<meta name="description" content="Cerrajería del automotor y del hogar en Caseros. Urgencias las 24 horas, todos los días, en CABA y zona oeste. Llaves de auto con chip, aperturas sin romper y cerraduras. Puán 5093.">
 <meta property="og:title" content="Cerrajería Puán · Urgencias 24 horas">
 <meta property="og:description" content="Llaves de auto, aperturas y cerraduras. CABA y zona oeste, todos los días. Consultas por WhatsApp.">
-<meta name="theme-color" content="#1b2228">
+<meta property="og:image" content="img/llaves.jpg">
+<meta name="theme-color" content="#161c21">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Locksmith","name":"Cerrajería Puán",
-"telephone":"+54 9 11 3135-5674","email":"puancerrajeriacaseros@gmail.com",
+"telephone":"+54 9 11 3135-5674","email":"puancerrajeriacaseros@gmail.com","image":"img/llaves.jpg",
 "address":{"@type":"PostalAddress","streetAddress":"Puán 5093","addressLocality":"Caseros","addressRegion":"Buenos Aires","addressCountry":"AR"},
 "openingHours":"Mo-Su 00:00-23:59","areaServed":["Ciudad Autónoma de Buenos Aires","Zona oeste del Gran Buenos Aires"],
 "paymentAccepted":"Efectivo, transferencia, Mercado Pago, tarjeta de crédito",
 "sameAs":["https://www.instagram.com/cerrajeriapuan/"]}
 </script>
 <style>
-/* Plan: chapa gris fría + hierro + bronce de llave. Lo memorable es la llave grande de la portada, con el corte dibujado.
-   Todo lo demás es sobrio: filas, no tarjetas iguales. Títulos en Archivo ancho; texto en Public Sans. */
+/* Referencias argentinas: Cerrajería Garín y cerrajeria24hs.com.ar (cinta con datos arriba, portada con foto,
+   dos botones grandes, lista de chequeo, rubros auto y hogar separados, WhatsApp flotante).
+   Lo propio de Puán: hierro y bronce de llave, la pared de llaves como foto principal y títulos anchos en Archivo. */
 :root {
-  --hierro: #1b2228;
-  --hierro-2: #26303a;
-  --chapa: #e6e9ea;
-  --chapa-2: #d6dbdd;
-  --papel: #f6f7f7;
-  --bronce: #a8741f;
-  --bronce-claro: #e0bd72;
-  --aviso: #d1401f;
-  --texto-suave: #4d5963;
+  --hierro: #161c21;
+  --hierro-2: #212a31;
+  --hierro-3: #2d3842;
+  --chapa: #eceeef;
+  --chapa-2: #d9dee1;
+  --papel: #f8f8f7;
+  --bronce: #b5832c;
+  --bronce-oscuro: #8a6020;
+  --bronce-claro: #e5c47c;
+  --aviso: #cf3e1e;
+  --suave: #55616b;
+  --suave-oscuro: #b6c0c7;
   --whatsapp: #1c8f4b;
   --titulo: "Archivo", "Arial Black", sans-serif;
   --sans: "Public Sans", system-ui, "Segoe UI", sans-serif;
-  --ancho: 1120px;
+  --ancho: 1180px;
+  --radio: 14px;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--chapa); color: var(--hierro); font: 400 17px/1.6 var(--sans); }
-img, svg { display: block; max-width: 100%; }
+body { margin: 0; background: var(--papel); color: var(--hierro); font: 400 17px/1.6 var(--sans); }
+img { display: block; max-width: 100%; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--bronce); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--bronce-claro); outline-offset: 3px; border-radius: 6px; }
 .envoltura { width: min(100% - 32px, var(--ancho)); margin-inline: auto; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* Barra superior */
-.barra { background: var(--hierro); color: var(--papel); position: sticky; top: 0; z-index: 20; }
-.barra .envoltura { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
-.marca { font: 800 20px/1 var(--titulo); font-stretch: 112%; text-decoration: none; letter-spacing: .01em; }
-.marca span { color: var(--bronce-claro); }
-.estado { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #c9d1d6; }
-.estado i { width: 9px; height: 9px; border-radius: 50%; background: #3ec46d; box-shadow: 0 0 0 4px rgba(62,196,109,.18); }
-.barra .boton { padding: 9px 16px; font-size: 15px; }
-@media (max-width: 640px) { .estado { display: none; } }
+/* Cinta de datos */
+.cinta { background: var(--hierro-2); color: var(--suave-oscuro); font-size: 14px; }
+.cinta .envoltura { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding: 8px 0; }
+.cinta b { color: var(--bronce-claro); font-weight: 700; }
+.cinta a { text-decoration: none; color: #fff; font-weight: 700; }
+@media (max-width: 640px) { .cinta .direccion { display: none; } .cinta .envoltura { justify-content: center; } }
 
-.boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 14px 24px; font: 700 16px/1.1 var(--sans); text-decoration: none; border: 2px solid transparent; cursor: pointer; }
-.boton svg { width: 20px; height: 20px; flex: none; }
+/* Encabezado */
+.barra { background: var(--hierro); color: #fff; position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--hierro-3); }
+.barra .envoltura { display: flex; align-items: center; gap: 28px; min-height: 68px; }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+.marca svg { width: 34px; height: 34px; flex: none; }
+.marca span { font: 850 21px/1 var(--titulo); font-stretch: 115%; }
+.marca small { display: block; font: 500 12px/1.2 var(--sans); color: var(--suave-oscuro); font-stretch: 100%; margin-top: 3px; }
+.menu { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
+.menu a { text-decoration: none; color: #d5dce1; }
+.menu a:hover { color: var(--bronce-claro); }
+@media (max-width: 960px) { .menu { display: none; } }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; padding: 15px 22px; font: 700 16px/1.15 var(--sans); text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.boton svg { width: 21px; height: 21px; flex: none; }
 .boton.wa { background: var(--whatsapp); color: #fff; }
-.boton.wa:hover { background: #167a3f; }
-.boton.linea { border-color: currentColor; }
-.boton.linea:hover { background: rgba(255,255,255,.08); }
+.boton.wa:hover { background: #157a3e; }
+.boton.tel { border-color: rgba(255,255,255,.55); color: #fff; }
+.boton.tel:hover { border-color: #fff; background: rgba(255,255,255,.07); }
+.boton.chico { padding: 10px 16px; font-size: 15px; }
+@media (max-width: 480px) { .barra .boton.chico span { display: none; } .barra .boton.chico { padding: 10px; } }
 
-/* Portada */
-.portada { background: var(--hierro); color: var(--papel); overflow: hidden; position: relative; }
-.portada .envoltura { display: grid; grid-template-columns: 1.25fr .75fr; align-items: center; gap: 32px; padding: 64px 0 72px; }
-.portada h1 { margin: 0; font: 900 clamp(38px, 5.4vw, 74px)/.98 var(--titulo); font-stretch: 108%; letter-spacing: -.01em; }
-.portada .bajada { margin: 22px 0 30px; font-size: clamp(17px, 1.6vw, 20px); color: #c9d1d6; max-width: 34em; }
-.portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
-.datos-portada { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 34px 0 0; padding: 18px 0 0; border-top: 1px solid #39444e; list-style: none; padding-left: 0; font-size: 15px; color: #c9d1d6; }
-.datos-portada b { display: block; font: 800 26px/1.1 var(--titulo); font-stretch: 100%; color: var(--bronce-claro); }
+/* Portada: texto sobre hierro a la izquierda, la pared de llaves a la derecha */
+.portada { background: var(--hierro); color: #fff; }
+.portada .envoltura { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 56px 0 64px; }
+.urgente-chip { display: inline-flex; align-items: center; gap: 8px; background: rgba(207,62,30,.14); color: #ffb6a4; border: 1px solid rgba(207,62,30,.5); padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; margin-bottom: 22px; }
+.urgente-chip i { width: 8px; height: 8px; border-radius: 50%; background: #ff6a47; }
+@media (prefers-reduced-motion: no-preference) { .urgente-chip i { animation: latido 1.6s ease-in-out infinite; } @keyframes latido { 50% { opacity: .25; } } }
+.portada h1 { margin: 0; font: 900 clamp(38px, 5.2vw, 70px)/1 var(--titulo); font-stretch: 110%; letter-spacing: -.01em; text-wrap: balance; }
+.portada .bajada { margin: 20px 0 26px; font-size: clamp(17px, 1.5vw, 19px); color: var(--suave-oscuro); max-width: 33em; }
+.chequeo { list-style: none; margin: 0 0 30px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; }
+.chequeo li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.chequeo svg { width: 20px; height: 20px; flex: none; margin-top: 3px; color: var(--bronce-claro); }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 520px) { .chequeo { grid-template-columns: 1fr; } .acciones .boton { flex: 1 1 100%; } }
 
-.llave { width: 100%; height: auto; overflow: visible; }
-.llave .cuerpo { fill: url(#bronce); }
-.llave .corte { fill: none; stroke: var(--hierro); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.llave .guia { fill: none; stroke: #b99047; stroke-width: 2; opacity: .6; }
-.llave .medida { stroke: #6f7b85; stroke-width: 1.5; stroke-dasharray: 4 6; }
-.llave text { font: 600 15px var(--sans); fill: #9aa6ae; }
-@media (prefers-reduced-motion: no-preference) {
-  .llave .corte { stroke-dasharray: 900; stroke-dashoffset: 900; animation: cortar 1.8s .35s cubic-bezier(.6,.05,.3,1) forwards; }
-  @keyframes cortar { to { stroke-dashoffset: 0; } }
+.foto-portada { position: relative; border-radius: var(--radio); overflow: hidden; aspect-ratio: 4 / 5; max-height: 600px; justify-self: end; width: 100%; }
+.foto-portada img { width: 100%; height: 100%; object-fit: cover; }
+.foto-portada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,28,33,0) 55%, rgba(22,28,33,.85)); }
+.tiempo { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 1; display: flex; align-items: center; gap: 16px; background: rgba(22,28,33,.82); backdrop-filter: blur(6px); border: 1px solid rgba(229,196,124,.35); border-radius: 12px; padding: 14px 18px; }
+.tiempo b { font: 900 40px/1 var(--titulo); font-stretch: 120%; color: var(--bronce-claro); white-space: nowrap; }
+.tiempo span { font-size: 15px; color: #dfe5e9; line-height: 1.35; }
+@media (max-width: 880px) {
+  .portada .envoltura { grid-template-columns: 1fr; gap: 28px; padding: 0 0 48px; }
+  .foto-portada { order: -1; aspect-ratio: 16 / 10; width: calc(100% + 32px); margin-left: -16px; border-radius: 0; max-height: 320px; }
+  .tiempo { left: 16px; right: auto; bottom: 14px; padding: 10px 14px; gap: 12px; max-width: 290px; }
+  .tiempo b { font-size: 28px; }
+  .tiempo span { font-size: 13px; }
 }
-@media (max-width: 860px) {
-  .portada .envoltura { grid-template-columns: 1fr; padding: 40px 0 48px; }
-  .llave-caja { order: -1; max-width: 460px; margin: -6px auto 0; width: 100%; }
-}
+@media (max-width: 640px) { .cinta .dias { display: none; } }
 
-/* Secciones */
-section { padding: 84px 0; }
-@media (max-width: 640px) { section { padding: 56px 0; } }
-h2 { margin: 0 0 14px; font: 850 clamp(30px, 4vw, 46px)/1.02 var(--titulo); font-stretch: 108%; }
-.intro { margin: 0 0 40px; max-width: 38em; color: var(--texto-suave); }
-
-/* Qué necesitás resolver */
-.problemas { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--hierro); }
-.problemas li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto; gap: 8px 32px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--chapa-2); }
-.problemas h3 { margin: 0; font: 800 clamp(21px, 2.3vw, 27px)/1.15 var(--titulo); font-stretch: 100%; }
-.problemas p { margin: 0; color: var(--texto-suave); }
-.problemas a { font-weight: 700; font-size: 15px; color: var(--bronce); text-decoration: none; white-space: nowrap; border-bottom: 2px solid var(--bronce-claro); padding-bottom: 2px; }
-.problemas a:hover { color: var(--hierro); }
-.problemas .urgente h3::after { content: "Urgencia"; margin-left: 10px; vertical-align: 4px; font: 700 12px/1 var(--sans); color: #fff; background: var(--aviso); padding: 4px 8px; border-radius: 4px; }
-@media (max-width: 760px) { .problemas li { grid-template-columns: 1fr; } }
-
-/* Cómo trabajamos: es una secuencia real, por eso va numerada */
-.pasos-fondo { background: var(--papel); }
-.pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: paso; }
-.pasos li { counter-increment: paso; padding: 0 28px 0 0; position: relative; }
-.pasos li + li { padding-left: 28px; border-left: 1px solid var(--chapa-2); }
-.pasos li::before { content: counter(paso); display: block; font: 900 64px/1 var(--titulo); font-stretch: 125%; color: var(--bronce-claro); margin-bottom: 12px; }
-.pasos h3 { margin: 0 0 6px; font: 800 21px/1.2 var(--titulo); font-stretch: 100%; }
-.pasos p { margin: 0; color: var(--texto-suave); }
+/* Banda de bronce con los datos que más pesan */
+.banda { background: var(--bronce); color: #fff; }
+.banda ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.banda li { padding: 22px 20px; border-left: 1px solid rgba(255,255,255,.22); }
+.banda li:first-child { border-left: 0; padding-left: 0; }
+.banda b { display: block; font: 900 30px/1.05 var(--titulo); font-stretch: 112%; }
+.banda span { font-size: 15px; color: #fff3dc; }
 @media (max-width: 760px) {
-  .pasos { grid-template-columns: 1fr; gap: 28px; }
-  .pasos li, .pasos li + li { padding: 0 0 0 76px; border-left: 0; }
-  .pasos li::before { position: absolute; left: 0; top: -4px; font-size: 54px; }
+  .banda ul { grid-template-columns: repeat(2, 1fr); }
+  .banda li, .banda li:first-child { padding: 18px 14px; border-left: 0; }
+  .banda li:nth-child(odd) { padding-left: 0; }
+  .banda li:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.22); }
 }
 
-/* Datos del servicio */
-.ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 2px solid var(--hierro); }
-.ficha div { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--chapa-2); }
-.ficha div:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--chapa-2); }
-.ficha dt { font: 800 19px/1.2 var(--titulo); font-stretch: 100%; margin-bottom: 6px; }
-.ficha dd { margin: 0; color: var(--texto-suave); }
-@media (max-width: 640px) {
-  .ficha { grid-template-columns: 1fr; }
-  .ficha div, .ficha div:nth-child(even) { padding: 20px 0; border-left: 0; }
+section { padding: 88px 0; }
+@media (max-width: 640px) { section { padding: 60px 0; } }
+h2 { margin: 0 0 12px; font: 850 clamp(30px, 4vw, 48px)/1.04 var(--titulo); font-stretch: 108%; text-wrap: balance; }
+.intro { margin: 0 0 40px; max-width: 40em; color: var(--suave); font-size: 18px; }
+
+/* Dos especialidades con foto */
+.especialidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.especialidad { position: relative; border-radius: var(--radio); overflow: hidden; min-height: 540px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate; }
+.especialidad img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.especialidad::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(22,28,33,.05) 20%, rgba(22,28,33,.92) 68%); }
+.especialidad .texto { padding: 32px; }
+.especialidad h3 { margin: 0 0 14px; font: 850 clamp(26px, 2.8vw, 34px)/1.05 var(--titulo); font-stretch: 110%; }
+.especialidad ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; }
+.especialidad li { display: flex; gap: 10px; color: #e6ebee; }
+.especialidad li svg { width: 19px; height: 19px; flex: none; margin-top: 4px; color: var(--bronce-claro); }
+@media (max-width: 820px) {
+  .especialidades { grid-template-columns: 1fr; }
+  .especialidad { min-height: 500px; }
+  .especialidad::before { background: linear-gradient(180deg, rgba(22,28,33,0) 5%, rgba(22,28,33,.94) 50%); }
+  .especialidad .texto { padding: 24px; }
 }
 
-/* Dónde estamos */
-.lugar { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: stretch; }
-.lugar address { font-style: normal; font-size: 19px; margin: 0 0 22px; }
-.lugar address b { font: 800 24px/1.2 var(--titulo); display: block; }
-.mapa { position: relative; min-height: 340px; border-radius: 10px; overflow: hidden; background: var(--chapa-2); }
+/* Problemas frecuentes */
+.problemas-fondo { background: var(--chapa); }
+.problemas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--chapa-2); border: 2px solid var(--chapa-2); border-radius: var(--radio); overflow: hidden; }
+.problemas li { background: var(--papel); padding: 28px 26px; display: flex; flex-direction: column; gap: 10px; }
+.problemas h3 { margin: 0; font: 800 22px/1.15 var(--titulo); font-stretch: 102%; }
+.problemas .marca-urgente { align-self: flex-start; font: 700 12px/1 var(--sans); color: #fff; background: var(--aviso); padding: 5px 8px; border-radius: 4px; }
+.problemas p { margin: 0; color: var(--suave); flex: 1; }
+.problemas a { align-self: flex-start; font-weight: 700; font-size: 15px; color: var(--bronce-oscuro); text-decoration: none; border-bottom: 2px solid var(--bronce-claro); padding-bottom: 1px; }
+.problemas a:hover { color: var(--hierro); }
+@media (max-width: 900px) { .problemas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .problemas { grid-template-columns: 1fr; } }
+
+/* Cómo trabajamos: secuencia real, va numerada */
+.pasos-caja { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+.pasos-caja figure { margin: 0; border-radius: var(--radio); overflow: hidden; aspect-ratio: 4 / 3; }
+.pasos-caja figure img { width: 100%; height: 100%; object-fit: cover; }
+.pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; display: grid; gap: 4px; }
+.pasos li { counter-increment: paso; display: grid; grid-template-columns: 64px 1fr; gap: 4px 18px; padding: 18px 0; border-bottom: 1px solid var(--chapa-2); }
+.pasos li:last-child { border-bottom: 0; }
+.pasos li::before { content: counter(paso); grid-row: span 2; font: 900 52px/1 var(--titulo); font-stretch: 125%; color: var(--bronce); }
+.pasos h3 { margin: 0; font: 800 21px/1.25 var(--titulo); font-stretch: 100%; }
+.pasos p { margin: 0; color: var(--suave); }
+@media (max-width: 860px) { .pasos-caja { grid-template-columns: 1fr; gap: 28px; } .pasos-caja figure { aspect-ratio: 16 / 9; } }
+
+/* Zonas */
+.zonas-fondo { background: var(--hierro); color: #fff; }
+.zonas-fondo .intro { color: var(--suave-oscuro); }
+.zonas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.zonas h3 { margin: 0 0 14px; font: 800 20px/1.2 var(--titulo); color: var(--bronce-claro); }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { border: 1px solid var(--hierro-3); background: var(--hierro-2); border-radius: 999px; padding: 7px 14px; font-size: 15px; }
+.zonas-nota { margin: 32px 0 0; color: var(--suave-oscuro); font-size: 15px; }
+@media (max-width: 720px) { .zonas { grid-template-columns: 1fr; } }
+
+/* Preguntas frecuentes */
+.preguntas { max-width: 820px; }
+.preguntas details { border-bottom: 1px solid var(--chapa-2); }
+.preguntas details:first-of-type { border-top: 2px solid var(--hierro); }
+.preguntas summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 20px 0; font: 700 19px/1.3 var(--titulo); font-stretch: 100%; }
+.preguntas summary::-webkit-details-marker { display: none; }
+.preguntas summary::after { content: ""; width: 12px; height: 12px; flex: none; border-right: 2.5px solid var(--bronce); border-bottom: 2.5px solid var(--bronce); transform: rotate(45deg) translate(-3px, -3px); transition: transform .2s; }
+.preguntas details[open] summary::after { transform: rotate(225deg); }
+.preguntas details p { margin: 0 0 22px; color: var(--suave); max-width: 40em; }
+
+/* Ubicación */
+.lugar-fondo { background: var(--chapa); }
+.lugar { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 44px; align-items: stretch; }
+.lugar dl { margin: 0 0 28px; display: grid; gap: 16px; }
+.lugar dt { font: 800 15px/1.2 var(--titulo); color: var(--bronce-oscuro); margin-bottom: 2px; }
+.lugar dd { margin: 0; font-size: 18px; }
+.mapa { position: relative; min-height: 380px; border-radius: var(--radio); overflow: hidden; background: var(--chapa-2); }
 .mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-@media (max-width: 760px) { .lugar { grid-template-columns: 1fr; } .mapa { min-height: 280px; } }
+@media (max-width: 820px) { .lugar { grid-template-columns: 1fr; } .mapa { min-height: 300px; } }
 
-/* Llamado final */
-.llamado { background: var(--bronce); color: #fff; padding: 64px 0; }
-.llamado .envoltura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.llamado h2 { margin: 0; max-width: 16em; }
-.llamado .boton.wa { background: var(--hierro); }
-.llamado .boton.wa:hover { background: var(--hierro-2); }
+/* Llamado final con foto */
+.llamado { position: relative; color: #fff; padding: 96px 0; isolation: isolate; overflow: hidden; }
+.llamado img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.llamado::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(22,28,33,.95) 30%, rgba(22,28,33,.55)); }
+.llamado h2 { max-width: 15em; }
+.llamado p { margin: 0 0 28px; color: var(--suave-oscuro); font-size: 18px; max-width: 32em; }
 
-footer { background: var(--hierro); color: #aab4bb; padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); font-size: 15px; }
-footer .envoltura { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
-footer a { color: #e6e9ea; }
+footer { background: var(--hierro); color: #9eaab3; padding: 40px 0 calc(40px + env(safe-area-inset-bottom)); font-size: 14px; }
+footer .envoltura { display: grid; gap: 10px; }
+footer .fila { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
+footer strong { color: #fff; }
+footer a { color: #dfe5e9; }
+footer .creditos { color: #77838c; font-size: 13px; }
 
-/* Botón flotante en el celular */
-.flotante { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; border-radius: 50%; background: var(--whatsapp); color: #fff; display: none; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
-.flotante svg { width: 30px; height: 30px; }
-@media (max-width: 760px) { .flotante { display: flex; } }
+.flotante { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; width: 60px; height: 60px; border-radius: 50%; background: var(--whatsapp); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+.flotante svg { width: 32px; height: 32px; }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.5 5 5 10-11"/></symbol>
+</svg>
+
+<div class="cinta">
+  <div class="envoltura">
+    <span class="direccion">Puán 5093, Caseros · Local a la calle</span>
+    <span><b>Urgencias las 24 horas</b><span class="dias">, todos los días</span> ·<a href="tel:+5491131355674">11 3135-5674</a></span>
+  </div>
+</div>
+
 <header class="barra">
   <div class="envoltura">
-    <a class="marca" href="#">Cerrajería <span>Puán</span></a>
-    <span class="estado"><i></i>Abierto ahora · las 24 horas</span>
-    <a class="boton wa" data-wa="Hola, necesito un cerrajero." href="#">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
-      WhatsApp
+    <a class="marca" href="#" aria-label="Cerrajería Puán, inicio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#b5832c"/><circle cx="14" cy="20" r="7" fill="none" stroke="#161c21" stroke-width="3.4"/><path d="M21 20h13M28 20v5M32 20v4" stroke="#161c21" stroke-width="3.4" stroke-linecap="round"/></svg>
+      <span>Cerrajería Puán<small>Automotor y hogar · Caseros</small></span>
     </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#servicios">Servicios</a>
+      <a href="#como-trabajamos">Cómo trabajamos</a>
+      <a href="#zonas">Zonas</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="boton wa chico" data-wa="Hola, necesito un cerrajero." href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
   </div>
 </header>
 
 <main>
-  <section class="portada" aria-labelledby="titulo">
+  <section class="portada" aria-labelledby="titulo" style="padding:0">
     <div class="envoltura">
       <div>
-        <h1 id="titulo">¿Te quedaste afuera? Llegamos en 20 minutos.</h1>
-        <p class="bajada">Cerrajería del automotor y del hogar en Caseros. Atendemos urgencias todos los días, las 24 horas, en CABA y zona oeste, sin recargo por distancia.</p>
-        <div class="acciones">
-          <a class="boton wa" data-wa="Hola, tengo una urgencia. Mi dirección es: " href="#">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
-            Pedir un cerrajero ahora
-          </a>
-          <a class="boton linea" href="tel:+5491131355674">Llamar al 11 3135-5674</a>
-        </div>
-        <ul class="datos-portada">
-          <li><b>24 h</b>todos los días y feriados</li>
-          <li><b>20 min</b>para una apertura de urgencia</li>
-          <li><b>2 años</b>de garantía en los trabajos</li>
+        <span class="urgente-chip"><i></i>Atendemos ahora, también feriados</span>
+        <h1 id="titulo">Cerrajero urgente en Caseros, CABA y zona oeste</h1>
+        <p class="bajada">Abrimos tu auto o tu casa sin romper la cerradura, hacemos llaves de auto con chip y cambiamos cerraduras en el domicilio. Todos los días, a cualquier hora.</p>
+        <ul class="chequeo">
+          <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Aperturas sin romper</li>
+          <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Llaves de auto con chip</li>
+          <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Cambio y reparación de cerraduras</li>
+          <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Sin recargo por distancia</li>
         </ul>
+        <div class="acciones">
+          <a class="boton wa" data-wa="Hola, tengo una urgencia. Mi dirección es: " href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pedir un cerrajero por WhatsApp</a>
+          <a class="boton tel" href="tel:+5491131355674"><svg aria-hidden="true"><use href="#i-tel"/></svg>Llamar al 11 3135-5674</a>
+        </div>
       </div>
-      <div class="llave-caja" aria-hidden="true">
-        <svg class="llave" viewBox="0 0 560 300">
-          <defs>
-            <linearGradient id="bronce" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ecd08f"/>
-              <stop offset=".5" stop-color="#c79a45"/>
-              <stop offset="1" stop-color="#9a6a1f"/>
-            </linearGradient>
-          </defs>
-          <!-- cabeza de la llave -->
-          <path class="cuerpo" d="M118 60c-58 0-96 40-96 90s38 90 96 90c44 0 72-22 84-52h4v-76h-4c-12-30-40-52-84-52Zm-38 90a24 24 0 1 1 48 0 24 24 0 0 1-48 0Z" fill-rule="evenodd"/>
-          <!-- hoja con el corte -->
-          <path class="cuerpo" d="M200 112h300l30 26v26H502l-14 20-16-20-18 24-16-24-20 28-18-28-16 20-18-20-16 22-16-22h-36l-18 16h-80Z"/>
-          <path class="guia" d="M216 128h270"/>
-          <path class="corte" d="M210 164h120l16-0 16 22 16-22 18 20 16-20 18 28 20-28 16 24 18-24 16 20 14-20h28"/>
-          <line class="medida" x1="330" y1="230" x2="530" y2="230"/>
-          <text x="330" y="258">Copia y llaves de auto con chip</text>
-        </svg>
+      <div class="foto-portada">
+        <img src="img/llaves.jpg" alt="Pared con cientos de llaves vírgenes ordenadas por modelo" width="1000" height="1333" fetchpriority="high">
+        <div class="tiempo"><b>20 min</b><span>es lo que solemos tardar en llegar a una apertura de urgencia</span></div>
       </div>
     </div>
   </section>
 
+  <div class="banda">
+    <div class="envoltura">
+      <ul>
+        <li><b>24 h</b><span>los 365 días del año</span></li>
+        <li><b>2 años</b><span>de garantía en los trabajos</span></li>
+        <li><b>En el día</b><span>te pasamos el presupuesto</span></li>
+        <li><b>A y B</b><span>emitimos factura</span></li>
+      </ul>
+    </div>
+  </div>
+
   <section id="servicios" aria-labelledby="t-servicios">
     <div class="envoltura">
-      <h2 id="t-servicios">¿Qué necesitás resolver?</h2>
-      <p class="intro">Escribinos qué te pasó y la dirección. Si no sabés qué hace falta, contanos el problema y te orientamos.</p>
+      <h2 id="t-servicios">Cerrajería del automotor y del hogar</h2>
+      <p class="intro">Trabajamos en el local de Caseros y a domicilio. Contanos qué pasó y te decimos cómo lo resolvemos.</p>
+      <div class="especialidades">
+        <article class="especialidad">
+          <img src="img/auto.jpg" alt="Persona con la llave de su auto en la mano, frente al auto estacionado" width="1100" height="1375" loading="lazy">
+          <div class="texto">
+            <h3>Para tu auto</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Llave nueva si la perdiste, con chip y control</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Copias y llaves para autos 0 km</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Apertura del auto si quedó la llave adentro</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Reparación de tambores de encendido, puerta y baúl</li>
+            </ul>
+            <a class="boton wa" data-wa="Hola, necesito un cerrajero para mi auto. Marca, modelo y año: " href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Consultar por mi auto</a>
+          </div>
+        </article>
+        <article class="especialidad">
+          <img src="img/puerta.jpg" alt="Cerrajero ajustando la cerradura de una puerta" width="1000" height="751" loading="lazy">
+          <div class="texto">
+            <h3>Para tu casa o comercio</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Aperturas de puertas sin romper</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Cambio y reparación de cerraduras</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Cambio de combinación si perdiste un juego de llaves</li>
+              <li><svg aria-hidden="true"><use href="#i-ok"/></svg>Copias de llaves en el local</li>
+            </ul>
+            <a class="boton wa" data-wa="Hola, necesito un cerrajero para mi casa. Dirección: " href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Consultar por mi casa</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="problemas-fondo" aria-labelledby="t-problemas">
+    <div class="envoltura">
+      <h2 id="t-problemas">¿Qué te pasó?</h2>
+      <p class="intro">Tocá tu caso y nos llega el mensaje armado. Solo agregás la dirección.</p>
       <ul class="problemas">
-        <li class="urgente">
-          <h3>Perdí la llave del auto</h3>
-          <p>Hacemos la llave nueva en el lugar, con chip y control si el modelo lo lleva. El precio depende de la marca, el modelo y el año.</p>
-          <a data-wa="Hola, perdí la llave del auto. Marca, modelo y año: " href="#">Consultar</a>
-        </li>
-        <li class="urgente">
-          <h3>Me quedé afuera</h3>
-          <p>Apertura de autos, casas y comercios sin romper la cerradura. Para urgencias llegamos en unos 20 minutos.</p>
-          <a data-wa="Hola, me quedé afuera. Estoy en: " href="#">Pedir apertura</a>
-        </li>
-        <li>
-          <h3>La cerradura no funciona</h3>
-          <p>Reparación y cambio de cerraduras en el domicilio. La mayoría se resuelven en el momento.</p>
-          <a data-wa="Hola, tengo una cerradura que no anda. Dirección: " href="#">Consultar</a>
-        </li>
-        <li>
-          <h3>Falla el tambor del auto</h3>
-          <p>Reparamos tambores de encendido, de puerta y de baúl. Según lo que haya pasado, se arregla en el momento.</p>
-          <a data-wa="Hola, me falla el tambor del auto. Marca, modelo y año: " href="#">Consultar</a>
-        </li>
-        <li>
-          <h3>Llaves para un auto 0 km</h3>
-          <p>Copias de llaves originales y programación de llaves adicionales para autos nuevos.</p>
-          <a data-wa="Hola, necesito una llave para un auto 0 km. Marca y modelo: " href="#">Consultar</a>
-        </li>
-        <li>
-          <h3>Cambio de combinación</h3>
-          <p>Si te mudaste o perdiste un juego de llaves, cambiamos la combinación para que las llaves viejas dejen de abrir.</p>
-          <a data-wa="Hola, quiero cambiar la combinación de una cerradura. Dirección: " href="#">Consultar</a>
-        </li>
+        <li><span class="marca-urgente">Urgencia</span><h3>Me quedé afuera de casa</h3><p>Vamos y abrimos sin romper la cerradura. Solemos llegar en unos 20 minutos.</p><a data-wa="Hola, me quedé afuera de casa. Estoy en: " href="#">Pedir apertura</a></li>
+        <li><span class="marca-urgente">Urgencia</span><h3>La llave quedó adentro del auto</h3><p>Abrimos el auto en el lugar, sin dañar puertas ni vidrios.</p><a data-wa="Hola, me quedó la llave adentro del auto. Estoy en: " href="#">Pedir apertura</a></li>
+        <li><h3>Perdí la llave del auto</h3><p>Hacemos la llave nueva y la programamos. El precio depende de la marca, el modelo y el año.</p><a data-wa="Hola, perdí la llave del auto. Marca, modelo y año: " href="#">Consultar</a></li>
+        <li><h3>La cerradura está trabada</h3><p>La reparamos en el domicilio. La mayoría se resuelve en el momento.</p><a data-wa="Hola, tengo una cerradura trabada. Dirección: " href="#">Consultar</a></li>
+        <li><h3>Falla el tambor del auto</h3><p>Lo revisamos y, según lo que haya pasado, lo arreglamos en el momento.</p><a data-wa="Hola, me falla el tambor del auto. Marca, modelo y año: " href="#">Consultar</a></li>
+        <li><h3>Me mudé o perdí un juego de llaves</h3><p>Cambiamos la combinación para que las llaves anteriores dejen de abrir.</p><a data-wa="Hola, quiero cambiar la combinación de una cerradura. Dirección: " href="#">Consultar</a></li>
       </ul>
     </div>
   </section>
 
-  <section class="pasos-fondo" aria-labelledby="t-pasos">
-    <div class="envoltura">
-      <h2 id="t-pasos">Cómo trabajamos</h2>
-      <p class="intro">Ningún trabajo se hace sin que antes sepas cuánto cuesta.</p>
-      <ol class="pasos">
-        <li><h3>Nos escribís</h3><p>Por WhatsApp o por teléfono, con la dirección y lo que necesitás. Si es de auto, sumá marca, modelo y año.</p></li>
-        <li><h3>Te pasamos el presupuesto</h3><p>En el día. Si hace falta verlo, vamos al domicilio a presupuestar. El material va incluido en el precio.</p></li>
-        <li><h3>Lo resolvemos</h3><p>Los trabajos más comunes llevan unas 3 horas. Todos tienen 2 años de garantía.</p></li>
-      </ol>
+  <section id="como-trabajamos" aria-labelledby="t-pasos">
+    <div class="envoltura pasos-caja">
+      <figure><img src="img/hogar.jpg" alt="Llave entrando en el cilindro de una cerradura" width="1200" height="800" loading="lazy"></figure>
+      <div>
+        <h2 id="t-pasos">Sabés el precio antes de empezar</h2>
+        <p class="intro" style="margin-bottom:20px">Ningún trabajo arranca sin tu aprobación.</p>
+        <ol class="pasos">
+          <li><h3>Nos escribís o nos llamás</h3><p>Con la dirección y lo que necesitás. Si es del auto, sumá marca, modelo y año.</p></li>
+          <li><h3>Te pasamos el presupuesto en el día</h3><p>Si hace falta verlo, vamos a presupuestar al domicilio. El material va incluido en el precio.</p></li>
+          <li><h3>Lo resolvemos con garantía</h3><p>Los trabajos más comunes llevan unas 3 horas y tienen 2 años de garantía.</p></li>
+        </ol>
+      </div>
     </div>
   </section>
 
-  <section aria-labelledby="t-datos">
+  <section id="zonas" class="zonas-fondo" aria-labelledby="t-zonas">
     <div class="envoltura">
-      <h2 id="t-datos">Lo que tenés que saber</h2>
-      <p class="intro">Todo lo que suelen preguntarnos antes de llamar.</p>
-      <dl class="ficha">
-        <div><dt>Horario</dt><dd>Las 24 horas, todos los días, incluidos los feriados.</dd></div>
-        <div><dt>Zona</dt><dd>Ciudad de Buenos Aires y zona oeste. No cobramos extra por la distancia.</dd></div>
-        <div><dt>Formas de pago</dt><dd>Efectivo, transferencia, Mercado Pago y tarjeta de crédito. No pedimos seña.</dd></div>
-        <div><dt>Factura</dt><dd>Emitimos factura A y B.</dd></div>
-        <div><dt>Garantía</dt><dd>2 años en todos los trabajos.</dd></div>
-        <div><dt>Presupuesto</dt><dd>Lo pasamos en el día. Para presupuestar alcanza con la dirección y, si es de auto, el modelo.</dd></div>
-      </dl>
+      <h2 id="t-zonas">Vamos a donde estés</h2>
+      <p class="intro">Cubrimos toda la Ciudad de Buenos Aires y la zona oeste. No cobramos extra por la distancia.</p>
+      <div class="zonas">
+        <div>
+          <h3>Zona oeste</h3>
+          <ul class="chips"><li>Caseros</li><li>Santos Lugares</li><li>Ciudad Jardín</li><li>El Palomar</li><li>Martín Coronado</li><li>Villa Bosch</li><li>Ciudadela</li><li>Haedo</li><li>Ramos Mejía</li><li>Morón</li><li>Villa Raffo</li><li>Sáenz Peña</li></ul>
+        </div>
+        <div>
+          <h3>Ciudad de Buenos Aires</h3>
+          <ul class="chips"><li>Villa Devoto</li><li>Villa del Parque</li><li>Versalles</li><li>Villa Real</li><li>Liniers</li><li>Floresta</li><li>Flores</li><li>Caballito</li><li>Agronomía</li><li>Villa Urquiza</li><li>Palermo</li><li>Todos los barrios</li></ul>
+        </div>
+      </div>
+      <p class="zonas-nota">¿No ves tu localidad? Escribinos igual y te confirmamos.</p>
     </div>
   </section>
 
-  <section class="pasos-fondo" aria-labelledby="t-lugar">
+  <section id="preguntas" aria-labelledby="t-preguntas">
+    <div class="envoltura">
+      <h2 id="t-preguntas">Preguntas frecuentes</h2>
+      <p class="intro">Lo que más nos consultan antes de llamar.</p>
+      <div class="preguntas">
+        <details><summary>¿Cuánto cuesta una llave de auto?</summary><p>Depende de la marca, el modelo y el año del auto. Escribinos esos tres datos y te pasamos el precio.</p></details>
+        <details><summary>¿Atienden de noche y los feriados?</summary><p>Sí. Trabajamos las 24 horas, todos los días del año, feriados incluidos.</p></details>
+        <details><summary>¿Cuánto tardan en llegar?</summary><p>Para una apertura de urgencia solemos llegar en unos 20 minutos. Depende de dónde estés y del tránsito.</p></details>
+        <details><summary>¿Qué necesitan para pasarme un presupuesto?</summary><p>La dirección y una descripción de lo que pasó. Si es del auto, también marca, modelo y año. Te lo pasamos en el día.</p></details>
+        <details><summary>¿Cobran la visita?</summary><p>Si hace falta ir a ver el trabajo para presupuestarlo, la visita tiene un costo. Te lo decimos antes de ir.</p></details>
+        <details><summary>¿Cómo puedo pagar?</summary><p>Efectivo, transferencia, Mercado Pago o tarjeta de crédito. No pedimos seña y emitimos factura A y B.</p></details>
+        <details><summary>¿Los trabajos tienen garantía?</summary><p>Sí, 2 años en todos los trabajos.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="lugar-fondo" aria-labelledby="t-lugar">
     <div class="envoltura lugar">
       <div>
         <h2 id="t-lugar">Dónde estamos</h2>
-        <address><b>Puán 5093</b>Caseros, provincia de Buenos Aires</address>
-        <p class="intro">Tenemos local a la calle. Si no podés venir, vamos nosotros a donde estés.</p>
-        <a class="boton wa" data-wa="Hola, quería hacer una consulta." href="#">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
-          Escribir por WhatsApp
-        </a>
+        <dl>
+          <div><dt>Local</dt><dd>Puán 5093, Caseros, provincia de Buenos Aires</dd></div>
+          <div><dt>Horario</dt><dd>Las 24 horas, todos los días</dd></div>
+          <div><dt>Teléfono y WhatsApp</dt><dd><a href="tel:+5491131355674">11 3135-5674</a></dd></div>
+          <div><dt>Mail</dt><dd><a href="mailto:puancerrajeriacaseros@gmail.com">puancerrajeriacaseros@gmail.com</a></dd></div>
+        </dl>
+        <a class="boton wa" data-wa="Hola, quería hacer una consulta." href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Escribir por WhatsApp</a>
       </div>
       <div class="mapa">
         <iframe title="Mapa de Cerrajería Puán en Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Pu%C3%A1n%205093%2C%20Caseros%2C%20Buenos%20Aires&amp;z=16&amp;hl=es&amp;output=embed"></iframe>
@@ -292,29 +405,32 @@ footer a { color: #e6e9ea; }
   </section>
 
   <section class="llamado" aria-labelledby="t-llamado">
+    <img src="img/auto2.jpg" alt="" width="1200" height="800" loading="lazy">
     <div class="envoltura">
-      <h2 id="t-llamado">Una cerradura trabada no espera. Escribinos ahora.</h2>
-      <a class="boton wa" data-wa="Hola, necesito un cerrajero." href="#">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
-        Escribir al 11 3135-5674
-      </a>
+      <h2 id="t-llamado">¿Te quedaste afuera? Escribinos ahora.</h2>
+      <p>Te respondemos enseguida, a cualquier hora, y salimos para donde estés.</p>
+      <div class="acciones">
+        <a class="boton wa" data-wa="Hola, necesito un cerrajero urgente. Estoy en: " href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Pedir un cerrajero por WhatsApp</a>
+        <a class="boton tel" href="tel:+5491131355674"><svg aria-hidden="true"><use href="#i-tel"/></svg>Llamar</a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="envoltura">
-    <span>Cerrajería Puán · Puán 5093, Caseros · <a href="https://www.instagram.com/cerrajeriapuan/" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:puancerrajeriacaseros@gmail.com">puancerrajeriacaseros@gmail.com</a></span>
-    <span>Demo de <a href="https://mymsoluciones.online" target="_blank" rel="noopener">MyM Soluciones</a></span>
+    <div class="fila">
+      <span><strong>Cerrajería Puán</strong> · Puán 5093, Caseros · <a href="https://www.instagram.com/cerrajeriapuan/" target="_blank" rel="noopener">Instagram</a></span>
+      <span>Demo de <a href="https://mymsoluciones.online" target="_blank" rel="noopener">MyM Soluciones</a></span>
+    </div>
+    <span class="creditos">Fotos de Unsplash: Andrei Castanha, Janne Aspegren, Maria Ziegler, Derek Nelson y Barry A.</span>
   </div>
 </footer>
 
-<a class="flotante" data-wa="Hola, necesito un cerrajero." href="#" aria-label="Escribir por WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
-</a>
+<a class="flotante" data-wa="Hola, necesito un cerrajero." href="#" aria-label="Escribir por WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
 
 <script>
-  // Cada botón de WhatsApp abre la charla con un mensaje distinto según lo que la persona necesita.
+  // Cada botón de WhatsApp abre la charla con un mensaje distinto según el caso.
   const WA = '5491131355674';
   document.querySelectorAll('[data-wa]').forEach((a) => {
     a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(a.dataset.wa);
