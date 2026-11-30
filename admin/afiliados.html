@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Afiliados · Panel · MyM Soluciones</title>
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Admin de afiliados de MyM Soluciones (entrega 3, 30/11/2026, pedido de Budy).
+     Datos en la base del Grupo MyM, empresas/red-afiliados (los mismos del CRM MyM Afiliados):
+     postulaciones → afiliados (ficha con código AF-0001 y el mail con el que entra a su panel) → interesados y referidos →
+     ventasAfi (una por cada pago del cliente: instalación o mes) → liquidaciones (el día 10, contra factura).
+     Comisión: 10 % del precio final con IVA, de cada pago mientras el cliente siga (Matías, 28/11). Sin niveles.
+     Se entra como diagnosticos.html: Google (acceso.js) y después el usuario del CRM del grupo. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f7ff;--panel:#fff;--panel2:#eef3ff;--line:#dbe4f7;--fg:#0e1a33;--muted:#4a5878;--azul:#1f57e6;--ok:#0b7a64;--okbg:#e3f7f3;--bad:#b3262e;--badbg:#fdecec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 'Archivo',system-ui,sans-serif}
+a{color:var(--azul)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff}
+header.top h1{font:900 24px 'Archivo',sans-serif;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:700 14px 'Archivo',sans-serif;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.tabs b{font-weight:800;margin-left:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h2{font:800 18px 'Archivo',sans-serif;margin:0 0 4px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:620px}
+th{font:700 12.5px 'Archivo',sans-serif;color:var(--muted);text-align:left;padding:0 8px 6px 0;border-bottom:1.5px solid var(--fg)}
+td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap}
+.chip{display:inline-block;border-radius:8px;padding:2px 8px;font:700 12px 'Archivo',sans-serif;background:var(--panel2);color:var(--azul)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.no{background:var(--badbg);color:var(--bad)}
+button.b{border:0;border-radius:999px;background:var(--fg);color:#fff;font:700 13.5px 'Archivo',sans-serif;padding:7px 13px;cursor:pointer;white-space:nowrap}
+button.b.claro{background:#fff;color:var(--fg);border:1px solid var(--line)}
+button.b.azul{background:var(--azul)}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+form.f label{font:700 13.5px 'Archivo',sans-serif;display:block}
+form.f input,form.f select{display:block;width:100%;margin-top:4px;font:500 15px 'Archivo',sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg)}
+.entrada{max-width:420px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.entrada input{display:block;width:100%;margin:6px 0 12px;font:500 15px 'Archivo',sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.msg{min-height:20px;margin-top:8px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:16px;padding:20px;max-width:480px;width:92vw}
+dialog::backdrop{background:rgba(14,26,51,.35)}
+dialog h3{margin:0 0 6px;font:800 18px 'Archivo',sans-serif}
+dialog label{display:block;font:700 13.5px 'Archivo',sans-serif;margin-top:10px}
+dialog input,dialog select{display:block;width:100%;margin-top:4px;font:500 15px 'Archivo',sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
+dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;display:none;z-index:9}
+:focus-visible{outline:2.5px solid var(--azul);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><h1>Afiliados</h1><span class="muted small" id="quien"></span></header>
+
+<section class="entrada" id="entrada">
+  <h2 style="margin:0 0 6px;font:800 20px 'Archivo',sans-serif">Entrar</h2>
+  <p class="muted small" id="entradaTxt">Entrá con tu cuenta de Google autorizada.</p>
+  <button class="b azul" type="button" id="google" hidden>Entrar con Google</button>
+  <form id="formGrupo" hidden>
+    <label>Mail del CRM del grupo<input id="gMail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="gPass" type="password" autocomplete="current-password" required></label>
+    <button class="b" type="submit">Conectar</button>
+  </form>
+  <div class="msg" id="entradaMsg" role="status"></div>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <nav class="tabs" id="tabs" aria-label="Secciones">
+    <button type="button" data-tab="post" aria-pressed="true">Postulaciones <b id="nPost"></b></button>
+    <button type="button" data-tab="afi" aria-pressed="false">Afiliados <b id="nAfi"></b></button>
+    <button type="button" data-tab="int" aria-pressed="false">Interesados y referidos <b id="nInt"></b></button>
+    <button type="button" data-tab="com" aria-pressed="false">Comisiones y liquidaciones</button>
+  </nav>
+
+  <section data-sec="post" class="panel"><h2>Postulaciones</h2><p class="muted small">Las que llegan de mymsoluciones.online/afiliados/sumate. Al aprobar se crea la ficha con su código; pedile el mail con el que va a entrar a su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Zona</th><th>Cómo vende</th><th>Estado</th><th></th></tr></thead><tbody id="tPost"></tbody></table></div></section>
+
+  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Hasta que el contrato esté firmado, sus ventas no se liquidan.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
+
+  <section data-sec="int" hidden>
+    <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
+    <div class="panel"><h2>Referidos por link</h2><p class="muted small">Altas y diagnósticos que llegaron con el código de un afiliado en el link.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Código</th><th>Afiliado</th><th>Tipo</th><th>Negocio</th><th>Cliente</th></tr></thead><tbody id="tRef"></tbody></table></div></div>
+  </section>
+
+  <section data-sec="com" hidden>
+    <div class="panel"><h2>Sumar una comisión</h2><p class="muted small">Una por cada pago que hizo el cliente: la instalación y cada mes. El monto es lo que pagó, final con IVA; la comisión es el 10 %.</p>
+      <form class="f" id="formVta">
+        <label>Afiliado<select id="vAfi" required></select></label>
+        <label>Cliente<input id="vCli" maxlength="100" required></label>
+        <label>Qué pagó<input id="vDet" maxlength="120" placeholder="Ej.: Landing, instalación" required></label>
+        <label>Fecha del pago<input id="vFecha" type="date" required></label>
+        <label>Monto pagado (con IVA)<input id="vMonto" type="number" min="1" step="1" required></label>
+        <div><button class="b azul" type="submit">Sumar comisión</button></div>
+      </form>
+      <h3 style="margin:18px 0 6px;font:800 15px 'Archivo',sans-serif">Clientes de afiliados en el tablero de Ventas</h3>
+      <p class="muted small">Los que tienen canal «Afiliado» en grupomym.online/ventas. El tablero guarda los montos sin IVA; acá se pasan a final (× 1,21) para la comisión.</p>
+      <div class="tw"><table><thead><tr><th>Negocio</th><th>Afiliado</th><th>Producto</th><th>Etapa</th><th class="n">Instalación</th><th class="n">Abono</th><th></th></tr></thead><tbody id="tTab"></tbody></table></div>
+    </div>
+    <div class="panel"><h2>Comisiones</h2><p class="muted small">Pendiente hasta que pasan los 10 días de arrepentimiento; después se confirma. Las confirmadas se liquidan el día 10.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Cliente</th><th>Qué pagó</th><th class="n">Pagó</th><th class="n">Comisión</th><th>Estado</th><th></th></tr></thead><tbody id="tVta"></tbody></table></div></div>
+    <div class="panel"><h2>Para liquidar</h2><p class="muted small">Contra la factura del afiliado. Al liquidar, las comisiones pasan a «cobrada» en su panel.</p><div class="tw"><table><thead><tr><th>Afiliado</th><th>Contrato</th><th class="n">Comisiones</th><th class="n">A liquidar</th><th></th></tr></thead><tbody id="tLiq"></tbody></table></div>
+      <h3 style="margin:18px 0 6px;font:800 15px 'Archivo',sans-serif">Liquidaciones hechas</h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th class="n">Monto</th><th>Factura</th><th>Medio</th></tr></thead><tbody id="tLiqH"></tbody></table></div></div>
+  </section>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgT"></h3><p class="muted small" id="dlgP"></p><div id="dlgCampos"></div><div class="acc"><button class="b claro" value="no" type="submit" formnovalidate>Cancelar</button><button class="b azul" value="si" type="submit" id="dlgOk">Guardar</button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="../config.js?v=202611260020"></script>
+<script>window.FIREBASE_GRUPO={apiKey:"AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I",authDomain:"grupo-mym-73b8d.firebaseapp.com",projectId:"grupo-mym-73b8d",appId:"1:966952304229:web:99501761762dfd290cd08c"}; /* Base del Grupo MyM: config pública. */</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+<script src="acceso.js?v=202611302000"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var pesos = function(n){ return '$ ' + Math.round(Number(n) || 0).toLocaleString('es-AR'); };
+var hoy = function(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+var fecha = function(f){ if (!f) return ''; var d = f.toDate ? f.toDate() : f.seconds ? new Date(f.seconds * 1000) : new Date(String(f).length === 10 ? f + 'T12:00:00' : f); return isNaN(d) ? esc(f) : d.toLocaleDateString('es-AR'); };
+var seg = function(x){ return x && x.creado && x.creado.seconds || 0; };
+var comision = function(v){ var pct = v.comisionPct === '' || v.comisionPct == null ? 10 : Number(v.comisionPct); return Math.round((Number(v.monto) || 0) * pct / 100); };
+var EMPRESA = 'Soluciones MyM', COMISION_PCT = 10;
+var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), PRUEBA = LOCAL && /[?&]prueba=1\b/.test(location.search);
+var S = { postulaciones:[], afiliados:[], interesados:[], referidos:[], ventasAfi:[], liquidaciones:[], tablero:[] };
+var fs, auth, FV, raiz, googleOk = false, escuchando = false;
+function toast(t){ var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.display = 'none'; }, 2600); }
+var afi = function(id){ return S.afiliados.filter(function(a){ return a.id === id; })[0] || {}; };
+var porCodigo = function(c){ return S.afiliados.filter(function(a){ return a.codigo === c; })[0] || {}; };
+var deSol = function(a){ return !a.empresa || a.empresa === EMPRESA || a.origenSoluciones; };
+
+/* ---------- datos ---------- */
+function guardar(col, id, data){
+  if (PRUEBA){ var arr = S[col], i = arr.findIndex(function(x){ return x.id === id; }); var r = Object.assign({ id:id }, i >= 0 ? arr[i] : {}, data); if (i >= 0) arr[i] = r; else arr.push(r); pintar(); return Promise.resolve(); }
+  return raiz.collection(col).doc(id).set(data, { merge:true }).catch(function(){ toast('No se pudo guardar. Probá de nuevo.'); throw new Error('no'); });
+}
+function nuevoId(){ return (PRUEBA ? 'p' : '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function escuchar(){
+  raiz = fs.collection('empresas').doc('red-afiliados');
+  ['postulaciones','afiliados','interesados','referidos','ventasAfi','liquidaciones'].forEach(function(col){
+    raiz.collection(col).onSnapshot(function(q){ S[col] = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){ toast('No se pudo leer ' + col + '.'); });
+  });
+  fs.collection('empresas').doc('ventas').collection('embudo').where('canal', '==', 'Afiliado').onSnapshot(function(q){ S.tablero = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){});
+}
+function siguienteCodigo(){
+  var max = 0; S.afiliados.forEach(function(a){ var m = /^AF-(\d+)$/.exec(a.codigo || ''); if (m) max = Math.max(max, Number(m[1])); });
+  return 'AF-' + String(max + 1).padStart(4, '0');
+}
+
+/* ---------- diálogo ---------- */
+function pedir(titulo, texto, campos, okTxt){
+  return new Promise(function(ok){
+    $('dlgT').textContent = titulo; $('dlgP').textContent = texto || ''; $('dlgOk').textContent = okTxt || 'Guardar';
+    $('dlgCampos').innerHTML = campos.map(function(c){
+      if (c.opciones) return '<label>' + esc(c.label) + '<select name="' + c.k + '">' + c.opciones.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === c.v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+      return '<label>' + esc(c.label) + '<input name="' + c.k + '" type="' + (c.type || 'text') + '" value="' + esc(c.v || '') + '"' + (c.req ? ' required' : '') + '></label>';
+    }).join('');
+    var d = $('dlg'), listo = false, fin = function(r){ if (listo) return; listo = true; if (d.open) d.close(); ok(r); };
+    $('dlgForm').onsubmit = function(ev){
+      ev.preventDefault();
+      if (!(ev.submitter && ev.submitter.value === 'si')) return fin(null);
+      var r = {}, falta = campos.filter(function(c){ return c.req && !d.querySelector('[name="' + c.k + '"]').value.trim(); })[0];
+      if (falta) { d.querySelector('[name="' + falta.k + '"]').focus(); return; }
+      campos.forEach(function(c){ r[c.k] = d.querySelector('[name="' + c.k + '"]').value.trim(); }); fin(r);
+    };
+    d.oncancel = function(){ fin(null); };
+    d.showModal();
+  });
+}
+
+/* ---------- acciones ---------- */
+function aprobar(p){
+  pedir('Aprobar a ' + (p.nombre || ''), 'Se crea su ficha con el código ' + siguienteCodigo() + '. El mail es con el que va a entrar a su panel (Google o mail y contraseña).',
+    [{ k:'email', label:'Mail del afiliado', type:'email', req:true }]).then(function(r){
+    if (!r) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) return toast('Revisá el mail.');
+    var email = r.email.toLowerCase();
+    if (S.afiliados.some(function(a){ return (a.email || '').toLowerCase() === email; })) return toast('Ya hay un afiliado con ese mail.');
+    var codigo = siguienteCodigo(), id = nuevoId();
+    guardar('afiliados', id, { nombre:p.nombre || '', whatsapp:p.whatsapp || '', zona:p.zona || '', email:email, codigo:codigo, estado:'activo', alta:hoy(), contrato:'', empresa:EMPRESA, postulacionId:p.id })
+      .then(function(){ return guardar('postulaciones', p.id, { estado:'aprobada', afiliadoId:id }); })
+      .then(function(){ toast('Listo: ' + codigo + '. Mandale el contrato para firmar.'); });
+  });
+}
+function vtaGuardar(d){
+  var a = afi(d.afiliadoId);
+  return guardar('ventasAfi', nuevoId(), { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), afiliadoCodigo:a.codigo || '', empresa:EMPRESA,
+    fecha:d.fecha, cliente:d.cliente, detalle:d.detalle, monto:Math.round(Number(d.monto)), moneda:'ARS', comisionPct:COMISION_PCT, estado:'pendiente', origen:'admin-soluciones', tableroId:d.tableroId || '' });
+}
+function liquidar(a, items){
+  var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
+  pedir('Liquidar a ' + a.nombre, 'Total ' + pesos(tot) + ' por ' + items.length + ' comisiones confirmadas. Cargá los datos de su factura.',
+    [{ k:'factura', label:'Número de factura', req:true }, { k:'fecha', label:'Fecha del pago', type:'date', v:hoy(), req:true }, { k:'medio', label:'Medio', v:'Transferencia' }], 'Liquidar').then(function(r){
+    if (!r) return;
+    if (!r.factura) return toast('Sin factura no se liquida.');
+    var id = nuevoId();
+    guardar('liquidaciones', id, { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), monto:tot, comisiones:tot, moneda:'ARS', factura:r.factura, fecha:r.fecha, medio:r.medio, ventas:items.map(function(x){ return x.id; }) })
+      .then(function(){ return Promise.all(items.map(function(x){ return guardar('ventasAfi', x.id, { liquidacionId:id, comisionPagada:comision(x) }); })); })
+      .then(function(){ toast('Liquidación guardada.'); });
+  });
+}
+
+/* ---------- pintar ---------- */
+function pintar(){
+  var post = S.postulaciones.slice().sort(function(a, b){ return seg(b) - seg(a); });
+  $('nPost').textContent = post.filter(function(p){ return !p.estado; }).length || '';
+  $('tPost').innerHTML = post.map(function(p){
+    var est = p.estado === 'aprobada' ? '<span class="chip ok">Aprobada</span>' : p.estado === 'descartada' ? '<span class="chip no">Descartada</span>' : '<span class="chip">Nueva</span>';
+    var wa = String(p.whatsapp || '').replace(/\D/g, '');
+    return '<tr><td>' + fecha(p.creado) + '</td><td><b>' + esc(p.nombre) + '</b><div class="muted small">' + esc(p.origen) + '</div></td><td>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(p.whatsapp) + '</a>' : '') + '</td><td>' + esc(p.zona) + '</td><td class="small">' + esc(p.perfil) + '</td><td>' + est + '</td><td>'
+      + (p.estado ? '' : '<button class="b azul" data-ap="' + esc(p.id) + '">Aprobar</button> <button class="b claro" data-de="' + esc(p.id) + '">Descartar</button>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay postulaciones.</td></tr>';
+
+  var afis = S.afiliados.filter(deSol).sort(function(a, b){ return String(a.codigo).localeCompare(String(b.codigo)); });
+  $('nAfi').textContent = afis.length || '';
+  $('tAfi').innerHTML = afis.map(function(a){
+    return '<tr><td><b>' + esc(a.codigo) + '</b></td><td>' + esc(a.nombre) + '</td><td>' + esc(a.email) + '</td><td>' + esc(a.whatsapp) + '</td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado ' + esc(a.contratoFecha || '') + '</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td>' + esc(a.estado) + '</td><td>'
+      + (a.contrato === 'firmado' ? '' : '<button class="b claro" data-firmo="' + esc(a.id) + '">Contrato firmado</button>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay afiliados de Soluciones.</td></tr>';
+
+  var ints = S.interesados.slice().sort(function(a, b){ return seg(b) - seg(a); });
+  $('nInt').textContent = ints.filter(function(i){ return i.estado === 'nuevo'; }).length || '';
+  var EST = [['nuevo','Nuevo'],['contactado','Contactado'],['cliente','Es cliente'],['descartado','No avanzó']];
+  $('tInt').innerHTML = ints.map(function(i){
+    var wa = String(i.whatsapp || '').replace(/\D/g, '');
+    return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.afiliadoCodigo) + '<div class="muted small">' + esc(afi(i.afiliadoId).nombre || '') + '</div></td><td><b>' + esc(i.negocio) + '</b><div class="muted small">' + esc(i.nota) + '</div></td><td>' + esc(i.nombre) + '<br>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(i.whatsapp) + '</a>' : '') + '</td><td>' + esc(i.necesita) + '</td><td><select data-est="' + esc(i.id) + '">' + EST.map(function(e){ return '<option value="' + e[0] + '"' + (e[0] === i.estado ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">Todavía no hay interesados.</td></tr>';
+  $('tRef').innerHTML = S.referidos.slice().sort(function(a, b){ return seg(b) - seg(a); }).map(function(r){
+    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + '</td><td class="small">' + esc(r.clienteId) + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">Todavía no hay referidos por link.</td></tr>';
+
+  var activos = afis.filter(function(a){ return a.estado !== 'baja'; });
+  var sel = $('vAfi'), prev = sel.value;
+  sel.innerHTML = '<option value="">Elegí</option>' + activos.map(function(a){ return '<option value="' + esc(a.id) + '">' + esc(a.codigo + ' · ' + a.nombre) + '</option>'; }).join(''); sel.value = prev;
+  $('tTab').innerHTML = S.tablero.map(function(t){
+    var a = afi(t.afiliadoId), fin = function(n){ return Math.round((Number(n) || 0) * 1.21); };
+    return '<tr><td><b>' + esc(t.negocio) + '</b></td><td>' + esc(a.codigo || t.afiliadoCodigo || t.vendedor || '—') + '</td><td>' + esc(t.producto) + '</td><td>' + (Number(t.etapa) === 6 ? '<span class="chip ok">Ganado</span>' : esc(t.etapa)) + '</td><td class="n">' + (t.instalacion ? pesos(fin(t.instalacion)) : '—') + '</td><td class="n">' + (t.abono ? pesos(fin(t.abono)) : '—') + '</td><td>'
+      + (a.id ? '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button> <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">No hay clientes con canal «Afiliado» en el tablero de Ventas.</td></tr>';
+
+  var vtas = S.ventasAfi.filter(function(v){ return deSol(afi(v.afiliadoId)) && (!v.empresa || v.empresa === EMPRESA); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); });
+  var h = hoy();
+  $('tVta').innerHTML = vtas.map(function(v){
+    var a = afi(v.afiliadoId), dias = Math.floor((Date.parse(h) - Date.parse(v.fecha)) / 864e5), est, acc = '';
+    if (v.estado === 'anulada') est = '<span class="chip no">Anulada</span>';
+    else if (v.liquidacionId) est = '<span class="chip ok">Liquidada</span>';
+    else if (v.estado === 'confirmada') est = '<span class="chip ok">Confirmada</span>';
+    else { est = '<span class="chip">Pendiente' + (dias < 10 ? ' (faltan ' + (10 - dias) + ' días)' : '') + '</span>'; acc = '<button class="b azul" data-conf="' + esc(v.id) + '"' + (dias < 10 ? ' disabled title="Todavía corre el plazo de arrepentimiento"' : '') + '>Confirmar</button> '; }
+    if (!v.liquidacionId && v.estado !== 'anulada') acc += '<button class="b claro" data-anu="' + esc(v.id) + '">Anular</button>';
+    return '<tr><td>' + fecha(v.fecha) + '</td><td>' + esc(a.codigo || '') + '</td><td>' + esc(v.cliente) + '</td><td>' + esc(v.detalle) + '</td><td class="n">' + pesos(v.monto) + '</td><td class="n"><b>' + pesos(comision(v)) + '</b></td><td>' + est + '</td><td>' + acc + '</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="muted">Todavía no hay comisiones.</td></tr>';
+
+  $('tLiq').innerHTML = activos.map(function(a){
+    var items = vtas.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; });
+    if (!items.length) return '';
+    var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
+    return '<tr><td><b>' + esc(a.codigo + ' · ' + a.nombre) + '</b></td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td class="n">' + items.length + '</td><td class="n"><b>' + pesos(tot) + '</b></td><td>' + (a.contrato === 'firmado' ? '<button class="b azul" data-liq="' + esc(a.id) + '">Liquidar</button>' : '<span class="muted small">Sin contrato no se liquida</span>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted">No hay comisiones confirmadas para liquidar.</td></tr>';
+  $('tLiqH').innerHTML = S.liquidaciones.filter(function(l){ return deSol(afi(l.afiliadoId)); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); }).map(function(l){
+    return '<tr><td>' + fecha(l.fecha) + '</td><td>' + esc(afi(l.afiliadoId).codigo || '') + ' ' + esc(afi(l.afiliadoId).nombre || '') + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura) + '</td><td>' + esc(l.medio) + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted">Todavía no hubo liquidaciones.</td></tr>';
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab){ document.querySelectorAll('#tabs button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); document.querySelectorAll('[data-sec]').forEach(function(s){ s.hidden = s.dataset.sec !== b.dataset.tab; }); return; }
+  if (b.dataset.ap) return aprobar(S.postulaciones.filter(function(p){ return p.id === b.dataset.ap; })[0]);
+  if (b.dataset.de) return guardar('postulaciones', b.dataset.de, { estado:'descartada' });
+  if (b.dataset.firmo) return pedir('Contrato firmado', '', [{ k:'fecha', label:'Fecha de firma', type:'date', v:hoy(), req:true }]).then(function(r){ if (r) guardar('afiliados', b.dataset.firmo, { contrato:'firmado', contratoFecha:r.fecha }); });
+  if (b.dataset.conf) return guardar('ventasAfi', b.dataset.conf, { estado:'confirmada', confirmadaEn:hoy() }).then(function(){ toast('Comisión confirmada.'); });
+  if (b.dataset.anu) return pedir('Anular la comisión', 'Por arrepentimiento, falta de pago o devolución. No se borra: queda anulada.', [{ k:'motivo', label:'Motivo', req:true }], 'Anular').then(function(r){ if (r) guardar('ventasAfi', b.dataset.anu, { estado:'anulada', motivo:r.motivo }); });
+  if (b.dataset.liq){ var a = afi(b.dataset.liq); return liquidar(a, S.ventasAfi.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; })); }
+  if (b.dataset.pre){
+    var p = b.dataset.pre.split('|'), t = S.tablero.filter(function(x){ return x.id === p[0]; })[0]; if (!t) return;
+    var mes = new Date().toLocaleDateString('es-AR', { month:'long', year:'numeric' });
+    $('vAfi').value = t.afiliadoId; $('vCli').value = t.negocio || ''; $('vFecha').value = hoy();
+    $('vDet').value = (t.producto || '') + (p[1] === 'i' ? ', instalación' : ', ' + mes);
+    $('vMonto').value = Math.round((Number(p[1] === 'i' ? t.instalacion : t.abono) || 0) * 1.21) || '';
+    $('vMonto').focus(); toast('Revisá el monto: tiene que ser lo que el cliente pagó de verdad.');
+  }
+});
+document.addEventListener('change', function(e){ var s = e.target; if (s.dataset && s.dataset.est) guardar('interesados', s.dataset.est, { estado:s.value }); });
+$('formVta').addEventListener('submit', function(e){
+  e.preventDefault();
+  var d = { afiliadoId:$('vAfi').value, cliente:$('vCli').value.trim(), detalle:$('vDet').value.trim(), fecha:$('vFecha').value, monto:$('vMonto').value };
+  if (!d.afiliadoId || !d.cliente || !d.detalle || !d.fecha || !(Number(d.monto) > 0)) return toast('Completá todos los datos.');
+  vtaGuardar(d).then(function(){ $('formVta').reset(); toast('Comisión sumada: queda pendiente 10 días.'); });
+});
+
+/* ---------- entrada ---------- */
+function mostrarApp(){ $('entrada').hidden = true; $('app').hidden = false; }
+if (PRUEBA){
+  var ayer = function(n){ var d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
+  S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', zona:'Lanús', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }];
+  S.afiliados = [{ id:'a1', nombre:'Afiliado de Ejemplo', email:'ejemplo@correo.com', codigo:'AF-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
+  S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
+  S.referidos = [{ id:'r1', codigo:'AF-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
+  S.ventasAfi = [{ id:'v1', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(15), cliente:'Negocio de ejemplo 2', detalle:'Promo Redes + WhatsApp, noviembre', monto:650000, comisionPct:10, estado:'pendiente' },
+    { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' }];
+  S.tablero = [{ id:'t1', negocio:'Negocio de ejemplo 2', afiliadoId:'a1', producto:'Redes en automático', etapa:6, instalacion:0, abono:537190 }];
+  mostrarApp(); $('quien').textContent = 'Prueba local: no se guarda nada'; pintar();
+  return;
+}
+function seguir(){
+  var u = auth && auth.currentUser;
+  if (!googleOk){ $('google').hidden = false; $('formGrupo').hidden = true; return; }
+  $('google').hidden = true; $('formGrupo').hidden = false; $('entradaTxt').textContent = 'Conectate con tu usuario del CRM del grupo.';
+  if (!u) return;
+  if (!u.emailVerified){ $('entradaMsg').textContent = 'Tu correo del CRM todavía no está verificado.'; return; }
+  $('quien').textContent = u.email; mostrarApp(); if (!escuchando){ escuchando = true; escuchar(); }
+}
+if (LOCAL) setTimeout(function(){ googleOk = true; seguir(); }, 0);
+else ACCESO.iniciar({ alEntrar:function(){ googleOk = true; seguir(); }, alSalir:function(m){ googleOk = false; $('app').hidden = true; $('entrada').hidden = false; $('entradaMsg').textContent = m || ''; seguir(); } });
+var grupo = firebase.initializeApp(window.FIREBASE_GRUPO, 'grupo');
+auth = grupo.auth(); fs = grupo.firestore(); FV = firebase.firestore.FieldValue; auth.languageCode = 'es';
+auth.onAuthStateChanged(seguir);
+$('google').addEventListener('click', function(){ ACCESO.entrar(); });
+$('formGrupo').addEventListener('submit', function(ev){
+  ev.preventDefault(); $('entradaMsg').textContent = 'Conectando…';
+  auth.signInWithEmailAndPassword($('gMail').value.trim(), $('gPass').value).then(function(){ $('entradaMsg').textContent = ''; })
+    .catch(function(e){ $('entradaMsg').textContent = /invalid|wrong|not-found/.test(e && e.code) ? 'Correo o contraseña incorrectos.' : 'No se pudo conectar. Probá de nuevo.'; });
+});
+})();
+</script>
+</body>
+</html>

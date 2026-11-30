@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa de afiliados · MyM Soluciones</title>
+<meta name="description" content="Recomendá las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y cobrá el 10 % de cada venta, todos los meses que el cliente siga. Sumarse es gratis.">
+<meta name="theme-color" content="#f4f7ff">
+<meta property="og:title" content="Programa de afiliados de MyM Soluciones">
+<meta property="og:description" content="Recomendá lo que funciona y cobrá el 10 % de cada venta, todos los meses que el cliente siga.">
+<meta property="og:image" content="https://mymsoluciones.online/img/og-2.jpg">
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Sección de afiliados, entrega 1 (30/11/2026, pedido de Budy; plan en grupo-mym docs/afiliados/2026-11-30-Seccion-afiliados-indice-y-entregas.md).
+     Precios y comisiones: afiliados/precios.js (los publicados en la web). Comisión: 10 % del precio final con IVA, mientras el cliente siga (Matías, 28/11). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="afiliados.css?v=202611301630">
+<script src="precios.js?v=202611301600"></script>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
+    <nav class="menu" aria-label="Programa de afiliados"><a href="./" aria-current="page">Afiliados</a><a href="productos/">Qué vendés</a><a href="manual/">Manual</a><a href="cliente/">Para clientes</a><a class="sumate" href="sumate/">Quiero ser afiliado</a></nav>
+  </header>
+
+  <h1>Recomendá lo que funciona. <em class="deg">Cobrá todos los meses.</em></h1>
+  <p class="bajada">Ofrecé las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y quedate con el 10&nbsp;% de cada venta: de la instalación y de cada mes que el cliente siga con nosotros.</p>
+  <div class="acciones"><a class="btn" href="sumate/">Quiero ser afiliado</a><a class="btn claro" href="productos/">Ver qué podés vender</a></div>
+
+  <h2>Cómo funciona</h2>
+  <p class="sub">No hace falta saber de tecnología. Vos abrís la puerta; nosotros atendemos, instalamos y cobramos.</p>
+  <ol class="pasos">
+    <li><b>Te sumás</b><span>Te postulás, firmamos el contrato y te damos tu código y tu link. No cuesta nada.</span></li>
+    <li><b>Recomendás</b><span>Le contás a un negocio que conocés qué le resuelve y le pasás tu link o sus datos.</span></li>
+    <li><b>Nosotros instalamos</b><span>El cliente le paga a MyM. Instalamos, lo atendemos y lo cuidamos todos los meses.</span></li>
+    <li><b>Cobrás el día 10</b><span>Te mandamos el detalle de tus ventas, nos hacés la factura y te transferimos.</span></li>
+  </ol>
+
+  <h2 id="calculadora">Cuánto ganás</h2>
+  <p class="sub">El 10&nbsp;% del precio final de cada venta, una vez por la instalación y otra por cada mes que el cliente pague. Probá con un servicio y una cantidad de clientes.</p>
+  <div class="calc" aria-live="polite">
+    <div>
+      <label for="c-prod">Servicio</label>
+      <select id="c-prod">
+        <option value="promo">Promo Redes + WhatsApp</option>
+        <option value="paquete">Paquete completo</option>
+        <option value="bot">Bot de WhatsApp</option>
+        <option value="seguimiento">Seguimiento de clientes</option>
+        <option value="landing">Landing de ventas</option>
+        <option value="web">Página web institucional (desde)</option>
+        <option value="redesEsencial">Redes en automático Esencial</option>
+        <option value="redesProfesional">Redes en automático Profesional</option>
+        <option value="redesPremium">Redes en automático Premium</option>
+        <option value="orquestador">Orquestador (desde)</option>
+        <option value="empresa">Empresa en automático (desde)</option>
+      </select>
+      <div class="cant">
+        <button type="button" id="c-menos" aria-label="Un cliente menos">&minus;</button>
+        <output id="c-n" for="c-menos c-mas">2</output>
+        <button type="button" id="c-mas" aria-label="Un cliente más">+</button>
+        <span id="c-txt">clientes</span>
+      </div>
+    </div>
+    <dl class="calc-res">
+      <dt>El mes en que se instalan</dt><dd id="c-1">—</dd>
+      <dt>Cada mes siguiente, mientras sigan</dt><dd class="grande" id="c-2">—</dd>
+      <p>Es un ejemplo de cálculo, no una promesa de ingresos: lo que ganes depende de lo que vendas y de cuánto se quede cada cliente.</p>
+    </dl>
+  </div>
+
+  <h2>Qué podés vender</h2>
+  <p class="sub">Precios finales con IVA incluido, los mismos que ve el cliente en la web. Al lado, lo que ganás vos.</p>
+  <div class="prods">
+    <a class="prod estrella" href="productos/#promo"><div><h3>Promo Redes + WhatsApp</h3><p>La más elegida: contenido, publicidad en Meta y Bot de WhatsApp, todo junto.</p></div><div class="val"><span data-p="promo.mes"></span><small>por mes</small><span class="gan">Ganás <span data-g="promo.mes"></span> por mes</span></div></a>
+    <a class="prod" href="productos/#bot"><div><h3>Bot de WhatsApp y Seguimiento</h3><p>Contesta al instante, agenda y le vuelve a escribir al que no compró.</p></div><div class="val"><span data-p="bot.instalacion"></span> + <span data-p="bot.mes"></span><small>bot, instalación y por mes</small><span class="gan">Ganás <span data-g="bot.instalacion"></span> + <span data-g="bot.mes"></span> por mes</span></div></a>
+    <a class="prod" href="productos/#llamadas"><div><h3>Bot de llamadas de WhatsApp</h3><p>Atiende con voz las llamadas de WhatsApp, toma los datos y deja el resumen.</p></div><div class="val"><span data-p="llamadas.mes"></span><small>se define en el diagnóstico</small><span class="gan">Ganás el <span data-g="llamadas.mes"></span></span></div></a>
+    <a class="prod" href="productos/#landing"><div><h3>Landing de ventas</h3><p>Una página para un producto o una campaña, con botón a WhatsApp.</p></div><div class="val"><span data-p="landing.instalacion"></span> + <span data-p="landing.mes"></span><small>instalación y por mes</small><span class="gan">Ganás <span data-g="landing.instalacion"></span> + <span data-g="landing.mes"></span> por mes</span></div></a>
+    <a class="prod" href="productos/#web"><div><h3>Página web institucional</h3><p>La empresa en internet, para que la encuentren y le escriban.</p></div><div class="val"><span data-p="web.instalacion" data-desde></span> + <span data-p="web.mes"></span><small>instalación y por mes</small><span class="gan">Ganás <span data-g="web.instalacion" data-desde></span> + <span data-g="web.mes"></span> por mes</span></div></a>
+    <a class="prod" href="productos/#automatizaciones"><div><h3>Sistema de automatizaciones</h3><p>Agentes de inteligencia artificial que proponen y el dueño aprueba.</p></div><div class="val"><span data-p="orquestador.instalacion" data-desde></span> + <span data-p="orquestador.mes"></span><small>Orquestador, instalación y por mes</small><span class="gan">Ganás <span data-g="orquestador.instalacion" data-desde></span> + <span data-g="orquestador.mes"></span> por mes</span></div></a>
+    <a class="prod" href="productos/#redes"><div><h3>Redes en automático</h3><p>Contenido del mes hecho y publicado. Tres planes, sin instalación.</p></div><div class="val">desde <span data-p="redesEsencial.mes"></span><small>por mes</small><span class="gan">Ganás desde <span data-g="redesEsencial.mes"></span> por mes</span></div></a>
+  </div>
+
+  <h2>El material para empezar</h2>
+  <p class="sub">Todo lo que necesitás para tu primera venta, en la web y en PDF para el celular.</p>
+  <div class="prods">
+    <a class="prod" href="guia-de-alta/"><div><h3>Guía de alta paso a paso</h3><p>De la postulación a tu primer cobro: contrato, código, panel e inscripción en ARCA.</p></div><div class="val">7 pasos</div></a>
+    <a class="prod" href="manual/"><div><h3>Manual del referidor</h3><p>A quién ofrecer, qué decir, cómo mostrar la demo, cómo cargar al cliente y cómo cobrar.</p></div><div class="val">9 capítulos</div></a>
+    <a class="prod" href="productos/"><div><h3>Fichas de cada producto</h3><p>Qué incluye, precio, lo que se paga aparte, cuánto ganás y un mensaje listo para mandar.</p></div><div class="val">7 fichas</div></a>
+  </div>
+
+  <h2>Las reglas</h2>
+  <p class="sub">Para que el cliente confíe en vos y en nosotros. Están en el contrato.</p>
+  <div class="reglas">
+    <div class="si"><h3>Sí</h3><ul>
+      <li>Usar los precios de la web.</li>
+      <li>Contar que cobrás una comisión.</li>
+      <li>Hablarle a gente que conocés o que te pidió información.</li>
+      <li>Que el cliente le pague siempre a MyM.</li>
+    </ul></div>
+    <div class="no"><h3>No</h3><ul>
+      <li>Recibir plata del cliente.</li>
+      <li>Prometer resultados, como «vas a vender el doble».</li>
+      <li>Inventar descuentos o promociones.</li>
+      <li>Llamar o escribir a desconocidos, o pautar con el nombre de MyM.</li>
+    </ul></div>
+  </div>
+
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Cuesta algo sumarse?</summary><p>No. No hay inscripción, kit, cuota ni compra mínima. Tampoco hay horarios, zonas, mínimos ni exclusividad: trabajás por tu cuenta.</p></details>
+  <details><summary>¿Cuándo y cómo cobro?</summary><p>Cuando el cliente paga, tu comisión queda pendiente. Pasados los 10 días que la ley le da para arrepentirse, se confirma. El día 10 de cada mes te mandamos el detalle de lo confirmado el mes anterior, nos hacés la factura y te transferimos dentro de los 5 días hábiles.</p></details>
+  <details><summary>¿Necesito ser monotributista?</summary><p>Para empezar a recomendar, no. Para cobrar, sí: cada liquidación se paga contra tu factura, así que necesitás estar inscripto en ARCA, por ejemplo como monotributista.</p></details>
+  <details><summary>¿Qué pasa si el cliente se da de baja?</summary><p>Cobraste los meses que pagó y no devolvés nada. Desde la baja, esa venta deja de generar comisión. Si se arrepiente en los primeros 10 días, esa venta no genera comisión.</p></details>
+  <details><summary>¿Puedo cerrar la venta yo?</summary><p>Sí. Le mostrás la demo y los precios, y le mandás el link de alta con tu código. El cliente le paga directo a MyM. Si preferís, nos pasás al interesado y lo cerramos nosotros: la comisión es la misma.</p></details>
+  <details><summary>¿Gano algo por sumar a otros afiliados?</summary><p>No. Cada afiliado cobra por sus propias ventas. Si conocés a alguien que busca un ingreso extra, recomendale el programa igual: entrar es gratis.</p></details>
+
+  <section class="cta">
+    <h2>Sumate al programa</h2>
+    <p>Dejanos tus datos y te escribimos por WhatsApp para contarte el paso siguiente.</p>
+    <a class="btn" href="sumate/">Quiero ser afiliado</a>
+  </section>
+
+  <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="cliente/">Si llegaste por un afiliado</a> · <a href="../privacidad.html">Privacidad</a> · <a href="../arrepentimiento/">Botón de arrepentimiento</a></span></footer>
+</div>
+<script>
+(function () {
+  var A = window.AFI, n = 2, $ = function (id) { return document.getElementById(id); };
+  function calc() {
+    var s = A.P[$('c-prod').value];
+    $('c-n').textContent = n;
+    $('c-txt').textContent = n === 1 ? 'cliente' : 'clientes';
+    $('c-1').textContent = A.pesos(n * (A.gana(s.instalacion) + A.gana(s.mes)));
+    $('c-2').textContent = A.pesos(n * A.gana(s.mes));
+  }
+  $('c-prod').onchange = calc;
+  $('c-menos').onclick = function () { if (n > 1) { n--; calc(); } };
+  $('c-mas').onclick = function () { if (n < 50) { n++; calc(); } };
+  calc();
+})();
+</script>
+</body>
+</html>
