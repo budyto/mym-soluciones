@@ -875,6 +875,21 @@
     const u = URL.createObjectURL(blob); archivos.set(m.id, u); return u;
   }
   const pegadoAbajo = () => { const c = $('#mensajes'); return c.scrollHeight - c.scrollTop - c.clientHeight < 140; };
+  // Visor dentro del panel: fotos y PDF se ven sin salir de la página (antes se abrían en otra pestaña).
+  function abrirVisor(u, tipo, nombre) {
+    const v = $('#visor'); const cuerpo = $('#visor-cuerpo');
+    $('#visor-titulo').textContent = nombre;
+    const bajar = $('#visor-bajar'); bajar.href = u; bajar.download = nombre;
+    vaciar(cuerpo);
+    if (tipo === 'image') cuerpo.append(el('img', { src: u, alt: nombre }));
+    else if (tipo === 'pdf') cuerpo.append(el('iframe', { src: u, title: nombre }));
+    else cuerpo.append(el('p', { class: 'visor-aviso' }, 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    if (!v.open) v.showModal();
+  }
+  $('#visor-cerrar').addEventListener('click', () => $('#visor').close());
+  $('#visor').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $('#visor').addEventListener('close', () => vaciar($('#visor-cuerpo')));
+
   function cajaArchivo(x) {
     const m = x.media; const caja = el('div', { class: 'media' });
     const nombre = m.nombre || { image: 'foto', audio: 'audio', video: 'video', sticker: 'sticker' }[x.tipo] || 'archivo';
@@ -892,7 +907,7 @@
           img.addEventListener('load', () => { if (abajo) $('#mensajes').scrollTop = $('#mensajes').scrollHeight; });
           img.addEventListener('error', () => fallo(new Error('este teléfono no puede mostrar esta imagen.'), cargar));
           vaciar(caja);
-          caja.append(x.tipo === 'sticker' ? img : el('a', { href: u, target: '_blank', rel: 'noopener', 'aria-label': 'Ver la foto en grande' }, img));
+          caja.append(x.tipo === 'sticker' ? img : el('button', { type: 'button', class: 'media-ver', 'aria-label': 'Ver la foto en grande', onclick: () => abrirVisor(u, 'image', nombre) }, img));
         } catch (e) { if (S) fallo(e, cargar); }
       };
       const hueco = el('button', { type: 'button', class: 'media-btn', onclick: cargar }, x.tipo === 'sticker' ? '🖼 Ver sticker' : '🖼 Ver foto');
@@ -926,7 +941,8 @@
         try {
           const u = await traerArchivo(m);
           vaciar(caja);
-          caja.append(el('a', { class: 'media-btn', href: u, target: '_blank', rel: 'noopener' }, '📄 Abrir ' + nombre), enlaceBajar(u, '⬇ Descargar'));
+          const esPdf = /.pdf$/i.test(nombre) || m.mime === 'application/pdf';
+          caja.append(el('button', { type: 'button', class: 'media-btn', onclick: () => abrirVisor(u, esPdf ? 'pdf' : 'otro', nombre) }, '📄 Abrir ' + nombre), enlaceBajar(u, '⬇ Descargar'));
         } catch (e) { if (S) fallo(e, cargar); }
       };
       caja.append(el('button', { type: 'button', class: 'media-btn', onclick: cargar }, '📄 Abrir o descargar: ' + nombre));

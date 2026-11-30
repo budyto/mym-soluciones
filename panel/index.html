@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tramites/tramite.css?v=202611192000">
-<link rel="stylesheet" href="panel.css?v=202611251200">
+<link rel="stylesheet" href="panel.css?v=202611301200">
 </head>
 <body>
 
@@ -295,6 +295,13 @@
   <div class="btns"><button class="btn" type="button" id="confirmar-si"></button><button class="btn sec" type="button" id="confirmar-no">No, dejarlo así</button></div>
 </dialog>
 
+<!-- Visor de archivos: fotos y PDF se ven acá, sin salir del panel -->
+<dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+  <div class="visor-cab"><h2 id="visor-titulo"></h2><button class="btn sec" type="button" id="visor-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="visor-cuerpo" id="visor-cuerpo"></div>
+  <div class="btns"><a class="btn" id="visor-bajar" download>Descargar</a></div>
+</dialog>
+
 <div class="tostada" id="tostada" role="status" aria-live="polite"></div>
 
 <!-- Links directos a «Para revisar» (25/11/2026): panel.js borra el hash al entrar con el link del mail
@@ -302,7 +309,7 @@
 <script>try{var h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir==='preguntas'||ir==='revisar')sessionStorage.setItem('panel-ir',ir)}catch(e){}</script>
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202611212200"></script>
-<script src="panel.js?v=202611261800"></script>
+<script src="panel.js?v=202611301200"></script>
 <!-- «Lo que aprendió tu Boti» (21/11/2026; aprobar desde el panel y preguntas sin respuesta, 25/11/2026): archivo aparte, se cuelga de lo que dibuja panel.js. -->
 <script src="aprendido.js?v=202611252100"></script>
 <script src="../whatsapp-link.js?v=202611211930" defer></script>
