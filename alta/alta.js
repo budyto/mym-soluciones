@@ -87,6 +87,8 @@
     try {
       const fiscal = { nombre: String(d.razon_social || '').trim() || (nro.length === 11 ? d.negocio : d.contacto), doc_nro: nro, condicion_iva: d.condicion_iva, domicilio: d.domicilio };
       const r = await api('/api/alta', { negocio: d.negocio, contacto: d.contacto, email: d.email, celular: d.celular, servicios, modo: d.modo, fiscal, pagoAnual: d.pago === 'anual' });
+      // Afiliados (30/11/2026): si llegó por el link de un afiliado, queda la constancia para el admin.
+      if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'alta', negocio: d.negocio, clienteId: r.cliente || '' });
       if (r.sinBot) {
         // Sin bot no hay alta que seguir: se muestra lo pedido y MyM le escribe.
         const p = r.precio || {}; const $p = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR');
