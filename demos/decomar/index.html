@@ -919,7 +919,10 @@ const PRODS=[
 
 const cant={};
 const cont=document.getElementById('prods');
-cont.innerHTML=PRODS.map(p=>`<article class="prod" data-cat="${p.c}" data-id="${p.id}" data-q="${(p.n+' '+p.marca+' '+p.med).toLowerCase()}">
+/* Buscador: busca en todos los productos (nombre, marca, medida, descripción y rubro), sin importar acentos */
+const sinAcentos=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const RUBRO={piso:'ceramica ceramicas piso pisos',porcelanato:'porcelanato porcelanatos',madera:'simil madera madera piso',exterior:'exterior pileta patio piso antideslizante',calcareo:'calcareo calcareos',pared:'pared paredes revestimiento revestimientos',piedra:'piedra frente frentes revestimiento',vinilico:'vinilico piso autoadhesivo',spc:'spc piso vinilico madera agua',obra:'obra pintura impermeabilizante',bano:'bano lavadero',pegamento:'pegamento pegamentos adhesivo accesorios'};
+cont.innerHTML=PRODS.map(p=>`<article class="prod" data-cat="${p.c}" data-id="${p.id}" data-q="${sinAcentos([p.n,p.marca,p.med,p.d||'',RUBRO[p.c]||''].join(' '))}">
  ${p.f?`<div class="foto" data-i="0"><button class="ver" data-gal="${p.id}" aria-label="Ver ${p.g?p.g.length+' fotos':'la foto'} de ${p.n} en grande"><img src="img/${p.f}" alt="${p.n}" loading="lazy"></button>${p.g&&p.g.length>1?`<button type="button" class="fl ant" data-paso="-1" aria-label="Foto anterior de ${p.n}">‹</button><button type="button" class="fl sig" data-paso="1" aria-label="Foto siguiente de ${p.n}">›</button><span class="puntos" aria-hidden="true">${p.g.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</span>`:''}</div>`:`<div class="sw" style="--t:${p.t}" aria-hidden="true"><span>${p.med?p.med.split(' · ')[0]:p.marca}</span></div>`}
  <div class="prod-txt">${p.stock?'<span class="stock">En stock</span>':''}<h3>${p.n}</h3><p>${[p.marca,p.med].filter(Boolean).join(' · ')}</p><b class="p">${p.p?p.p+(p.u?' <small>'+p.u+'</small>':''):'Consultar precio'}</b>${p.caja?`<p class="caja">${p.caja}</p>`:''}${p.d?`<p class="desc">${p.d}</p>`:''}${p.ilus?`<p class="ilus">${p.ilus}</p>`:''}</div>
  <div class="prod-pie"><div class="cant"><button aria-label="Restar ${p.n}" data-d="-1">−</button><output aria-live="polite">0</output><button aria-label="Sumar ${p.n}" data-d="1">+</button></div></div></article>`).join('');
@@ -932,10 +935,10 @@ function actualizar(){const l=PRODS.filter(p=>cant[p.id]>0);const n=l.length;
  document.getElementById('enviar').href=link('Hola Decomar, quisiera cotizar este pedido:\n\n'+l.map(p=>`• ${p.n}${p.med?' '+p.med.split(' · ')[0]:''}${p.marca?' ('+p.marca+')':''}: ${cant[p.id]} ${cant[p.id]===1?p.unidad.replace(/es$|s$/,''):p.unidad}`).join('\n')+'\n\nZona de entrega: ');}
 let catAct='todo';
 function filtrar(c){catAct=c||catAct;document.querySelectorAll('.filtro').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===catAct));
- const q=(document.getElementById('buscar').value||'').toLowerCase().trim();let n=0;
- cont.querySelectorAll('.prod').forEach(p=>{p.hidden=!((catAct==='todo'||p.dataset.cat===catAct)&&(!q||p.dataset.q.includes(q)));if(!p.hidden)n++;});
+ const palabras=sinAcentos(document.getElementById('buscar').value||'').trim().split(/\s+/).filter(Boolean);let n=0;
+ cont.querySelectorAll('.prod').forEach(p=>{p.hidden=!((catAct==='todo'||p.dataset.cat===catAct)&&palabras.every(w=>p.dataset.q.includes(w)));if(!p.hidden)n++;});
  document.getElementById('sinRes').hidden=n>0;document.getElementById('cuenta').textContent=n+(n===1?' producto':' productos');}
-document.getElementById('buscar').addEventListener('input',()=>filtrar());
+document.getElementById('buscar').addEventListener('input',()=>filtrar('todo'));   // al buscar, se busca en todo el catálogo
 const ordenBase=[...cont.children];
 const valor=a=>{const p=PRODS.find(x=>x.id===a.dataset.id);return p&&p.p?Number(p.p.replace(/\D/g,'')):Infinity};
 document.getElementById('orden').addEventListener('change',e=>{const v=e.target.value;let l=[...ordenBase];
