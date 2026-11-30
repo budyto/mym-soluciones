@@ -9,6 +9,7 @@
     { items: [
       { href: './', archivo: 'index.html', ic: '🏠', t: 'Inicio', d: 'Resumen del día' },
       { href: 'ventas.html', ic: '📊', t: 'Métricas de ventas', d: 'Mails, campaña, WhatsApp, clientes y cobros' },
+      { href: 'tablero-ventas.html', ic: '📋', t: 'Tablero de ventas', d: 'Prospectos, seguimientos, vendedores y afiliados' },
     ] },
     { g: 'Atender', items: [
       { href: 'whatsapp.html', ic: '💬', t: 'WhatsApp comercial', d: 'Conversaciones del 11 3366-2080' },

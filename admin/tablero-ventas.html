@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablero de ventas · Panel · MyM Soluciones</title>
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Tablero de ventas de MyM Soluciones (30/11/2026, Matías: «no los quiero en grupomym, quiero que estén en el admin de
+     Soluciones»; «todo el tablero de Ventas» y «dejarlo en los dos»). Muestra adentro el mismo tablero de
+     grupomym.online/ventas en modo «sólo Soluciones» (?soluciones: sin Mis Créditos ni la Escuela online). Una sola página,
+     los mismos datos (base del Grupo MyM, empresas/ventas/embudo): lo que se cambia acá se ve en los dos lados.
+     Se entra con Google como el resto del panel, y adentro del tablero, una vez, con el usuario del CRM del grupo.
+     En la compu muestra el tablero servido en localhost:5640 (con ?prueba=1, en modo demo). -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme:light; --bg:#f4f7ff; --line:#dbe4f7; --fg:#0e1a33; --muted:#4a5878; --azul:#1f57e6; }
+*{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html,body{ height:100%; }
+body{ margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 'Archivo',system-ui,sans-serif; display:flex; flex-direction:column; }
+header.top{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid var(--line); background:#fff; }
+header.top h1{ font:900 22px 'Archivo',sans-serif; letter-spacing:-.02em; margin:0; }
+header.top a{ color:var(--azul); font-weight:700; font-size:14px; }
+.entrada{ max-width:420px; margin:60px auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; }
+.entrada button{ border:0; border-radius:999px; background:var(--azul); color:#fff; font:700 15px 'Archivo',sans-serif; padding:10px 18px; cursor:pointer; }
+.muted{ color:var(--muted); }
+iframe{ flex:1; width:100%; border:0; min-height:70vh; background:var(--bg); }
+</style>
+</head>
+<body>
+<header class="top"><a href="./">← Panel</a><h1>Tablero de ventas</h1><a id="afuera" style="margin-left:auto" href="https://grupomym.online/ventas/?soluciones" target="_blank" rel="noopener">Abrir en otra pestaña</a></header>
+<section class="entrada" id="entrada">
+  <p class="muted" id="entradaTxt">Entrá con tu cuenta de Google autorizada.</p>
+  <button type="button" id="google" hidden>Entrar con Google</button>
+</section>
+<iframe id="tablero" title="Tablero de ventas de MyM Soluciones" hidden></iframe>
+
+<script src="../config.js?v=202611260020"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="acceso.js?v=202612010000"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var URL_TABLERO = LOCAL ? 'http://localhost:5640/ventas/?soluciones' + (/[?&]prueba=1\b/.test(location.search) ? '&demo' : '') : 'https://grupomym.online/ventas/?soluciones';
+  $('afuera').href = URL_TABLERO;
+  function mostrar(){ $('entrada').hidden = true; var f = $('tablero'); if (!f.src) f.src = URL_TABLERO; f.hidden = false; }
+  if (LOCAL) return mostrar();
+  ACCESO.iniciar({
+    alEntrar: mostrar,
+    alSalir: function(m){ $('tablero').hidden = true; $('entrada').hidden = false; $('google').hidden = false; $('entradaTxt').textContent = m || 'Entrá con tu cuenta de Google autorizada.'; }
+  });
+  $('google').addEventListener('click', function(){ ACCESO.entrar(); });
+})();
+</script>
+</body>
+</html>
