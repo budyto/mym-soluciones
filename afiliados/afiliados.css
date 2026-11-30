@@ -102,7 +102,7 @@ details p{margin:8px 0 0;color:var(--gris);font-size:16px}
 .ficha-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
 @media (max-width:720px){.ficha-grid{grid-template-columns:1fr}}
 .ficha-grid>*{min-width:0}
-@media (max-width:520px){.precio-tabla{font-size:14px;table-layout:fixed}.precio-tabla th:first-child{width:36%}.precio-tabla td{white-space:normal}.precio-tabla td+td,.precio-tabla th+th{padding-left:10px}}
+@media (max-width:520px){.precio-tabla{font-size:13.5px;table-layout:fixed}.precio-tabla th:first-child{width:31%}.precio-tabla td{white-space:normal}.precio-tabla td+td,.precio-tabla th+th{padding-left:10px}}
 .ficha h3.mini{font-size:15px;color:var(--gris2);font-weight:700;margin:0 0 6px}
 .ficha ul.incluye{margin:0 0 18px;padding-left:20px}
 .ficha ul.incluye li{margin:4px 0}
@@ -156,3 +156,23 @@ footer a{color:var(--gris2)}
 
 :focus-visible{outline:2.5px solid var(--azul-t);outline-offset:3px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* PDF para el celular (Chrome, imprimir): hoja angosta, una columna y letra grande */
+@media print{
+  @page{size:108mm 192mm;margin:9mm 7mm 10mm}
+  html{scroll-behavior:auto}
+  body{background:#fff;font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  .menu,.no-imprimir,.cta,.copiar{display:none!important}
+  header{padding:0 0 4mm}
+  h1{font-size:24pt;margin:2mm 0 2mm}h1 em{font-size:26pt}
+  h2{font-size:15pt;margin:7mm 0 2mm;break-after:avoid}
+  .bajada{font-size:11pt}
+  .bloque{grid-template-columns:1fr;break-inside:avoid;padding:3mm 0}
+  ol.pasos{grid-template-columns:1fr;border-top-width:1.5px}
+  ol.pasos li{display:grid;grid-template-columns:9mm 1fr;column-gap:2mm;padding:2mm 0;break-inside:avoid}
+  ol.pasos li::before{grid-row:1/3;margin:0;font-size:20pt}
+  .reglas{grid-template-columns:1fr;gap:4mm}
+  .msj{break-inside:avoid}
+  footer{padding:6mm 0 0}
+}
