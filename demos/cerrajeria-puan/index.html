@@ -10,6 +10,7 @@
 <meta property="og:description" content="Llaves de auto, aperturas y cerraduras. CABA y zona oeste, todos los días. Consultas por WhatsApp.">
 <meta property="og:image" content="img/llaves.jpg">
 <meta name="theme-color" content="#161c21">
+<link rel="preload" as="image" href="img/portada-puerta.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -97,14 +98,14 @@ a { color: inherit; }
 @media (max-width: 520px) { .chequeo { grid-template-columns: 1fr; } .acciones .boton { flex: 1 1 100%; } }
 
 .foto-portada { position: relative; border-radius: var(--radio); overflow: hidden; aspect-ratio: 4 / 5; max-height: 600px; justify-self: end; width: 100%; }
-.foto-portada img { width: 100%; height: 100%; object-fit: cover; }
+.foto-portada img, .foto-portada video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
 .foto-portada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,28,33,0) 55%, rgba(22,28,33,.85)); }
 .tiempo { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 1; display: flex; align-items: center; gap: 16px; background: rgba(22,28,33,.82); backdrop-filter: blur(6px); border: 1px solid rgba(229,196,124,.35); border-radius: 12px; padding: 14px 18px; }
 .tiempo b { font: 900 40px/1 var(--titulo); font-stretch: 120%; color: var(--bronce-claro); white-space: nowrap; }
 .tiempo span { font-size: 15px; color: #dfe5e9; line-height: 1.35; }
 @media (max-width: 880px) {
   .portada .envoltura { grid-template-columns: 1fr; gap: 28px; padding: 0 0 48px; }
-  .foto-portada { order: -1; aspect-ratio: 16 / 10; width: calc(100% + 32px); margin-left: -16px; border-radius: 0; max-height: 320px; }
+  .foto-portada { order: -1; aspect-ratio: 4 / 3; width: 100vw; margin-left: calc(50% - 50vw); justify-self: start; border-radius: 0; max-height: 400px; }
   .tiempo { left: 16px; right: auto; bottom: 14px; padding: 10px 14px; gap: 12px; max-width: 290px; }
   .tiempo b { font-size: 28px; }
   .tiempo span { font-size: 13px; }
@@ -270,7 +271,10 @@ footer .creditos { color: #77838c; font-size: 13px; }
         </div>
       </div>
       <div class="foto-portada">
-        <img src="img/llaves.jpg" alt="Pared con cientos de llaves vírgenes ordenadas por modelo" width="1000" height="1333" fetchpriority="high">
+        <!-- Video de ida y vuelta (puerta cerrada, se abre, vuelve). Sin sonido; con «reducir movimiento» queda la tapa. -->
+        <video id="video-portada" muted loop playsinline preload="metadata" poster="img/portada-puerta.jpg" width="600" height="800" aria-label="Una puerta de calle cerrada con la llave puesta que se abre sin daños">
+          <source src="img/portada-puerta.mp4" type="video/mp4">
+        </video>
         <div class="tiempo"><b>20 min</b><span>es lo que solemos tardar en llegar a una apertura de urgencia</span></div>
       </div>
     </div>
@@ -437,6 +441,13 @@ footer .creditos { color: #77838c; font-size: 13px; }
     a.target = '_blank';
     a.rel = 'noopener';
   });
+
+  // La portada arranca sola salvo que la persona pida reducir el movimiento.
+  const video = document.getElementById('video-portada');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const mover = () => { if (quieto.matches) { video.pause(); } else { video.play().catch(() => {}); } };
+  mover();
+  quieto.addEventListener('change', mover);
 </script>
 </body>
 </html>
