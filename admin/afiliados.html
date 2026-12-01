@@ -229,7 +229,7 @@ function pedir(titulo, texto, campos, okTxt){
 /* ---------- acciones ---------- */
 function aprobar(p){
   pedir('Aprobar a ' + (p.nombre || ''), 'Se crea su ficha con su código: dos letras del nombre, dos del apellido y el número. Si el apellido no es el que va, corregí las letras. El mail es con el que va a entrar a su panel (Google o mail y contraseña).',
-    [{ k:'codigo', label:'Código', v:siguienteCodigo(p.nombre), req:true }, { k:'email', label:'Mail del afiliado', type:'email', req:true }]).then(function(r){
+    [{ k:'codigo', label:'Código', v:siguienteCodigo(p.nombre), req:true }, { k:'email', label:'Mail del afiliado', type:'email', v:p.email || '', req:true }]).then(function(r){
     if (!r) return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) return toast('Revisá el mail.');
     var codigo = r.codigo.toUpperCase().replace(/\s+/g, '');
@@ -268,7 +268,7 @@ function pintar(){
   $('tPost').innerHTML = post.map(function(p){
     var est = p.estado === 'aprobada' ? '<span class="chip ok">Aprobada</span>' : p.estado === 'descartada' ? '<span class="chip no">Descartada</span>' : '<span class="chip">Nueva</span>';
     var wa = String(p.whatsapp || '').replace(/\D/g, '');
-    return '<tr><td>' + fecha(p.creado) + '</td><td><b>' + esc(p.nombre) + '</b><div class="muted small">' + esc(p.origen) + '</div></td><td>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(p.whatsapp) + '</a>' : '') + '</td><td>' + esc(p.zona) + '</td><td class="small">' + esc(p.perfil) + '</td><td>' + est + '</td><td>'
+    return '<tr><td>' + fecha(p.creado) + '</td><td><b>' + esc(p.nombre) + '</b><div class="muted small">' + esc(p.origen) + '</div></td><td>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(p.whatsapp) + '</a>' : '') + (p.email ? '<div class="small"><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></div>' : '') + '</td><td>' + esc(p.zona) + '</td><td class="small">' + esc(p.perfil) + '</td><td>' + est + '</td><td>'
       + (p.estado ? '' : '<button class="b azul" data-ap="' + esc(p.id) + '">Aprobar</button> <button class="b claro" data-de="' + esc(p.id) + '">Descartar</button>') + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay postulaciones.</td></tr>';
 
@@ -354,7 +354,7 @@ $('formVta').addEventListener('submit', function(e){
 function mostrarApp(){ $('entrada').hidden = true; $('app').hidden = false; }
 if (PRUEBA){
   var ayer = function(n){ var d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
-  S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', zona:'Lanús', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }];
+  S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', email:'persona@ejemplo.com', zona:'Lanús, Buenos Aires, Argentina', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }];
   S.afiliados = [{ id:'a1', nombre:'Juan Pérez (ejemplo)', email:'ejemplo@correo.com', codigo:'JUPE-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
   S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
   S.referidos = [{ id:'r1', codigo:'JUPE-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
