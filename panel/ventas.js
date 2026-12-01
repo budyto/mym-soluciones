@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const raiz = $('#s-ventas'); const extra = $('#c-extra');
   if (!raiz || !extra) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612011800'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612011930'; document.head.appendChild(css);
   const P = () => window.PanelMyM;
   function el(etiqueta, attrs, ...hijos) {
     const e = document.createElement(etiqueta);
@@ -99,6 +99,8 @@
     // Ventas
     const ventas = el('div', { class: 'vx-ventas' });
     for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' }, el('b', null, pesos(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)}${v.por ? ' · ' + v.por : ''} `,
+      v.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: () => verFactura(v.factura.id) }, `Factura ${v.factura.letra}${v.factura.prueba ? ' (prueba)' : ' ' + v.factura.nro}`)
+        : d.integraciones && d.integraciones.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: (e) => formFactura(v, e.target) }, d.integraciones.factura === 'real' ? 'Facturar' : 'Facturar (prueba)') : null,
       el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Anular la venta?', `${pesos(v.monto)} del ${fecha(v.cuando)}.`, 'Sí, anular')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Anulada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Anular')));
     // Una referencia por formulario: un doble clic no carga dos ventas (el servidor la usa como id).
     const ref = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -110,7 +112,10 @@
     extra.append(ventas, el('div', { class: 'vx-fila' },
       el('button', { type: 'button', class: 'btn-chico', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) monto.focus(); } }, '+ Registrar venta'),
       d.respuestas.length ? el('select', { 'aria-label': 'Respuesta rápida', onchange: (e) => { const r = d.respuestas.find((x) => x.id === e.target.value); if (r) { const t = $('#texto'); t.value = t.value ? t.value + '\n' + r.texto : r.texto; t.dispatchEvent(new Event('input')); t.focus(); } e.target.value = ''; } }, el('option', { value: '' }, 'Respuestas rápidas'), ...d.respuestas.map((r) => el('option', { value: r.id }, r.titulo))) : null,
-      !d.ventanaAbierta ? el('button', { type: 'button', class: 'btn-chico', onclick: plantilla }, 'Mandar una plantilla') : null), form);
+      !d.ventanaAbierta ? el('button', { type: 'button', class: 'btn-chico', onclick: plantilla }, 'Mandar una plantilla') : null,
+      d.integraciones && d.integraciones.mp ? el('button', { type: 'button', class: 'btn-chico', onclick: linkPago }, 'Link de pago') : null,
+      d.integraciones && d.integraciones.turnos ? el('button', { type: 'button', class: 'btn-chico', onclick: turno }, 'Agendar turno') : null), form,
+      d.turno ? el('p', { class: 'vx-origen' }, `Turno: ${fecha(d.turno.inicio)}`) : null);
   }
   async function plantilla() {
     try {
@@ -123,18 +128,51 @@
     } catch (e) { aviso(e.message, true); }
   }
 
+  async function verFactura(id) {
+    try { const b = await P().apiArchivo('/api/panel/factura-boti', { factura: id }); const u = URL.createObjectURL(b); const a = el('a', { href: u, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3); }
+    catch (e) { aviso(e.message, true); }
+  }
+  function formFactura(v, boton) {
+    const cond = el('select', { 'aria-label': 'Quién compra' }, el('option', { value: '5' }, 'Consumidor final'), el('option', { value: '6' }, 'Monotributista'), el('option', { value: '1' }, 'Responsable inscripto'), el('option', { value: '4' }, 'Exento'));
+    const doc = el('input', { inputmode: 'numeric', placeholder: 'DNI o CUIT (opcional para consumidor final)', 'aria-label': 'DNI o CUIT', maxlength: 13 });
+    const nombre = el('input', { placeholder: 'Nombre o razón social (opcional)', 'aria-label': 'Nombre', maxlength: 120 });
+    const f = el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { const r = await api('/api/panel/facturar', { venta: v.id, receptor: { condIVA: cond.value, docNro: doc.value, nombre: nombre.value } }); aviso(r.prueba ? `Factura ${r.letra} de prueba lista (no tiene valor fiscal).` : `Factura ${r.letra} ${r.nro} emitida.`); recargar(); } catch (x) { aviso(x.message, true); b.disabled = false; } } },
+      cond, doc, nombre, el('button', { type: 'submit', class: 'btn' }, 'Emitir'));
+    boton.closest('.vx-venta').after(f); boton.disabled = true; doc.focus();
+  }
+  function linkPago() {
+    const monto = el('input', { inputmode: 'decimal', placeholder: 'Monto ($)', 'aria-label': 'Monto' });
+    const concepto = el('input', { placeholder: 'Qué paga', 'aria-label': 'Qué paga', maxlength: 120, list: 'vx-prods' });
+    const sale = el('p', { class: 'chica', 'aria-live': 'polite' });
+    const f = el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; try { const r = await api('/api/panel/link-pago', { contacto: charlaId, monto: monto.value, concepto: concepto.value, mandar: !!datos.ventanaAbierta }); sale.textContent = datos.ventanaAbierta ? 'Listo: le mandamos el link. Cuando pague, la venta se anota sola.' : `Link: ${r.link} (la charla está cerrada: pasáselo vos)`; recargar(); } catch (x) { aviso(x.message, true); b.disabled = false; } } },
+      monto, concepto, el('button', { type: 'submit', class: 'btn' }, datos.ventanaAbierta ? 'Mandar link' : 'Crear link'), sale);
+    extra.append(f); monto.focus();
+  }
+  async function turno() {
+    try {
+      const r = await api('/api/panel/turno', { contacto: charlaId });
+      if (!r.libres.length) { aviso('No hay turnos libres en los próximos días.', true); return; }
+      const sel = el('select', { 'aria-label': 'Turno' }, ...r.libres.map((x) => el('option', { value: x.iso }, x.texto)));
+      const reservar = async (reemplazar) => { const t = await api('/api/panel/turno', { contacto: charlaId, inicio: sel.value, reemplazar }); aviso(`Turno reservado: ${t.texto}.`); recargar(); };
+      const f = el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); try { await reservar(false); } catch (x) {
+        if (x.datos && x.datos.yaTiene && await P().confirmar('¿Cambiarle el turno?', `${x.message} Si seguís, se libera ese y queda el nuevo.`, 'Sí, cambiarlo')) { try { await reservar(true); } catch (y) { aviso(y.message, true); } } else aviso(x.message, true);
+      } } }, sel, el('button', { type: 'submit', class: 'btn' }, 'Reservar'));
+      extra.append(f);
+    } catch (e) { aviso(e.message, true); }
+  }
+
   // =====================================================================================
   // Pestaña Ventas
   // =====================================================================================
   let vista = 'tablero'; let soloMias = false;
   function pintarSeccion() {
     vaciar(raiz);
-    const opciones = [['tablero', 'Tablero'], ['ventas', 'Ventas y anuncios', ['dueno', 'encargado']], ['equipo', 'Equipo', ['dueno']], ['respuestas', 'Respuestas rápidas', ['dueno', 'encargado']]].filter((o) => !o[2] || o[2].includes(rol));
+    const opciones = [['tablero', 'Tablero'], ['ventas', 'Ventas y anuncios', ['dueno', 'encargado']], ['equipo', 'Equipo', ['dueno']], ['respuestas', 'Respuestas rápidas', ['dueno', 'encargado']], ['conexiones', 'Conexiones', ['dueno']]].filter((o) => !o[2] || o[2].includes(rol));
     if (!opciones.some((o) => o[0] === vista)) vista = 'tablero';
     raiz.append(el('div', { class: 'filtros vx-vistas', role: 'group', 'aria-label': 'Qué ver' }, ...opciones.map(([v, t]) => el('button', { type: 'button', class: 'filtro', 'aria-pressed': v === vista ? 'true' : 'false', onclick: () => { vista = v; pintarSeccion(); } }, t))));
     const caja = el('div', { class: 'tarjeta vx-caja' }, el('p', { class: 'chica' }, 'Cargando…'));
     raiz.append(caja);
-    ({ tablero, ventas: ventasYAnuncios, equipo, respuestas })[vista](caja).catch((e) => { vaciar(caja); caja.append(el('p', { class: 'error', role: 'alert' }, e.message)); });
+    ({ tablero, ventas: ventasYAnuncios, equipo, respuestas, conexiones })[vista](caja).catch((e) => { vaciar(caja); caja.append(el('p', { class: 'error', role: 'alert' }, e.message)); });
   }
 
   async function tablero(caja) {
@@ -203,6 +241,58 @@
       el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/panel/equipo', { accion: 'agregar', email: email.value, nombre: nombre.value, rol: rolSel.value }); aviso('Listo: le mandamos el link al mail.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, email, nombre, rolSel, el('button', { type: 'submit', class: 'btn' }, 'Sumar')),
       el('h3', { class: 'cmp-sub' }, '¿Cómo contesta el Boti?'),
       el('p', { class: 'chica' }, 'Con «sugiere», el Boti escribe la respuesta y ustedes la mandan tal cual, la cambian o la descartan. Sirve para los primeros días o para charlas delicadas.'), modo);
+  }
+
+  // Conexiones (1/12/2026): Google Sheets, turnos, Mercado Pago y factura de ARCA.
+  async function conexiones(caja) {
+    const d = await api('/api/panel/integraciones', {});
+    vaciar(caja);
+    const accion = (fn) => async (e) => { e.preventDefault(); const b = e.submitter || e.target; if (b) b.disabled = true; try { await fn(); pintarSeccion(); } catch (x) { aviso(x.message, true); if (b) b.disabled = false; } };
+    const bloque = (titulo, ...h) => el('section', { class: 'vx-con' }, el('h3', { class: 'cmp-sub' }, titulo), ...h);
+    // Sheets
+    const sheets = bloque('Planillas de Google',
+      el('p', { class: 'chica' }, 'La de precios y stock la cambiás vos y el Boti contesta con esos datos (tarda hasta 5 minutos). La de contactos y ventas se actualiza sola cada hora. Te llegan compartidas a tu mail.'),
+      el('div', { class: 'fila-btns' },
+        d.precios ? el('a', { class: 'btn-chico', href: d.precios.url, target: '_blank', rel: 'noopener' }, 'Abrir precios y stock') : el('button', { type: 'button', class: 'btn-chico', onclick: accion(async () => { const r = await api('/api/panel/integraciones/planilla', { cual: 'precios' }); aviso('Planilla creada: te llegó al mail.'); window.open(r.url, '_blank', 'noopener'); }) }, 'Crear planilla de precios y stock'),
+        d.exportar ? el('a', { class: 'btn-chico', href: d.exportar.url, target: '_blank', rel: 'noopener' }, 'Abrir contactos y ventas') : el('button', { type: 'button', class: 'btn-chico', onclick: accion(async () => { await api('/api/panel/integraciones/planilla', { cual: 'exportar' }); aviso('Planilla creada: te llegó al mail.'); }) }, 'Crear planilla de contactos y ventas')),
+      d.exportar && d.exportar.ultima ? el('small', { class: 'cmp-num' }, `Última actualización: ${fecha(d.exportar.ultima)}`) : null);
+    // Turnos
+    const h = (d.turnos && d.turnos.horario) || { dias: [1, 2, 3, 4, 5], desde: '09:00', hasta: '18:00', duracion: 60, anticipacion: 2 };
+    const dias = [1, 2, 3, 4, 5, 6, 0].map((n) => { const cb = el('input', { type: 'checkbox', value: String(n), checked: h.dias.includes(n), 'aria-label': ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][n] }); return el('label', { class: 'cmp-check vx-mini' }, cb, el('span', null, ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][n])); });
+    const desde = el('input', { type: 'time', value: h.desde, 'aria-label': 'Desde' }); const hasta = el('input', { type: 'time', value: h.hasta, 'aria-label': 'Hasta' });
+    const dur = el('select', { 'aria-label': 'Duración' }, ...[15, 20, 30, 45, 60, 90, 120].map((m) => el('option', { value: String(m) }, `${m} minutos`))); dur.value = String(h.duracion);
+    const ant = el('select', { 'aria-label': 'Anticipación' }, ...[0, 1, 2, 4, 12, 24, 48].map((x) => el('option', { value: String(x) }, x ? `Con ${x} h de anticipación` : 'Sin anticipación'))); ant.value = String(h.anticipacion || 0);
+    const activo = el('input', { type: 'checkbox', checked: !d.turnos || d.turnos.activo });
+    const turnos = bloque('Turnos (Google Calendar)',
+      el('p', { class: 'chica' }, 'El Boti ofrece los horarios libres y reserva cuando la persona elige uno. Se anotan en el calendario «Turnos», que te llega compartido: ahí ves todo y podés bloquear horarios.'),
+      el('form', { class: 'vx-form', onsubmit: accion(async () => { await api('/api/panel/integraciones/turnos', { horario: { dias: dias.map((l) => l.querySelector('input')).filter((x) => x.checked).map((x) => Number(x.value)), desde: desde.value, hasta: hasta.value, duracion: Number(dur.value), anticipacion: Number(ant.value) }, activo: activo.checked }); aviso('Turnos guardados.'); }) },
+        el('div', { class: 'vx-fila' }, ...dias), el('label', { class: 'vx-mini' }, 'De ', desde, ' a ', hasta), dur, ant, el('label', { class: 'cmp-check vx-mini' }, activo, el('span', null, 'Turnos prendidos')), el('button', { type: 'submit', class: 'btn' }, 'Guardar')),
+      d.turnos && d.turnos.url ? el('a', { class: 'btn-chico', href: d.turnos.url, target: '_blank', rel: 'noopener' }, 'Abrir el calendario') : null);
+    // Mercado Pago
+    const tok = el('input', { placeholder: 'APP_USR-…', 'aria-label': 'Access Token de producción', autocomplete: 'off', spellcheck: 'false' });
+    const mpb = bloque('Mercado Pago',
+      d.mp.conectado ? el('p', null, `Conectado${d.mp.cuenta ? ' con la cuenta ' + d.mp.cuenta : ''}. Los links de pago salen de tu cuenta y la plata te llega a vos.`) : el('p', { class: 'chica' }, 'Conectá tu cuenta para mandar links de pago desde la charla. Cuando te pagan, la venta se anota sola y el Boti le confirma a la persona.'),
+      d.mp.conectado ? el('button', { type: 'button', class: 'btn-chico', onclick: accion(async () => { if (!await P().confirmar('¿Desconectar Mercado Pago?', 'Los links que ya mandaste siguen andando, pero no se anotan solos.', 'Sí, desconectar')) return; await api('/api/panel/integraciones/mp', { accion: 'desconectar' }); }) }, 'Desconectar')
+        : el('div', { class: 'vx-con' },
+          d.mp.conAutorizacion ? el('button', { type: 'button', class: 'btn', onclick: async () => { try { const r = await api('/api/panel/integraciones/mp', { accion: 'autorizar' }); location.href = r.url; } catch (x) { aviso(x.message, true); } } }, 'Conectar con Mercado Pago') : null,
+          el('p', { class: 'chica' }, 'O pegá tu Access Token de producción: en Mercado Pago entrá a «Tus integraciones» → creá una aplicación → «Credenciales de producción». Queda guardado cifrado.'),
+          el('form', { class: 'vx-form', onsubmit: accion(async () => { const r = await api('/api/panel/integraciones/mp', { token: tok.value }); aviso(`Conectado${r.cuenta ? ' con ' + r.cuenta : ''}.`); }) }, tok, el('button', { type: 'submit', class: 'btn' }, 'Conectar'))));
+    // Factura de ARCA
+    const fd = (d.factura && d.factura.datos) || {};
+    const campo = (k, ph, extra = {}) => el('input', { placeholder: ph, 'aria-label': ph, value: fd[k] || '', ...extra });
+    const cuit = campo('cuit', 'CUIT', { inputmode: 'numeric', maxlength: 13 }); const pv = campo('ptoVta', 'Punto de venta (web services)', { inputmode: 'numeric', maxlength: 5 });
+    const condF = el('select', { 'aria-label': 'Condición frente al IVA' }, el('option', { value: 'monotributo' }, 'Monotributo (Factura C)'), el('option', { value: 'ri' }, 'Responsable inscripto (A o B)')); condF.value = fd.condicion || 'monotributo';
+    const concF = el('select', { 'aria-label': 'Qué vende' }, el('option', { value: '1' }, 'Productos'), el('option', { value: '2' }, 'Servicios'), el('option', { value: '3' }, 'Productos y servicios')); concF.value = String(fd.concepto || 1);
+    const rs = campo('razonSocial', 'Razón social'); const dom = campo('domicilio', 'Domicilio comercial'); const iibb = campo('iibb', 'Ingresos Brutos (opcional)'); const ini = campo('inicioActividades', 'Inicio de actividades (dd/mm/aaaa)');
+    const fac = bloque('Factura de ARCA',
+      el('p', { class: 'chica' }, `Para facturar desde la charla, en ARCA tenés que delegar el servicio «Facturación electrónica» al CUIT de MyM${d.cuitMyM ? ' (' + d.cuitMyM + ')' : ''}: Administrador de Relaciones de Clave Fiscal → Nueva relación. Y crear un punto de venta para «Web services». Mientras no lo pruebes, las facturas salen de PRUEBA (sin valor fiscal).`),
+      el('form', { class: 'vx-form', onsubmit: accion(async () => { await api('/api/panel/integraciones/factura', { cuit: cuit.value, ptoVta: pv.value, condicion: condF.value, concepto: concF.value, razonSocial: rs.value, domicilio: dom.value, iibb: iibb.value, inicioActividades: ini.value }); aviso('Datos guardados.'); }) }, cuit, pv, condF, concF, rs, dom, iibb, ini, el('button', { type: 'submit', class: 'btn' }, 'Guardar datos')),
+      d.factura ? el('div', { class: 'fila-btns' },
+        el('button', { type: 'button', class: 'btn-chico', onclick: accion(async () => { const r = await api('/api/panel/integraciones/factura', { accion: 'verificar' }); aviso(`ARCA respondió bien: la última factura de ese punto de venta es la ${r.ultimo}.`); }) }, 'Probar la conexión con ARCA'),
+        d.factura.modo === 'real' ? el('button', { type: 'button', class: 'btn-chico', onclick: accion(async () => { if (!await P().confirmar('¿Volver a modo prueba?', 'Las facturas dejan de salir con valor fiscal. Para volver a facturar de verdad, MyM lo tiene que habilitar de nuevo.', 'Sí, volver a prueba')) return; await api('/api/panel/integraciones/factura', { accion: 'modo', modo: 'prueba' }); }) }, 'Volver a modo prueba') : null) : null,
+      d.factura && d.factura.modo !== 'real' ? el('p', { class: 'chica' }, 'Cuando la prueba de conexión salga bien, escribinos por WhatsApp al 11 3366-2080: revisamos la delegación y habilitamos las facturas con valor fiscal.') : null,
+      d.factura ? el('small', { class: 'cmp-num' }, `Modo: ${d.factura.modo === 'real' ? 'REAL, con valor fiscal' : 'prueba'}${d.factura.verificada ? ' · conexión probada el ' + fecha(d.factura.verificada) : ' · conexión sin probar'}`) : null);
+    poner(caja, el('h2', { class: 'titulo' }, 'Conexiones'), sheets, turnos, mpb, fac);
   }
 
   async function respuestas(caja) {

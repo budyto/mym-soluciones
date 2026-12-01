@@ -543,6 +543,7 @@
   // Lo que usa pieza.js (el visor de una publicación) de este archivo: los pedidos con la sesión, los avisos y los nombres.
   window.PanelMyM = {
     api: (ruta, cuerpo) => api(ruta, con(cuerpo)),
+    apiArchivo: (ruta, cuerpo) => api(ruta, con(cuerpo), { binario: true }),
     tostada,
     confirmar,
     cliente: () => cliente(),
