@@ -77,6 +77,9 @@
     <button type="button" data-seccion="seguimiento" data-bot>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>
       <span data-corto="Contactos">Seguimiento</span><b class="globo" id="globo-listos" hidden></b></button>
+    <button type="button" data-seccion="campanas" data-bot id="tab-campanas" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span data-corto="Promos">Campañas</span></button>
     <button type="button" data-seccion="pagos">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
       <span data-corto="Pagos">Pagos y facturas</span><b class="globo" id="globo-pago" hidden>!</b></button>
@@ -249,6 +252,9 @@
     </div>
   </section>
 
+  <!-- ---- Campañas (1/12/2026): promos por WhatsApp con plantilla aprobada. Lo dibuja campanas.js. ---- -->
+  <section id="s-campanas" class="seccion" hidden></section>
+
   <section id="s-avisos" class="seccion angosta" hidden>
     <form class="tarjeta" id="form-avisos" novalidate>
       <h2 class="titulo">Avisos</h2>
@@ -309,7 +315,8 @@
 <script>try{var h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir==='preguntas'||ir==='revisar')sessionStorage.setItem('panel-ir',ir)}catch(e){}</script>
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202611212200"></script>
-<script src="panel.js?v=202611301200"></script>
+<script src="panel.js?v=202612011500"></script>
+<script src="campanas.js?v=202612011500"></script>
 <!-- «Lo que aprendió tu Boti» (21/11/2026; aprobar desde el panel y preguntas sin respuesta, 25/11/2026): archivo aparte, se cuelga de lo que dibuja panel.js. -->
 <script src="aprendido.js?v=202611252100"></script>
 <script src="../whatsapp-link.js?v=202611211930" defer></script>

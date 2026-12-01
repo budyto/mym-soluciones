@@ -237,11 +237,13 @@
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (cual === 'bot' && fichaDe !== cliente()) cargarFicha();
     if (cual === 'charlas') refrescarLista();
     if (cual === 'seguimiento') cargarSeguimiento();
+    // Campañas (1/12/2026) vive en campanas.js: se entera por este evento.
+    window.dispatchEvent(new CustomEvent('panel-seccion', { detail: cual }));
     if (cual === 'inicio' || cual === 'pagos') refrescarCuenta();
     if (cual === 'inicio' && S) refrescarExtras();
   }
@@ -542,6 +544,8 @@
   window.PanelMyM = {
     api: (ruta, cuerpo) => api(ruta, con(cuerpo)),
     tostada,
+    confirmar,
+    cliente: () => cliente(),
     negocio: () => { const c = S && S.clientes.find((k) => k.id === cliente()); return (c && c.negocio) || ''; },
     refrescarRedes: () => refrescarExtras(true),
     RED, FORMATO, estadoPieza
