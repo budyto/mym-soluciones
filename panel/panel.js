@@ -318,7 +318,7 @@
     const co = (cuenta && cuenta.cobro) || {};
     const pr = cuenta && cuenta.prueba; const px = cuenta && cuenta.proximo;
     const enPrueba = !!(pr && (pr.activa || pr.porEmpezar));
-    if (!conDetalle) $('#caja-cobro-inicio .subtitulo').textContent = enPrueba ? 'Tu prueba gratis' : 'Próximo vencimiento';
+    if (!conDetalle) $('#caja-cobro-inicio .subtitulo').textContent = enPrueba ? 'Tu prueba gratis' : 'Tu abono';
     if (enPrueba) caja.append(bloquePrueba(pr));
     if (co.pendiente && co.pendiente.monto) {
       caja.append(el('div', { class: 'cobro' }, el('span', { class: 'grande' }, plata(co.pendiente.monto)), el('span', { class: 'chica' }, co.pendiente.detalle || 'Pago pendiente')));
