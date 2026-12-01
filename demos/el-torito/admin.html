@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de El Torito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Panel de la tienda (29/11/2026): lo que se cambia acá es lo que ve el cliente en la tienda. */
+:root { --papel: #fff; --fondo: #f4f4f1; --tinta: #1b1b18; --gris: #66655f; --linea: #e4e3de; --albahaca: #1f6f43; --suave: #e7f1ea; --promo: #b4401a; --promo-suave: #fbece5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 15.5px/1.5 "Figtree", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Bricolage Grotesque", sans-serif; margin: 0; letter-spacing: -0.01em; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid var(--albahaca); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.top { position: sticky; top: 0; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--linea); }
+.top-in { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top h1 { font-size: 22px; }
+.top h1 span { color: var(--gris); font-weight: 700; }
+.estado-guardado { font-size: 14px; color: var(--gris); }
+.estado-guardado.sucio { color: var(--promo); font-weight: 600; }
+.acciones { margin-left: auto; display: flex; gap: 8px; }
+.tabs { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
+.tabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2.5px solid transparent; background: none; font: 600 15px inherit; font-family: inherit; color: var(--gris); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--tinta); }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 120px; }
+.panel { display: grid; gap: 16px; }
+.caja { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 18px; }
+.caja > h2 { font-size: 20px; margin-bottom: 4px; }
+.caja > p.ayuda { margin: 0 0 14px; color: var(--gris); font-size: 14.5px; }
+.grilla { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+label.campo { display: block; }
+label.campo > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+label.campo small { color: var(--gris); font-weight: 400; }
+input[type=text], input[type=number], input[type=url], input[type=time], select, textarea { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--linea); background: var(--papel); padding: 8px 11px; font: inherit; color: inherit; }
+textarea { resize: vertical; }
+.interruptor { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.interruptor input { appearance: none; width: 44px; height: 26px; border-radius: 13px; background: #cfcec8; position: relative; cursor: pointer; transition: background .15s; margin: 0; flex: none; }
+.interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.interruptor input:checked { background: var(--albahaca); }
+.interruptor input:checked::after { transform: translateX(18px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--linea); background: var(--papel); font: 700 15px inherit; font-family: inherit; color: var(--tinta); cursor: pointer; text-decoration: none; }
+.btn.prim { background: var(--albahaca); border-color: var(--albahaca); color: #fff; }
+.btn.chico { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.btn.peligro { color: var(--promo); }
+.btn svg { width: 18px; height: 18px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+/* Horarios */
+.dia { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--linea); }
+.dia:first-of-type { border-top: 0; }
+.dia > b { padding-top: 10px; }
+.turnos { display: grid; gap: 8px; }
+.turno { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.turno input { width: 150px; }
+.cerrado-txt { color: var(--gris); padding-top: 10px; }
+/* Carta */
+.cat-caja { padding: 0; overflow: hidden; }
+.cat-cab { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #fafaf8; border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+.cat-cab input { flex: 1; min-width: 160px; font-weight: 700; font-size: 17px; }
+.prod { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 14px; border-bottom: 1px solid var(--linea); }
+.prod:last-child { border-bottom: 0; }
+.prod-foto { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; background: var(--fondo); border: 1px solid var(--linea); }
+.prod-campos { display: grid; gap: 10px; grid-template-columns: 2fr 1fr; }
+.prod-campos .todo { grid-column: 1 / -1; }
+.prod-pie { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.promo-fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; grid-column: 1 / -1; padding: 10px; border-radius: 10px; background: var(--promo-suave); }
+.promo-fila select { width: auto; }
+.promo-fila input { width: 130px; }
+.promo-fila .resultado { color: var(--promo); font-weight: 600; font-size: 14.5px; }
+.cat-pie { padding: 12px 14px; }
+.opc { grid-column: 1 / -1; border: 1px dashed #cfcec8; border-radius: 12px; padding: 12px; }
+.opc > b { display: block; margin-bottom: 2px; }
+.opc > p { margin: 0 0 10px; color: var(--gris); font-size: 14px; }
+.og { border: 1px solid var(--linea); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fcfcfb; }
+.og-cab { display: grid; grid-template-columns: 1fr 170px 110px auto auto; gap: 8px; align-items: end; }
+.og-items { display: grid; gap: 6px; margin-top: 8px; }
+.oi { display: grid; grid-template-columns: 1fr 120px auto; gap: 6px; }
+@media (max-width: 640px) { .og-cab { grid-template-columns: 1fr 1fr; } .oi { grid-template-columns: 1fr 100px auto; } }
+.aviso { padding: 12px 14px; border-radius: 10px; background: var(--suave); color: #154b2e; font-size: 14.5px; }
+.aviso.error { background: var(--promo-suave); color: var(--promo); }
+.entrar { max-width: 420px; margin: 12vh auto; text-align: center; }
+.entrar p { color: var(--gris); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.ver { opacity: 1; }
+@media (max-width: 640px) {
+  .dia { grid-template-columns: 1fr; }
+  .dia > b { padding-top: 0; }
+  .prod { grid-template-columns: 1fr; }
+  .prod-campos { grid-template-columns: 1fr; }
+  .acciones { width: 100%; margin-left: 0; }
+  .acciones .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1>Panel <span>· tienda online</span></h1>
+    <span class="estado-guardado" id="estado-guardado">Sin cambios</span>
+    <div class="acciones">
+      <a class="btn" href="./" target="_blank" rel="noopener">Ver la tienda</a>
+      <button type="button" class="btn prim" id="guardar" disabled>Guardar cambios</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+    <button type="button" role="tab" data-tab="carta" aria-selected="true">Carta y precios</button>
+    <button type="button" role="tab" data-tab="horarios" aria-selected="false">Horarios</button>
+    <button type="button" role="tab" data-tab="negocio" aria-selected="false">Negocio y envíos</button>
+  </nav>
+</header>
+
+<main>
+  <div class="entrar" id="entrar" hidden>
+    <h2>Entrá para editar la tienda</h2>
+    <p>Usá la cuenta de Google que tiene permiso. Los cambios se ven en la tienda apenas los guardás.</p>
+    <button type="button" class="btn prim" id="btn-entrar">Entrar con Google</button>
+    <p class="aviso error" id="entrar-error" hidden></p>
+  </div>
+
+  <div id="editor" hidden>
+    <p class="aviso" id="aviso-local" hidden>Estás en la vista previa de la compu: lo que guardes queda solo en este navegador y se ve en la tienda de este mismo navegador.</p>
+
+    <section class="panel" data-panel="carta" id="p-carta"></section>
+    <section class="panel" data-panel="horarios" id="p-horarios" hidden></section>
+    <section class="panel" data-panel="negocio" id="p-negocio" hidden></section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+<script src="datos.js?v=202612011200"></script>
+<script>
+(function () {
+  'use strict';
+  var N = window.TORITO, C = null, sucio = false, DOC = null;
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var FB = { apiKey: 'AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I', authDomain: 'grupo-mym-73b8d.firebaseapp.com', projectId: 'grupo-mym-73b8d', appId: '1:966952304229:web:99501761762dfd290cd08c' }; // config pública
+  var DIAS = [['lun', 'Lunes'], ['mar', 'Martes'], ['mie', 'Miércoles'], ['jue', 'Jueves'], ['vie', 'Viernes'], ['sab', 'Sábado'], ['dom', 'Domingo']];
+  var FOTOS = ['burger-doble-bacon', 'burger-huevo', 'burger-crispy', 'burger-casa', 'burger-triple', 'muzza', 'pizza-jamon', 'pizza-napolitana', 'pizza-especial', 'pepperoni', 'tres', 'mila', 'papas-simples', 'papas-cheddar', 'papas-cheddar-panceta', 'papas-verdeo', 'papas-carne', 'nuggets', 'empanadas', 'coca', 'sprite', 'sprite-zero', 'fanta', 'agua', 'agua-gas', 'limonada', 'cerveza'];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var plata = function (n) { return '$' + Math.round(n || 0).toLocaleString('es-AR'); };
+  var ICON = {
+    borrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    subir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>',
+    bajar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg>',
+    mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>'
+  };
+  function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('ver'); }, 2200); }
+  function marcar() { sucio = true; $('#guardar').disabled = false; var e = $('#estado-guardado'); e.textContent = 'Hay cambios sin guardar'; e.classList.add('sucio'); }
+  function id() { return Math.random().toString(36).slice(2, 9); }
+
+  // ---------- Carta ----------
+  function resultadoPromo(p) {
+    if (!p.promo) return '';
+    var t = p.promo.tipo;
+    if (t === '2x1') return 'Llevan 2, pagan ' + plata(p.precio);
+    if (t === '3x2') return 'Llevan 3, pagan ' + plata(p.precio * 2);
+    if (t === 'descuento') return 'Queda en ' + plata(p.precio * (1 - (p.promo.valor || 0) / 100));
+    if (t === 'oferta') return 'Antes ' + plata(p.precio) + ', ahora ' + plata(p.promo.valor);
+    return '';
+  }
+  function prodHTML(ci, pi, p) {
+    var t = p.promo ? p.promo.tipo : '';
+    var fotoSel = FOTOS.map(function (f) { var v = 'img/' + f + '.webp'; return '<option value="' + v + '"' + (p.foto === v ? ' selected' : '') + '>' + f.replace('-', ' ') + '</option>'; }).join('');
+    var otra = p.foto && FOTOS.indexOf(p.foto.replace(/^img\/|\.webp$/g, '')) < 0;
+    return '<div class="prod" data-c="' + ci + '" data-p="' + pi + '">' +
+      '<img class="prod-foto" src="' + esc(p.foto || '') + '" alt="">' +
+      '<div class="prod-campos">' +
+        '<label class="campo"><span>Nombre</span><input type="text" data-k="nombre" value="' + esc(p.nombre) + '"></label>' +
+        '<label class="campo"><span>Precio</span><input type="number" min="0" step="50" data-k="precio" value="' + (p.precio || 0) + '"></label>' +
+        '<label class="campo todo"><span>Descripción</span><textarea rows="2" data-k="desc">' + esc(p.desc) + '</textarea></label>' +
+        '<label class="campo"><span>Foto</span><select data-k="fotoSel">' + fotoSel + '<option value="otra"' + (otra ? ' selected' : '') + '>Otra (link)</option></select></label>' +
+        '<label class="campo"><span>Cartel <small>ej. Más vendido</small></span><input type="text" data-k="etiqueta" value="' + esc(p.etiqueta || '') + '"></label>' +
+        '<label class="campo"><span>Sale en la portada <small>(hasta 5 recomendados)</small></span><select data-k="disco"><option value="">No</option><option value="si"' + (p.disco ? ' selected' : '') + '>Sí</option></select></label>' +
+        '<label class="campo"' + (otra ? '' : ' hidden') + '><span>Link de la foto</span><input type="url" data-k="foto" value="' + esc(otra ? p.foto : '') + '" placeholder="https://…"></label>' +
+        '<div class="promo-fila"><label class="campo" style="margin:0"><span class="sr">Promoción</span><select data-k="promo" aria-label="Promoción">' +
+          [['', 'Sin promo'], ['2x1', '2x1'], ['3x2', '3x2'], ['descuento', '% de descuento'], ['oferta', 'Precio de oferta']].map(function (o) { return '<option value="' + o[0] + '"' + (t === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+          '</select></label>' +
+          (t === 'descuento' ? '<input type="number" min="1" max="90" data-k="promoValor" value="' + (p.promo.valor || 10) + '" aria-label="Porcentaje"><span>%</span>' : '') +
+          (t === 'oferta' ? '<input type="number" min="0" step="50" data-k="promoValor" value="' + (p.promo.valor || p.precio) + '" aria-label="Precio de oferta">' : '') +
+          '<span class="resultado">' + resultadoPromo(p) + '</span></div>' +
+        opcionesHTML(p) +
+        '<div class="prod-pie"><label class="interruptor"><input type="checkbox" data-k="disponible"' + (p.disponible !== false ? ' checked' : '') + '>Hay stock</label>' +
+          '<span style="flex:1"></span>' +
+          '<button type="button" class="btn chico" data-acc="subirP" aria-label="Subir">' + ICON.subir + '</button>' +
+          '<button type="button" class="btn chico" data-acc="bajarP" aria-label="Bajar">' + ICON.bajar + '</button>' +
+          '<button type="button" class="btn chico peligro" data-acc="borrarP">' + ICON.borrar + 'Borrar</button></div>' +
+      '</div></div>';
+  }
+  function opcionesHTML(p) {
+    var gs = p.opciones || [];
+    return '<div class="opc"><b>Opciones</b><p>Lo que el cliente puede agregar, sacar o elegir. Con precio 0 no suma nada.</p>' +
+      gs.map(function (g, gi) {
+        return '<div class="og" data-og="' + gi + '"><div class="og-cab">' +
+          '<label class="campo"><span>Título</span><input type="text" data-ogk="titulo" value="' + esc(g.titulo) + '" placeholder="Agregale, Sacale, Sabor…"></label>' +
+          '<label class="campo"><span>Cómo se elige</span><select data-ogk="tipo">' + [['uno', 'Una sola'], ['varios', 'Varias'], ['cantidad', 'Repartir una cantidad']].map(function (o) { return '<option value="' + o[0] + '"' + (g.tipo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+          (g.tipo === 'cantidad' ? '<label class="campo"><span>Cuántas</span><input type="number" min="1" data-ogk="total" value="' + (g.total || 1) + '"></label>'
+            : g.tipo === 'varios' ? '<label class="campo"><span>Máximo <small>0 = sin tope</small></span><input type="number" min="0" data-ogk="max" value="' + (g.max || 0) + '"></label>'
+            : '<span></span>') +
+          (g.tipo === 'cantidad' ? '<span></span>' : '<label class="interruptor"><input type="checkbox" data-ogk="obligatorio"' + (g.obligatorio ? ' checked' : '') + '>Obligatorio</label>') +
+          '<button type="button" class="btn chico peligro" data-acc="borrarG" aria-label="Borrar este grupo">' + ICON.borrar + '</button></div>' +
+          '<div class="og-items">' + g.items.map(function (it, ii) {
+            return '<div class="oi" data-oi="' + ii + '"><input type="text" data-oik="nombre" value="' + esc(it.nombre) + '" aria-label="Opción"><input type="number" min="0" step="50" data-oik="precio" value="' + (it.precio || 0) + '" aria-label="Precio extra">' +
+              '<button type="button" class="btn chico peligro" data-acc="borrarI" aria-label="Sacar esta opción">' + ICON.borrar + '</button></div>';
+          }).join('') + '</div><button type="button" class="btn chico" data-acc="nuevoI" style="margin-top:8px">' + ICON.mas + 'Agregar opción</button></div>';
+      }).join('') +
+      '<button type="button" class="btn chico" data-acc="nuevoG">' + ICON.mas + 'Agregar grupo de opciones</button></div>';
+  }
+  function pintarCarta() {
+    var h = '<div class="caja"><h2>Carta y precios</h2><p class="ayuda">Las comidas con promo aparecen también en «Promociones», arriba de todo en la tienda. Si algo se termina, apagá «Hay stock» y queda a la vista pero no se puede pedir.</p>' +
+      '<button type="button" class="btn" data-acc="nuevaCat">' + ICON.mas + 'Nueva categoría</button></div>';
+    C.categorias.forEach(function (c, ci) {
+      h += '<div class="caja cat-caja" data-c="' + ci + '"><div class="cat-cab">' +
+        '<input type="text" data-kc="nombre" value="' + esc(c.nombre) + '" aria-label="Nombre de la categoría">' +
+        '<button type="button" class="btn chico" data-acc="subirC" aria-label="Subir categoría">' + ICON.subir + '</button>' +
+        '<button type="button" class="btn chico" data-acc="bajarC" aria-label="Bajar categoría">' + ICON.bajar + '</button>' +
+        '<button type="button" class="btn chico peligro" data-acc="borrarC">' + ICON.borrar + 'Borrar</button></div>' +
+        c.productos.map(function (p, pi) { return prodHTML(ci, pi, p); }).join('') +
+        '<div class="cat-pie"><button type="button" class="btn" data-acc="nuevoP">' + ICON.mas + 'Agregar comida</button></div></div>';
+    });
+    $('#p-carta').innerHTML = h;
+  }
+
+  // ---------- Horarios ----------
+  function pintarHorarios() {
+    var h = '<div class="caja"><h2>Horarios</h2><p class="ayuda">La tienda muestra «Abierto» o «Cerrado» con estos turnos, y para programar pedidos ofrece solo estos horarios. Para la medianoche poné 00:00 como cierre.</p>';
+    DIAS.forEach(function (d) {
+      var ts = C.horarios[d[0]] || [];
+      h += '<div class="dia" data-dia="' + d[0] + '"><b>' + d[1] + '</b><div class="turnos">' +
+        (ts.length ? ts.map(function (t, i) {
+          return '<div class="turno" data-i="' + i + '"><input type="time" data-th="0" value="' + t[0] + '" aria-label="Abre"><span>a</span><input type="time" data-th="1" value="' + (t[1] === '24:00' ? '00:00' : t[1]) + '" aria-label="Cierra">' +
+            '<button type="button" class="btn chico peligro" data-acc="borrarT" aria-label="Sacar este turno">' + ICON.borrar + '</button></div>';
+        }).join('') : '<span class="cerrado-txt">Cerrado todo el día</span>') +
+        '<div><button type="button" class="btn chico" data-acc="nuevoT">' + ICON.mas + 'Agregar turno</button>' +
+        (d[0] !== 'lun' ? ' <button type="button" class="btn chico" data-acc="copiarT">Igual que el lunes</button>' : '') + '</div></div></div>';
+    });
+    h += '</div><div class="caja"><h2>Pedidos programados</h2><p class="ayuda">Permite elegir día y hora para que el pedido llegue más tarde.</p><div class="grilla">' +
+      '<label class="interruptor"><input type="checkbox" data-prog="activo"' + (C.programar.activo ? ' checked' : '') + '>Se pueden programar</label>' +
+      '<label class="campo"><span>Cuántos días para adelante</span><input type="number" min="0" max="14" data-prog="dias" value="' + C.programar.dias + '"></label>' +
+      '<label class="campo"><span>Cada cuántos minutos</span><select data-prog="cadaMin">' + [15, 30, 60].map(function (m) { return '<option' + (C.programar.cadaMin === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label></div></div>';
+    $('#p-horarios').innerHTML = h;
+  }
+
+  // ---------- Negocio ----------
+  function pintarNegocio() {
+    var n = C.negocio;
+    function txt(k, et, ay, tipo) { return '<label class="campo"><span>' + et + (ay ? ' <small>' + ay + '</small>' : '') + '</span><input type="' + (tipo || 'text') + '" data-n="' + k + '" value="' + esc(n[k]) + '"></label>'; }
+    $('#p-negocio').innerHTML =
+      '<div class="caja"><h2>Negocio</h2><p class="ayuda">Aparece en la portada de la tienda y en el pedido que llega por WhatsApp.</p><div class="grilla">' +
+        txt('nombre', 'Nombre') + txt('bajada', 'Frase de la portada') + txt('whatsapp', 'WhatsApp de pedidos', 'con 549 y sin espacios') + txt('direccion', 'Dirección del local') + '</div></div>' +
+      '<div class="caja"><h2>Envíos y retiro</h2><div class="grilla">' +
+        '<label class="interruptor"><input type="checkbox" data-n="envio"' + (n.envio ? ' checked' : '') + '>Hacemos delivery</label>' +
+        '<label class="interruptor"><input type="checkbox" data-n="retiro"' + (n.retiro ? ' checked' : '') + '>Se puede retirar</label>' +
+        '<label class="interruptor"><input type="checkbox" data-n="seguimiento"' + (n.seguimiento ? ' checked' : '') + '>Mostrar el seguimiento del pedido</label>' +
+        txt('demora', 'Demora del delivery', 'en minutos, ej. 30 a 45') + txt('demoraRetiro', 'Demora para retirar', 'en minutos') +
+        txt('costoEnvio', 'Costo del envío', 'vacío = a confirmar según la zona, 0 = gratis', 'number') + txt('minimo', 'Pedido mínimo', '0 = sin mínimo', 'number') +
+        '<label class="campo"><span>Barrios donde llegamos <small>separados por coma</small></span><input type="text" data-lista="zonas" value="' + esc(n.zonas.join(', ')) + '"></label>' +
+        '<label class="campo"><span>Formas de pago <small>separadas por coma</small></span><input type="text" data-lista="pagos" value="' + esc(n.pagos.join(', ')) + '"></label>' +
+        txt('alias', 'Alias para transferencias') + txt('linkPago', 'Link de pago de Mercado Pago', 'el que te da Mercado Pago') +
+      '</div></div>';
+  }
+
+  function pintarTodo() { pintarCarta(); pintarHorarios(); pintarNegocio(); }
+
+  // ---------- Cambios ----------
+  function prodDe(el) { var b = el.closest('.prod'); return b ? C.categorias[+b.dataset.c].productos[+b.dataset.p] : null; }
+  function catDe(el) { var b = el.closest('[data-c]'); return b ? C.categorias[+b.dataset.c] : null; }
+  function mover(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
+
+  document.addEventListener('input', function (e) {
+    var el = e.target, p = prodDe(el);
+    if (p && (el.dataset.ogk || el.dataset.oik) && el.type !== 'checkbox' && el.tagName !== 'SELECT') {
+      var g = p.opciones[+el.closest('[data-og]').dataset.og];
+      if (el.dataset.ogk) g[el.dataset.ogk] = el.type === 'number' ? (+el.value || 0) : el.value;
+      else { var it = g.items[+el.closest('[data-oi]').dataset.oi]; it[el.dataset.oik] = el.type === 'number' ? (+el.value || 0) : el.value; }
+      marcar(); return;
+    }
+    if (p && el.dataset.k) {
+      var k = el.dataset.k;
+      if (k === 'nombre' || k === 'desc' || k === 'etiqueta') p[k] = el.value;
+      else if (k === 'precio') p.precio = +el.value || 0;
+      else if (k === 'foto') { p.foto = el.value; el.closest('.prod').querySelector('.prod-foto').src = el.value; }
+      else if (k === 'promoValor') p.promo.valor = +el.value || 0;
+      var r = el.closest('.prod').querySelector('.resultado'); if (r) r.textContent = resultadoPromo(p);
+      marcar(); return;
+    }
+    if (el.dataset.kc) { catDe(el).nombre = el.value; marcar(); return; }
+    if (el.dataset.th) {
+      var dia = el.closest('[data-dia]').dataset.dia, i = +el.closest('.turno').dataset.i;
+      var v = el.value || '00:00'; if (el.dataset.th === '1' && v === '00:00') v = '24:00';
+      C.horarios[dia][i][+el.dataset.th] = v; marcar(); return;
+    }
+    if (el.dataset.prog && el.type === 'number') { C.programar[el.dataset.prog] = +el.value || 0; marcar(); return; }
+    if (el.dataset.n === 'costoEnvio') { C.negocio.costoEnvio = el.value === '' ? null : +el.value || 0; marcar(); return; }
+    if (el.dataset.n && el.type !== 'checkbox') { C.negocio[el.dataset.n] = el.type === 'number' ? (+el.value || 0) : el.value; marcar(); return; }
+    if (el.dataset.lista) { C.negocio[el.dataset.lista] = el.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean); marcar(); }
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target, p = prodDe(el);
+    if (p && el.dataset.ogk === 'obligatorio') { p.opciones[+el.closest('[data-og]').dataset.og].obligatorio = el.checked; marcar(); return; }
+    if (p && el.dataset.ogk === 'tipo') { var gg = p.opciones[+el.closest('[data-og]').dataset.og]; gg.tipo = el.value; if (el.value === 'cantidad' && !gg.total) gg.total = 1; marcar(); pintarCarta(); return; }
+    if (p && el.dataset.k === 'disponible') { p.disponible = el.checked; marcar(); return; }
+    if (p && el.dataset.k === 'disco') { if (el.value) p.disco = el.value; else delete p.disco; marcar(); return; }
+    if (p && el.dataset.k === 'fotoSel') {
+      var row = el.closest('.prod'), linkCampo = row.querySelector('[data-k="foto"]').closest('label');
+      if (el.value === 'otra') { linkCampo.hidden = false; row.querySelector('[data-k="foto"]').focus(); }
+      else { linkCampo.hidden = true; p.foto = el.value; row.querySelector('.prod-foto').src = el.value; }
+      marcar(); return;
+    }
+    if (p && el.dataset.k === 'promo') {
+      p.promo = el.value ? { tipo: el.value } : null;
+      if (el.value === 'descuento') p.promo.valor = 10;
+      if (el.value === 'oferta') p.promo.valor = Math.round(p.precio * 0.85 / 50) * 50;
+      marcar(); pintarCarta(); return;
+    }
+    if (el.dataset.prog) { C.programar[el.dataset.prog] = el.type === 'checkbox' ? el.checked : +el.value; marcar(); return; }
+    if (el.dataset.n && el.type === 'checkbox') { C.negocio[el.dataset.n] = el.checked; marcar(); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-acc]'); if (!b) return;
+    var a = b.dataset.acc, c = catDe(b), ci = c ? C.categorias.indexOf(c) : -1;
+    if (a === 'nuevaCat') { C.categorias.push({ id: 'c' + id(), nombre: 'Nueva categoría', productos: [] }); pintarCarta(); }
+    if (a === 'borrarC' && confirm('¿Borrar la categoría «' + c.nombre + '» con todas sus comidas?')) { C.categorias.splice(ci, 1); pintarCarta(); }
+    if (a === 'subirC') { mover(C.categorias, ci, -1); pintarCarta(); }
+    if (a === 'bajarC') { mover(C.categorias, ci, 1); pintarCarta(); }
+    if (a === 'nuevoP') { c.productos.push({ id: 'p' + id(), nombre: 'Nueva comida', desc: '', precio: 0, foto: 'img/burger-doble-bacon.webp', disponible: true, promo: null }); pintarCarta(); }
+    var pi = b.closest('.prod') ? +b.closest('.prod').dataset.p : -1;
+    if (a === 'borrarP' && confirm('¿Borrar «' + c.productos[pi].nombre + '»?')) { c.productos.splice(pi, 1); pintarCarta(); }
+    if (a === 'subirP') { mover(c.productos, pi, -1); pintarCarta(); }
+    if (a === 'bajarP') { mover(c.productos, pi, 1); pintarCarta(); }
+    var pp = b.closest('.prod') ? c.productos[pi] : null, ogi = b.closest('[data-og]') ? +b.closest('[data-og]').dataset.og : -1;
+    if (a === 'nuevoG') { (pp.opciones = pp.opciones || []).push({ id: 'g' + id(), titulo: 'Agregale', tipo: 'varios', items: [{ nombre: '', precio: 0 }] }); pintarCarta(); }
+    if (a === 'borrarG' && confirm('¿Borrar el grupo «' + pp.opciones[ogi].titulo + '»?')) { pp.opciones.splice(ogi, 1); pintarCarta(); }
+    if (a === 'nuevoI') { pp.opciones[ogi].items.push({ nombre: '', precio: 0 }); pintarCarta(); }
+    if (a === 'borrarI') { pp.opciones[ogi].items.splice(+b.closest('[data-oi]').dataset.oi, 1); pintarCarta(); }
+    var dia = b.closest('[data-dia]') && b.closest('[data-dia]').dataset.dia;
+    if (a === 'nuevoT') { (C.horarios[dia] = C.horarios[dia] || []).push(['20:00', '24:00']); pintarHorarios(); }
+    if (a === 'borrarT') { C.horarios[dia].splice(+b.closest('.turno').dataset.i, 1); pintarHorarios(); }
+    if (a === 'copiarT') { C.horarios[dia] = JSON.parse(JSON.stringify(C.horarios.lun || [])); pintarHorarios(); }
+    marcar();
+  });
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== b.dataset.tab; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Guardar ----------
+  $('#guardar').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.textContent = 'Guardando…';
+    var json = JSON.stringify(C);
+    var hecho = function () { sucio = false; b.textContent = 'Guardar cambios'; var e = $('#estado-guardado'); e.textContent = 'Guardado. Ya se ve en la tienda.'; e.classList.remove('sucio'); toast('Cambios guardados'); };
+    if (LOCAL) { try { localStorage.setItem('torito-config', json); hecho(); } catch (x) { toast('No se pudo guardar'); b.disabled = false; } return; }
+    DOC.set({ publicada: true, tipo: 'tienda', negocio: C.negocio.nombre, config: json, cambiado: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .then(hecho).catch(function (err) { b.disabled = false; b.textContent = 'Guardar cambios'; toast('No se pudo guardar: ' + (err.code === 'permission-denied' ? 'esta cuenta no tiene permiso' : 'probá de nuevo')); });
+  });
+
+  // ---------- Arranque ----------
+  function empezar(cfg) { C = cfg; $('#editor').hidden = false; $('#entrar').hidden = true; pintarTodo(); }
+  if (LOCAL) {
+    $('#aviso-local').hidden = false;
+    var l = null; try { l = localStorage.getItem('torito-config'); } catch (e) {}
+    empezar(l ? JSON.parse(l) : JSON.parse(JSON.stringify(N.DEFAULT)));
+    return;
+  }
+  var app = firebase.initializeApp(FB), auth = firebase.auth();
+  DOC = app.firestore().collection('demos').doc(N.DOC);
+  $('#btn-entrar').addEventListener('click', function () { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) { var x = $('#entrar-error'); x.textContent = 'No se pudo entrar. Probá de nuevo.'; x.hidden = false; }); });
+  auth.onAuthStateChanged(function (u) {
+    if (!u) { $('#entrar').hidden = false; $('#editor').hidden = true; return; }
+    DOC.get().then(function (s) {
+      var t = s.exists && s.data().config;
+      empezar(t ? JSON.parse(t) : JSON.parse(JSON.stringify(N.DEFAULT)));
+    }).catch(function () { empezar(JSON.parse(JSON.stringify(N.DEFAULT))); });
+  });
+})();
+</script>
+</body>
+</html>
