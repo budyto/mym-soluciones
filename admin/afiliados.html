@@ -8,7 +8,7 @@
 <link rel="icon" href="../img/favicon-2.png" type="image/png">
 <!-- Admin de afiliados de MyM Soluciones (entrega 3, 30/11/2026, pedido de Budy).
      Datos en la base del Grupo MyM, empresas/red-afiliados (los mismos del CRM MyM Afiliados):
-     postulaciones → afiliados (ficha con código AF-0001 y el mail con el que entra a su panel) → interesados y referidos →
+     postulaciones → afiliados (ficha con código JUPE-0001: iniciales y número y el mail con el que entra a su panel) → interesados y referidos →
      ventasAfi (una por cada pago del cliente: instalación o mes) → liquidaciones (el día 10, contra factura).
      Comisión: 10 % del precio final con IVA, de cada pago mientras el cliente siga (Matías, 28/11). Sin niveles.
      Se entra como diagnosticos.html: Google (acceso.js) y después el usuario del CRM del grupo. -->
@@ -147,9 +147,16 @@ function escuchar(){
   });
   fs.collection('empresas').doc('ventas').collection('embudo').where('canal', '==', 'Afiliado').onSnapshot(function(q){ S.tablero = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){});
 }
-function siguienteCodigo(){
-  var max = 0; S.afiliados.forEach(function(a){ var m = /^AF-(\d+)$/.exec(a.codigo || ''); if (m) max = Math.max(max, Number(m[1])); });
-  return 'AF-' + String(max + 1).padStart(4, '0');
+/* Código del afiliado (Budy, 1/12/2026): «cada código tiene que ser entendible»: dos letras del nombre, dos del
+   apellido y el número de afiliado. Juan Pérez, el afiliado 1, es JUPE-0001. El número sigue la cuenta de todos. */
+function iniciales(nombre){
+  var p = String(nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  var dos = function(t){ return ((t || '') + 'XX').slice(0, 2); };
+  return dos(p[0]) + dos(p.length > 1 ? p[p.length - 1] : '');
+}
+function siguienteCodigo(nombre){
+  var max = 0; S.afiliados.forEach(function(a){ var m = /^[A-Z]{2,4}-(\d+)$/.exec(a.codigo || ''); if (m) max = Math.max(max, Number(m[1])); });
+  return iniciales(nombre) + '-' + String(max + 1).padStart(4, '0');
 }
 
 /* ---------- pasar a Ventas (1/12/2026) ----------
@@ -221,13 +228,16 @@ function pedir(titulo, texto, campos, okTxt){
 
 /* ---------- acciones ---------- */
 function aprobar(p){
-  pedir('Aprobar a ' + (p.nombre || ''), 'Se crea su ficha con el código ' + siguienteCodigo() + '. El mail es con el que va a entrar a su panel (Google o mail y contraseña).',
-    [{ k:'email', label:'Mail del afiliado', type:'email', req:true }]).then(function(r){
+  pedir('Aprobar a ' + (p.nombre || ''), 'Se crea su ficha con su código: dos letras del nombre, dos del apellido y el número. Si el apellido no es el que va, corregí las letras. El mail es con el que va a entrar a su panel (Google o mail y contraseña).',
+    [{ k:'codigo', label:'Código', v:siguienteCodigo(p.nombre), req:true }, { k:'email', label:'Mail del afiliado', type:'email', req:true }]).then(function(r){
     if (!r) return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) return toast('Revisá el mail.');
+    var codigo = r.codigo.toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z]{4}-\d{4}$/.test(codigo)) return toast('El código va con 4 letras, un guion y 4 números, por ejemplo JUPE-0001.');
+    if (S.afiliados.some(function(a){ return String(a.codigo).split('-')[1] === codigo.split('-')[1]; })) return toast('Ese número ya lo tiene otro afiliado.');
     var email = r.email.toLowerCase();
     if (S.afiliados.some(function(a){ return (a.email || '').toLowerCase() === email; })) return toast('Ya hay un afiliado con ese mail.');
-    var codigo = siguienteCodigo(), id = nuevoId();
+    var id = nuevoId();
     guardar('afiliados', id, { nombre:p.nombre || '', whatsapp:p.whatsapp || '', zona:p.zona || '', email:email, codigo:codigo, estado:'activo', alta:hoy(), contrato:'', empresa:EMPRESA, postulacionId:p.id })
       .then(function(){ return guardar('postulaciones', p.id, { estado:'aprobada', afiliadoId:id }); })
       .then(function(){ toast('Listo: ' + codigo + '. Mandale el contrato para firmar.'); });
@@ -345,11 +355,11 @@ function mostrarApp(){ $('entrada').hidden = true; $('app').hidden = false; }
 if (PRUEBA){
   var ayer = function(n){ var d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
   S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', zona:'Lanús', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }];
-  S.afiliados = [{ id:'a1', nombre:'Afiliado de Ejemplo', email:'ejemplo@correo.com', codigo:'AF-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
-  S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
-  S.referidos = [{ id:'r1', codigo:'AF-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
-  S.interesados.push({ id:'i2', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'Dueña de ejemplo', negocio:'Negocio que ya estaba', whatsapp:'11 2222-0000', necesita:'Landing de ventas', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 60 } },
-    { id:'i3', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'El mismo afiliado', negocio:'Negocio del afiliado', whatsapp:'11 4444-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 120 } });
+  S.afiliados = [{ id:'a1', nombre:'Juan Pérez (ejemplo)', email:'ejemplo@correo.com', codigo:'JUPE-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
+  S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
+  S.referidos = [{ id:'r1', codigo:'JUPE-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
+  S.interesados.push({ id:'i2', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueña de ejemplo', negocio:'Negocio que ya estaba', whatsapp:'11 2222-0000', necesita:'Landing de ventas', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 60 } },
+    { id:'i3', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'El mismo afiliado', negocio:'Negocio del afiliado', whatsapp:'11 4444-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 120 } });
   S.embudoPrueba = [{ id:'t9', negocio:'Negocio que ya estaba', tel:'11 2222-0000', canal:'Calle (barrido)', alta:ayer(30) }];
   S.ventasAfi = [{ id:'v1', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(15), cliente:'Negocio de ejemplo 2', detalle:'Promo Redes + WhatsApp, noviembre', monto:650000, comisionPct:10, estado:'pendiente' },
     { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' }];

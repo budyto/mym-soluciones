@@ -204,7 +204,7 @@
   // Modo prueba (sólo en localhost): datos de ejemplo, sin base
   if (PRUEBA) {
     document.querySelectorAll('[data-salir]').forEach(function (b) { b.onclick = function () { ver('entrada'); }; });
-    return pintar({ id: 'x', nombre: 'Persona de Ejemplo', codigo: 'AF-0000', contrato: 'firmado' },
+    return pintar({ id: 'x', nombre: 'Persona de Ejemplo', codigo: 'PEEJ-0000', contrato: 'firmado' },
       [{ fecha: '2026-11-03', cliente: 'Negocio de ejemplo 1', detalle: 'Promo Redes + WhatsApp, noviembre', monto: 650000, comisionPct: 10, estado: 'confirmada', liquidacionId: 'l1' },
        { fecha: '2026-11-20', cliente: 'Negocio de ejemplo 2', detalle: 'Landing, instalación', monto: 150000, comisionPct: 10, estado: 'confirmada' },
        { fecha: '2026-11-28', cliente: 'Negocio de ejemplo 3', detalle: 'Bot de WhatsApp, instalación', monto: 99900, comisionPct: 10, estado: 'pendiente' }],
