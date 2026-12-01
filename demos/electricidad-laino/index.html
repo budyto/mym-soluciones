@@ -158,6 +158,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .prod span { color: var(--suave); font-size: 14px; }
 @media (max-width: 900px) { .estantes { grid-template-columns: 1fr 1fr; } }
 
+/* Servicio técnico de celulares (Lobo Tech, dentro del local). Datos: sólo lo que dicen los carteles de la puerta. */
+.celulares { padding-block: 72px; border-top: 1px solid var(--linea); }
+.cel-grilla { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.cel-claves { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+.cel-claves li { display: flex; align-items: baseline; gap: 14px; font-size: 18px; }
+.cel-claves b { font: italic 900 30px/1 var(--titulo); color: var(--estrella); min-width: 3.6ch; }
+.cel-marcas { margin-top: 30px; }
+.cel-marcas h3 { font: 700 13px var(--etiqueta); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); margin-bottom: 12px; }
+.cel-marcas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cel-marcas li { border: 1px solid var(--linea); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 500; }
+.celulares .acciones { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.cartel-foto { margin: 0; justify-self: center; max-width: 380px; width: 100%; }
+.cartel-foto img { width: 100%; border-radius: 18px; border: 1px solid var(--linea); transform: rotate(1.5deg); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+.cartel-foto figcaption { margin-top: 14px; color: var(--suave); font-size: 14px; text-align: center; }
+@media (max-width: 900px) { .cel-grilla { grid-template-columns: 1fr; gap: 36px; } .cartel-foto { max-width: 340px; } }
+.tecla.sin-foto .cuerpo { padding-top: 26px; }
+
 /* Horario */
 .visita { padding-block: 80px; border-top: 1px solid var(--linea); }
 .visita h2 { margin-bottom: 36px; }
@@ -244,7 +261,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <span id="cinta-estado"><b>Lunes a sábados 9:30 a 19</b> · domingos 9 a 17</span>
   <span>Av. Bonorino 81 · <b>Flores</b></span>
   <span><b>+45 años</b> en el barrio</span>
-  <span>Service de telefonía</span>
+  <span>Celulares: <b>módulos en 2 horas</b></span>
 </div></div>
 
 <header class="cabecera">
@@ -253,6 +270,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <nav class="menu" aria-label="Secciones">
       <a href="#como-pedir">Cómo pedir</a>
       <a href="#necesitas">Qué necesitás</a>
+      <a href="#celulares">Celulares</a>
       <a href="#mostrador">Productos</a>
       <a href="#visita">El local</a>
       <a href="#opiniones">Opiniones</a>
@@ -279,9 +297,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="envase"><div class="gigante" aria-hidden="true">Laino</div></div>
   </section>
 
-  <div class="rubros" role="img" aria-label="Rubros: lámparas LED, teléfonos, porteros, soportes de TV, pilas, baterías, iluminación exterior, service y reparaciones">
+  <div class="rubros" role="img" aria-label="Rubros: lámparas LED, teléfonos, porteros, soportes de TV, pilas, celulares, electrodomésticos, baterías, iluminación exterior, service y reparaciones">
     <div class="fila" aria-hidden="true"><span>Lámparas LED</span><span>Teléfonos</span><span>Porteros</span><span>Soportes de TV</span><span>Pilas</span><span>Lámparas LED</span><span>Teléfonos</span><span>Porteros</span><span>Soportes de TV</span><span>Pilas</span></div>
-    <div class="fila contorno" aria-hidden="true"><span>Baterías</span><span>Iluminación exterior</span><span>Service</span><span>Reparaciones</span><span>Baterías</span><span>Iluminación exterior</span><span>Service</span><span>Reparaciones</span></div>
+    <div class="fila contorno" aria-hidden="true"><span>Celulares</span><span>Electrodomésticos</span><span>Baterías</span><span>Iluminación exterior</span><span>Service</span><span>Reparaciones</span><span>Celulares</span><span>Electrodomésticos</span><span>Baterías</span><span>Iluminación exterior</span><span>Service</span><span>Reparaciones</span></div>
   </div>
 
   <section class="barrio" aria-labelledby="t-barrio">
@@ -289,7 +307,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <span class="rotulo"><span>Av. Bonorino 81</span></span>
       <h2 id="t-barrio">La casa de electricidad de Flores. <em>Y alguien que te dice qué llevar.</em></h2>
       <div class="numeros">
-        <div><b>+45 años</b><span>En el barrio</span></div>
+        <div><b>Desde 1980</b><span>En el barrio</span></div>
         <div><b>22 <i>★★★★★</i></b><span>Opiniones de 5 estrellas</span></div>
         <div><b>7 días</b><span>Abre también los domingos</span></div>
         <div><b>Service</b><span>De telefonía y electricidad</span></div>
@@ -324,11 +342,37 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <div class="cuerpo"><h3>Urgencia eléctrica</h3><p>Se cortó la luz, salta la térmica o hay olor a quemado. Escribinos y te decimos cómo seguir. O llamá al local: 4631-9267.</p><span class="ir">Escribir ahora →</span></div>
         </a>
         <a class="tecla" data-wa="Hola, necesito una reparación eléctrica. Les cuento: " href="#"><img src="img/reparaciones.jpg" width="800" height="450" loading="lazy" alt="Electricista trabajando en un tablero"><div class="cuerpo"><h3>Reparaciones</h3><p>Instalaciones, tomas, térmicas y artefactos.</p><span class="ir">Consultar →</span></div></a>
-        <a class="tecla" data-wa="Hola, consulto por el service de un teléfono. Es un " href="#"><img src="img/telefonos.jpg" width="640" height="444" loading="lazy" alt="Teléfonos Elgin y Uniden en la vidriera del local"><div class="cuerpo"><h3>Service de telefonía</h3><p>Teléfonos fijos e inalámbricos, repuestos y accesorios.</p><span class="ir">Consultar →</span></div></a>
-        <a class="tecla" data-wa="Hola, consulto por un portero eléctrico. Es para " href="#"><img src="img/porteros.jpg" width="800" height="1200" loading="lazy" alt="Panel de portero eléctrico de edificio"><div class="cuerpo"><h3>Porteros eléctricos</h3><p>Venta, reparación y repuestos para casas y edificios.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla" data-wa="Hola, consulto por el service de un teléfono. Es un " href="#"><img src="img/telefonos.jpg" width="640" height="444" loading="lazy" alt="Teléfonos Elgin y Uniden en la vidriera del local"><div class="cuerpo"><h3>Service de telefonía</h3><p>Reparación y accesorios de teléfonos inalámbricos, comunes y celulares.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla" data-wa="Hola, consulto por un portero eléctrico. Es para " href="#"><img src="img/porteros.jpg" width="800" height="1200" loading="lazy" alt="Panel de portero eléctrico de edificio"><div class="cuerpo"><h3>Porteros eléctricos</h3><p>Service y venta de porteros eléctricos para casas y edificios.</p><span class="ir">Consultar →</span></div></a>
         <a class="tecla" data-wa="Hola, busco lámparas o iluminación. Necesito " href="#"><img src="img/lamparas-lion.jpg" width="800" height="800" loading="lazy" alt="Lámparas LED de alta potencia"><div class="cuerpo"><h3>Lámparas e iluminación</h3><p>LED de alta potencia, apliques y luces de exterior.</p><span class="ir">Consultar →</span></div></a>
         <a class="tecla" data-wa="Hola, busco un soporte de TV, pilas o baterías. Necesito " href="#"><img src="img/soportes-tv.jpg" width="800" height="800" loading="lazy" alt="Catálogo de soportes para televisores"><div class="cuerpo"><h3>Soportes, pilas y baterías</h3><p>Soportes de TV de todas las medidas, pilas y baterías.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla sin-foto" data-wa="Hola, consulto por la reparación de un electrodoméstico. Es un " href="#"><div class="cuerpo"><h3>Reparación de electrodomésticos</h3><p>Ahora también reparamos electrodomésticos. Contanos cuál es y qué le pasa.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla sin-foto" data-wa="Hola, quiero consultar precios por mayor. Necesito " href="#"><div class="cuerpo"><h3>Ventas por mayor y por menor</h3><p>Materiales eléctricos, lámparas, baterías y pilas, por unidad o por cantidad.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla sin-foto" href="#celulares"><div class="cuerpo"><h3>Celulares</h3><p>Cambio de módulos y baterías en 2 horas, con Lobo Tech, en el mismo local.</p><span class="ir">Ver el servicio →</span></div></a>
       </div>
+    </div>
+  </section>
+
+  <section class="celulares" id="celulares" aria-labelledby="t-cel">
+    <div class="envase cel-grilla">
+      <div>
+        <span class="rotulo"><span>Lobo Tech · en el mismo local</span></span>
+        <h2 id="t-cel" style="margin-top:18px">Servicio técnico de celulares. <em>Módulo nuevo en 2 horas.</em></h2>
+        <p class="bajada" style="margin-top:14px">Lo traés a Bonorino 81 y te lo cambian en el día. Contanos la marca y el modelo por WhatsApp y te pasamos el precio.</p>
+        <ul class="cel-claves">
+          <li><b>2 h</b><span>Cambio de módulos (la pantalla) y de baterías.</span></li>
+          <li><b>Dom</b><span>Ahora abrimos también los domingos.</span></li>
+        </ul>
+        <div class="cel-marcas">
+          <h3>Marcas que reparan</h3>
+          <ul><li>iPhone</li><li>Samsung</li><li>Motorola</li><li>Xiaomi</li><li>Oppo</li><li>realme</li><li>TCL</li><li>ZTE</li><li>OnePlus</li><li>Google</li><li>Huawei</li><li>Honor</li><li>LG</li><li>Nokia</li><li>vivo</li><li>Poco</li><li>Infinix</li><li>Tecno</li></ul>
+        </div>
+        <div class="acciones">
+          <a class="boton lleno" data-wa="Hola, quiero cotizar el cambio de módulo de mi celular (marca y modelo: " href="#"><svg><use href="#i-wa"/></svg>Cotizar cambio de módulo</a>
+          <a class="boton borde" data-wa="Hola, quiero cotizar el cambio de batería de mi celular (marca y modelo: " href="#">Cotizar cambio de batería</a>
+        </div>
+      </div>
+      <figure class="cartel-foto"><img src="img/lobo-tech.jpg" width="357" height="327" loading="lazy" alt="Cartel de Lobo Tech en la puerta del local: servicio técnico en celulares, cambio de módulos en 2 horas y las marcas que reparan"><figcaption>El cartel de Lobo Tech en la puerta de Bonorino 81.</figcaption></figure>
     </div>
   </section>
 
