@@ -10,7 +10,8 @@ html{scroll-behavior:smooth}
 body{margin:0;background:linear-gradient(180deg,var(--fondo),#fff 560px) #fff;color:var(--ink);font:17px/1.6 "Archivo",ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--azul-t)}
 img{max-width:100%}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+/* Todo el ancho de la pantalla (Budy, 1/12/2026). Los párrafos largos conservan su ancho de lectura. */
+.wrap{max-width:none;margin:0;padding:0 clamp(20px,4vw,64px)}
 .deg{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* cabecera */
