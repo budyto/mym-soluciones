@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="tienda.css?v=202611291300">
+<link rel="stylesheet" href="tienda.css?v=202611301800">
 </head>
 <body>
 <!-- Carga: el nombre con un brillo que lo recorre (idea del componente «Shimmer Text» de Motion Brew, MIT). -->
@@ -30,21 +30,33 @@
 </header>
 
 <main id="arriba">
-  <section class="portada">
-    <div class="disco-caja" aria-hidden="true"><div class="giro" id="giro"></div></div>
+  <!-- Portada (30/11): la foto del plato entera y grande; el nombre y los datos al costado, sin taparla.
+       Hasta 5 platos recomendados, elegidos con miniaturas (antes eran 16 puntitos y un disco recortado). -->
+  <section class="portada" aria-label="Portada">
     <div class="portada-in">
-      <h1 data-n="nombre">Niky</h1>
-      <p class="bajada" data-n="bajada">Comida casera con envío a domicilio</p>
-      <ul class="datos">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="dato-demora">30 a 45 min</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg><span id="dato-minimo">Sin pedido mínimo</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h2m14 0h2M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm8 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM11 17h4l-2-6H9l-2 3"/></svg><span id="dato-envio">Envío gratis</span></li>
-      </ul>
-      <div class="vitrina" id="vitrina" aria-roledescription="carrusel" aria-label="Lo que hay en la carta">
-        <button type="button" class="vitrina-plato" id="vitrina-plato" aria-live="polite">
-          <small id="vit-cat"></small><b id="vit-nombre"></b><span id="vit-precio"></span>
-        </button>
-        <div class="vitrina-puntos" id="vitrina-puntos" role="tablist" aria-label="Elegí una comida"></div>
+      <div class="portada-texto">
+        <h1 data-n="nombre">Niky</h1>
+        <p class="bajada" data-n="bajada">Comida casera con envío a domicilio</p>
+        <ul class="datos">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="dato-demora">30 a 45 min</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg><span id="dato-minimo">Sin pedido mínimo</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h2m14 0h2M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm8 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM11 17h4l-2-6H9l-2 3"/></svg><span id="dato-envio">Envío gratis</span></li>
+        </ul>
+      </div>
+      <div class="vitrina" id="vitrina" aria-roledescription="carrusel" aria-label="Platos recomendados">
+        <div class="vitrina-foto" id="vitrina-foto"></div>
+        <div class="vitrina-pie">
+          <div class="vitrina-info" aria-live="polite">
+            <small id="vit-cat"></small>
+            <b id="vit-nombre"></b>
+            <span class="vitrina-precio"><span id="vit-precio"></span><s id="vit-antes"></s><em id="vit-promo"></em></span>
+          </div>
+          <button type="button" class="btn prim vitrina-pedir" id="vitrina-pedir">Pedir</button>
+        </div>
+      </div>
+      <div class="vitrina-lista" id="vitrina-lista">
+        <h2 class="vitrina-titulo">Recomendados</h2>
+        <div class="vitrina-platos" id="vitrina-platos" role="tablist" aria-label="Elegí un plato recomendado"></div>
       </div>
     </div>
   </section>
@@ -263,7 +275,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
-<script src="datos.js?v=202611291300"></script>
-<script src="tienda.js?v=202611291300"></script>
+<script src="datos.js?v=202611301800"></script>
+<script src="tienda.js?v=202611301800"></script>
 </body>
 </html>
