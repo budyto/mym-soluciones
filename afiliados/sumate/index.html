@@ -9,13 +9,15 @@
 <link rel="icon" href="../../img/favicon-2.png" type="image/png">
 <!-- Postulación al programa de afiliados (30/11/2026). Guarda en la base del Grupo MyM (grupo-mym-73b8d),
      empresas/red-afiliados/postulaciones, con las claves que permiten las reglas publicadas
-     (nombre, whatsapp, zona, perfil, consentimiento, creado, origen). En localhost NO guarda: sólo simula. -->
+     (nombre, whatsapp, email, zona, perfil, consentimiento, creado, origen). En localhost NO guarda: sólo simula.
+     Después avisa por mail y WhatsApp a MyM y a quien se postuló: plataforma-bots, /api/afiliados/postulacion (1/12/2026). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612011600">
 <style>
 form.post{align-items:end}form.post label[hidden]{display:none}
+.trampa{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 /* Sugerencias de localidad: lista propia, pegada al campo (la del navegador aparecía lejos en algunos equipos) */
 .sug-caja{position:relative;display:block}
 .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:0 12px 32px rgba(14,26,51,.14);max-height:280px;overflow-y:auto}
@@ -47,6 +49,8 @@ form.post{align-items:end}form.post label[hidden]{display:none}
   <form class="post" id="form" novalidate>
     <label>Nombre y apellido<small>Como figura en tu documento</small><input id="nombre" required maxlength="100" autocomplete="name"></label>
     <label>WhatsApp<small id="waAyuda">Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
+    <label>Mail<small>Con este vas a entrar a tu panel</small><input id="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com"></label>
+    <label class="trampa" aria-hidden="true">Tu web<input id="web" tabindex="-1" autocomplete="off"></label>
     <label>País<small>Donde vivís</small><select id="pais" autocomplete="country-name"><option value="Argentina" data-cod="54">Argentina</option><option value="Uruguay" data-cod="598">Uruguay</option><option value="Chile" data-cod="56">Chile</option><option value="Paraguay" data-cod="595">Paraguay</option><option value="Bolivia" data-cod="591">Bolivia</option><option value="Perú" data-cod="51">Perú</option><option value="Brasil" data-cod="55">Brasil</option><option value="Colombia" data-cod="57">Colombia</option><option value="Ecuador" data-cod="593">Ecuador</option><option value="Venezuela" data-cod="58">Venezuela</option><option value="México" data-cod="52">México</option><option value="España" data-cod="34">España</option><option value="Estados Unidos" data-cod="1">Estados Unidos</option><option value="Otro país" data-cod="">Otro país</option></select></label>
     <label id="provinciaL">Provincia<small>Elegila de la lista</small><select id="provincia" required><option value="">Elegí tu provincia</option><option>Buenos Aires</option><option>Ciudad de Buenos Aires (CABA)</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Corrientes</option><option>Córdoba</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></label>
     <label>Localidad o barrio<small id="locAyuda">Escribí y elegí de la lista</small><span class="sug-caja"><input id="localidad" maxlength="80" autocomplete="off" placeholder="Ej.: Lanús" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias"><ul id="sugerencias" class="sug" role="listbox" hidden></ul></span></label>
@@ -83,6 +87,12 @@ form.post{align-items:end}form.post label[hidden]{display:none}
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function decir(t, tipo) { var a = $('aviso'); a.textContent = t; a.className = 'aviso ancho ' + tipo; }
   function v(id) { return ($(id).value || '').trim(); }
+  // Aviso por mail y WhatsApp a MyM y a quien se postuló (servidor de los Botis: el mismo plataformaApi de config.js).
+  // Si falla, la postulación ya quedó guardada: se ve igual en el admin.
+  var API = 'https://plataforma-bots-332174980527.southamerica-east1.run.app';
+  function avisar(d) {
+    try { fetch(API + '/api/afiliados/postulacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), keepalive: true }).catch(function () {}); } catch (e) {}
+  }
 
   // País, provincia y localidad (Budy, 1/12/2026). Las localidades salen del servicio oficial de georreferencia
   // (apis.datos.gob.ar/georef: localidades, municipios y partidos), guardadas en ../localidades-ar.json.
@@ -159,10 +169,11 @@ form.post{align-items:end}form.post label[hidden]{display:none}
     e.preventDefault();
     var ar = enArgentina(), cod = codigoPais(), wa = v('whatsapp').replace(/[^\d+ -]/g, '');
     if (!ar && cod && wa && wa.charAt(0) !== '+') wa = '+' + cod + ' ' + wa;
-    var d = { nombre: v('nombre'), whatsapp: wa, zona: [v('localidad'), ar ? v('provincia') : '', v('pais')].filter(Boolean).join(', ').slice(0, 160),
+    var d = { nombre: v('nombre'), whatsapp: wa, email: v('email').toLowerCase(), zona: [v('localidad'), ar ? v('provincia') : '', v('pais')].filter(Boolean).join(', ').slice(0, 160),
       perfil: (v('perfil') + (v('mas') ? ' · ' + v('mas') : '')).slice(0, 400), consentimiento: $('consentimiento').checked };
     if (d.nombre.length < 2) return decir('Escribí tu nombre y apellido.', 'error'), $('nombre').focus();
     if (d.whatsapp.replace(/\D/g, '').length < 8) return decir('Revisá el WhatsApp: tiene que tener al menos 8 números.', 'error'), $('whatsapp').focus();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return decir('Revisá el mail: con ese vas a entrar a tu panel.', 'error'), $('email').focus();
     if (ar && !v('provincia')) return decir('Elegí tu provincia.', 'error'), $('provincia').focus();
     if (!d.consentimiento) return decir('Para escribirte necesitamos que aceptes el uso de tus datos.', 'error'), $('consentimiento').focus();
     $('enviar').disabled = true; decir('Enviando…', 'ok');
@@ -173,9 +184,10 @@ form.post{align-items:end}form.post label[hidden]{display:none}
     if (LOCAL) return setTimeout(listo, 400);
     try {
       var app = firebase.initializeApp(window.FIREBASE_GRUPO, 'afiliados-sumate'), db = app.firestore();
+      var aviso = Object.assign({}, d, { web: v('web') });
       db.collection('empresas').doc('red-afiliados').collection('postulaciones').add(Object.assign(d, {
         origen: 'mymsoluciones.online/afiliados', creado: firebase.firestore.FieldValue.serverTimestamp() }))
-        .then(listo)
+        .then(function () { avisar(aviso); listo(); })
         .catch(function () { $('enviar').disabled = false; decir('No se pudo enviar. Probá de nuevo en un rato o escribinos al WhatsApp 11 3366-2080.', 'error'); });
     } catch (err) { $('enviar').disabled = false; decir('No se pudo enviar. Escribinos al WhatsApp 11 3366-2080.', 'error'); }
   });
