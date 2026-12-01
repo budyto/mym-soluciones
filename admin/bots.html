@@ -147,6 +147,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
       <p class="error" id="error-transf"></p>
       <div id="transf-sin"></div><div id="transf-esperando"></div>
     </div>
+    <div class="tarjeta" id="promos-revisar" hidden></div>
     <div class="tarjeta">
       <div class="filtros" id="filtros">
         <button data-f="revision" aria-pressed="true">Para revisar</button><button data-f="activo" aria-pressed="false">Andando</button><button data-f="pausado" aria-pressed="false">Pausados</button><button data-f="todos" aria-pressed="false">Todos</button><button data-f="eliminado" aria-pressed="false">Eliminados</button>
@@ -185,7 +186,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
     return d;
   }
   async function cargar() {
-    try { clientes = (await api('/api/admin/clientes', { eliminados: true })).clientes; dibujar(); $('#error').textContent = ''; }
+    try { clientes = (await api('/api/admin/clientes', { eliminados: true })).clientes; dibujar(); $('#error').textContent = ''; cargarPromos(); }
     catch (e) { $('#error').textContent = e.message; }
   }
   function dibujar() {
@@ -349,6 +350,34 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
   }
   // Calendario de redes en el panel del cliente (21/11/2026): qué espacio del CRM (crm.creditosmym.com) es el suyo.
   // La plataforma trae de ahí las próximas publicaciones; el cliente no elige ni ve el nombre del espacio.
+  // Campañas del Boti (1/12/2026, OK de Budy): el agregado se prende a mano; el precio lo decide Budy.
+  function cajaCampanas(c) {
+    const on = !!(c.campanas && c.campanas.activo);
+    return `<section class="caja" aria-labelledby="tit-campanas"><div class="caja-tit"><h3 id="tit-campanas">Campañas (promos por WhatsApp)</h3><span class="estado ${on ? 'e-activo' : 'e-otro'}">${on ? 'Prendidas' : 'Apagadas'}</span></div>
+      <p class="gris chica" style="margin:6px 0 10px">Con esto prendido ve la pestaña «Campañas» en su panel: escribe promos, las revisás acá arriba y salen a Meta. Las promos las paga su cuenta de WhatsApp a Meta.</p>
+      <button class="btn" type="button" id="b-campanas" data-accion="${on ? 'apagar' : 'prender'}">${on ? 'Apagar campañas' : 'Prender campañas'}</button>
+      <p class="error chica" id="error-campanas"></p></section>`;
+  }
+  async function cargarPromos() {
+    const caja = $('#promos-revisar');
+    let d; try { d = await api('/api/admin/campanas', {}); } catch (e) { caja.hidden = true; return; }
+    const lista = d.paraRevisar || [];
+    caja.hidden = !lista.length;
+    if (!lista.length) { caja.innerHTML = ''; return; }
+    caja.innerHTML = `<h2 style="font:900 20px Archivo;margin:0 0 6px">Promos para revisar (${lista.length})</h2>
+      <p class="gris chica" style="margin:0 0 10px">Antes de aprobar: precio final, vigencia y stock reales, nada de «antes $ X» inventado. Al aprobar, sale a Meta como plantilla de marketing con el botón «No quiero recibir más».</p>
+      ${lista.map((p, i) => `<div class="caja" style="margin-top:10px"><div class="caja-tit"><h3>${esc(p.negocio)} · ${esc(p.titulo)}</h3></div>
+        <p style="white-space:pre-wrap;background:#efeae2;border-radius:12px;padding:10px;margin:8px 0">${esc(p.texto)}</p>
+        <p class="gris chica" style="margin:0 0 8px">Botones: ${[...p.botones, p.botonBaja].map(esc).join(' · ')}</p>
+        <textarea id="promo-com-${i}" rows="2" placeholder="Si la devolvés: qué tiene que cambiar" aria-label="Comentario para el cliente" style="width:100%"></textarea>
+        <div class="acciones"><button class="btn principal" type="button" data-promo="${i}" data-acc="aprobar">Aprobar y mandar a Meta</button><button class="btn" type="button" data-promo="${i}" data-acc="devolver">Devolver</button></div>
+        <p class="error chica" id="promo-err-${i}"></p></div>`).join('')}`;
+    caja.querySelectorAll('[data-promo]').forEach((b) => (b.onclick = async () => {
+      const i = b.dataset.promo; const p = lista[i]; b.disabled = true; $('#promo-err-' + i).textContent = '';
+      try { await api('/api/admin/campanas/revisar', { cliente: p.cliente, plantilla: p.id, accion: b.dataset.acc, comentario: $('#promo-com-' + i).value }); cargarPromos(); }
+      catch (e) { $('#promo-err-' + i).textContent = e.message; b.disabled = false; }
+    }));
+  }
   function cajaCrm(c) {
     return `<section class="caja" aria-labelledby="tit-crm"><div class="caja-tit"><h3 id="tit-crm">Calendario de redes en su panel</h3></div>
       <p class="gris chica" style="margin:6px 0 10px">Si le manejamos las redes, poné acá su espacio del CRM tal como figura allá (por ejemplo <b>plomeria-mansilla</b>). En su panel va a ver lo que se le publica en los próximos 14 días; para aprobar, entra al CRM. Vacío: no ve el calendario.</p>
@@ -405,7 +434,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
           <dt>Audios sin transcribir</dt><dd>${c.audiosPendientes ? `${c.audiosPendientes} (llegaron con el bot cortado: se transcriben solos cuando vuelve a contestar)` : 'Ninguno'}</dd>
         </dl>
         ${vivo ? `<div class="acciones"><button class="btn" id="b-alta">Abrir su alta (link nuevo)</button><button class="btn" id="b-panel">Link para su panel</button></div>
-        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}` : ''}
+        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}${cajaCampanas(c)}` : ''}
         <section class="caja" id="caja-cobros" aria-labelledby="tit-cobros">
           <div class="caja-tit"><h3 id="tit-cobros">Cobros</h3>${estadoCobro(c)}</div>
           <p class="gris chica" style="margin:6px 0 0">${c.fiscal ? `Factura: sale sola con cada pago, a nombre de ${esc(c.fiscal.nombre)} (${esc(c.fiscal.doc_tipo)} ${esc(c.fiscal.doc_nro)}, ${esc(({ RI: 'Responsable Inscripto', MT: 'Monotributo', CF: 'Consumidor final', EX: 'Exento' })[c.fiscal.condicion_iva] || c.fiscal.condicion_iva)}).` : 'Factura: todavía no tiene sus datos fiscales. Los pagos quedan en <a href="facturacion.html">Facturación</a> para cargarlos una vez.'}</p>
@@ -588,6 +617,12 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
           $('#aviso-web').textContent = r.paginaWeb ? 'Guardado: el cliente ya ve el link en su panel.' : 'Guardado: el cliente no ve ningún link.';
         } catch (err) { $('#error-web').textContent = sinServidor(err); }
         btn.disabled = false;
+      };
+      const bc = $('#b-campanas');
+      if (bc) bc.onclick = async () => {
+        bc.disabled = true; $('#error-campanas').textContent = '';
+        try { await api('/api/admin/campanas', { accion: bc.dataset.accion, cliente: id }); verCliente(id); }
+        catch (err) { $('#error-campanas').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bc.disabled = false; }
       };
       const fc = $('#form-crm');
       if (fc) fc.onsubmit = async (e) => {
