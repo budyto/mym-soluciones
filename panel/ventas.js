@@ -1,0 +1,221 @@
+// Ventas y equipo en el panel del cliente (1/12/2026, pedido de Budy a partir de Chatty). El servidor es
+// plataforma-bots/servidor/ventas.js. Suma:
+//   · en cada charla: de qué anuncio vino, calificación, productos, a quién está asignada, registrar una venta,
+//     la respuesta que sugirió el Boti (mandar, cambiar o descartar), respuestas rápidas y, con la charla cerrada,
+//     mandar una plantilla aprobada;
+//   · la pestaña «Ventas»: tablero en columnas, ventas y anuncios (con los links con código para Google o TikTok),
+//     equipo con roles y respuestas rápidas.
+// Un vendedor ve sólo lo suyo: el panel esconde lo que no puede usar y el servidor lo rechaza igual (no alcanza con
+// esconderlo). Regla de seguridad: todo lo que viene del servidor se pone como texto, nunca como HTML.
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const raiz = $('#s-ventas'); const extra = $('#c-extra');
+  if (!raiz || !extra) return;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612011800'; document.head.appendChild(css);
+  const P = () => window.PanelMyM;
+  function el(etiqueta, attrs, ...hijos) {
+    const e = document.createElement(etiqueta);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const h of hijos.flat()) if (h != null && h !== false) e.append(h);
+    return e;
+  }
+  const vaciar = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
+  const poner = (n, ...h) => n.append(...h.flat().filter((x) => x != null && x !== false));
+  const TZ = 'America/Argentina/Buenos_Aires';
+  const fecha = (iso) => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('es-AR', { timeZone: TZ, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; };
+  const pesos = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const CAL = { caliente: 'Caliente', tibia: 'Tibia', fria: 'Fría' };
+  const ROL = { dueno: 'Dueño', encargado: 'Encargado', vendedor: 'Vendedor' };
+  const CANAL = { meta: 'Anuncio de Meta', google: 'Google Ads', tiktok: 'TikTok Ads', otro: 'Link propio' };
+  const api = (ruta, cuerpo) => P().api(ruta, cuerpo);
+  const aviso = (t, mal) => P().tostada(t, mal);
+
+  // ---------- Rol: qué pestañas ve ----------
+  let rol = null; let deCliente = null;
+  const PESTANAS = { vendedor: ['charlas', 'seguimiento', 'ventas'], encargado: ['charlas', 'seguimiento', 'ventas'] };
+  async function cargarRol() {
+    try {
+      rol = (await api('/api/panel/yo', {})).rol; deCliente = P().cliente();
+      const permitidas = PESTANAS[rol];
+      // Con una marca en el body (panel.js vuelve a mostrar las pestañas del bot cuando carga la cuenta).
+      document.body.dataset.rol = rol;
+      if (permitidas) { const actual = document.querySelector('.pestanas button[aria-current]'); if (actual && !permitidas.includes(actual.dataset.seccion)) P().verSeccion('charlas'); }
+    } catch (e) { /* sin servidor nuevo: no cambia nada */ }
+  }
+  const espera = setInterval(() => { if (P() && P().cliente()) { clearInterval(espera); cargarRol(); } }, 400);
+  window.addEventListener('panel-seccion', (e) => { if (P() && deCliente !== P().cliente()) cargarRol(); if (e.detail === 'ventas') pintarSeccion(); });
+
+  // =====================================================================================
+  // En cada charla
+  // =====================================================================================
+  let firma = ''; let charlaId = null; let datos = null;
+  window.addEventListener('panel-charla', (e) => {
+    const { id, datos: d } = e.detail || {};
+    if (!d || !('rol' in d)) { vaciar(extra); return; }
+    const f = JSON.stringify([id, d.origen, d.calificacion, d.productos, d.asignadoA, d.sugerencia, d.ventas, d.ventanaAbierta, d.sugerir, d.respuestas && d.respuestas.length]);
+    // No se redibuja si no cambió nada o si la persona está escribiendo en un formulario de acá.
+    if (f === firma && charlaId === id) return;
+    if (charlaId === id && extra.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    firma = f; charlaId = id; datos = d; pintarExtra();
+  });
+  // Después de guardar algo se redibuja aunque el cursor haya quedado en un campo de acá.
+  const recargar = () => { firma = ''; if (extra.contains(document.activeElement)) document.activeElement.blur(); P().refrescarCharla(); };
+  async function cambiar(cuerpo, ok) {
+    try { await api('/api/panel/contacto', { contacto: charlaId, ...cuerpo }); if (ok) aviso(ok); recargar(); } catch (e) { aviso(e.message, true); }
+  }
+  function pintarExtra() {
+    const d = datos; vaciar(extra);
+    const fila1 = el('div', { class: 'vx-fila' });
+    if (d.origen) fila1.append(el('span', { class: 'vx-origen', title: d.origen.anuncio ? `Anuncio ${d.origen.anuncio}` : '' }, `Vino de: ${d.origen.titulo || CANAL[d.origen.tipo] || d.origen.tipo}`));
+    const cal = el('select', { 'aria-label': 'Calificación de la consulta', class: 'vx-cal ' + d.calificacion.valor, onchange: (e) => cambiar({ calificacion: e.target.value }, 'Calificación guardada.') },
+      el('option', { value: 'auto' }, `Automática: ${CAL[d.calificacion.valor]}`), ...['caliente', 'tibia', 'fria'].map((v) => el('option', { value: v }, CAL[v])));
+    cal.value = d.calificacion.por === 'a mano' ? d.calificacion.valor : 'auto';
+    const asig = el('select', { 'aria-label': 'Asignada a', onchange: (e) => cambiar({ asignadoA: e.target.value || null }, 'Charla pasada.') },
+      el('option', { value: '' }, 'Sin asignar'), ...d.equipo.map((p) => el('option', { value: p.email }, `${p.nombre || p.email} (${ROL[p.rol] || p.rol})`)));
+    asig.value = d.asignadoA || '';
+    fila1.append(el('label', { class: 'vx-mini' }, 'Consulta ', cal), el('label', { class: 'vx-mini' }, 'Asignada a ', asig));
+    extra.append(fila1);
+
+    // Productos
+    const prods = el('div', { class: 'vx-fila' }, el('small', null, 'Productos:'), ...d.productos.map((p) => el('button', { type: 'button', class: 'vx-chip', title: 'Sacar', onclick: () => cambiar({ productos: d.productos.filter((x) => x !== p) }) }, p, ' ×')));
+    const faltan = d.productosFicha.filter((p) => !d.productos.includes(p));
+    if (faltan.length) prods.append(el('select', { 'aria-label': 'Sumar un producto', onchange: (e) => { if (e.target.value) cambiar({ productos: [...d.productos, e.target.value] }); } }, el('option', { value: '' }, '+ Sumar'), ...faltan.map((p) => el('option', { value: p }, p))));
+    extra.append(prods);
+
+    // Sugerencia del Boti
+    if (d.sugerencia) {
+      const ta = el('textarea', { rows: 3, 'aria-label': 'Respuesta sugerida por el Boti' }); ta.value = d.sugerencia.texto;
+      extra.append(el('div', { class: 'vx-sug' }, el('b', null, 'El Boti sugiere contestar:'), ta,
+        el('div', { class: 'fila-btns' },
+          el('button', { type: 'button', class: 'btn', disabled: !d.ventanaAbierta, onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/panel/sugerencia', { contacto: charlaId, accion: 'mandar', texto: ta.value }); aviso(r.cambiada ? 'Mandada con tus cambios.' : 'Mandada.'); recargar(); } catch (x) { aviso(x.message, true); e.target.disabled = false; } } }, 'Mandar'),
+          el('button', { type: 'button', class: 'btn sec', onclick: async () => { try { await api('/api/panel/sugerencia', { contacto: charlaId, accion: 'descartar' }); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Descartar'))));
+    }
+    if (d.sugerenciasNegocio === 'por charla') extra.append(el('label', { class: 'cmp-check vx-mini' }, el('input', { type: 'checkbox', checked: d.sugerir, onchange: (e) => cambiar({ sugerir: e.target.checked }, e.target.checked ? 'El Boti va a sugerir y vos mandás.' : 'El Boti vuelve a contestar solo.') }), el('span', null, 'En esta charla, el Boti sugiere y yo mando')));
+
+    // Ventas
+    const ventas = el('div', { class: 'vx-ventas' });
+    for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' }, el('b', null, pesos(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)}${v.por ? ' · ' + v.por : ''} `,
+      el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Anular la venta?', `${pesos(v.monto)} del ${fecha(v.cuando)}.`, 'Sí, anular')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Anulada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Anular')));
+    // Una referencia por formulario: un doble clic no carga dos ventas (el servidor la usa como id).
+    const ref = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const monto = el('input', { inputmode: 'decimal', placeholder: 'Monto ($)', 'aria-label': 'Monto de la venta' });
+    const prod = el('input', { placeholder: 'Qué compró (opcional)', 'aria-label': 'Producto vendido', list: 'vx-prods', maxlength: 80 });
+    const dl = el('datalist', { id: 'vx-prods' }, ...d.productosFicha.map((p) => el('option', { value: p })));
+    const form = el('form', { class: 'vx-form', hidden: true, onsubmit: async (e) => { e.preventDefault(); try { const r = await api('/api/panel/venta', { contacto: charlaId, monto: monto.value, producto: prod.value, ref }); aviso(r.avisadaAMeta ? 'Venta registrada y avisada a Meta.' : 'Venta registrada.'); recargar(); } catch (x) { aviso(x.message, true); } } },
+      monto, prod, dl, el('button', { type: 'submit', class: 'btn' }, 'Guardar venta'));
+    extra.append(ventas, el('div', { class: 'vx-fila' },
+      el('button', { type: 'button', class: 'btn-chico', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) monto.focus(); } }, '+ Registrar venta'),
+      d.respuestas.length ? el('select', { 'aria-label': 'Respuesta rápida', onchange: (e) => { const r = d.respuestas.find((x) => x.id === e.target.value); if (r) { const t = $('#texto'); t.value = t.value ? t.value + '\n' + r.texto : r.texto; t.dispatchEvent(new Event('input')); t.focus(); } e.target.value = ''; } }, el('option', { value: '' }, 'Respuestas rápidas'), ...d.respuestas.map((r) => el('option', { value: r.id }, r.titulo))) : null,
+      !d.ventanaAbierta ? el('button', { type: 'button', class: 'btn-chico', onclick: plantilla }, 'Mandar una plantilla') : null), form);
+  }
+  async function plantilla() {
+    try {
+      const r = await api('/api/panel/plantilla-charla', { contacto: charlaId });
+      if (!r.opciones.length) { aviso('No tenés plantillas aprobadas para mandar.', true); return; }
+      const sel = el('select', { 'aria-label': 'Plantilla' }, ...r.opciones.map((o) => el('option', { value: o.id, disabled: !o.puede }, o.titulo + (o.puede ? '' : ` (no: ${o.motivo})`))));
+      const caja = el('div', { class: 'vx-sug' }, el('b', null, 'Con la charla cerrada sólo se pueden mandar plantillas aprobadas por Meta:'), sel,
+        el('div', { class: 'fila-btns' }, el('button', { type: 'button', class: 'btn', onclick: async (e) => { e.target.disabled = true; try { await api('/api/panel/plantilla-charla', { contacto: charlaId, plantilla: sel.value }); aviso('Plantilla mandada.'); recargar(); } catch (x) { aviso(x.message, true); e.target.disabled = false; } } }, 'Mandar'), el('button', { type: 'button', class: 'btn sec', onclick: () => caja.remove() }, 'Cancelar')));
+      extra.append(caja);
+    } catch (e) { aviso(e.message, true); }
+  }
+
+  // =====================================================================================
+  // Pestaña Ventas
+  // =====================================================================================
+  let vista = 'tablero'; let soloMias = false;
+  function pintarSeccion() {
+    vaciar(raiz);
+    const opciones = [['tablero', 'Tablero'], ['ventas', 'Ventas y anuncios', ['dueno', 'encargado']], ['equipo', 'Equipo', ['dueno']], ['respuestas', 'Respuestas rápidas', ['dueno', 'encargado']]].filter((o) => !o[2] || o[2].includes(rol));
+    if (!opciones.some((o) => o[0] === vista)) vista = 'tablero';
+    raiz.append(el('div', { class: 'filtros vx-vistas', role: 'group', 'aria-label': 'Qué ver' }, ...opciones.map(([v, t]) => el('button', { type: 'button', class: 'filtro', 'aria-pressed': v === vista ? 'true' : 'false', onclick: () => { vista = v; pintarSeccion(); } }, t))));
+    const caja = el('div', { class: 'tarjeta vx-caja' }, el('p', { class: 'chica' }, 'Cargando…'));
+    raiz.append(caja);
+    ({ tablero, ventas: ventasYAnuncios, equipo, respuestas })[vista](caja).catch((e) => { vaciar(caja); caja.append(el('p', { class: 'error', role: 'alert' }, e.message)); });
+  }
+
+  async function tablero(caja) {
+    const d = await api('/api/panel/tablero', { mias: soloMias });
+    vaciar(caja);
+    poner(caja, el('div', { class: 'vx-fila' }, el('h2', { class: 'titulo' }, 'Tablero'),
+      el('label', { class: 'cmp-check vx-mini' }, el('input', { type: 'checkbox', checked: soloMias, onchange: (e) => { soloMias = e.target.checked; pintarSeccion(); } }), el('span', null, 'Sólo las asignadas a mí'))),
+    el('p', { class: 'chica' }, 'Cada charla en la etapa en que está. Movela con «Pasar a» y tocá el nombre para abrir la charla.'));
+    const cols = el('div', { class: 'vx-tablero' });
+    for (const col of d.columnas) {
+      cols.append(el('div', { class: 'vx-col' }, el('h3', null, `${col.nombre} (${col.tarjetas.length})`),
+        ...col.tarjetas.map((t) => el('article', { class: 'vx-tarjeta' },
+          el('button', { type: 'button', class: 'vx-nombre', onclick: () => P().abrirCharla(t.id) }, t.nombre || t.numero || 'Sin nombre'),
+          el('div', { class: 'vx-fila' }, el('span', { class: 'vx-cal ' + t.calificacion }, CAL[t.calificacion]), t.esperaPersona ? el('span', { class: 'vx-chip roja' }, 'Te espera') : null, t.sugerencia ? el('span', { class: 'vx-chip' }, 'Sugerencia') : null),
+          t.productos.length ? el('small', null, t.productos.join(', ')) : null,
+          t.origen ? el('small', null, 'Vino de: ' + t.origen) : null,
+          t.asignadoA ? el('small', null, 'Asignada a ' + t.asignadoA) : null,
+          t.ventas && t.ventas.cantidad ? el('small', null, `Compró ${t.ventas.cantidad} ${t.ventas.cantidad === 1 ? 'vez' : 'veces'}: ${pesos(t.ventas.total)}`) : null,
+          el('select', { 'aria-label': 'Pasar a otra columna', onchange: async (e) => { try { await api('/api/panel/seguimiento/estado', { contacto: t.id, estado: e.target.value }); aviso('Movida.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } },
+            el('option', { value: '' }, 'Pasar a…'), ...d.columnas.filter((c) => c.estado !== col.estado).map((c) => el('option', { value: c.estado }, c.nombre)))))));
+    }
+    caja.append(el('div', { class: 'vx-scroll' }, cols));
+  }
+
+  async function ventasYAnuncios(caja) {
+    const [v, a] = await Promise.all([api('/api/panel/ventas', {}), api('/api/panel/anuncios', {})]);
+    vaciar(caja);
+    poner(caja, el('h2', { class: 'titulo' }, 'Ventas y anuncios'),
+      el('div', { class: 'cmp-datos' }, el('div', null, el('small', null, 'Vendido este mes'), el('b', null, pesos(v.totalMes)), el('small', null, `${v.cantidadMes} ${v.cantidadMes === 1 ? 'venta' : 'ventas'} registradas`))),
+      el('h3', { class: 'cmp-sub' }, '¿De dónde vienen las ventas?'),
+      el('p', { class: 'chica' }, 'Las charlas que empiezan en un anuncio de clic a WhatsApp se marcan solas. Para Google, TikTok u otros, usá un link con código (abajo).' + (a.capi ? ' Cada venta de un anuncio de Meta se le avisa a Meta para que mejore tus anuncios.' : '')),
+      el('div', { class: 'tabla-caja' }, el('table', { class: 'planilla' }, el('thead', null, el('tr', null, ...['Origen', 'Charlas', 'Ventas', 'Monto'].map((h) => el('th', null, h)))),
+        el('tbody', null, ...a.filas.map((f) => el('tr', null, el('td', null, el('b', null, f.titulo), f.anuncio ? el('small', { class: 'cmp-num' }, `Anuncio ${f.anuncio}`) : f.codigo ? el('small', { class: 'cmp-num' }, `Código ${f.codigo}`) : null), el('td', { class: 'num' }, String(f.charlas)), el('td', { class: 'num' }, String(f.ventas)), el('td', { class: 'num' }, pesos(f.monto))))))));
+    if (rol === 'dueno') {
+      const nombre = el('input', { placeholder: 'Ej.: Google, búsqueda «plomero urgente»', maxlength: 60, 'aria-label': 'Nombre del anuncio' });
+      const canal = el('select', { 'aria-label': 'Dónde va el anuncio' }, ...Object.entries(a.canales).map(([k, t]) => el('option', { value: k }, t)));
+      const saludo = el('input', { placeholder: 'Mensaje que escribe la persona (opcional)', maxlength: 120, 'aria-label': 'Mensaje inicial' });
+      poner(caja, el('h3', { class: 'cmp-sub' }, 'Links con código para tus anuncios'),
+        el('p', { class: 'chica' }, 'Poné este link en el anuncio. Cuando alguien escriba desde ahí, la charla queda marcada con ese anuncio.'),
+        el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/panel/links-anuncio', { nombre: nombre.value, canal: canal.value, saludo: saludo.value }); aviso('Link creado.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, nombre, canal, saludo, el('button', { type: 'submit', class: 'btn' }, 'Crear link')),
+        el('ul', { class: 'vx-links' }, ...a.links.map((l) => el('li', null, el('b', null, `${l.nombre} · ${l.canalNombre}`), el('code', null, l.link || 'Falta el número de WhatsApp'),
+          el('div', { class: 'fila-btns' }, el('button', { type: 'button', class: 'btn-chico', onclick: () => navigator.clipboard.writeText(l.link).then(() => aviso('Copiado.')).catch(() => aviso('Copialo a mano.', true)) }, 'Copiar'),
+            el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Borrar el link?', 'Las charlas que ya vinieron de ahí quedan marcadas.', 'Sí, borrar')) return; try { await api('/api/panel/links-anuncio', { accion: 'borrar', codigo: l.codigo }); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, 'Borrar'))))));
+    }
+    poner(caja, el('h3', { class: 'cmp-sub' }, 'Últimas ventas'),
+      v.ventas.length ? el('div', { class: 'tabla-caja' }, el('table', { class: 'planilla' }, el('thead', null, el('tr', null, ...['Cliente', 'Monto', 'Producto', 'Origen', 'Fecha', 'Cargó'].map((h) => el('th', null, h)))),
+        el('tbody', null, ...v.ventas.map((x) => el('tr', null, el('td', null, el('button', { type: 'button', class: 'vx-nombre', onclick: () => P().abrirCharla(x.contacto) }, x.nombre || 'Sin nombre')), el('td', { class: 'num' }, pesos(x.monto)), el('td', null, x.producto || ''), el('td', null, x.origen ? x.origen.titulo || CANAL[x.origen.tipo] || '' : ''), el('td', null, fecha(x.cuando)), el('td', null, x.por || '')))))) : el('p', { class: 'chica' }, 'Todavía no registraste ventas. Se cargan desde cada charla con «Registrar venta».'));
+  }
+
+  async function equipo(caja) {
+    const d = await api('/api/panel/equipo', {});
+    vaciar(caja);
+    const email = el('input', { type: 'email', placeholder: 'mail@ejemplo.com', 'aria-label': 'Mail', autocomplete: 'off' });
+    const nombre = el('input', { placeholder: 'Nombre', maxlength: 60, 'aria-label': 'Nombre' });
+    const rolSel = el('select', { 'aria-label': 'Rol' }, el('option', { value: 'vendedor' }, 'Vendedor'), el('option', { value: 'encargado' }, 'Encargado'));
+    const modo = el('select', { 'aria-label': 'Cómo contesta el Boti', onchange: async (e) => { try { await api('/api/panel/modo-sugerencias', { modo: e.target.value }); aviso('Guardado.'); } catch (x) { aviso(x.message, true); } } },
+      el('option', { value: 'por charla' }, 'Contesta solo (salvo en las charlas que marques)'), el('option', { value: 'siempre' }, 'Sugiere y una persona manda, en todas las charlas'), el('option', { value: 'nunca' }, 'Contesta solo siempre'));
+    modo.value = d.sugerencias;
+    poner(caja, el('h2', { class: 'titulo' }, 'Equipo'),
+      el('p', { class: 'chica' }, 'Sumá a tus empleados. Les llega un link al mail para entrar. El vendedor ve las charlas, el seguimiento y el tablero, y carga ventas. El encargado ve además las ventas y los anuncios. Ninguno ve pagos, la ficha del Boti, las campañas ni el equipo.'),
+      el('div', { class: 'tabla-caja' }, el('table', { class: 'planilla' }, el('thead', null, el('tr', null, ...['Persona', 'Rol', ''].map((h) => el('th', null, h)))),
+        el('tbody', null, ...d.equipo.map((p) => el('tr', null, el('td', null, el('b', null, p.nombre || p.email), el('small', { class: 'cmp-num' }, p.email)),
+          el('td', null, (() => { const s = el('select', { 'aria-label': 'Rol de ' + p.email, onchange: async (e) => { try { await api('/api/panel/equipo', { accion: 'rol', email: p.email, rol: e.target.value }); aviso('Rol cambiado.'); } catch (x) { aviso(x.message, true); } } }, el('option', { value: 'vendedor' }, 'Vendedor'), el('option', { value: 'encargado' }, 'Encargado')); s.value = p.rol; return s; })()),
+          el('td', null, el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar(`¿Sacar a ${p.nombre || p.email}?`, 'Deja de entrar al panel en el momento y sus charlas quedan sin asignar.', 'Sí, sacar')) return; try { await api('/api/panel/equipo', { accion: 'quitar', email: p.email }); aviso('Listo.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, 'Sacar'))))))),
+      d.equipo.length ? null : el('p', { class: 'chica' }, 'Todavía no sumaste a nadie.'),
+      el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/panel/equipo', { accion: 'agregar', email: email.value, nombre: nombre.value, rol: rolSel.value }); aviso('Listo: le mandamos el link al mail.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, email, nombre, rolSel, el('button', { type: 'submit', class: 'btn' }, 'Sumar')),
+      el('h3', { class: 'cmp-sub' }, '¿Cómo contesta el Boti?'),
+      el('p', { class: 'chica' }, 'Con «sugiere», el Boti escribe la respuesta y ustedes la mandan tal cual, la cambian o la descartan. Sirve para los primeros días o para charlas delicadas.'), modo);
+  }
+
+  async function respuestas(caja) {
+    const d = await api('/api/panel/respuestas', {});
+    vaciar(caja);
+    let editando = null;
+    const titulo = el('input', { placeholder: 'Nombre corto (ej.: Horarios)', maxlength: 40, 'aria-label': 'Nombre de la respuesta' });
+    const texto = el('textarea', { rows: 3, maxlength: 1500, placeholder: 'Atendemos de lunes a sábado de 8 a 18.', 'aria-label': 'Texto de la respuesta' });
+    poner(caja, el('h2', { class: 'titulo' }, 'Respuestas rápidas'),
+      el('p', { class: 'chica' }, 'Textos que usás seguido. En cada charla los elegís de la lista y se pegan en tu respuesta.'),
+      el('ul', { class: 'vx-links' }, ...d.respuestas.map((r) => el('li', null, el('b', null, r.titulo), el('p', null, r.texto),
+        el('div', { class: 'fila-btns' }, el('button', { type: 'button', class: 'btn-chico', onclick: () => { editando = r.id; titulo.value = r.titulo; texto.value = r.texto; titulo.focus(); } }, 'Cambiar'),
+          el('button', { type: 'button', class: 'btn-chico', onclick: async () => { try { await api('/api/panel/respuestas', { accion: 'borrar', id: r.id }); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, 'Borrar'))))),
+      el('form', { class: 'vx-form', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/panel/respuestas', { accion: 'guardar', id: editando, titulo: titulo.value, texto: texto.value }); aviso('Guardada.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } }, titulo, texto, el('button', { type: 'submit', class: 'btn' }, 'Guardar')));
+  }
+})();

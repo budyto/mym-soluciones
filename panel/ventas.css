@@ -1,0 +1,43 @@
+/* Ventas y equipo en el panel del cliente (1/12/2026). Usa los colores de panel.css, tramite.css y campanas.css. */
+.charla-extra{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-bottom:1px solid var(--borde)}
+.charla-extra:empty{display:none}
+.vx-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vx-mini{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--gris)}
+.vx-mini select{width:auto;max-width:220px;font-size:14px;padding:6px 8px;min-height:38px}
+.charla-extra select{font-size:14px;padding:6px 8px;min-height:38px;width:auto;max-width:100%}
+.vx-origen{background:var(--suave);color:var(--azul);border-radius:99px;padding:4px 10px;font-size:13.5px;font-weight:700}
+.vx-cal{border-radius:99px;font-weight:700;font-size:13px;padding:3px 10px;display:inline-block}
+.vx-cal.caliente{background:var(--rojo-suave);color:#a3203a}
+.vx-cal.tibia{background:var(--ambar-suave);color:var(--ambar)}
+.vx-cal.fria{background:#e8f0fb;color:#2b5a9e}
+.vx-chip{border:1.5px solid var(--borde);background:#fff;border-radius:99px;padding:3px 10px;font-size:13.5px;cursor:pointer}
+.vx-chip.roja{background:var(--rojo-suave);color:#a3203a;border-color:transparent;cursor:default}
+.vx-sug{display:flex;flex-direction:column;gap:8px;background:var(--ambar-suave);border-radius:12px;padding:10px}
+.vx-sug textarea{width:100%}
+.vx-ventas{display:flex;flex-direction:column;gap:4px}
+.vx-ventas:empty{display:none}
+.vx-venta{background:#e2f6ee;color:#075c41;border-radius:10px;padding:6px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vx-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vx-form input,.vx-form select,.vx-form textarea{flex:1 1 180px;min-width:0}
+.vx-form textarea{flex-basis:100%}
+.vx-vistas{flex-wrap:wrap;margin:0 0 12px}
+.vx-vistas .filtro{flex:0 1 auto}
+.vx-caja{display:flex;flex-direction:column;gap:12px}
+.vx-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px 8px}
+.vx-tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;min-width:min-content}
+.vx-col{background:var(--suave);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vx-col h3{font:800 15px Archivo,sans-serif;margin:0}
+.vx-tarjeta{background:#fff;border:1.5px solid var(--borde);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.vx-tarjeta small{color:var(--gris);font-size:13px;overflow-wrap:anywhere}
+.vx-tarjeta select{font-size:14px;padding:5px 8px;min-height:36px}
+.vx-nombre{border:0;background:none;padding:0;text-align:left;font:800 15.5px Archivo,sans-serif;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vx-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.vx-links li{border:1.5px solid var(--borde);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.vx-links code{font-size:13px;overflow-wrap:anywhere;background:var(--suave);padding:6px 8px;border-radius:8px}
+.vx-links p{margin:0;white-space:pre-wrap}
+/* Con las pestañas Campañas y Ventas, en la compu el menú baja de renglón en vez de cortarse. */
+@media (min-width:900px){.pestanas{flex-wrap:wrap}.pestanas button{padding:10px 14px}}
+/* Vendedor y encargado: sólo Charlas, Seguimiento y Ventas; no pausan el bot. El servidor lo rechaza igual. */
+body[data-rol=vendedor] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
+body[data-rol=encargado] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
+body[data-rol=vendedor] #r-pausar,body[data-rol=vendedor] #r-prender,body[data-rol=encargado] #r-pausar,body[data-rol=encargado] #r-prender{display:none!important}

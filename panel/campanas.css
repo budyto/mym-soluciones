@@ -1,0 +1,39 @@
+/* Campañas del Boti en el panel del cliente (1/12/2026). Usa los colores y botones de panel.css y tramite.css. */
+#s-campanas{display:flex;flex-direction:column;gap:16px}
+#s-campanas .tarjeta{display:flex;flex-direction:column;gap:12px}
+.cmp-sub{font:800 20px/1.2 Archivo,sans-serif;margin:0}
+.cmp-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cmp-datos>div{background:var(--suave);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.cmp-datos b{font:900 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.cmp-datos small{color:var(--gris);font-size:13.5px}
+.cmp-promos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.cmp-promos>li{border:1.5px solid var(--borde);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.cmp-promo-cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cmp-chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eef1f8;color:var(--gris);white-space:nowrap}
+.cmp-chip.aprobada,.cmp-chip.c-terminada{background:#e2f6ee;color:#075c41}
+.cmp-chip.revision_mym,.cmp-chip.en_meta,.cmp-chip.c-programada,.cmp-chip.c-enviando{background:var(--suave);color:var(--azul)}
+.cmp-chip.devuelta,.cmp-chip.c-frenada{background:var(--ambar-suave);color:var(--ambar)}
+.cmp-chip.rechazada,.cmp-chip.error,.cmp-chip.c-cancelada{background:var(--rojo-suave);color:#a3203a}
+.cmp-burbuja{background:var(--fondo-chat);border-radius:14px;padding:10px;max-width:420px}
+.cmp-burbuja p{background:#fff;border-radius:10px 10px 10px 2px;padding:9px 11px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+.cmp-botones{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.cmp-botones span{background:#fff;border-radius:8px;padding:7px;text-align:center;color:#027eb5;font-weight:600;font-size:14.5px}
+.cmp-form{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--borde);padding-top:12px}
+.cmp-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cmp-check{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmp-check input[type=radio],.cmp-check input[type=checkbox]{width:22px;height:22px;flex:none}
+.cmp-cuando{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.cmp-cuando input[type=datetime-local]{width:auto;max-width:100%}
+.cmp-chips{flex-wrap:wrap}
+.cmp-chips .filtro{flex:0 1 auto}
+.cmp-cuenta{background:var(--suave);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.cmp-cuenta:empty{display:none}
+.cmp-cuenta p{margin:0}
+.cmp-acciones{display:flex;flex-direction:column;gap:8px;background:var(--suave);border-radius:14px;padding:12px}
+.cmp-accion{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cmp-accion input{flex:1 1 180px;min-width:0}
+.cmp-et{display:inline-block;background:#eef1f8;border-radius:8px;padding:2px 8px;margin:0 4px 4px 0;font-size:13px}
+.cmp-num{display:block;color:var(--gris);font-size:13px}
+.cmp-motivo{display:block;color:var(--ambar);font-size:13px}
+.planilla td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.planilla td input[type=checkbox]{width:20px;height:20px}
