@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<!-- Propuesta para Cristian, interesado en ser afiliado de MyM Soluciones (28/11/2026, pedido de Matías).
+     Mismo formato que las propuestas a clientes (108 x 192 mm, para leer en el celular).
+     Precios finales con IVA, de la web al 28/11/2026, más lo decidido por Matías ese día: combo Bot + Seguimiento
+     $ 150.000 + $ 44.900; landing $ 35.000 y web $ 45.000 por mes (PR budyto/mym-soluciones#46); promo Redes + WhatsApp $ 650.000 por mes
+     (la de la web: Redes Premium + Bot) con la landing de regalo (Matías, 28/11: «el más pedido»).
+     Comisión: 10 % del precio final con IVA (Matías, 28/11: «el 10 % del total después del IVA»), instalación y cada mes de abono mientras el cliente siga.
+     Plan completo en grupo-mym: docs/afiliados/2026-11-28-Plan-afiliados-Soluciones.md -->
+<title>Propuesta para ser afiliado de MyM Soluciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&family=Michroma&display=swap" rel="stylesheet">
+<style>
+@page{size:108mm 192mm;margin:0}
+:root{
+  --ink:#0e1a33;--ink2:#4a5878;--ink3:#5d6b8a;--line:#dbe4f7;--fondo:#f4f7ff;--fondo2:#e6eeff;
+  --azul:#2f6bff;--azult:#1f57e6;--agua:#00c2a8;--aguat:#007a6a;
+  --deg:linear-gradient(120deg,#2f6bff,#00c2a8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#9aa3b8}
+body{font:400 9pt/1.45 Archivo,system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}
+.pag{width:108mm;height:192mm;position:relative;overflow:hidden;background:#fff;padding:10mm 8mm 14mm;margin:0 auto 6mm;break-after:page;display:flex;flex-direction:column}
+@media print{html,body{background:#fff}.pag{margin:0}}
+@media screen and (max-width:430px){html,body{background:#fff}.pag{margin:0 auto 4mm;box-shadow:0 0 0 1px var(--line)}}
+
+/* logo de texto, igual que la web */
+.logo{display:flex;align-items:baseline;gap:2.2mm}
+.logo-mym{font:900 15pt/1 Archivo;letter-spacing:-.02em;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-sol{font:400 6.4pt/1 Michroma;letter-spacing:.22em;color:var(--ink)}
+.osc .logo-sol{color:#fff}
+
+h1{font:800 27pt/.98 Archivo;font-stretch:80%;letter-spacing:-.01em}
+h2{font:800 19pt/1 Archivo;font-stretch:80%;letter-spacing:-.005em;margin-bottom:3mm}
+h3{font:700 9.6pt/1.25 Archivo;margin-bottom:1mm}
+p{margin-bottom:2.4mm}
+.lead{font-size:10pt;line-height:1.45;color:var(--ink)}
+.chico{font-size:7.4pt;line-height:1.4;color:var(--ink3)}
+b{font-weight:700}
+
+.pie{position:absolute;left:8mm;right:8mm;bottom:5.5mm;display:flex;justify-content:space-between;font-size:6.6pt;color:var(--ink3);border-top:1px solid var(--line);padding-top:2mm}
+.osc .pie{border-color:rgba(255,255,255,.18);color:#b9c4dc}
+
+/* portada */
+.osc{background:var(--ink);color:#fff}
+.port-arriba{display:flex;justify-content:space-between;align-items:center}
+.port-fecha{font-size:7pt;color:#b9c4dc}
+.port-centro{margin-top:auto;margin-bottom:8mm}
+.port-para{font-size:9pt;color:#b9c4dc;margin-bottom:3mm}
+.port-centro h1{margin-bottom:5mm}
+.port-centro .lead{color:#dfe6f5;max-width:80mm}
+.port-raya{height:1.6mm;border-radius:1mm;background:var(--deg);width:26mm;margin-bottom:6mm}
+.port-indice{list-style:none;border-top:1px solid rgba(255,255,255,.18);font-size:8pt;color:#dfe6f5}
+.port-indice li{display:flex;justify-content:space-between;padding:1.7mm 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.port-indice span:last-child{color:#8fa0c2}
+
+/* quién hace qué */
+.pasos{list-style:none;counter-reset:p;margin-top:1mm}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:7mm 1fr;gap:0 2mm;padding:2.2mm 0;border-bottom:1px solid var(--line)}
+.pasos li:before{content:counter(p);grid-row:1/3;width:6mm;height:6mm;border-radius:50%;display:grid;place-items:center;font:800 8pt Archivo;color:#fff;background:var(--ink)}
+.pasos li.mym:before{background:var(--azult)}
+.pasos .quien{font-size:6.8pt;font-weight:700;color:var(--ink3);margin-bottom:.4mm}
+.pasos li.mym .quien{color:var(--azult)}
+.pasos p{margin:0;font-size:8.6pt;line-height:1.38}
+.nota{margin-top:auto;background:var(--fondo);border-radius:2.4mm;padding:3mm 3.4mm;font-size:8pt;line-height:1.42}
+
+/* listas de precios */
+.tabla{width:100%;border-collapse:collapse;font-size:8.2pt}
+.tabla th{font-size:6.8pt;font-weight:700;color:var(--ink3);text-align:right;padding:0 0 1.4mm;border-bottom:1.5px solid var(--ink)}
+.tabla th:first-child{text-align:left}
+.tabla td{padding:2mm 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:right;white-space:nowrap}
+.tabla td:first-child{text-align:left;white-space:normal;padding-right:2mm}
+.tabla td+td,.tabla th+th{padding-left:3.4mm}
+.tabla td:first-child b{display:block;font-size:8.6pt}
+.tabla td:first-child span{font-size:7pt;color:var(--ink3);line-height:1.3;display:block;margin-top:.3mm}
+.tabla .grupo td{padding-top:3.2mm;font-size:6.8pt;font-weight:700;color:var(--ink3);border-bottom:0}
+.num{font-weight:700}
+.gana td.num{color:var(--aguat)}
+.tabla tr.estrella td{background:var(--fondo)}
+.tabla tr.estrella td:first-child{padding-left:2mm;border-left:.8mm solid var(--agua)}
+.tabla tr.estrella td:last-child{padding-right:2mm}
+.gana td{padding:1.25mm 0}
+.gana td:first-child span{display:inline;margin:0}
+
+/* la liquidación de ejemplo: el objeto de esta propuesta */
+.liq{margin-top:2.6mm;background:var(--fondo2);border-radius:3mm;padding:3.4mm 3.6mm 3mm;position:relative}
+.liq-papel{background:#fff;border-radius:1.6mm;padding:3.6mm 3.6mm 3mm;box-shadow:0 1.2mm 3mm rgba(14,26,51,.08);position:relative}
+.liq-papel:after{content:"";position:absolute;left:0;right:0;bottom:-1.2mm;height:2.4mm;background:radial-gradient(circle at 1.2mm 0,var(--fondo2) 1.1mm,transparent 1.2mm) 0 0/2.4mm 2.4mm repeat-x}
+.liq-cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:2mm;margin-bottom:1.6mm}
+.liq-cab b{font-size:8.6pt}
+.liq-cab span{font-size:6.8pt;color:var(--ink3)}
+.liq-fila{display:flex;justify-content:space-between;gap:2mm;font-size:7.8pt;padding:.75mm 0}
+.liq-fila span:first-child{color:var(--ink2)}
+.liq-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid var(--ink);margin-top:1.6mm;padding-top:2mm}
+.liq-total span{font-size:8pt;font-weight:700}
+.liq-total strong{font:800 17pt/1 Archivo;font-stretch:85%;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.liq-pie{font-size:6.8pt;color:var(--ink3);margin:2.8mm 0 0;line-height:1.38}
+
+/* cobro: línea de tiempo */
+.linea{list-style:none;position:relative;margin:1mm 0 3mm;padding-left:6mm}
+.linea:before{content:"";position:absolute;left:1.6mm;top:2mm;bottom:2mm;width:.5mm;background:var(--line)}
+.linea li{position:relative;padding:1.4mm 0 2.2mm}
+.linea li:before{content:"";position:absolute;left:-5.4mm;top:2.4mm;width:2.6mm;height:2.6mm;border-radius:50%;background:#fff;border:.6mm solid var(--azult)}
+.linea li:last-child:before{background:var(--agua);border-color:var(--agua)}
+.linea b{display:block;font-size:8.8pt}
+.linea span{font-size:8pt;color:var(--ink2);line-height:1.4}
+
+/* reglas */
+.reglas{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:1mm}
+.reglas h3{font-size:8.4pt;padding-bottom:1.4mm;border-bottom:1.5px solid var(--ink);margin-bottom:1mm}
+.reglas ul{list-style:none;font-size:7.8pt;line-height:1.38}
+.reglas li{padding:1.3mm 0;border-bottom:1px solid var(--line)}
+.reglas .no h3{color:#a3262b;border-color:#a3262b}
+
+/* cierre */
+.cierre-pasos{list-style:none;counter-reset:c;margin:1mm 0 4mm}
+.cierre-pasos li{counter-increment:c;display:flex;gap:3mm;padding:2.2mm 0;border-bottom:1px solid var(--line);font-size:8.8pt;line-height:1.38}
+.cierre-pasos li:before{content:counter(c);font:800 13pt/1 Archivo;font-stretch:80%;color:var(--azult);width:4mm;flex:none}
+.firma{margin-top:auto;border-radius:3mm;background:var(--ink);color:#fff;padding:4mm 4.2mm}
+.firma p{font-size:9pt;margin-bottom:2mm}
+.firma .chico{color:#b9c4dc;margin:0}
+
+/* la más elegida */
+.estrella-pag{background:linear-gradient(180deg,#eef3ff 0%,#fff 58%)}
+.sello{display:inline-block;align-self:flex-start;font:700 7.4pt Archivo;color:#fff;background:linear-gradient(120deg,#2458e6,#007a6a);border-radius:99px;padding:.9mm 3mm;margin-bottom:3mm}
+.promo-precio{display:flex;align-items:baseline;gap:2mm;margin:1mm 0 1mm}
+.promo-precio strong{font:800 34pt/1 Archivo;font-stretch:78%;letter-spacing:-.01em;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.promo-precio span{font-size:8.2pt;line-height:1.3;color:var(--ink2)}
+.incluye{list-style:none;margin:2mm 0 0;border-top:1.5px solid var(--ink)}
+.incluye li{display:flex;gap:2.4mm;padding:1.6mm 0;border-bottom:1px solid var(--line);font-size:8.5pt;line-height:1.35}
+.incluye li:before{content:"";flex:none;width:1.6mm;height:1.6mm;margin-top:1.5mm;border-radius:50%;background:var(--agua)}
+.incluye li.regalo{font-weight:700}
+.vos-ganas{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:3mm;background:var(--ink);color:#fff;border-radius:3mm;padding:3.6mm 4mm}
+.vos-ganas p{margin:0;font-size:8.2pt;line-height:1.35;color:#dfe6f5}
+.vos-ganas strong{font:800 20pt/1 Archivo;font-stretch:80%;white-space:nowrap;text-align:right}
+.vos-ganas strong small{display:block;font:500 7pt Archivo;color:#b9c4dc;margin-top:.6mm}
+
+/* catálogo */
+.ficha{display:grid;grid-template-columns:1fr auto;gap:0 3mm;padding:2.3mm 0;border-bottom:1px solid var(--line)}
+.sub+.ficha{border-top:1.5px solid var(--ink)}
+.ficha h3{margin:0 0 .5mm;font-size:9.2pt}
+.ficha .que{font-size:7.7pt;line-height:1.36;color:var(--ink2);margin:0}
+.ficha .que b{color:var(--ink);font-weight:600}
+.ficha .val{text-align:right;white-space:nowrap}
+.ficha .val .pre{font-weight:700;font-size:8.6pt;line-height:1.2;margin-bottom:.6mm}
+.ficha .val .pre small{display:block;font-weight:500;font-size:6.5pt;color:var(--ink3)}
+.ficha .gan{grid-column:1/-1;justify-self:start;margin-top:1.2mm;display:inline-block;font-size:6.8pt;font-weight:700;color:var(--aguat);background:#e3f7f3;border-radius:1.2mm;padding:.5mm 1.6mm}
+.sub{font-size:7.6pt;line-height:1.4;color:var(--ink3);margin:-1mm 0 2.4mm}
+
+/* resumen final */
+.res h2{color:#fff}
+.res .lead{color:#dfe6f5}
+.escalera{list-style:none;margin:3mm 0 4mm}
+.escalera li{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:2.4mm 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.escalera li span{font-size:8.4pt;line-height:1.35;color:#dfe6f5}
+.escalera li b{font:800 13pt/1 Archivo;font-stretch:82%;white-space:nowrap}
+.escalera li.total{border-bottom:0;padding-top:3.4mm}
+.escalera li.total span{color:#fff;font-weight:700;font-size:9pt}
+.escalera li.total b{font-size:28pt;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.res-porque{font-size:8.4pt;line-height:1.42;color:#dfe6f5;margin-bottom:3mm}
+.res-porque b{color:#fff}
+.regalo-dic{border:1px solid rgba(0,194,168,.55);border-radius:3mm;padding:3mm 3.6mm;margin-bottom:3mm}
+.regalo-dic h3{color:#fff;font-size:9.4pt;margin-bottom:.8mm}
+.regalo-dic p{margin:0;font-size:8.2pt;line-height:1.4;color:#dfe6f5}
+.res .chico{color:#8fa0c2;margin-top:auto}
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="pag osc">
+  <div class="port-arriba">
+    <div class="logo"><span class="logo-mym">MyM</span><span class="logo-sol">SOLUCIONES</span></div>
+    <span class="port-fecha">28 de noviembre de 2026</span>
+  </div>
+  <div class="port-centro">
+    <p class="port-para">Para Cristian</p>
+    <h1>Recomendá lo que funciona y cobrá todos los meses</h1>
+    <div class="port-raya"></div>
+    <p class="lead">Te proponemos ser afiliado de MyM Soluciones: le ofrecés nuestros servicios a negocios que conocés y te quedás con el 10 % de cada venta, mientras el cliente siga con nosotros.</p>
+  </div>
+  <ol class="port-indice">
+    <li><span>Qué hacés vos y qué hacemos nosotros</span><span>2</span></li>
+    <li><span>La más elegida: Redes + WhatsApp</span><span>3</span></li>
+    <li><span>Todo lo que podés ofrecer</span><span>4</span></li>
+    <li><span>Cuánto ganás</span><span>7</span></li>
+    <li><span>Cuándo cobrás y las reglas</span><span>8</span></li>
+    <li><span>Cómo arrancamos</span><span>9</span></li>
+    <li><span>El resumen en números</span><span>10</span></li>
+  </ol>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>1 de 10</span></div>
+</section>
+
+<!-- 2. Quién hace qué -->
+<section class="pag">
+  <h2>Vos abrís la puerta, nosotros hacemos el resto</h2>
+  <p class="lead">No hace falta saber de tecnología. Podés cerrar la venta vos o pasarnos al interesado para que la cerremos nosotros: la comisión es la misma.</p>
+  <ol class="pasos">
+    <li><div class="quien">Vos</div><p>Le contás a un negocio que conocés qué le puede resolver: que su WhatsApp conteste solo, una página para vender, sus redes al día.</p></li>
+    <li><div class="quien">Vos</div><p>Le mostrás la demo y los precios de la web, y le mandás el link de alta con tu código.</p></li>
+    <li class="mym"><div class="quien">MyM</div><p>El cliente le paga directo a MyM por el link. Vos nunca recibís plata del cliente.</p></li>
+    <li><div class="quien">Vos</div><p>Nos dejás el cuestionario con sus textos, precios, fotos y horarios. Si preferís, lo completamos con él.</p></li>
+    <li class="mym"><div class="quien">MyM</div><p>Instalamos, lo atendemos y lo cuidamos todos los meses. Cada mes que paga, vos cobrás.</p></li>
+  </ol>
+  <div class="nota">Si un negocio necesita algo a medida (un sistema propio, varios agentes de IA), le conseguís el diagnóstico gratis de 30 minutos y lo cotizamos nosotros.</div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>2 de 10</span></div>
+</section>
+
+<!-- 3. La más elegida -->
+<section class="pag estrella-pag">
+  <span class="sello">La más elegida</span>
+  <h2>Promo Redes + WhatsApp</h2>
+  <p class="lead" style="margin-bottom:1mm">Redes en automático Premium y el Bot de WhatsApp, juntos: le armamos y publicamos el contenido, le manejamos la publicidad en Meta y un asistente le contesta el WhatsApp al instante.</p>
+  <div class="promo-precio"><strong>$ 650.000</strong><span>por mes, final con IVA.<br>Sin instalación y sin permanencia.</span></div>
+  <ul class="incluye">
+    <li>12 reels animados, 14 carruseles y 40 historias por mes, en Instagram, Facebook y TikTok.</li>
+    <li>El dueño aprueba cada pieza antes de que salga.</li>
+    <li>Gestión de su publicidad en Meta: campañas a WhatsApp con sus mejores reels.</li>
+    <li>Bot de WhatsApp que contesta al instante y le pasa la charla cuando hace falta.</li>
+    <li>Respuesta automática al «Comentá PALABRA», que lleva a su WhatsApp.</li>
+    <li>Reporte con el costo por consulta y una reunión mensual de 30 minutos.</li>
+    <li class="regalo">Y la landing de ventas, de regalo.</li>
+  </ul>
+  <p class="chico" style="margin-top:2mm">La inversión en publicidad la paga el cliente aparte, directo a Meta.</p>
+  <div class="vos-ganas"><p>Lo que ganás vos por cada cliente de la promo, todos los meses que siga con nosotros</p><strong>$ 65.000<small>por mes</small></strong></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>3 de 10</span></div>
+</section>
+
+<!-- 4. Catálogo: WhatsApp y web -->
+<section class="pag">
+  <h2>Todo lo que podés ofrecer</h2>
+  <p class="sub">Precios finales con IVA, iguales a los de mymsoluciones.online. Al lado de cada uno, lo que ganás vos.</p>
+  <div class="ficha"><div><h3>Bot de WhatsApp + Seguimiento</h3><p class="que">Contesta al instante a cualquier hora con sus precios y horarios, agenda y pasa la charla a una persona. Le vuelve a escribir al que preguntó y no compró: al día siguiente, a los 3 y a los 7 días.</p></div><div class="val"><div class="pre">$ 150.000<small>instalación</small></div><div class="pre">$ 44.900<small>por mes</small></div></div><span class="gan">Vos ganás $ 15.000 al instalar y $ 4.490 por mes</span></div>
+  <div class="ficha"><div><h3>Landing de ventas</h3><p class="que">Una página para un producto o una campaña, pensada para sus anuncios, con botón directo a su WhatsApp.</p></div><div class="val"><div class="pre">$ 150.000<small>instalación</small></div><div class="pre">$ 35.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 15.000 al instalar y $ 3.500 por mes</span></div>
+  <div class="ficha"><div><h3>Página web institucional</h3><p class="que">Su empresa en internet: quiénes son, qué hacen y cómo contactarlos, conectada a su WhatsApp. El precio final depende de las secciones.</p></div><div class="val"><div class="pre">desde $ 299.900<small>instalación</small></div><div class="pre">$ 45.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 29.990 al instalar y $ 4.500 por mes</span></div>
+  <div class="ficha"><div><h3>Paquete completo</h3><p class="que">Landing, Bot de WhatsApp y Seguimiento, conectados y con una sola puesta en marcha.</p></div><div class="val"><div class="pre">$ 259.900<small>instalación</small></div><div class="pre">$ 69.900<small>por mes</small></div></div><span class="gan">Vos ganás $ 25.990 al instalar y $ 6.990 por mes</span></div>
+  <p class="chico" style="margin-top:2.4mm">El abono de la landing y la web incluye el hosting y los cambios chicos. Los consumos de Meta y de la inteligencia artificial del bot van aparte, como dice la web.</p>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>4 de 10</span></div>
+</section>
+
+<!-- 5. Catálogo: redes -->
+<section class="pag">
+  <h2>Redes en automático</h2>
+  <p class="sub">Sin instalación y sin permanencia: se paga por mes.</p>
+  <div class="ficha"><div><h3>Esencial</h3><p class="que">Para publicar con constancia: <b>4 reels, 4 carruseles y 20 historias</b> por mes en Instagram y Facebook, estrategia del mes, respuesta automática al «Comentá PALABRA» y reporte mensual.</p></div><div class="val"><div class="pre">$ 250.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 25.000 por mes</span></div>
+  <div class="ficha"><div><h3>Profesional</h3><p class="que">Todo lo del Esencial con <b>8 reels, 10 carruseles y 30 historias</b>. Cada semana mide qué gancho retiene más, suma historias de comunidad y publica a la hora pico.</p></div><div class="val"><div class="pre">$ 400.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 40.000 por mes</span></div>
+  <div class="ficha"><div><h3>Premium</h3><p class="que">Todo lo del Profesional con <b>12 reels, 14 carruseles y 40 historias</b>, también en TikTok, y gestión de la publicidad en Meta. La inversión en publicidad va aparte.</p></div><div class="val"><div class="pre">$ 650.000<small>por mes</small></div></div><span class="gan">Vos ganás $ 65.000 por mes</span></div>
+  <div class="nota" style="margin-top:4mm">Por el mismo precio que el Premium, la <b>promo Redes + WhatsApp</b> suma el Bot de WhatsApp y la landing de regalo. Por eso es la más elegida.</div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>5 de 10</span></div>
+</section>
+
+<!-- 6. Catálogo: empresas -->
+<section class="pag">
+  <h2>Inteligencia artificial para empresas</h2>
+  <p class="sub">Para negocios más grandes. Vos le conseguís el diagnóstico gratis de 30 minutos; ahí definimos el precio final y vos cobrás el 10 % de lo que se cierre.</p>
+  <div class="ficha"><div><h3>Orquestador</h3><p class="que">Hasta 3 agentes de inteligencia artificial armados para su empresa. Proponen y el dueño aprueba por WhatsApp o Telegram; arranca mirando, sin ejecutar, hasta que confíe.</p></div><div class="val"><div class="pre">desde $ 249.900<small>instalación</small></div><div class="pre">desde $ 69.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 24.990 al instalar y $ 6.990 por mes</span></div>
+  <div class="ficha"><div><h3>Empresa en automático</h3><p class="que">El Orquestador más el Paquete completo, conectados: el bot atiende, el seguimiento insiste y el orquestador coordina.</p></div><div class="val"><div class="pre">desde $ 329.900<small>instalación</small></div><div class="pre">desde $ 99.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 32.990 al instalar y $ 9.990 por mes</span></div>
+  <div class="ficha"><div><h3>Agente extra</h3><p class="que">Un agente más para otro proceso: cobros, stock, pedidos, conciliación o facturación.</p></div><div class="val"><div class="pre">desde $ 39.900<small>instalación</small></div><div class="pre">desde $ 14.900<small>por mes</small></div></div><span class="gan">Vos ganás desde $ 3.990 al instalar y $ 1.490 por mes</span></div>
+  <div class="ficha"><div><h3>Software a medida</h3><p class="que">Sistemas y paneles de gestión, automatizaciones, integraciones y tableros. Se cotiza en el diagnóstico y el alcance va por escrito antes de empezar.</p></div><div class="val"><div class="pre">a cotizar</div></div><span class="gan">Vos ganás el 10 % de lo que se cierre</span></div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>6 de 10</span></div>
+</section>
+
+<!-- 7. Cuánto ganás -->
+<section class="pag">
+  <h2>Cuánto ganás</h2>
+  <p class="lead">El 10 % de lo que el cliente paga, con el IVA incluido: una vez por la instalación y otra por cada mes que pague, mientras siga con nosotros.</p>
+  <p>En las páginas anteriores, al lado de cada servicio, está lo que ganás con cada uno.</p>
+  <div class="liq">
+    <div class="liq-papel">
+      <div class="liq-cab"><b>Liquidación del 10 de marzo</b><span>ejemplo</span></div>
+      <div class="liq-fila"><span>Promo Redes + WhatsApp, cliente 1</span><span>$ 65.000</span></div>
+      <div class="liq-fila"><span>Promo Redes + WhatsApp, cliente 2</span><span>$ 65.000</span></div>
+      <div class="liq-total"><span>Te transferimos</span><strong>$ 130.000</strong></div>
+    </div>
+    <p class="liq-pie">Son dos ventas de la promo hechas en febrero, que se liquidan el 10 de marzo. En abril esos dos clientes te vuelven a dejar $ 130.000 si siguen pagando, y cada venta nueva se suma. Es un ejemplo de cálculo, no una promesa de ingresos: depende de lo que vendas y de cuánto se quede cada cliente.</p>
+  </div>
+    <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>7 de 10</span></div>
+</section>
+
+<!-- 8. Cuándo cobrás y reglas -->
+<section class="pag">
+  <h2>Cuándo cobrás</h2>
+  <ol class="linea">
+    <li><b>El cliente paga</b><span>Tu comisión queda pendiente.</span></li>
+    <li><b>Pasan 10 días</b><span>Es el plazo que la ley le da al cliente para arrepentirse. Si se arrepiente, esa venta no genera comisión.</span></li>
+    <li><b>El día 10 de cada mes</b><span>Te mandamos el detalle, venta por venta, de todo lo confirmado hasta fin del mes anterior.</span></li>
+    <li><b>Hacés tu factura y cobrás</b><span>Te transferimos dentro de los 5 días hábiles, a una cuenta a tu nombre.</span></li>
+  </ol>
+  <p class="chico">Si un cliente se da de baja, cobraste los meses que pagó y no devolvés nada. Si algún día cambia el porcentaje, te avisamos con 60 días y los clientes que ya trajiste conservan el suyo.</p>
+  <div class="reglas">
+    <div class="si"><h3>Sí</h3><ul>
+      <li>Usar los precios de la web.</li>
+      <li>Contar que cobrás una comisión.</li>
+      <li>Hablarle a gente que conocés o que te pidió información.</li>
+      <li>Que el cliente le pague a MyM.</li>
+    </ul></div>
+    <div class="no"><h3>No</h3><ul>
+      <li>Recibir plata del cliente.</li>
+      <li>Prometer resultados, como «vas a vender el doble».</li>
+      <li>Inventar descuentos o promociones.</li>
+      <li>Llamar o escribir a desconocidos, o pautar con el nombre de MyM.</li>
+    </ul></div>
+  </div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>8 de 10</span></div>
+</section>
+
+<!-- 9. Cómo arrancamos -->
+<section class="pag">
+  <h2>Cómo arrancamos</h2>
+  <p>Entrar no cuesta nada. No hay mínimos, horarios, zona ni exclusividad: trabajás por tu cuenta y cuando quieras.</p>
+  <ol class="cierre-pasos">
+    <li>Nos confirmás que querés sumarte, respondiendo este mensaje.</li>
+    <li>Te mandamos el contrato de afiliado para leer y firmar.</li>
+    <li>Te damos tu código, tu link y el material: la demo, los precios y el cuestionario para los clientes.</li>
+    <li>Para cobrar, necesitás estar inscripto en ARCA, por ejemplo como monotributista. Para empezar a recomendar no hace falta.</li>
+  </ol>
+  <div class="nota" style="margin:0 0 3mm"><b>¿Conocés a alguien que necesita un ingreso extra?</b> Si un amigo o un familiar busca sumar plata a fin de mes, recomendale ser afiliado de MyM Soluciones. Entrar es gratis y cada uno cobra por sus propias ventas.</div>
+  <div class="firma">
+    <p>Cualquier duda, respondé este mensaje y lo vemos juntos.</p>
+    <div class="logo" style="margin-bottom:2mm"><span class="logo-mym">MyM</span><span class="logo-sol" style="color:#fff">SOLUCIONES</span></div>
+    <p class="chico">mymsoluciones.online</p>
+  </div>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>9 de 10</span></div>
+</section>
+
+<!-- 10. Resumen (pedido de Matías, 28/11) -->
+<section class="pag osc res">
+  <h2>El resumen en números</h2>
+  <p class="lead">Si vendés 2 promos Redes + WhatsApp a la mañana y 2 a la tarde:</p>
+  <ol class="escalera">
+    <li><span>4 clientes por día, $ 65.000 cada uno</span><b>$ 260.000 por día</b></li>
+    <li><span>6 días por semana</span><b>$ 1.560.000 por semana</b></li>
+    <li class="total"><span>Por mes, en 4 semanas</span><b>$ 6.240.000</b></li>
+  </ol>
+  <p class="res-porque">La cuenta usa una sola promo, la más elegida: Redes + WhatsApp. Se vende fácil porque resuelve todo junto, con <b>el pack completo</b> de contenido, publicidad en Meta y Bot de WhatsApp, y <b>la landing de ventas de regalo</b>.</p>
+  <div class="regalo-dic">
+    <h3>En diciembre, otro regalo</h3>
+    <p>A los clientes que contraten hasta el 31 de diciembre de 2026 les sumamos, de regalo, la facturación de ARCA en automático.</p>
+  </div>
+  <p class="chico">Es un ejemplo de cálculo, no una promesa de ingresos: lo que ganes depende de cuántos clientes cierres. Y como cobrás todos los meses mientras sigan, lo que vendas este mes se suma a lo del mes siguiente.</p>
+  <div class="pie"><span>MyM Soluciones, propuesta de afiliado</span><span>10 de 10</span></div>
+</section>
+
+</body>
+</html>
