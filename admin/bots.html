@@ -363,7 +363,12 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
       <p class="error chica" id="error-capi"></p>
       <h3 style="margin:16px 0 4px;font:800 16px Archivo">Facturas del cliente con valor fiscal</h3>
       ${(() => { const f = (c.integraciones || {}).factura; if (!f || !f.datos) return '<p class="gris chica" style="margin:0">Todavía no cargó sus datos para facturar (los carga en su panel, Ventas → Conexiones).</p>'; return `<p class="gris chica" style="margin:0 0 8px">CUIT ${esc(f.datos.cuit)} · punto de venta ${esc(String(f.datos.ptoVta))} · ${f.datos.condicion === 'monotributo' ? 'monotributo (Factura C)' : 'responsable inscripto (A o B)'} · ${esc(f.datos.razonSocial)}. Modo: <b>${f.modo === 'real' ? 'REAL' : 'prueba'}</b>. Antes de habilitar, controlá que el CUIT sea del cliente y que haya delegado «Facturación electrónica» al CUIT de MyM: al habilitar se le pregunta a ARCA el último número.</p><button class="btn" type="button" id="b-fact-cli" data-accion="${f.modo === 'real' ? 'cortar' : 'habilitar'}">${f.modo === 'real' ? 'Cortar facturas reales' : 'Habilitar facturas reales'}</button>`; })()}
-      <p class="error chica" id="error-fact-cli"></p></section>`;
+      <p class="error chica" id="error-fact-cli"></p>
+      <h3 style="margin:16px 0 4px;font:800 16px Archivo">Lista de precios y stock (planilla de Google)</h3>
+      ${(() => { const p = (c.integraciones || {}).precios; if (p && p.formato === 'codigos') return `<p class="gris chica" style="margin:0 0 8px">Vinculada: <a href="${esc(p.url)}" target="_blank" rel="noopener">abrir la planilla</a>. El cliente la ve y la cambia en su panel (pestaña «Precios y stock») y el Boti contesta con ella.</p><button class="btn" type="button" id="b-lista-desv">Desvincular (la planilla no se borra)</button>`;
+        if (p && p.id) return '<p class="gris chica" style="margin:0">Tiene la planilla de precios que crea la plataforma (Ventas → Conexiones). Esta opción es para una planilla que ya existe, con pestañas Precios y Stock por código.</p>';
+        return `<p class="gris chica" style="margin:0 0 8px">Para un negocio que ya tiene su lista en Google Sheets con las pestañas <b>Precios</b> (Codigo, Descripcion, PrecioConIVA…) y <b>Stock</b> (Codigo, Stock…). Antes, compartila como editor con la cuenta del servidor: <b id="lista-cuenta">…</b></p><form id="form-lista" style="display:flex;gap:8px;flex-wrap:wrap"><input id="lista-link" placeholder="Link de la planilla" style="flex:1 1 260px" required><button class="btn" type="submit">Vincular</button></form>`; })()}
+      <p class="error chica" id="error-lista"></p></section>`;
   }
   async function cargarPromos() {
     const caja = $('#promos-revisar');
@@ -637,6 +642,22 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
         bfc.disabled = true; $('#error-fact-cli').textContent = '';
         try { await api('/api/admin/factura-cliente', { accion: bfc.dataset.accion, cliente: id }); verCliente(id); }
         catch (err) { $('#error-fact-cli').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bfc.disabled = false; }
+      };
+      // Lista de precios y stock por código (1/12/2026): la planilla que ya tiene el cliente.
+      const nodoCuenta = $('#lista-cuenta');
+      if (nodoCuenta) api('/api/admin/planilla-precios', { accion: 'cuenta' }).then((r) => { nodoCuenta.textContent = r.email || 'la ves en Cloud Run → servicio → Seguridad'; }).catch(() => { nodoCuenta.textContent = 'se activa cuando se publique el servidor nuevo'; });
+      const fl = $('#form-lista');
+      if (fl) fl.onsubmit = async (e) => {
+        e.preventDefault(); $('#error-lista').textContent = ''; const btn = fl.querySelector('button'); btn.disabled = true;
+        try { const r = await api('/api/admin/planilla-precios', { cliente: id, planilla: $('#lista-link').value }); alert(`Vinculada: ${r.productos} productos, ${r.conPrecio} con precio.`); verCliente(id); }
+        catch (err) { $('#error-lista').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; btn.disabled = false; }
+      };
+      const bld = $('#b-lista-desv');
+      if (bld) bld.onclick = async () => {
+        if (!confirm('¿Desvincular la planilla? El Boti deja de usarla y el cliente deja de verla en su panel. La planilla no se borra.')) return;
+        bld.disabled = true; $('#error-lista').textContent = '';
+        try { await api('/api/admin/planilla-precios', { accion: 'desvincular', cliente: id }); verCliente(id); }
+        catch (err) { $('#error-lista').textContent = err.message; bld.disabled = false; }
       };
       const bk = $('#b-capi');
       if (bk) bk.onclick = async () => {

@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const raiz = $('#s-ventas'); const extra = $('#c-extra');
   if (!raiz || !extra) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612012000'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612012300'; document.head.appendChild(css);
   const P = () => window.PanelMyM;
   function el(etiqueta, attrs, ...hijos) {
     const e = document.createElement(etiqueta);
@@ -36,7 +36,7 @@
 
   // ---------- Rol: qué pestañas ve ----------
   let rol = null; let deCliente = null;
-  const PESTANAS = { vendedor: ['charlas', 'seguimiento', 'ventas'], encargado: ['charlas', 'seguimiento', 'ventas'] };
+  const PESTANAS = { vendedor: ['charlas', 'seguimiento', 'ventas', 'precios'], encargado: ['charlas', 'seguimiento', 'ventas', 'precios'] };
   async function cargarRol() {
     try {
       rol = (await api('/api/panel/yo', {})).rol; deCliente = P().cliente();
