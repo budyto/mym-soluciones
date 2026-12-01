@@ -237,7 +237,7 @@
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'ventas', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (cual === 'bot' && fichaDe !== cliente()) cargarFicha();
     if (cual === 'charlas') refrescarLista();
@@ -546,6 +546,9 @@
     tostada,
     confirmar,
     cliente: () => cliente(),
+    verSeccion: (cual) => verSeccion(cual),
+    abrirCharla: (id) => { verSeccion('charlas'); abrirCharla(id); },
+    refrescarCharla: () => refrescarCharla(),
     negocio: () => { const c = S && S.clientes.find((k) => k.id === cliente()); return (c && c.negocio) || ''; },
     refrescarRedes: () => refrescarExtras(true),
     RED, FORMATO, estadoPieza
@@ -797,6 +800,8 @@
       $('#texto').placeholder = abiertaV ? 'Escribí tu respuesta' : 'No se le puede escribir todavía';
     }
     pintarMensajes(Array.isArray(d.historial) ? d.historial : [], primera);
+    // Ventas y equipo (1/12/2026) vive en ventas.js: se entera por este evento.
+    window.dispatchEvent(new CustomEvent('panel-charla', { detail: { id: abierta.id, datos: d } }));
     // Al abrirla, el servidor la da por leída: se refleja en la lista sin esperar.
     const enLista = charlas.find((c) => c.id === d.id);
     if (enLista && enLista.noLeidos) { enLista.noLeidos = 0; pintarLista(); }
