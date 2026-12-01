@@ -356,7 +356,11 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
     return `<section class="caja" aria-labelledby="tit-campanas"><div class="caja-tit"><h3 id="tit-campanas">Campañas (promos por WhatsApp)</h3><span class="estado ${on ? 'e-activo' : 'e-otro'}">${on ? 'Prendidas' : 'Apagadas'}</span></div>
       <p class="gris chica" style="margin:6px 0 10px">Con esto prendido ve la pestaña «Campañas» en su panel: escribe promos, las revisás acá arriba y salen a Meta. Las promos las paga su cuenta de WhatsApp a Meta.</p>
       <button class="btn" type="button" id="b-campanas" data-accion="${on ? 'apagar' : 'prender'}">${on ? 'Apagar campañas' : 'Prender campañas'}</button>
-      <p class="error chica" id="error-campanas"></p></section>`;
+      <p class="error chica" id="error-campanas"></p>
+      <h3 style="margin:16px 0 4px;font:800 16px Archivo">Avisar sus ventas a Meta</h3>
+      <p class="gris chica" style="margin:0 0 8px">Cada venta de una charla que vino de un anuncio de clic a WhatsApp se le manda a Meta (Conversions API), para que optimice sus anuncios. <b>Prendelo sólo cuando Meta confirme que lo podemos hacer como Tech Provider</b> y la app tenga el permiso whatsapp_business_manage_events. ${c.capi && c.capi.activo ? 'Prendido (dataset ' + esc(c.capi.dataset || '') + ').' : 'Apagado.'}</p>
+      <button class="btn" type="button" id="b-capi" data-accion="${c.capi && c.capi.activo ? 'apagar' : 'prender'}">${c.capi && c.capi.activo ? 'Apagar' : 'Prender'}</button>
+      <p class="error chica" id="error-capi"></p></section>`;
   }
   async function cargarPromos() {
     const caja = $('#promos-revisar');
@@ -623,6 +627,12 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
         bc.disabled = true; $('#error-campanas').textContent = '';
         try { await api('/api/admin/campanas', { accion: bc.dataset.accion, cliente: id }); verCliente(id); }
         catch (err) { $('#error-campanas').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bc.disabled = false; }
+      };
+      const bk = $('#b-capi');
+      if (bk) bk.onclick = async () => {
+        bk.disabled = true; $('#error-capi').textContent = '';
+        try { await api('/api/admin/capi', { accion: bk.dataset.accion, cliente: id }); verCliente(id); }
+        catch (err) { $('#error-capi').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bk.disabled = false; }
       };
       const fc = $('#form-crm');
       if (fc) fc.onsubmit = async (e) => {
