@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const raiz = $('#s-ventas'); const extra = $('#c-extra');
   if (!raiz || !extra) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612011930'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612012000'; document.head.appendChild(css);
   const P = () => window.PanelMyM;
   function el(etiqueta, attrs, ...hijos) {
     const e = document.createElement(etiqueta);
@@ -28,7 +28,7 @@
   const TZ = 'America/Argentina/Buenos_Aires';
   const fecha = (iso) => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('es-AR', { timeZone: TZ, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; };
   const pesos = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
-  const CAL = { caliente: 'Caliente', tibia: 'Tibia', fria: 'Fría' };
+  const CAL = { caliente: 'Muy interesado', tibia: 'Interesado', fria: 'Poco interesado' };
   const ROL = { dueno: 'Dueño', encargado: 'Encargado', vendedor: 'Vendedor' };
   const CANAL = { meta: 'Anuncio de Meta', google: 'Google Ads', tiktok: 'TikTok Ads', otro: 'Link propio' };
   const api = (ruta, cuerpo) => P().api(ruta, cuerpo);
@@ -67,62 +67,80 @@
   async function cambiar(cuerpo, ok) {
     try { await api('/api/panel/contacto', { contacto: charlaId, ...cuerpo }); if (ok) aviso(ok); recargar(); } catch (e) { aviso(e.message, true); }
   }
+  // Lo de la charla, pensado para el dueño (1/12/2026, Budy: «lo ve el cliente: tiene que ser fácil de entender»).
+  // Cada cosa dice en palabras simples para qué sirve; lo que no aplica, no se muestra.
   function pintarExtra() {
     const d = datos; vaciar(extra);
-    const fila1 = el('div', { class: 'vx-fila' });
-    if (d.origen) fila1.append(el('span', { class: 'vx-origen', title: d.origen.anuncio ? `Anuncio ${d.origen.anuncio}` : '' }, `Vino de: ${d.origen.titulo || CANAL[d.origen.tipo] || d.origen.tipo}`));
-    const cal = el('select', { 'aria-label': 'Calificación de la consulta', class: 'vx-cal ' + d.calificacion.valor, onchange: (e) => cambiar({ calificacion: e.target.value }, 'Calificación guardada.') },
-      el('option', { value: 'auto' }, `Automática: ${CAL[d.calificacion.valor]}`), ...['caliente', 'tibia', 'fria'].map((v) => el('option', { value: v }, CAL[v])));
+    const caja = el('div', { class: 'vx-charla' });
+    if (d.origen) caja.append(el('p', { class: 'vx-origen' }, `Llegó por ${d.origen.tipo === 'meta' ? 'el anuncio' : 'el link'} «${d.origen.titulo || CANAL[d.origen.tipo] || d.origen.tipo}»`));
+
+    // ¿Qué tan interesado está? y ¿quién lo atiende?
+    const cal = el('select', { id: 'vx-cal', class: 'vx-cal ' + d.calificacion.valor, onchange: (e) => cambiar({ calificacion: e.target.value }, 'Listo.') },
+      el('option', { value: 'auto' }, `${CAL[d.calificacion.valor]} (lo estima el Boti)`), ...['caliente', 'tibia', 'fria'].map((v) => el('option', { value: v }, CAL[v])));
     cal.value = d.calificacion.por === 'a mano' ? d.calificacion.valor : 'auto';
-    const asig = el('select', { 'aria-label': 'Asignada a', onchange: (e) => cambiar({ asignadoA: e.target.value || null }, 'Charla pasada.') },
-      el('option', { value: '' }, 'Sin asignar'), ...d.equipo.map((p) => el('option', { value: p.email }, `${p.nombre || p.email} (${ROL[p.rol] || p.rol})`)));
-    asig.value = d.asignadoA || '';
-    fila1.append(el('label', { class: 'vx-mini' }, 'Consulta ', cal), el('label', { class: 'vx-mini' }, 'Asignada a ', asig));
-    extra.append(fila1);
+    const campos = el('div', { class: 'vx-campos' }, el('label', { class: 'vx-campo', for: 'vx-cal' }, el('span', null, '¿Qué tan interesado está?'), cal));
+    if (d.equipo.length > 1) {
+      const asig = el('select', { id: 'vx-asig', onchange: (e) => cambiar({ asignadoA: e.target.value || null }, 'Listo.') },
+        el('option', { value: '' }, 'Nadie en particular'), ...d.equipo.map((p) => el('option', { value: p.email }, p.rol === 'dueno' ? `${p.nombre || p.email} (vos)` : p.nombre || p.email)));
+      asig.value = d.asignadoA || '';
+      campos.append(el('label', { class: 'vx-campo', for: 'vx-asig' }, el('span', null, '¿Quién lo atiende?'), asig));
+    }
+    caja.append(campos);
 
-    // Productos
-    const prods = el('div', { class: 'vx-fila' }, el('small', null, 'Productos:'), ...d.productos.map((p) => el('button', { type: 'button', class: 'vx-chip', title: 'Sacar', onclick: () => cambiar({ productos: d.productos.filter((x) => x !== p) }) }, p, ' ×')));
+    // Le interesa (sólo si hay productos para elegir o ya tiene alguno)
     const faltan = d.productosFicha.filter((p) => !d.productos.includes(p));
-    if (faltan.length) prods.append(el('select', { 'aria-label': 'Sumar un producto', onchange: (e) => { if (e.target.value) cambiar({ productos: [...d.productos, e.target.value] }); } }, el('option', { value: '' }, '+ Sumar'), ...faltan.map((p) => el('option', { value: p }, p))));
-    extra.append(prods);
+    if (d.productos.length || faltan.length) {
+      caja.append(el('div', { class: 'vx-fila' }, el('span', { class: 'vx-rot' }, 'Le interesa:'),
+        ...d.productos.map((p) => el('button', { type: 'button', class: 'vx-chip', title: 'Tocá para sacarlo', 'aria-label': `Sacar ${p}`, onclick: () => cambiar({ productos: d.productos.filter((x) => x !== p) }) }, p, ' ×')),
+        faltan.length ? el('select', { 'aria-label': 'Agregar un producto que le interesa', onchange: (e) => { if (e.target.value) cambiar({ productos: [...d.productos, e.target.value] }); } }, el('option', { value: '' }, d.productos.length ? 'Agregar otro…' : 'Elegir un producto…'), ...faltan.map((p) => el('option', { value: p }, p))) : null));
+    }
 
-    // Sugerencia del Boti
+    // Respuesta que escribió el Boti y espera tu OK
     if (d.sugerencia) {
-      const ta = el('textarea', { rows: 3, 'aria-label': 'Respuesta sugerida por el Boti' }); ta.value = d.sugerencia.texto;
-      extra.append(el('div', { class: 'vx-sug' }, el('b', null, 'El Boti sugiere contestar:'), ta,
+      const ta = el('textarea', { rows: 3, 'aria-label': 'Respuesta que escribió el Boti' }); ta.value = d.sugerencia.texto;
+      caja.append(el('div', { class: 'vx-sug' }, el('b', null, 'El Boti escribió esta respuesta. Revisala, cambiala si querés y mandala:'), ta,
         el('div', { class: 'fila-btns' },
           el('button', { type: 'button', class: 'btn', disabled: !d.ventanaAbierta, onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/panel/sugerencia', { contacto: charlaId, accion: 'mandar', texto: ta.value }); aviso(r.cambiada ? 'Mandada con tus cambios.' : 'Mandada.'); recargar(); } catch (x) { aviso(x.message, true); e.target.disabled = false; } } }, 'Mandar'),
-          el('button', { type: 'button', class: 'btn sec', onclick: async () => { try { await api('/api/panel/sugerencia', { contacto: charlaId, accion: 'descartar' }); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Descartar'))));
+          el('button', { type: 'button', class: 'btn sec', onclick: async () => { try { await api('/api/panel/sugerencia', { contacto: charlaId, accion: 'descartar' }); recargar(); } catch (x) { aviso(x.message, true); } } }, 'No mandar'))));
     }
-    if (d.sugerenciasNegocio === 'por charla') extra.append(el('label', { class: 'cmp-check vx-mini' }, el('input', { type: 'checkbox', checked: d.sugerir, onchange: (e) => cambiar({ sugerir: e.target.checked }, e.target.checked ? 'El Boti va a sugerir y vos mandás.' : 'El Boti vuelve a contestar solo.') }), el('span', null, 'En esta charla, el Boti sugiere y yo mando')));
+    if (d.sugerenciasNegocio === 'por charla') caja.append(el('label', { class: 'cmp-check vx-mini' }, el('input', { type: 'checkbox', checked: d.sugerir, onchange: (e) => cambiar({ sugerir: e.target.checked }, e.target.checked ? 'Listo: en esta charla vas a ver cada respuesta antes de que salga.' : 'Listo: el Boti vuelve a contestar solo.') }), el('span', null, 'Quiero revisar las respuestas del Boti en esta charla antes de que salgan')));
 
-    // Ventas
-    const ventas = el('div', { class: 'vx-ventas' });
-    for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' }, el('b', null, pesos(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)}${v.por ? ' · ' + v.por : ''} `,
-      v.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: () => verFactura(v.factura.id) }, `Factura ${v.factura.letra}${v.factura.prueba ? ' (prueba)' : ' ' + v.factura.nro}`)
-        : d.integraciones && d.integraciones.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: (e) => formFactura(v, e.target) }, d.integraciones.factura === 'real' ? 'Facturar' : 'Facturar (prueba)') : null,
-      el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Anular la venta?', `${pesos(v.monto)} del ${fecha(v.cuando)}.`, 'Sí, anular')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Anulada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Anular')));
+    if (d.turno) caja.append(el('p', { class: 'vx-origen' }, `Turno reservado: ${fecha(d.turno.inicio)}`));
+
+    // Ventas a esta persona
+    if (d.ventas.length) {
+      const ventas = el('div', { class: 'vx-ventas' }, el('span', { class: 'vx-rot' }, 'Lo que te compró:'));
+      for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' }, el('b', null, pesos(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)} `,
+        v.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: () => verFactura(v.factura.id) }, v.factura.prueba ? 'Ver factura de prueba' : `Ver factura ${v.factura.letra}`)
+          : d.integraciones && d.integraciones.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: (e) => formFactura(v, e.target) }, d.integraciones.factura === 'real' ? 'Hacer factura' : 'Hacer factura de prueba') : null,
+        el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Borrar esta venta?', `${pesos(v.monto)} del ${fecha(v.cuando)}. Deja de contar en tus ventas.`, 'Sí, borrar')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Borrada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Borrar')));
+      caja.append(ventas);
+    }
     // Una referencia por formulario: un doble clic no carga dos ventas (el servidor la usa como id).
     const ref = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const monto = el('input', { inputmode: 'decimal', placeholder: 'Monto ($)', 'aria-label': 'Monto de la venta' });
-    const prod = el('input', { placeholder: 'Qué compró (opcional)', 'aria-label': 'Producto vendido', list: 'vx-prods', maxlength: 80 });
+    const monto = el('input', { inputmode: 'decimal', id: 'vx-monto', placeholder: 'Ej.: 35.000' });
+    const prod = el('input', { id: 'vx-prod', placeholder: 'Ej.: destapación', list: 'vx-prods', maxlength: 80 });
     const dl = el('datalist', { id: 'vx-prods' }, ...d.productosFicha.map((p) => el('option', { value: p })));
-    const form = el('form', { class: 'vx-form', hidden: true, onsubmit: async (e) => { e.preventDefault(); try { const r = await api('/api/panel/venta', { contacto: charlaId, monto: monto.value, producto: prod.value, ref }); aviso(r.avisadaAMeta ? 'Venta registrada y avisada a Meta.' : 'Venta registrada.'); recargar(); } catch (x) { aviso(x.message, true); } } },
-      monto, prod, dl, el('button', { type: 'submit', class: 'btn' }, 'Guardar venta'));
-    extra.append(ventas, el('div', { class: 'vx-fila' },
-      el('button', { type: 'button', class: 'btn-chico', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) monto.focus(); } }, '+ Registrar venta'),
-      d.respuestas.length ? el('select', { 'aria-label': 'Respuesta rápida', onchange: (e) => { const r = d.respuestas.find((x) => x.id === e.target.value); if (r) { const t = $('#texto'); t.value = t.value ? t.value + '\n' + r.texto : r.texto; t.dispatchEvent(new Event('input')); t.focus(); } e.target.value = ''; } }, el('option', { value: '' }, 'Respuestas rápidas'), ...d.respuestas.map((r) => el('option', { value: r.id }, r.titulo))) : null,
-      !d.ventanaAbierta ? el('button', { type: 'button', class: 'btn-chico', onclick: plantilla }, 'Mandar una plantilla') : null,
-      d.integraciones && d.integraciones.mp ? el('button', { type: 'button', class: 'btn-chico', onclick: linkPago }, 'Link de pago') : null,
-      d.integraciones && d.integraciones.turnos ? el('button', { type: 'button', class: 'btn-chico', onclick: turno }, 'Agendar turno') : null), form,
-      d.turno ? el('p', { class: 'vx-origen' }, `Turno: ${fecha(d.turno.inicio)}`) : null);
+    const form = el('form', { class: 'vx-form vx-caja-form', hidden: true, onsubmit: async (e) => { e.preventDefault(); try { const r = await api('/api/panel/venta', { contacto: charlaId, monto: monto.value, producto: prod.value, ref }); aviso(r.avisadaAMeta ? 'Venta anotada (y avisada a Meta para mejorar tus anuncios).' : 'Venta anotada.'); recargar(); } catch (x) { aviso(x.message, true); } } },
+      el('label', { class: 'vx-campo', for: 'vx-monto' }, el('span', null, '¿Cuánto pagó? ($)'), monto),
+      el('label', { class: 'vx-campo', for: 'vx-prod' }, el('span', null, '¿Qué compró? (opcional)'), prod), dl,
+      el('button', { type: 'submit', class: 'btn' }, 'Anotar venta'));
+
+    // Lo que podés hacer con esta persona
+    caja.append(el('div', { class: 'vx-acciones' },
+      el('button', { type: 'button', class: 'btn-chico', onclick: () => { form.hidden = !form.hidden; if (!form.hidden) monto.focus(); } }, 'Anotar una venta'),
+      d.integraciones && d.integraciones.mp ? el('button', { type: 'button', class: 'btn-chico', onclick: linkPago }, 'Mandar link de pago') : null,
+      d.integraciones && d.integraciones.turnos ? el('button', { type: 'button', class: 'btn-chico', onclick: turno }, d.turno ? 'Cambiar el turno' : 'Darle un turno') : null,
+      !d.ventanaAbierta ? el('button', { type: 'button', class: 'btn-chico', title: 'Pasaron más de 24 horas: WhatsApp sólo deja mandar mensajes aprobados.', onclick: plantilla }, 'Volver a escribirle') : null,
+      d.respuestas.length ? el('select', { 'aria-label': 'Usar una respuesta guardada', onchange: (e) => { const r = d.respuestas.find((x) => x.id === e.target.value); if (r) { const t = $('#texto'); t.value = t.value ? t.value + '\n' + r.texto : r.texto; t.dispatchEvent(new Event('input')); t.focus(); } e.target.value = ''; } }, el('option', { value: '' }, 'Usar una respuesta guardada…'), ...d.respuestas.map((r) => el('option', { value: r.id }, r.titulo))) : null), form);
+    extra.append(caja);
   }
   async function plantilla() {
     try {
       const r = await api('/api/panel/plantilla-charla', { contacto: charlaId });
       if (!r.opciones.length) { aviso('No tenés plantillas aprobadas para mandar.', true); return; }
       const sel = el('select', { 'aria-label': 'Plantilla' }, ...r.opciones.map((o) => el('option', { value: o.id, disabled: !o.puede }, o.titulo + (o.puede ? '' : ` (no: ${o.motivo})`))));
-      const caja = el('div', { class: 'vx-sug' }, el('b', null, 'Con la charla cerrada sólo se pueden mandar plantillas aprobadas por Meta:'), sel,
+      const caja = el('div', { class: 'vx-sug' }, el('b', null, 'Pasaron más de 24 horas desde su último mensaje: WhatsApp sólo deja mandarle uno de estos mensajes ya aprobados. Elegí cuál:'), sel,
         el('div', { class: 'fila-btns' }, el('button', { type: 'button', class: 'btn', onclick: async (e) => { e.target.disabled = true; try { await api('/api/panel/plantilla-charla', { contacto: charlaId, plantilla: sel.value }); aviso('Plantilla mandada.'); recargar(); } catch (x) { aviso(x.message, true); e.target.disabled = false; } } }, 'Mandar'), el('button', { type: 'button', class: 'btn sec', onclick: () => caja.remove() }, 'Cancelar')));
       extra.append(caja);
     } catch (e) { aviso(e.message, true); }
