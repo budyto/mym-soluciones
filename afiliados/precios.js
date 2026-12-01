@@ -2,7 +2,7 @@
    Un solo lugar: las páginas de /afiliados/ no escriben precios a mano, los leen de acá.
    Son los publicados en index.html (precios finales con IVA incluido). Si cambia un precio en la web,
    se cambia acá el mismo día (Ley 24.240: el mismo precio en todos lados).
-   Pendiente al 30/11: la PR budyto/mym-soluciones#46 sube los abonos de landing y web a $ 35.000 y $ 45.000;
+   1/12/2026: abonos de landing y web a $ 35.000 y $ 45.000 (PR #46) y planes del Bot de llamadas (Budy).
    el combo Bot + Seguimiento ($ 150.000 + $ 44.900) y la landing de regalo de la promo no están publicados.
    Comisión del afiliado: 10 % del precio final con IVA, de la instalación y de cada mes, mientras el cliente siga
    (Matías, 28/11/2026). */
@@ -15,9 +15,10 @@
     bot:          { nombre: 'Bot de WhatsApp', instalacion: 99900, mes: 29900 },
     seguimiento:  { nombre: 'Seguimiento de clientes', instalacion: 49900, mes: 24900 },
     paquete:      { nombre: 'Paquete completo', instalacion: 259900, mes: 69900 },
-    llamadas:     { nombre: 'Bot de llamadas de WhatsApp', aCotizar: true },
-    landing:      { nombre: 'Landing de ventas', instalacion: 150000, mes: 25000 },
-    web:          { nombre: 'Página web institucional', instalacion: 299900, mes: 25000, desde: true },
+    // Bot de llamadas (Budy, 1/12/2026): planes de 100, 300 y 1.000 minutos a $ 69.900, $ 119.900 y $ 249.900 por mes.
+    llamadas:     { nombre: 'Bot de llamadas de WhatsApp', instalacion: 99900, mes: 69900, desde: true },
+    landing:      { nombre: 'Landing de ventas', instalacion: 150000, mes: 35000 },
+    web:          { nombre: 'Página web institucional', instalacion: 299900, mes: 45000, desde: true },
     orquestador:  { nombre: 'Orquestador', instalacion: 249900, mes: 69900, desde: true },
     empresa:      { nombre: 'Empresa en automático', instalacion: 329900, mes: 99900, desde: true },
     agente:       { nombre: 'Agente extra', instalacion: 39900, mes: 14900, desde: true },
