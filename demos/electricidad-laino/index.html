@@ -125,7 +125,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lista-pasos { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: p; }
 .lista-pasos li { counter-increment: p; background: var(--panel); border: 1px solid var(--linea); border-radius: 18px; padding: 26px 24px; }
 .lista-pasos h3 { font-size: 22px; margin-bottom: 10px; }
-.lista-pasos h3::before { content: counter(p) ". "; color: var(--celeste); }
+/* 1/12/2026: ya no son pasos sino lo que ofrece el local: sin número. */
 .lista-pasos p { color: var(--suave); font-size: 15px; }
 .pasos .acciones { margin-top: 28px; align-items: center; }
 .pasos .acciones small { font: 600 13px var(--etiqueta); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
@@ -317,13 +317,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <section class="pasos" id="como-pedir" aria-labelledby="t-pasos">
     <div class="envase">
       <div class="pasos-cab">
-        <h2 id="t-pasos">Consultar es así de simple.</h2>
-        <p class="bajada">Sin formularios ni registros. Nos escribís como a cualquiera y nosotros hacemos el resto.</p>
+        <h2 id="t-pasos">Todo se consulta <em>por WhatsApp.</em></h2>
+        <p class="bajada">Para comprar, para arreglar algo o para tu celular. Mandanos una foto, el modelo o contanos qué pasa, y te respondemos con el precio.</p>
       </div>
       <ol class="lista-pasos">
-        <li><h3>Contanos qué necesitás.</h3><p>La lamparita, el teléfono o el portero que dejó de andar. Escrito, en foto o como te salga.</p></li>
-        <li><h3>Mandalo por WhatsApp.</h3><p>Te respondemos con precio y si lo tenemos. Si no sabés qué hace falta, contanos el problema.</p></li>
-        <li><h3>Pasá a buscarlo.</h3><p>Con todo confirmado, lo retirás en Bonorino 81. Si es un service, lo traés y lo vemos.</p></li>
+        <li><h3>Comprar.</h3><p>Materiales eléctricos, lámparas LED e iluminación, teléfonos, porteros, soportes de TV, pilas y baterías. Por unidad o por mayor: te decimos el precio y si hay stock.</p></li>
+        <li><h3>Arreglar.</h3><p>Electrodomésticos, teléfonos fijos e inalámbricos y porteros eléctricos. Contanos qué falla, lo traés a Bonorino 81 y lo vemos.</p></li>
+        <li><h3>Tu celular, en 2 horas.</h3><p>Cambio de módulo (la pantalla) y de batería con Lobo Tech, en el mismo local. Pasanos la marca y el modelo y te damos el precio.</p></li>
       </ol>
       <div class="acciones">
         <a class="boton lleno" data-wa="Hola, quiero hacer una consulta. Necesito " href="#"><svg><use href="#i-wa"/></svg>Hacer mi consulta</a>
