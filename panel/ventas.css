@@ -41,3 +41,7 @@
 body[data-rol=vendedor] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
 body[data-rol=encargado] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
 body[data-rol=vendedor] #r-pausar,body[data-rol=vendedor] #r-prender,body[data-rol=encargado] #r-pausar,body[data-rol=encargado] #r-prender{display:none!important}
+
+/* Conexiones (1/12/2026) */
+.vx-con{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--borde);padding-top:12px}
+.vx-con input[type=time]{width:auto}
