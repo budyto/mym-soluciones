@@ -169,10 +169,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cel-marcas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cel-marcas li { border: 1px solid var(--linea); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 500; }
 .celulares .acciones { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
-.cartel-foto { margin: 0; justify-self: center; max-width: 380px; width: 100%; }
-.cartel-foto img { width: 100%; border-radius: 18px; border: 1px solid var(--linea); transform: rotate(1.5deg); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
-.cartel-foto figcaption { margin-top: 14px; color: var(--suave); font-size: 14px; text-align: center; }
-@media (max-width: 900px) { .cel-grilla { grid-template-columns: 1fr; gap: 36px; } .cartel-foto { max-width: 340px; } }
+.cel-foto { margin: 0; justify-self: end; max-width: 420px; width: 100%; }
+.cel-foto img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--linea); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+@media (max-width: 900px) { .cel-grilla { grid-template-columns: 1fr; gap: 36px; } .cel-foto { justify-self: stretch; max-width: 520px; } }
 .tecla.sin-foto .cuerpo { padding-top: 26px; }
 
 /* Horario */
@@ -342,7 +341,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <div class="cuerpo"><h3>Urgencia eléctrica</h3><p>Se cortó la luz, salta la térmica o hay olor a quemado. Escribinos y te decimos cómo seguir. O llamá al local: 4631-9267.</p><span class="ir">Escribir ahora →</span></div>
         </a>
         <a class="tecla" data-wa="Hola, necesito una reparación eléctrica. Les cuento: " href="#"><img src="img/reparaciones.jpg" width="800" height="450" loading="lazy" alt="Electricista trabajando en un tablero"><div class="cuerpo"><h3>Reparaciones</h3><p>Instalaciones, tomas, térmicas y artefactos.</p><span class="ir">Consultar →</span></div></a>
-        <a class="tecla" data-wa="Hola, consulto por el service de un teléfono. Es un " href="#"><img src="img/telefonos.jpg" width="640" height="444" loading="lazy" alt="Teléfonos Elgin y Uniden en la vidriera del local"><div class="cuerpo"><h3>Service de telefonía</h3><p>Reparación y accesorios de teléfonos inalámbricos, comunes y celulares.</p><span class="ir">Consultar →</span></div></a>
+        <a class="tecla" data-wa="Hola, consulto por el service de un teléfono. Es un " href="#"><img src="img/telefonos.webp" width="800" height="450" loading="lazy" alt="Teléfonos inalámbricos y un teléfono de mesa sobre un mostrador"><div class="cuerpo"><h3>Service de telefonía</h3><p>Reparación y accesorios de teléfonos inalámbricos, comunes y celulares.</p><span class="ir">Consultar →</span></div></a>
         <a class="tecla" data-wa="Hola, consulto por un portero eléctrico. Es para " href="#"><img src="img/porteros.jpg" width="800" height="1200" loading="lazy" alt="Panel de portero eléctrico de edificio"><div class="cuerpo"><h3>Porteros eléctricos</h3><p>Service y venta de porteros eléctricos para casas y edificios.</p><span class="ir">Consultar →</span></div></a>
         <a class="tecla" data-wa="Hola, busco lámparas o iluminación. Necesito " href="#"><img src="img/lamparas-lion.jpg" width="800" height="800" loading="lazy" alt="Lámparas LED de alta potencia"><div class="cuerpo"><h3>Lámparas e iluminación</h3><p>LED de alta potencia, apliques y luces de exterior.</p><span class="ir">Consultar →</span></div></a>
         <a class="tecla" data-wa="Hola, busco un soporte de TV, pilas o baterías. Necesito " href="#"><img src="img/soportes-tv.jpg" width="800" height="800" loading="lazy" alt="Catálogo de soportes para televisores"><div class="cuerpo"><h3>Soportes, pilas y baterías</h3><p>Soportes de TV de todas las medidas, pilas y baterías.</p><span class="ir">Consultar →</span></div></a>
@@ -372,7 +371,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <a class="boton borde" data-wa="Hola, quiero cotizar el cambio de batería de mi celular (marca y modelo: " href="#">Cotizar cambio de batería</a>
         </div>
       </div>
-      <figure class="cartel-foto"><img src="img/lobo-tech.jpg" width="357" height="327" loading="lazy" alt="Cartel de Lobo Tech en la puerta del local: servicio técnico en celulares, cambio de módulos en 2 horas y las marcas que reparan"><figcaption>El cartel de Lobo Tech en la puerta de Bonorino 81.</figcaption></figure>
+      <figure class="cel-foto"><img src="img/tecnico-celulares.webp" width="760" height="943" loading="lazy" alt="Técnico con guantes cambiando la pantalla de un celular abierto sobre la mesa de trabajo"></figure>
     </div>
   </section>
 
