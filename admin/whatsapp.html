@@ -124,6 +124,12 @@
   .wa-cab .quien b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wa-cab .quien small { color: var(--gris); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wa-cab .quien small.der { color: #a3202f; }
+  /* El número abre la elección: llamar por teléfono o abrir WhatsApp (30/11/2026, Budy). */
+  .wa-tel { font: inherit; color: var(--azul, #1f6feb); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .wa-tel:focus-visible { outline: 2px solid var(--azul, #1f6feb); outline-offset: 2px; border-radius: 4px; }
+  .wa-tel-opc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .wa-tel-opc[hidden] { display: none; }
+  .wa-tel-opc a { text-decoration: none; }
   .wa-acc { display: flex; gap: 6px; flex-wrap: wrap; }
   .wa-burbujas { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: linear-gradient(180deg, #fbfcff, var(--fondo)); border-radius: 14px; border: 1px solid var(--borde); }
   .wa-b { max-width: 78%; padding: 7px 11px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
@@ -696,7 +702,7 @@
   // Los nombres de etapas los manda el server; éstos son sólo por si todavía no llegaron.
   let ETAPAS = { nuevo: 'Nuevo', diagnostico: 'Diagnóstico', propuesta: 'Propuesta', cliente: 'Cliente', perdido: 'Perdido' };
   // Los textos de los motivos son de la pantalla (Budy: "no se entendía qué quería decir cada uno").
-  const MOTIVOS = { diagnostico: 'Quiere el diagnóstico', precio: 'Pide precio especial', contratar: 'Quiere contratar', persona: 'Pidió hablar con una persona', consulta: 'Consulta sin respuesta' };
+  const MOTIVOS = { diagnostico: 'Quiere el diagnóstico', precio: 'Pide precio especial', contratar: 'Quiere contratar', persona: 'Pidió hablar con una persona', consulta: 'Consulta sin respuesta', llamada: 'Pidió que lo llamemos' };
   let campos = Object.keys(CAMPOS), respuestas = [], resumen = {}, pausado = false;
   let charlas = [], abierta = null, filtro = 'todas', etapa = '', vistos = null, nuevos = 0, fichaSucia = '', fichaAbierta = false;
   // La Bandeja (17/11/2026): filtro por etiqueta, el mensaje que se está citando y la firma de las burbujas
@@ -896,8 +902,10 @@
 
   function cabecera(c) {
     return '<button class="btn gris solo-cel" id="volver" type="button" aria-label="Volver a la lista">←</button>' + avatar(c, 40)
-      + '<div class="quien"><b>' + esc(nombre(c)) + (c.por_puente ? '<span class="wa-n2">N2</span>' : '') + '</b><small>' + esc(telLindo(c.telefono)) + (c.por_puente ? ' · por el número 2' : '') + ((c.datos || {}).negocio ? ' · ' + esc(c.datos.negocio) : '') + '</small>'
-      + (c.derivada ? '<small class="der">El robot la derivó: ' + esc((MOTIVOS[c.derivada.motivo] || c.derivada.motivo).toLowerCase()) + ' · ' + fecha(c.derivada.ts) + '</small>' : '')
+      + '<div class="quien"><b>' + esc(nombre(c)) + (c.por_puente ? '<span class="wa-n2">N2</span>' : '') + '</b><small><button type="button" class="wa-tel" id="telOpc" aria-expanded="false" aria-controls="telOpcMenu" title="Llamar por teléfono o abrir WhatsApp">' + esc(telLindo(c.telefono)) + '</button>' + (c.por_puente ? ' · por el número 2' : '') + ((c.datos || {}).negocio ? ' · ' + esc(c.datos.negocio) : '') + '</small>'
+      + (c.derivada ? '<small class="der">El robot la derivó: ' + esc((MOTIVOS[c.derivada.motivo] || c.derivada.motivo).toLowerCase()) + (c.llamada && c.llamada.texto ? ' (' + esc(c.llamada.texto) + ')' : '') + ' · ' + fecha(c.derivada.ts) + '</small>' : '')
+      + '<span class="wa-tel-opc" id="telOpcMenu" hidden><a class="btn gris" href="tel:+' + esc(String(c.telefono || '').replace(/\D/g, '')) + '">📞 Llamar por teléfono</a>'
+      + '<a class="btn gris" href="https://wa.me/' + esc(String(c.telefono || '').replace(/\D/g, '')) + '" target="_blank" rel="noopener">Abrir en WhatsApp</a></span>'
       + (c.sin_whatsapp ? '<span class="wa-sinwa" title="WhatsApp dijo que este número no puede recibir mensajes (error 131026)">Sin WhatsApp</span>' : '') + '</div>'
       + '<div class="wa-acc">'
       + (c.robot_activo ? '<button class="btn" id="robot" type="button" title="El robot deja de contestar en esta charla">✋ Tomar la charla</button>' : '<button class="btn gris" id="robot" type="button" title="El robot vuelve a contestar en esta charla">🤖 Devolver al robot</button>')
@@ -2516,6 +2524,14 @@
     } catch (e) { /* sin el puente, el panel sigue igual */ }
   }
   // 5491133588684 → +54 9 11 3358-8684 (celulares de Argentina; otro formato queda como vino).
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#telOpc');
+    if (!b) return;
+    const menu = document.getElementById('telOpcMenu');
+    if (!menu) return;
+    menu.hidden = !menu.hidden;
+    b.setAttribute('aria-expanded', String(!menu.hidden));
+  });
   const telLindo = (n) => { const m = String(n).match(/^549(11|\d{3})(\d{3,4})(\d{4})$/); return m ? '+54 9 ' + m[1] + ' ' + m[2] + '-' + m[3] : '+' + n; };
   function pintarPuente() {
     const p = puenteDe(); if (!p) return;
