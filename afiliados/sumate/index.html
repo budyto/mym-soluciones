@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612011600">
+<style>form.post{align-items:end}form.post label[hidden]{display:none}</style>
 <!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8BTZ6ZQT9H"></script>
 <script>
@@ -34,10 +35,12 @@
 
   <h2>Tus datos</h2>
   <form class="post" id="form" novalidate>
-    <label>Nombre y apellido<input id="nombre" required maxlength="100" autocomplete="name"></label>
-    <label>WhatsApp<small>Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
-    <label>Zona<small>Barrio o ciudad</small><input id="zona" maxlength="80" placeholder="Ej.: Lanús, Córdoba capital"></label>
-    <label>¿Cómo pensás vender?
+    <label>Nombre y apellido<small>Como figura en tu documento</small><input id="nombre" required maxlength="100" autocomplete="name"></label>
+    <label>WhatsApp<small id="waAyuda">Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
+    <label>País<small>Donde vivís</small><select id="pais" autocomplete="country-name"><option value="Argentina" data-cod="54">Argentina</option><option value="Uruguay" data-cod="598">Uruguay</option><option value="Chile" data-cod="56">Chile</option><option value="Paraguay" data-cod="595">Paraguay</option><option value="Bolivia" data-cod="591">Bolivia</option><option value="Perú" data-cod="51">Perú</option><option value="Brasil" data-cod="55">Brasil</option><option value="Colombia" data-cod="57">Colombia</option><option value="Ecuador" data-cod="593">Ecuador</option><option value="Venezuela" data-cod="58">Venezuela</option><option value="México" data-cod="52">México</option><option value="España" data-cod="34">España</option><option value="Estados Unidos" data-cod="1">Estados Unidos</option><option value="Otro país" data-cod="">Otro país</option></select></label>
+    <label id="provinciaL">Provincia<small>Elegila de la lista</small><select id="provincia" required><option value="">Elegí tu provincia</option><option>Buenos Aires</option><option>Ciudad de Buenos Aires (CABA)</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Corrientes</option><option>Córdoba</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></label>
+    <label>Localidad o barrio<small id="locAyuda">Escribí y elegí de la lista</small><input id="localidad" list="localidades" maxlength="80" autocomplete="address-level2" placeholder="Ej.: Lanús"><datalist id="localidades"></datalist></label>
+    <label>¿Cómo pensás vender?<small>Lo que más se parezca</small>
       <select id="perfil">
         <option value="Conozco dueños de negocios">Conozco dueños de negocios</option>
         <option value="Tengo un negocio y conozco a otros del rubro">Tengo un negocio y conozco a otros del rubro</option>
@@ -70,12 +73,48 @@
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function decir(t, tipo) { var a = $('aviso'); a.textContent = t; a.className = 'aviso ancho ' + tipo; }
   function v(id) { return ($(id).value || '').trim(); }
+
+  // País, provincia y localidad (Budy, 1/12/2026). Las localidades salen del servicio oficial de georreferencia
+  // (apis.datos.gob.ar/georef: localidades, municipios y partidos), guardadas en ../localidades-ar.json.
+  // Se guardan juntas en «zona» («Lanús, Buenos Aires, Argentina»): la regla de la base no cambia.
+  var LOCS = null;
+  function cargarLocs() {
+    if (LOCS) return Promise.resolve(LOCS);
+    return fetch('../localidades-ar.json?v=202612011700').then(function (r) { return r.json(); })
+      .then(function (j) { LOCS = j; return j; }).catch(function () { return {}; });
+  }
+  function enArgentina() { return v('pais') === 'Argentina'; }
+  function codigoPais() { var o = $('pais').selectedOptions[0]; return o ? o.getAttribute('data-cod') : ''; }
+  function pintarPais() {
+    var ar = enArgentina(), cod = codigoPais();
+    $('provinciaL').hidden = !ar; $('provincia').required = ar;
+    $('locAyuda').textContent = ar ? 'Escribí y elegí de la lista' : 'Tu ciudad';
+    $('localidad').placeholder = ar ? 'Ej.: Lanús' : 'Ej.: Montevideo';
+    $('waAyuda').textContent = ar ? 'Te escribimos acá' : (cod ? 'Con el código de tu país (+' + cod + ')' : 'Con el código de tu país');
+    $('whatsapp').placeholder = ar ? '11 1234-5678' : (cod ? '+' + cod + ' ' : '+') + '…';
+    pintarLocs();
+  }
+  function pintarLocs() {
+    var dl = $('localidades'); dl.innerHTML = '';
+    if (!enArgentina() || !v('provincia')) return;
+    cargarLocs().then(function (j) {
+      var f = document.createDocumentFragment();
+      (j[v('provincia')] || []).forEach(function (n) { var o = document.createElement('option'); o.value = n; f.appendChild(o); });
+      dl.innerHTML = ''; dl.appendChild(f);
+    });
+  }
+  $('pais').addEventListener('change', function () { $('localidad').value = ''; pintarPais(); });
+  $('provincia').addEventListener('change', function () { $('localidad').value = ''; pintarLocs(); });
+  pintarPais();
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var d = { nombre: v('nombre'), whatsapp: v('whatsapp').replace(/[^\d+ -]/g, ''), zona: v('zona').slice(0, 80),
+    var ar = enArgentina(), cod = codigoPais(), wa = v('whatsapp').replace(/[^\d+ -]/g, '');
+    if (!ar && cod && wa && wa.charAt(0) !== '+') wa = '+' + cod + ' ' + wa;
+    var d = { nombre: v('nombre'), whatsapp: wa, zona: [v('localidad'), ar ? v('provincia') : '', v('pais')].filter(Boolean).join(', ').slice(0, 160),
       perfil: (v('perfil') + (v('mas') ? ' · ' + v('mas') : '')).slice(0, 400), consentimiento: $('consentimiento').checked };
     if (d.nombre.length < 2) return decir('Escribí tu nombre y apellido.', 'error'), $('nombre').focus();
     if (d.whatsapp.replace(/\D/g, '').length < 8) return decir('Revisá el WhatsApp: tiene que tener al menos 8 números.', 'error'), $('whatsapp').focus();
+    if (ar && !v('provincia')) return decir('Elegí tu provincia.', 'error'), $('provincia').focus();
     if (!d.consentimiento) return decir('Para escribirte necesitamos que aceptes el uso de tus datos.', 'error'), $('consentimiento').focus();
     $('enviar').disabled = true; decir('Enviando…', 'ok');
     var listo = function () {
