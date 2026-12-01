@@ -82,8 +82,8 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
   <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Hasta que el contrato esté firmado, sus ventas no se liquidan.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
 
   <section data-sec="int" hidden>
-    <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
-    <div class="panel"><h2>Referidos por link</h2><p class="muted small">Altas y diagnósticos que llegaron con el código de un afiliado en el link.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Código</th><th>Afiliado</th><th>Tipo</th><th>Negocio</th><th>Cliente</th></tr></thead><tbody id="tRef"></tbody></table></div></div>
+    <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel. «Pasar a Ventas» lo carga en el tablero a nombre del afiliado, después de revisar que el negocio no estuviera ya.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th><th>Ventas</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
+    <div class="panel"><h2>Referidos por link</h2><p class="muted small">Altas y diagnósticos que llegaron con el código de un afiliado en el link.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Código</th><th>Afiliado</th><th>Tipo</th><th>Negocio</th><th>Cliente</th><th>Ventas</th></tr></thead><tbody id="tRef"></tbody></table></div></div>
   </section>
 
   <section data-sec="com" hidden>
@@ -150,6 +150,52 @@ function escuchar(){
 function siguienteCodigo(){
   var max = 0; S.afiliados.forEach(function(a){ var m = /^AF-(\d+)$/.exec(a.codigo || ''); if (m) max = Math.max(max, Number(m[1])); });
   return 'AF-' + String(max + 1).padStart(4, '0');
+}
+
+/* ---------- pasar a Ventas (1/12/2026) ----------
+   Así se sabe qué cliente trae cada afiliado: el interesado (lo cargó en su panel) o el referido (entró por su link) se
+   pasa al tablero de Ventas con canal «Afiliado» y el afiliado puesto, y desde ahí sale la comisión. Antes de crearlo se
+   busca en todo el tablero el mismo WhatsApp o el mismo nombre de negocio: si ya estaba, por la regla no cuenta; si está a
+   nombre de otro afiliado, es del primero que lo registró. Si es el WhatsApp del propio afiliado, es autocompra. */
+var digitos = function(t){ var d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-8) : ''; };
+var nombreN = function(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
+var ETAPA_V = { 1:'Nuevo', 2:'Contactado', 3:'Respondió', 4:'Propuesta o demo', 5:'Negociando', 6:'Ganado', 7:'Perdido' };
+var PROD_VENTAS = { 'Promo Redes + WhatsApp':'Redes en automático', 'Bot de WhatsApp y Seguimiento':'Bot de WhatsApp', 'Landing de ventas':'Landing', 'Página web':'Página web', 'Sistema de automatizaciones':'Orquestador', 'Redes en automático':'Redes en automático' };
+function enVentas(tipo, x){
+  if (x.yaEstaba) return '<span class="chip no">Ya estaba: no cuenta</span>';
+  if (x.ventaId) return '<span class="chip ok">En Ventas</span>';
+  return '<button class="b claro" data-av="' + tipo + '|' + esc(x.id) + '">Pasar a Ventas</button>';
+}
+function embudoTodo(){
+  if (PRUEBA) return Promise.resolve(S.tablero.concat(S.embudoPrueba || []));
+  return fs.collection('empresas').doc('ventas').collection('embudo').get().then(function(q){ return q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); });
+}
+function pasarAVentas(tipo, id){
+  var col = tipo === 'i' ? 'interesados' : 'referidos';
+  var x = S[col].filter(function(z){ return z.id === id; })[0]; if (!x) return Promise.resolve();
+  var a = tipo === 'i' ? afi(x.afiliadoId) : porCodigo(x.codigo);
+  if (!a.id){ toast('Ese código no es de ningún afiliado: no se puede pasar a su nombre.'); return Promise.resolve(); }
+  var tel = tipo === 'i' ? x.whatsapp || '' : '';
+  if (digitos(tel) && digitos(tel) === digitos(a.whatsapp)){ toast('Es el WhatsApp del mismo afiliado: las autocompras no generan comisión.'); return Promise.resolve(); }
+  return embudoTodo().then(function(todo){
+    var dT = digitos(tel), dN = nombreN(x.negocio);
+    var ya = todo.filter(function(t){ return (dT && digitos(t.tel) === dT) || (dN && nombreN(t.negocio) === dN); })[0];
+    if (ya && ya.canal === 'Afiliado' && ya.afiliadoId === a.id){ toast('Ya estaba en Ventas a su nombre: quedó enlazado.'); return guardar(col, x.id, { ventaId:ya.id }); }
+    if (ya){
+      var otro = ya.canal === 'Afiliado' && ya.afiliadoId;
+      var txt = otro ? 'Ya está en Ventas a nombre de ' + (afi(ya.afiliadoId).codigo || ya.afiliadoCodigo || 'otro afiliado') + ' desde el ' + fecha(ya.alta) + ': es del primero que lo registró.'
+        : 'Ya estaba en Ventas desde el ' + fecha(ya.alta) + ', por el canal «' + (ya.canal || 'sin canal') + '»: si ya estaba hablando con nosotros, no cuenta como venta de afiliado.';
+      return pedir('Este negocio ya estaba en Ventas', txt + ' Si igual corresponde, cambiá el canal a mano en el tablero.', [], 'Anotar que no cuenta').then(function(r){ if (r) return guardar(col, x.id, { ventaId:ya.id, yaEstaba:true }); });
+    }
+    var quien = (auth && auth.currentUser && auth.currentUser.email) || '';
+    var d = { negocio:x.negocio || 'Sin nombre', contacto:x.nombre || '', tel:tel, rubro:'', canal:'Afiliado', vendedor:a.codigo + ' · ' + a.nombre,
+      producto:PROD_VENTAS[x.necesita] || 'Otro', alta:hoy(), ultimo:'', proximoManual:'', motivo:'', notas:x.nota || '', etapa:1, paso:'',
+      instalacion:null, abono:null, cobrado:null, intentos:0, afiliadoId:a.id, afiliadoCodigo:a.codigo || '', afiliadoEmail:String(a.email || '').toLowerCase(),
+      historial:[{ fecha:hoy(), texto:'Lo trajo ' + a.codigo + (tipo === 'i' ? ': lo cargó en su panel' : ': entró por su link (' + (x.tipo || 'link') + ')') + (x.necesita ? '. Necesita: ' + x.necesita : ''), quien:quien }] };
+    if (PRUEBA){ var nid = 't' + Date.now(); S.tablero.push(Object.assign({ id:nid }, d)); toast('Pasado a Ventas a nombre de ' + a.codigo + ' (prueba).'); return guardar(col, x.id, { ventaId:nid }); }
+    d.creado = FV.serverTimestamp(); d.cambiado = FV.serverTimestamp(); d.cambiadoPor = quien;
+    return fs.collection('empresas').doc('ventas').collection('embudo').add(d).then(function(ref){ toast('Pasado a Ventas a nombre de ' + a.codigo + '.'); return guardar(col, x.id, { ventaId:ref.id }); });
+  });
 }
 
 /* ---------- diálogo ---------- */
@@ -228,18 +274,18 @@ function pintar(){
   var EST = [['nuevo','Nuevo'],['contactado','Contactado'],['cliente','Es cliente'],['descartado','No avanzó']];
   $('tInt').innerHTML = ints.map(function(i){
     var wa = String(i.whatsapp || '').replace(/\D/g, '');
-    return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.afiliadoCodigo) + '<div class="muted small">' + esc(afi(i.afiliadoId).nombre || '') + '</div></td><td><b>' + esc(i.negocio) + '</b><div class="muted small">' + esc(i.nota) + '</div></td><td>' + esc(i.nombre) + '<br>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(i.whatsapp) + '</a>' : '') + '</td><td>' + esc(i.necesita) + '</td><td><select data-est="' + esc(i.id) + '">' + EST.map(function(e){ return '<option value="' + e[0] + '"' + (e[0] === i.estado ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></td></tr>';
-  }).join('') || '<tr><td colspan="6" class="muted">Todavía no hay interesados.</td></tr>';
+    return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.afiliadoCodigo) + '<div class="muted small">' + esc(afi(i.afiliadoId).nombre || '') + '</div></td><td><b>' + esc(i.negocio) + '</b><div class="muted small">' + esc(i.nota) + '</div></td><td>' + esc(i.nombre) + '<br>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(i.whatsapp) + '</a>' : '') + '</td><td>' + esc(i.necesita) + '</td><td><select data-est="' + esc(i.id) + '">' + EST.map(function(e){ return '<option value="' + e[0] + '"' + (e[0] === i.estado ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></td><td>' + enVentas('i', i) + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay interesados.</td></tr>';
   $('tRef').innerHTML = S.referidos.slice().sort(function(a, b){ return seg(b) - seg(a); }).map(function(r){
-    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + '</td><td class="small">' + esc(r.clienteId) + '</td></tr>';
-  }).join('') || '<tr><td colspan="6" class="muted">Todavía no hay referidos por link.</td></tr>';
+    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + '</td><td class="small">' + esc(r.clienteId) + '</td><td>' + enVentas('r', r) + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay referidos por link.</td></tr>';
 
   var activos = afis.filter(function(a){ return a.estado !== 'baja'; });
   var sel = $('vAfi'), prev = sel.value;
   sel.innerHTML = '<option value="">Elegí</option>' + activos.map(function(a){ return '<option value="' + esc(a.id) + '">' + esc(a.codigo + ' · ' + a.nombre) + '</option>'; }).join(''); sel.value = prev;
   $('tTab').innerHTML = S.tablero.map(function(t){
     var a = afi(t.afiliadoId), fin = function(n){ return Math.round((Number(n) || 0) * 1.21); };
-    return '<tr><td><b>' + esc(t.negocio) + '</b></td><td>' + esc(a.codigo || t.afiliadoCodigo || t.vendedor || '—') + '</td><td>' + esc(t.producto) + '</td><td>' + (Number(t.etapa) === 6 ? '<span class="chip ok">Ganado</span>' : esc(t.etapa)) + '</td><td class="n">' + (t.instalacion ? pesos(fin(t.instalacion)) : '—') + '</td><td class="n">' + (t.abono ? pesos(fin(t.abono)) : '—') + '</td><td>'
+    return '<tr><td><b>' + esc(t.negocio) + '</b></td><td>' + esc(a.codigo || t.afiliadoCodigo || t.vendedor || '—') + '</td><td>' + esc(t.producto) + '</td><td>' + (Number(t.etapa) === 6 ? '<span class="chip ok">Ganado</span>' : esc(ETAPA_V[t.etapa] || t.etapa)) + '</td><td class="n">' + (t.instalacion ? pesos(fin(t.instalacion)) : '—') + '</td><td class="n">' + (t.abono ? pesos(fin(t.abono)) : '—') + '</td><td>'
       + (a.id ? '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button> <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">No hay clientes con canal «Afiliado» en el tablero de Ventas.</td></tr>';
 
@@ -275,6 +321,7 @@ document.addEventListener('click', function(e){
   if (b.dataset.firmo) return pedir('Contrato firmado', '', [{ k:'fecha', label:'Fecha de firma', type:'date', v:hoy(), req:true }]).then(function(r){ if (r) guardar('afiliados', b.dataset.firmo, { contrato:'firmado', contratoFecha:r.fecha }); });
   if (b.dataset.conf) return guardar('ventasAfi', b.dataset.conf, { estado:'confirmada', confirmadaEn:hoy() }).then(function(){ toast('Comisión confirmada.'); });
   if (b.dataset.anu) return pedir('Anular la comisión', 'Por arrepentimiento, falta de pago o devolución. No se borra: queda anulada.', [{ k:'motivo', label:'Motivo', req:true }], 'Anular').then(function(r){ if (r) guardar('ventasAfi', b.dataset.anu, { estado:'anulada', motivo:r.motivo }); });
+  if (b.dataset.av){ var q = b.dataset.av.split('|'); b.disabled = true; return pasarAVentas(q[0], q[1]).then(function(){ b.disabled = false; }, function(){ b.disabled = false; toast('No se pudo leer el tablero de Ventas.'); }); }
   if (b.dataset.liq){ var a = afi(b.dataset.liq); return liquidar(a, S.ventasAfi.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; })); }
   if (b.dataset.pre){
     var p = b.dataset.pre.split('|'), t = S.tablero.filter(function(x){ return x.id === p[0]; })[0]; if (!t) return;
@@ -301,6 +348,9 @@ if (PRUEBA){
   S.afiliados = [{ id:'a1', nombre:'Afiliado de Ejemplo', email:'ejemplo@correo.com', codigo:'AF-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
   S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
   S.referidos = [{ id:'r1', codigo:'AF-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
+  S.interesados.push({ id:'i2', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'Dueña de ejemplo', negocio:'Negocio que ya estaba', whatsapp:'11 2222-0000', necesita:'Landing de ventas', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 60 } },
+    { id:'i3', afiliadoId:'a1', afiliadoCodigo:'AF-0001', nombre:'El mismo afiliado', negocio:'Negocio del afiliado', whatsapp:'11 4444-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 120 } });
+  S.embudoPrueba = [{ id:'t9', negocio:'Negocio que ya estaba', tel:'11 2222-0000', canal:'Calle (barrido)', alta:ayer(30) }];
   S.ventasAfi = [{ id:'v1', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(15), cliente:'Negocio de ejemplo 2', detalle:'Promo Redes + WhatsApp, noviembre', monto:650000, comisionPct:10, estado:'pendiente' },
     { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' }];
   S.tablero = [{ id:'t1', negocio:'Negocio de ejemplo 2', afiliadoId:'a1', producto:'Redes en automático', etapa:6, instalacion:0, abono:537190 }];

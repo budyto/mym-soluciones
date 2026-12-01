@@ -360,7 +360,10 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
       <h3 style="margin:16px 0 4px;font:800 16px Archivo">Avisar sus ventas a Meta</h3>
       <p class="gris chica" style="margin:0 0 8px">Cada venta de una charla que vino de un anuncio de clic a WhatsApp se le manda a Meta (Conversions API), para que optimice sus anuncios. <b>Prendelo sólo cuando Meta confirme que lo podemos hacer como Tech Provider</b> y la app tenga el permiso whatsapp_business_manage_events. ${c.capi && c.capi.activo ? 'Prendido (dataset ' + esc(c.capi.dataset || '') + ').' : 'Apagado.'}</p>
       <button class="btn" type="button" id="b-capi" data-accion="${c.capi && c.capi.activo ? 'apagar' : 'prender'}">${c.capi && c.capi.activo ? 'Apagar' : 'Prender'}</button>
-      <p class="error chica" id="error-capi"></p></section>`;
+      <p class="error chica" id="error-capi"></p>
+      <h3 style="margin:16px 0 4px;font:800 16px Archivo">Facturas del cliente con valor fiscal</h3>
+      ${(() => { const f = (c.integraciones || {}).factura; if (!f || !f.datos) return '<p class="gris chica" style="margin:0">Todavía no cargó sus datos para facturar (los carga en su panel, Ventas → Conexiones).</p>'; return `<p class="gris chica" style="margin:0 0 8px">CUIT ${esc(f.datos.cuit)} · punto de venta ${esc(String(f.datos.ptoVta))} · ${f.datos.condicion === 'monotributo' ? 'monotributo (Factura C)' : 'responsable inscripto (A o B)'} · ${esc(f.datos.razonSocial)}. Modo: <b>${f.modo === 'real' ? 'REAL' : 'prueba'}</b>. Antes de habilitar, controlá que el CUIT sea del cliente y que haya delegado «Facturación electrónica» al CUIT de MyM: al habilitar se le pregunta a ARCA el último número.</p><button class="btn" type="button" id="b-fact-cli" data-accion="${f.modo === 'real' ? 'cortar' : 'habilitar'}">${f.modo === 'real' ? 'Cortar facturas reales' : 'Habilitar facturas reales'}</button>`; })()}
+      <p class="error chica" id="error-fact-cli"></p></section>`;
   }
   async function cargarPromos() {
     const caja = $('#promos-revisar');
@@ -627,6 +630,13 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
         bc.disabled = true; $('#error-campanas').textContent = '';
         try { await api('/api/admin/campanas', { accion: bc.dataset.accion, cliente: id }); verCliente(id); }
         catch (err) { $('#error-campanas').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bc.disabled = false; }
+      };
+      const bfc = $('#b-fact-cli');
+      if (bfc) bfc.onclick = async () => {
+        if (bfc.dataset.accion === 'habilitar' && !confirm('¿Revisaste que el CUIT es del cliente y que delegó la facturación? Desde ahora sus facturas salen con valor fiscal.')) return;
+        bfc.disabled = true; $('#error-fact-cli').textContent = '';
+        try { await api('/api/admin/factura-cliente', { accion: bfc.dataset.accion, cliente: id }); verCliente(id); }
+        catch (err) { $('#error-fact-cli').textContent = err.message === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : err.message; bfc.disabled = false; }
       };
       const bk = $('#b-capi');
       if (bk) bk.onclick = async () => {

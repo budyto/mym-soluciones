@@ -198,6 +198,9 @@ input,select,textarea{font-size:17px}
 .datos-quien span:last-child{font:400 13px "Martian Mono",monospace;color:var(--gris)}
 .datos .charla-extra{border-bottom:0;padding:0;gap:12px}
 .datos .charla-extra .vx-fila{gap:8px 10px}
+/* ventas.js arma una caja .vx-charla pensada para ir arriba de los mensajes: en «Datos» va sin fondo y a una columna. */
+.datos .vx-charla{padding:0;border:0;background:none;gap:14px}
+.datos .vx-campos{grid-template-columns:minmax(0,1fr)}
 .datos-nota{margin:16px 0 0;font-size:14px;color:var(--gris);line-height:1.45}
 /* Compu angosta: los datos se abren encima de la charla en vez de sumar una columna. */
 @media (min-width:900px) and (max-width:1179px){
@@ -273,7 +276,10 @@ input,select,textarea{font-size:17px}
 dialog{border:0;border-radius:24px;padding:24px;max-width:min(440px,calc(100vw - 32px));color:var(--ink);box-shadow:0 30px 70px -20px rgba(14,26,51,.5)}
 dialog::backdrop{background:rgba(14,26,51,.5)}
 .visor{width:min(960px,calc(100vw - 24px));max-width:none;height:min(86vh,860px);padding:0;display:flex;flex-direction:column;border-radius:20px;overflow:hidden}
+/* El visor cerrado no se ve (1/12/2026: el display:flex lo dejaba vacío al pie de la página). */
 .visor:not([open]){display:none}
+.foto-boton{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px}
+.foto-boton:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .visor-cab{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(14,26,51,.1)}
 .visor-cab h2{flex:1;min-width:0;margin:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .visor-cuerpo{flex:1;min-height:0;display:grid;place-items:center;background:#eef2f9;overflow:auto}

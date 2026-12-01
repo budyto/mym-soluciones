@@ -548,6 +548,7 @@
   // Lo que usa pieza.js (el visor de una publicación) de este archivo: los pedidos con la sesión, los avisos y los nombres.
   window.PanelMyM = {
     api: (ruta, cuerpo) => api(ruta, con(cuerpo)),
+    apiArchivo: (ruta, cuerpo) => api(ruta, con(cuerpo), { binario: true }),
     tostada,
     confirmar,
     cliente: () => cliente(),
@@ -581,11 +582,20 @@
       const ul = el('ul', { class: 'archivos' });
       for (const a of archivos) {
         const foto = el('span', { class: 'foto' }, /pdf/i.test(a.tipo || '') ? 'PDF' : '');
-        ul.append(el('li', null, foto, el('small', { title: a.nombre }, a.nombre)));
-        const cli = cliente();
+        const cli = cliente(); let chica = null;
+        // 1/12/2026 (Budy): cada archivo se abre grande en el visor, en la misma página.
+        const abrir = async () => {
+          if (chica) abrirVisor(chica, 'image', a.nombre); else abrirVisorCargando(a.nombre);
+          try {
+            const grande = await api('/api/panel/material/miniatura', { cliente: cli, archivo: a.id, grande: true }, { binario: true });
+            if (grande instanceof Blob && /^image\//.test(grande.type) && $('#visor').open && $('#visor-titulo').textContent === a.nombre) abrirVisor(URL.createObjectURL(grande), 'image', a.nombre);
+          } catch (e) { if (!chica && $('#visor').open) abrirVisor('', 'otro', a.nombre, 'Todavía no se puede ver este archivo acá. Abrilo desde tu carpeta de Drive.'); }
+        };
+        ul.append(el('li', null, el('button', { type: 'button', class: 'foto-boton', 'aria-label': `Ver ${a.nombre}`, onclick: abrir }, foto), el('small', { title: a.nombre }, a.nombre)));
         api('/api/panel/material/miniatura', { cliente: cli, archivo: a.id }, { binario: true }).then((blob) => {
           if (!foto.isConnected || !(blob instanceof Blob) || !/^image\//.test(blob.type)) return;
-          vaciar(foto); foto.append(el('img', { src: URL.createObjectURL(blob), alt: a.nombre }));
+          chica = URL.createObjectURL(blob);
+          vaciar(foto); foto.append(el('img', { src: chica, alt: a.nombre }));
         }).catch(() => { /* sin miniatura queda el recuadro con el nombre */ });
       }
       caja.append(ul);
@@ -922,14 +932,20 @@
   }
   const pegadoAbajo = () => { const c = $('#mensajes'); return c.scrollHeight - c.scrollTop - c.clientHeight < 140; };
   // Visor dentro del panel: fotos y PDF se ven sin salir de la página (antes se abrían en otra pestaña).
-  function abrirVisor(u, tipo, nombre) {
+  function abrirVisor(u, tipo, nombre, aviso) {
     const v = $('#visor'); const cuerpo = $('#visor-cuerpo');
     $('#visor-titulo').textContent = nombre;
-    const bajar = $('#visor-bajar'); bajar.href = u; bajar.download = nombre;
+    const bajar = $('#visor-bajar'); bajar.hidden = !u; if (u) { bajar.href = u; bajar.download = nombre; }
     vaciar(cuerpo);
     if (tipo === 'image') cuerpo.append(el('img', { src: u, alt: nombre }));
     else if (tipo === 'pdf') cuerpo.append(el('iframe', { src: u, title: nombre }));
-    else cuerpo.append(el('p', { class: 'visor-aviso' }, 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    else cuerpo.append(el('p', { class: 'visor-aviso' }, aviso || 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    if (!v.open) v.showModal();
+  }
+  // Mientras llega el archivo, el visor ya se abre con un «Cargando…».
+  function abrirVisorCargando(nombre) {
+    const v = $('#visor'); $('#visor-titulo').textContent = nombre; $('#visor-bajar').hidden = true;
+    vaciar($('#visor-cuerpo')); $('#visor-cuerpo').append(el('p', { class: 'visor-aviso' }, 'Cargando…'));
     if (!v.open) v.showModal();
   }
   $('#visor-cerrar').addEventListener('click', () => $('#visor').close());

@@ -41,3 +41,23 @@
 body[data-rol=vendedor] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
 body[data-rol=encargado] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]),
 body[data-rol=vendedor] #r-pausar,body[data-rol=vendedor] #r-prender,body[data-rol=encargado] #r-pausar,body[data-rol=encargado] #r-prender{display:none!important}
+
+/* Conexiones (1/12/2026) */
+.vx-con{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--borde);padding-top:12px}
+.vx-con input[type=time]{width:auto}
+
+/* Lo de la charla, más claro (1/12/2026) */
+.charla-extra{padding:0}
+.vx-charla{display:flex;flex-direction:column;gap:10px;padding:12px 16px;border-bottom:1px solid var(--borde);background:#fbfcff}
+.vx-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.vx-campo{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--gris);min-width:0}
+.vx-campo span{font-weight:600}
+.vx-campo select,.vx-campo input{width:100%;font-size:15px}
+.vx-rot{font-size:14px;font-weight:600;color:var(--gris)}
+.vx-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vx-acciones select{width:auto;max-width:100%;font-size:14px;min-height:42px}
+.vx-caja-form{background:#fff;border:1.5px solid var(--borde);border-radius:12px;padding:10px}
+.vx-caja-form .vx-campo{flex:1 1 180px}
+.vx-origen{margin:0;align-self:flex-start}
+.vx-charla .cmp-check{flex-wrap:nowrap;align-items:flex-start;gap:10px}
+.vx-charla .cmp-check span{flex:1;min-width:0}
