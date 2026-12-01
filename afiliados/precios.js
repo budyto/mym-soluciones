@@ -17,6 +17,13 @@
     paquete:      { nombre: 'Paquete completo', instalacion: 259900, mes: 69900 },
     // Bot de llamadas (Budy, 1/12/2026): planes de 100, 300 y 1.000 minutos a $ 69.900, $ 119.900 y $ 249.900 por mes.
     llamadas:     { nombre: 'Bot de llamadas de WhatsApp', instalacion: 99900, mes: 69900, desde: true },
+    // Los tres planes por separado (1/12/2026). Si ya tiene el Bot de WhatsApp, la instalación es $ 49.900.
+    llamadasInicial:  { nombre: 'Bot de llamadas Inicial (100 minutos)', instalacion: 99900, mes: 69900 },
+    llamadasEstandar: { nombre: 'Bot de llamadas Estándar (300 minutos)', instalacion: 99900, mes: 119900 },
+    llamadasPro:      { nombre: 'Bot de llamadas Pro (1.000 minutos)', instalacion: 99900, mes: 249900 },
+    llamadasConBot:   { nombre: 'Instalación del Bot de llamadas si ya tiene el Bot', instalacion: 49900, mes: 0 },
+    llamadasMinuto:   { nombre: 'Minuto extra del Bot de llamadas', instalacion: 0, mes: 180 },
+    llamadasMinutoPro:{ nombre: 'Minuto extra del Bot de llamadas en el plan Pro', instalacion: 0, mes: 150 },
     landing:      { nombre: 'Landing de ventas', instalacion: 150000, mes: 35000 },
     web:          { nombre: 'Página web institucional', instalacion: 299900, mes: 45000, desde: true },
     orquestador:  { nombre: 'Orquestador', instalacion: 249900, mes: 69900, desde: true },

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202611301630">
-<script src="../precios.js?v=202612011200"></script>
+<script src="../precios.js?v=202612011500"></script>
 </head>
 <body>
 <div class="wrap">
@@ -114,21 +114,24 @@
           <li>Si hace falta, pasa la llamada a una persona del equipo.</li>
           <li>Son llamadas de WhatsApp, no de una línea común. Para pasar la llamada, el cliente tiene que darle al negocio el permiso de llamadas en WhatsApp.</li>
           <li>La llamada puede quedar grabada: el asistente lo avisa al saludar.</li>
-          <li>Planes: Inicial, 100 minutos por <span data-p="llamadas.mes"></span> al mes; Estándar, 300 minutos por $ 119.900; Pro, 1.000 minutos por $ 249.900. Instalación <span data-p="llamadas.instalacion"></span> ($ 49.900 si ya tiene el Bot de WhatsApp). Minuto extra $ 180 ($ 150 en el plan Pro).</li>
         </ul>
       </div>
       <div>
         <table class="precio-tabla">
-          <thead><tr><th></th><th>Precio</th></tr></thead>
+          <thead><tr><th></th><th>Instalación</th><th>Por mes</th></tr></thead>
           <tbody>
-            <tr><td>Precio para el cliente</td><td data-p="llamadas.mes"></td></tr>
-            <tr class="gana"><td>Lo que ganás vos</td><td data-g="llamadas.mes"></td></tr>
+            <tr><td>Inicial, 100 minutos</td><td data-p="llamadasInicial.instalacion"></td><td data-p="llamadasInicial.mes"></td></tr>
+            <tr class="gana"><td>Ganás</td><td data-g="llamadasInicial.instalacion"></td><td data-g="llamadasInicial.mes"></td></tr>
+            <tr><td>Estándar, 300 minutos</td><td data-p="llamadasEstandar.instalacion"></td><td data-p="llamadasEstandar.mes"></td></tr>
+            <tr class="gana"><td>Ganás</td><td data-g="llamadasEstandar.instalacion"></td><td data-g="llamadasEstandar.mes"></td></tr>
+            <tr><td>Pro, 1.000 minutos</td><td data-p="llamadasPro.instalacion"></td><td data-p="llamadasPro.mes"></td></tr>
+            <tr class="gana"><td>Ganás</td><td data-g="llamadasPro.instalacion"></td><td data-g="llamadasPro.mes"></td></tr>
           </tbody>
         </table>
-        <p class="aparte">Vos le conseguís el diagnóstico gratis de 30 minutos; ahí definimos el precio.</p>
+        <p class="aparte">Si el negocio ya tiene el Bot de WhatsApp, la instalación es <span data-p="llamadasConBot.instalacion"></span> (ganás <span data-g="llamadasConBot.instalacion"></span>). El minuto extra sale <span data-p="llamadasMinuto.mes"></span>, o <span data-p="llamadasMinutoPro.mes"></span> en el plan Pro, y también ganás el 10&nbsp;% de lo que pague por eso.</p>
       </div>
     </div>
-    <div class="msj"><div class="tipo"><b>Mensaje para alguien que conocés</b><button class="copiar" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿te pasa que te llaman por WhatsApp cuando no podés atender? MyM Soluciones tiene un asistente que atiende esas llamadas con voz, toma los datos y te deja el resumen. Se cotiza en un diagnóstico gratis de 30 minutos. ¿Te interesa? Si lo contratás, yo cobro una comisión.</div></div>
+    <div class="msj"><div class="tipo"><b>Mensaje para alguien que conocés</b><button class="copiar" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿te pasa que te llaman por WhatsApp cuando no podés atender? MyM Soluciones tiene un asistente que atiende esas llamadas con voz, toma los datos y te deja el resumen. Hay planes desde <span data-p="llamadasInicial.mes"></span> por mes, con 100 minutos. ¿Te interesa? Si lo contratás, yo cobro una comisión.</div></div>
     <div class="objeciones"><h3 class="mini">Lo que suelen preguntar</h3>
       <p><b>«¿Y si el cliente no quiere hablar con una máquina?»</b>Si hace falta, el asistente le pasa la llamada a una persona del equipo.</p>
       <p><b>«¿Graba las llamadas?»</b>Puede grabarlas, y lo avisa al saludar, como pide la ley de datos personales.</p>
