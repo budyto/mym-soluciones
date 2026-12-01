@@ -188,3 +188,9 @@ footer a{color:var(--gris2)}
   .msj{break-inside:avoid}
   footer{padding:6mm 0 0}
 }
+
+/* Videos del programa (guiones en afiliados/videos/guiones.md) */
+.videos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0 0;padding:0;list-style:none}
+.videos li{border:1px dashed var(--linea,#c9d3e6);border-radius:12px;padding:14px;background:var(--tarjeta,#fff)}
+.videos b{display:block;margin-bottom:4px}
+.videos span{font-size:14px;opacity:.85}
