@@ -15,6 +15,8 @@
     bot:          { nombre: 'Bot de WhatsApp', instalacion: 99900, mes: 29900 },
     seguimiento:  { nombre: 'Seguimiento de clientes', instalacion: 49900, mes: 24900 },
     paquete:      { nombre: 'Paquete completo', instalacion: 259900, mes: 69900 },
+    // Combo Atención total (1/12/2026): Bot de WhatsApp + Bot de llamadas Inicial + Seguimiento. Se publica junto con la web.
+    atencion:     { nombre: 'Combo Atención total', instalacion: 179900, mes: 109900 },
     // Bot de llamadas (Budy, 1/12/2026): planes de 100, 300 y 1.000 minutos a $ 69.900, $ 119.900 y $ 249.900 por mes.
     llamadas:     { nombre: 'Bot de llamadas de WhatsApp', instalacion: 99900, mes: 69900, desde: true },
     // Los tres planes por separado (1/12/2026). Si ya tiene el Bot de WhatsApp, la instalación es $ 49.900.
