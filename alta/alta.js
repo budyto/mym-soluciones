@@ -86,9 +86,11 @@
     const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Guardando…'; $('#error1').textContent = '';
     try {
       const fiscal = { nombre: String(d.razon_social || '').trim() || (nro.length === 11 ? d.negocio : d.contacto), doc_nro: nro, condicion_iva: d.condicion_iva, domicilio: d.domicilio };
-      const r = await api('/api/alta', { negocio: d.negocio, contacto: d.contacto, email: d.email, celular: d.celular, servicios, modo: d.modo, fiscal, pagoAnual: d.pago === 'anual' });
+      // afiliado (2/12/2026): el código del link queda también en la ficha del cliente en la plataforma.
+      const afiliado = (window.AFI_CODIGO && window.AFI_CODIGO.codigo()) || '';
+      const r = await api('/api/alta', { negocio: d.negocio, contacto: d.contacto, email: d.email, celular: d.celular, servicios, modo: d.modo, fiscal, pagoAnual: d.pago === 'anual', ...(afiliado ? { afiliado } : {}) });
       // Afiliados (30/11/2026): si llegó por el link de un afiliado, queda la constancia para el admin.
-      if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'alta', negocio: d.negocio, clienteId: r.cliente || '' });
+      if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'alta', negocio: d.negocio, clienteId: r.cliente || '', contacto: d.contacto, celular: d.celular });
       if (r.sinBot) {
         // Sin bot no hay alta que seguir: se muestra lo pedido y MyM le escribe.
         const p = r.precio || {}; const $p = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR');
