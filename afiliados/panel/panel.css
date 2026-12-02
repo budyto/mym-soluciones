@@ -1,0 +1,90 @@
+/* Panel del afiliado con menú lateral (2/12/2026). Identidad clara de Soluciones, sobre ../afiliados.css. */
+.entrada{max-width:440px;margin:40px 0 0}
+.entrada .btn{width:100%}
+.entrada form.post{grid-template-columns:1fr}
+.o{display:flex;align-items:center;gap:12px;color:var(--gris2);font-size:14px;margin:18px 0}
+.o::before,.o::after{content:"";flex:1;height:1px;background:var(--borde)}
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+.resumen div{padding:14px 16px 10px 0}
+.resumen b{display:block;font:900 clamp(22px,4vw,30px)/1.1 "Archivo",sans-serif}
+.resumen span{color:var(--gris);font-size:14.5px}
+.resumen .cobrar b{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:560px){.resumen{grid-template-columns:1fr}}
+.lista{width:100%;border-collapse:collapse;font-size:15px}
+.lista th{font:600 13px "Archivo",sans-serif;color:var(--gris2);text-align:left;padding:0 8px 6px 0;border-bottom:1.5px solid var(--ink)}
+.lista td{padding:10px 8px 10px 0;border-bottom:1px solid var(--borde);vertical-align:top}
+.lista td.n,.lista th.n{text-align:right;white-space:nowrap}
+.estado{display:inline-block;border-radius:8px;padding:2px 8px;font:700 12.5px "Archivo",sans-serif;background:var(--suave);color:var(--azul-t)}
+.estado.ok{background:var(--gana);color:var(--agua-t)}
+.estado.no{background:#fdecec;color:#8a1f24}
+.vacio{color:var(--gris);font-size:15.5px;padding:14px 0;border-top:1px solid var(--borde)}
+.tabla-scroll{overflow-x:auto}
+.salir{border:0;background:none;color:var(--gris2);font:600 14px "Archivo",sans-serif;cursor:pointer;text-decoration:underline}
+
+/* ---------- la app: menú a la izquierda, vistas a la derecha ---------- */
+.app:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:8px}
+.lado{position:sticky;top:16px;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--borde);border-radius:22px;padding:12px}
+.lado a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;color:var(--gris);text-decoration:none;font:600 15.5px "Archivo",sans-serif}
+.lado a svg{width:20px;height:20px;flex:none}
+.lado a:hover{background:var(--fondo);color:var(--ink)}
+.lado a[aria-current="page"]{background:var(--suave);color:var(--ink)}
+.lado a[aria-current="page"] svg{color:var(--azul-t)}
+.lado-pie{margin:12px 4px 6px;padding:14px;border-radius:16px;background:var(--fondo);font-size:13.5px;line-height:1.45;color:var(--gris)}
+.lado-pie b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.lado .salir{align-self:flex-start;margin:4px 12px 4px}
+.vistas{min-width:0}
+.vistas h1{font-size:clamp(30px,4.6vw,46px);margin-top:4px}
+.vistas h1 em{font-size:1.08em}
+.vistas h2{margin-top:44px}
+.hola{margin:0;color:var(--gris);font-size:15px}
+.vistas>.aviso{margin:12px 0 0}
+
+/* inicio: el link en grande */
+.tu-link{background:#fff;border:1px solid var(--borde);border-radius:26px;padding:clamp(20px,3vw,32px);margin-top:16px;box-shadow:0 18px 48px rgba(14,26,51,.08)}
+.tu-link h1{margin:0 0 6px}
+.link-grande{display:grid;grid-template-columns:1fr;gap:14px;background:var(--fondo);border:1px dashed #b9c8ec;border-radius:18px;padding:14px 14px 14px 18px}
+.link-grande code{font:800 clamp(17px,2.2vw,22px) "Archivo",sans-serif;color:var(--azul-t);overflow-wrap:anywhere}
+.link-acc{display:flex;gap:10px;flex-wrap:wrap}
+.link-acc .btn{padding:12px 20px;font-size:16px}
+.tu-link .chico{margin:12px 0 0}
+.tu-link .chico code{font:600 14px "Archivo",sans-serif;overflow-wrap:anywhere}
+@media (max-width:640px){.link-acc{flex-direction:column}.link-acc .btn{width:100%}}
+
+/* primeros pasos: es una secuencia real */
+ol.avance{list-style:none;counter-reset:a;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0;margin:16px 0 0}
+ol.avance li{counter-increment:a;background:#fff;border:1px solid var(--borde);border-radius:18px;padding:16px 16px 14px;position:relative}
+ol.avance li::before{content:counter(a);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--borde);font:800 14px "Archivo",sans-serif;color:var(--gris2);margin-bottom:10px}
+ol.avance li.hecho::before{content:"";border-color:transparent;background:var(--agua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat}
+ol.avance li[aria-current="step"]{border-color:var(--azul);box-shadow:0 0 0 3px var(--suave)}
+ol.avance li[aria-current="step"]::before{border-color:var(--azul);color:var(--azul-t)}
+ol.avance b{display:block;font-size:16.5px}
+ol.avance span{display:block;color:var(--gris);font-size:14.5px;line-height:1.45;margin-top:2px}
+@media (max-width:760px){ol.avance{grid-template-columns:1fr}}
+
+/* números */
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--ink)}
+.numeros div{padding:14px 16px 10px 0}
+.numeros b{display:block;font:900 clamp(24px,3.6vw,34px)/1.1 "Archivo",sans-serif}
+.numeros span{color:var(--gris);font-size:14.5px}
+
+/* calendario de cobro: los pasos de cada mes */
+ol.calendario{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:2px solid var(--ink);counter-reset:c}
+ol.calendario li{counter-increment:c;padding:14px 14px 10px 0;border-bottom:1px solid var(--borde)}
+ol.calendario li::before{content:counter(c);display:block;font:900 26px/1 "Archivo",sans-serif;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+ol.calendario b{display:block;font-size:16px}
+ol.calendario span{display:block;color:var(--gris);font-size:14px;line-height:1.45}
+
+/* ayuda */
+.temas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.tema{display:block;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px 16px;color:var(--ink);font-weight:700;text-decoration:none}
+.tema:hover{border-color:var(--azul);color:var(--azul-t)}
+@media (max-width:700px){.temas{grid-template-columns:1fr 1fr}}
+
+/* celular: el menú pasa arriba, en una fila que se desliza */
+@media (max-width:900px){
+  .app:not([hidden]){grid-template-columns:1fr;gap:16px}
+  .lado{position:sticky;top:0;z-index:30;flex-direction:row;overflow-x:auto;border-radius:16px;padding:6px;gap:2px;scrollbar-width:none}
+  .lado a{flex:none;padding:9px 12px;font-size:14.5px}
+  .lado-pie,.lado .salir{display:none}
+}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--agua);outline-offset:2px}

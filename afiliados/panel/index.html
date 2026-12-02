@@ -16,31 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612021600">
-<style>
-.entrada{max-width:440px;margin:40px 0 0}
-.entrada .btn{width:100%}
-.entrada form.post{grid-template-columns:1fr}
-.o{display:flex;align-items:center;gap:12px;color:var(--gris2);font-size:14px;margin:18px 0}
-.o::before,.o::after{content:"";flex:1;height:1px;background:var(--borde)}
-.link-caja{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
-.link-caja code{font:600 15px "Archivo",sans-serif;overflow-wrap:anywhere;flex:1;min-width:200px}
-.resumen{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
-.resumen div{padding:14px 16px 10px 0}
-.resumen b{display:block;font:900 clamp(22px,4vw,30px)/1.1 "Archivo",sans-serif}
-.resumen span{color:var(--gris);font-size:14.5px}
-.resumen .cobrar b{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (max-width:560px){.resumen{grid-template-columns:1fr}}
-.lista{width:100%;border-collapse:collapse;font-size:15px}
-.lista th{font:600 13px "Archivo",sans-serif;color:var(--gris2);text-align:left;padding:0 8px 6px 0;border-bottom:1.5px solid var(--ink)}
-.lista td{padding:10px 8px 10px 0;border-bottom:1px solid var(--borde);vertical-align:top}
-.lista td.n,.lista th.n{text-align:right;white-space:nowrap}
-.estado{display:inline-block;border-radius:8px;padding:2px 8px;font:700 12.5px "Archivo",sans-serif;background:var(--suave);color:var(--azul-t)}
-.estado.ok{background:var(--gana);color:var(--agua-t)}
-.estado.no{background:#fdecec;color:#8a1f24}
-.vacio{color:var(--gris);font-size:15.5px;padding:14px 0;border-top:1px solid var(--borde)}
-.tabla-scroll{overflow-x:auto}
-.salir{border:0;background:none;color:var(--gris2);font:600 14px "Archivo",sans-serif;cursor:pointer;text-decoration:underline}
-</style>
+<link rel="stylesheet" href="panel.css?v=202612021600">
+<script src="../precios.js?v=202612021500"></script>
 </head>
 <body>
 <div class="wrap">
@@ -72,31 +49,65 @@
     <p><button class="salir" type="button" data-salir>Salir</button></p>
   </section>
 
-  <!-- Panel -->
-  <section id="panel" hidden>
-    <p class="ruta-sec">Hola, <b id="nombre"></b> · código <b id="codigo"></b> · <button class="salir" type="button" data-salir>Salir</button></p>
-    <h1>Tu panel <em class="deg">de afiliado.</em></h1>
-    <p class="aviso" id="avisoContrato" style="margin-top:14px"></p>
+  <!-- Panel (2/12/2026: con menú lateral, como las referencias que pasó Budy; los datos y los id son los de siempre) -->
+  <section id="panel" class="app" hidden>
+    <nav class="lado" aria-label="Tu panel">
+      <a href="#inicio" data-vista="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></a><a href="#clientes" data-vista="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18.4 14.9c1.4.8 2.3 2.4 2.6 5.1"/></svg><span>Tus clientes</span></a><a href="#cobros" data-vista="cobros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Comisiones y cobros</span></a><a href="#vender" data-vista="vender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Qué vender</span></a><a href="#material" data-vista="material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Material</span></a><a href="#ayuda" data-vista="ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17.2v.1"/></svg><span>Ayuda</span></a>
+      <div class="lado-pie"><b>10&nbsp;% de cada venta</b><span>Del precio final con IVA, de la instalación y de cada mes que el cliente siga.</span></div>
+      <button class="salir" type="button" data-salir>Salir</button>
+    </nav>
 
-    <h2>Tus links</h2>
-    <p class="sub">Todo cliente que entra por tus links queda a tu nombre durante 60 días en su celular o compu.</p>
-    <h3>Para que conozcan MyM Soluciones</h3>
-    <div class="link-caja"><code id="linkWeb"></code><button class="copiar" type="button" data-copiar="linkWeb">Copiar</button></div>
-    <h3>Para que se den de alta</h3>
-    <div class="link-caja"><code id="linkAlta"></code><button class="copiar" type="button" data-copiar="linkAlta">Copiar</button></div>
+    <div class="vistas">
+      <p class="hola">Hola, <b id="nombre"></b>. Tu código es <b id="codigo"></b>. <button class="salir" type="button" data-salir>Salir</button></p>
+      <p class="aviso" id="avisoContrato"></p>
 
-    <h2>Tus comisiones</h2>
-    <div class="resumen">
-      <div><b id="rPend">$ 0</b><span>Pendientes: esperan los 10 días de arrepentimiento</span></div>
-      <div class="cobrar"><b id="rConf">$ 0</b><span>Confirmadas: se liquidan el día 10</span></div>
-      <div><b id="rPag">$ 0</b><span>Ya cobradas</span></div>
-    </div>
-    <p class="aviso" id="proxLiq" hidden></p>
-    <div class="tabla-scroll"><table class="lista" style="margin-top:18px"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué pagó</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody id="ventas"></tbody></table></div>
-    <p class="vacio" id="ventasVacio" hidden>Todavía no hay ventas a tu nombre. Cuando un cliente tuyo pague, aparece acá.</p>
+      <!-- Inicio -->
+      <section data-v="inicio">
+        <div class="tu-link">
+          <h1>Compartí tu link para <em class="deg">tu primera venta.</em></h1>
+          <p class="sub">Mandalo por WhatsApp o ponelo en tus redes. El negocio que entra por tu link queda a tu nombre durante 60 días.</p>
+          <div class="link-grande"><code id="linkWeb"></code>
+            <div class="link-acc"><button class="btn" type="button" data-copiar="linkWeb">Copiar link</button><a class="btn claro" id="waLink" target="_blank" rel="noopener">Mandar por WhatsApp</a></div>
+          </div>
+          <p class="chico">Para que se den de alta directo: <code id="linkAlta"></code> <button class="copiar" type="button" data-copiar="linkAlta">Copiar</button></p>
+        </div>
+        <ol class="avance" aria-label="Tus primeros pasos">
+          <li id="av1"><b>Firmá tu contrato</b><span>Sin contrato firmado, tus ventas quedan registradas pero no se liquidan.</span></li>
+          <li id="av2"><b>Compartí tu link</b><span>Con un mensaje a un negocio que conozcas o en una historia.</span></li>
+          <li id="av3"><b>Tu primera venta</b><span>La vas a ver acá, con su comisión, apenas el cliente pague.</span></li>
+        </ol>
 
-    <h2>Pasanos un interesado</h2>
-    <p class="sub">Si preferís que lo contactemos nosotros, cargalo acá. Sólo con su permiso.</p>
+        <h2>Tus números</h2>
+        <div class="numeros">
+          <div><b id="nInt">0</b><span>Interesados que pasaste</span></div>
+          <div><b id="nCli">0</b><span>Ya son clientes</span></div>
+          <div><b id="nMes">$ 0</b><span>Comisiones de este mes</span></div>
+          <div><b id="nTot">$ 0</b><span>Cobrado desde que empezaste</span></div>
+        </div>
+
+        <h2>Simulá tus próximas ventas</h2>
+        <div class="calc" aria-live="polite">
+          <div>
+            <label for="sProd">Si vendés</label>
+            <select id="sProd"></select>
+            <div class="cant"><button type="button" id="sMenos" aria-label="Una venta menos">&minus;</button><output id="sN">2</output><button type="button" id="sMas" aria-label="Una venta más">+</button><span id="sTxt">ventas</span></div>
+          </div>
+          <dl class="calc-res">
+            <dt>El mes en que se instalan</dt><dd id="s1">—</dd>
+            <dt>Cada mes siguiente, mientras sigan</dt><dd class="grande" id="s2">—</dd>
+            <p>Es un ejemplo de cálculo con los precios de la web, no una promesa de ingresos.</p>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Clientes -->
+      <section data-v="clientes" hidden>
+        <h1>Tus <em class="deg">clientes.</em></h1>
+        <p class="sub">Los que pasaste vos y los que entraron por tu link, con el estado que les pone el equipo de ventas.</p>
+    <div class="tabla-scroll"><table class="lista" style="margin-top:22px"><thead><tr><th>Fecha</th><th>Negocio</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="interesados"></tbody></table></div>
+    <p class="vacio" id="intVacio" hidden>Todavía no pasaste interesados.</p>
+        <h2>Pasanos un interesado</h2>
+        <p class="sub">Si preferís que lo contactemos nosotros, cargalo acá. Sólo con su permiso.</p>
     <form class="post" id="formInt" novalidate>
       <label>Nombre<input id="iNombre" maxlength="80" required></label>
       <label>Negocio<input id="iNegocio" maxlength="100" required></label>
@@ -109,16 +120,70 @@
       <div class="ancho"><button class="btn" type="submit" id="iEnviar">Pasar el interesado</button></div>
       <div class="aviso ancho" id="iMsg" role="status"></div>
     </form>
-    <div class="tabla-scroll"><table class="lista" style="margin-top:22px"><thead><tr><th>Fecha</th><th>Negocio</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="interesados"></tbody></table></div>
-    <p class="vacio" id="intVacio" hidden>Todavía no pasaste interesados.</p>
+      </section>
 
-    <h2>Tus cobros</h2>
+      <!-- Comisiones y cobros -->
+      <section data-v="cobros" hidden>
+        <h1>Comisiones <em class="deg">y cobros.</em></h1>
+        <div class="resumen">
+          <div><b id="rPend">$ 0</b><span>Pendientes: esperan los 10 días de arrepentimiento</span></div>
+          <div class="cobrar"><b id="rConf">$ 0</b><span>Confirmadas: se liquidan el día 10</span></div>
+          <div><b id="rPag">$ 0</b><span>Ya cobradas</span></div>
+        </div>
+        <p class="aviso" id="proxLiq" hidden></p>
+
+        <h2>Cómo es cada mes</h2>
+        <ol class="calendario" aria-label="Calendario de cobro">
+          <li><b>Pagó el cliente</b><span>Tu comisión queda pendiente.</span></li>
+          <li><b>Pasan 10 días</b><span>Son los que la ley le da para arrepentirse. Después se confirma.</span></li>
+          <li><b>Día 10</b><span>Te mandamos el detalle de lo confirmado el mes anterior.</span></li>
+          <li><b>Tu factura</b><span>Nos facturás ese monto: para eso necesitás estar inscripto en ARCA.</span></li>
+          <li><b>Te transferimos</b><span>Dentro de los 5 días hábiles de recibir tu factura.</span></li>
+        </ol>
+
+        <h2>Tus ventas</h2>
+    <div class="tabla-scroll"><table class="lista" style="margin-top:18px"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué pagó</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody id="ventas"></tbody></table></div>
+    <p class="vacio" id="ventasVacio" hidden>Todavía no hay ventas a tu nombre. Cuando un cliente tuyo pague, aparece acá.</p>
+        <h2>Tus cobros</h2>
     <div class="tabla-scroll"><table class="lista"><thead><tr><th>Fecha</th><th class="n">Monto</th><th>Factura</th></tr></thead><tbody id="liqs"></tbody></table></div>
     <p class="vacio" id="liqVacio" hidden>Todavía no hubo liquidaciones.</p>
+      </section>
+
+      <!-- Qué vender -->
+      <section data-v="vender" hidden>
+        <h1>Qué <em class="deg">vender.</em></h1>
+        <p class="sub">Precios finales con IVA, los mismos de la web. Al lado, lo que ganás con cada uno. En cada ficha está el mensaje listo para mandar.</p>
+        <div class="prods" id="vProds"></div>
+      </section>
+
+      <!-- Material -->
+      <section data-v="material" hidden>
+        <h1>Material <em class="deg">para vender.</em></h1>
+        <p class="sub">Todo lo que necesitás para tu primera venta.</p>
+        <div class="prods">
+          <a class="prod" href="../productos/"><div><h3>Fichas y mensajes listos</h3><p>Qué incluye cada producto, precio, lo que se paga aparte, qué contestar y un mensaje para cambiar a tu manera y mandar por WhatsApp.</p></div><div class="val">7 fichas</div></a>
+          <a class="prod" href="../manual/"><div><h3>Manual del referidor</h3><p>A quién ofrecer, qué decir, cómo mostrar la demo, cómo cargar al cliente y cómo cobrar.</p></div><div class="val">9 capítulos</div></a>
+          <a class="prod" href="../guia-de-alta/"><div><h3>Guía de alta paso a paso</h3><p>Del contrato a tu primer cobro, con la inscripción en ARCA.</p></div><div class="val">7 pasos</div></a>
+          <a class="prod" href="../cliente/"><div><h3>Para mandarle al cliente</h3><p>Qué contrata, que le paga siempre a MyM, los 10 días para arrepentirse y la baja.</p></div><div class="val">1 página</div></a>
+        </div>
+      </section>
+
+      <!-- Ayuda -->
+      <section data-v="ayuda" hidden>
+        <h1>¿En qué te <em class="deg">ayudamos?</em></h1>
+        <p class="sub">Escribinos por WhatsApp con tu código y te respondemos ahí. Nunca te vamos a pedir tu contraseña.</p>
+        <div class="temas" id="temas"></div>
+        <h2>Preguntas que llegan seguido</h2>
+        <details><summary>No veo un cliente que traje</summary><p>Aparece cuando el equipo de ventas lo carga. Si entró por tu link en los últimos 60 días o lo pasaste desde «Tus clientes», queda a tu nombre. Si ya hablaba con nosotros antes, no cuenta como venta de afiliado.</p></details>
+        <details><summary>¿Cuándo cobro?</summary><p>El día 10 te mandamos el detalle de lo confirmado el mes anterior. Nos facturás ese monto y te transferimos dentro de los 5 días hábiles.</p></details>
+        <details><summary>¿Puedo comprar yo con mi código?</summary><p>Podés contratar como cualquier cliente, pero no genera comisión: no se paga por compras tuyas ni de tu propio negocio.</p></details>
+      </section>
+    </div>
   </section>
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../manual/">Manual del referidor</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
 </div>
+<script src="panel-extra.js?v=202612021600"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -172,6 +237,7 @@
     $('interesados').innerHTML = ints.map(function (i) { return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.negocio) + '</td><td>' + esc(i.necesita) + '</td><td><span class="estado' + (i.estado === 'cliente' ? ' ok' : /^(descartado|yaEstaba|autocompra)$/.test(i.estado) ? ' no' : '') + '">' + esc(ESTADOS[i.estado] || i.estado) + '</span></td></tr>'; }).join('');
     $('intVacio').hidden = ints.length > 0;
     liqs.sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
+    if (window.PANEL_EXTRA) window.PANEL_EXTRA(f, ventas, ints, liqs, { comision: comision, pesos: pesos, esc: esc });
     $('liqs').innerHTML = liqs.map(function (l) { return '<tr><td>' + fecha(l.fecha) + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura || '—') + '</td></tr>'; }).join('');
     $('liqVacio').hidden = liqs.length > 0;
   }
