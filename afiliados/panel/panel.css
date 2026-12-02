@@ -361,7 +361,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .dlg-ficha .precio-tabla{width:100%;border-collapse:collapse;font-size:15px}
 .dlg-ficha .precio-tabla th{font:600 13px "Archivo",sans-serif;color:var(--t3);text-align:right;padding:0 0 6px;border-bottom:1px solid var(--luz2)}
 .dlg-ficha .precio-tabla th:first-child{text-align:left}
-.dlg-ficha .precio-tabla td{padding:8px 0;border-bottom:1px solid var(--luz);text-align:right;white-space:nowrap;color:var(--t1)}
+.dlg-ficha .precio-tabla td{padding:8px 0;border-bottom:1px solid var(--luz);text-align:right;white-space:normal;color:var(--t1)}
 .dlg-ficha .precio-tabla td:first-child{text-align:left;white-space:normal;padding-right:10px}
 .dlg-ficha .precio-tabla td+td,.dlg-ficha .precio-tabla th+th{padding-left:12px}
 .dlg-ficha .precio-tabla tr.gana td,.dlg-ficha .precio-tabla td.gana-celda{color:var(--agua-c);font-weight:700}
