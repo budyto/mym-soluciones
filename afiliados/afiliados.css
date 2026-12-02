@@ -111,7 +111,7 @@ details p{margin:8px 0 0;color:var(--gris);font-size:16px}
 .precio-tabla{width:100%;border-collapse:collapse;font-size:16px}
 .precio-tabla th{font:600 13.5px "Archivo",sans-serif;color:var(--gris2);text-align:right;padding:0 0 6px;border-bottom:1.5px solid var(--ink)}
 .precio-tabla th:first-child{text-align:left}
-.precio-tabla td{padding:9px 0;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap}
+.precio-tabla td{padding:9px 0;border-bottom:1px solid var(--borde);text-align:right;white-space:normal} /* «desde» baja de renglón si no entra (2/12) */
 .precio-tabla td:first-child{text-align:left;white-space:normal;padding-right:10px}
 .precio-tabla td+td,.precio-tabla th+th{padding-left:16px}
 .precio-tabla tr.gana td,.precio-tabla td.gana-celda{color:var(--agua-t);font-weight:700}
