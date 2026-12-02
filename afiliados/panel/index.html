@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Tu panel de afiliado · MyM Soluciones</title>
-<meta name="theme-color" content="#f4f7ff">
+<meta name="theme-color" content="#071533">
 <link rel="icon" href="../../img/favicon-2.png" type="image/png">
 <!-- Panel del afiliado (entrega 3, 30/11/2026). Base del Grupo MyM (grupo-mym-73b8d), carpeta empresas/red-afiliados:
      afiliados (su ficha, por email), interesados (los que carga), ventasAfi y liquidaciones (por afiliadoEmail).
@@ -15,34 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../afiliados.css?v=202612011600">
-<style>
-.entrada{max-width:440px;margin:40px 0 0}
-.entrada .btn{width:100%}
-.entrada form.post{grid-template-columns:1fr}
-.o{display:flex;align-items:center;gap:12px;color:var(--gris2);font-size:14px;margin:18px 0}
-.o::before,.o::after{content:"";flex:1;height:1px;background:var(--borde)}
-.link-caja{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
-.link-caja code{font:600 15px "Archivo",sans-serif;overflow-wrap:anywhere;flex:1;min-width:200px}
-.resumen{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
-.resumen div{padding:14px 16px 10px 0}
-.resumen b{display:block;font:900 clamp(22px,4vw,30px)/1.1 "Archivo",sans-serif}
-.resumen span{color:var(--gris);font-size:14.5px}
-.resumen .cobrar b{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (max-width:560px){.resumen{grid-template-columns:1fr}}
-.lista{width:100%;border-collapse:collapse;font-size:15px}
-.lista th{font:600 13px "Archivo",sans-serif;color:var(--gris2);text-align:left;padding:0 8px 6px 0;border-bottom:1.5px solid var(--ink)}
-.lista td{padding:10px 8px 10px 0;border-bottom:1px solid var(--borde);vertical-align:top}
-.lista td.n,.lista th.n{text-align:right;white-space:nowrap}
-.estado{display:inline-block;border-radius:8px;padding:2px 8px;font:700 12.5px "Archivo",sans-serif;background:var(--suave);color:var(--azul-t)}
-.estado.ok{background:var(--gana);color:var(--agua-t)}
-.estado.no{background:#fdecec;color:#8a1f24}
-.vacio{color:var(--gris);font-size:15.5px;padding:14px 0;border-top:1px solid var(--borde)}
-.tabla-scroll{overflow-x:auto}
-.salir{border:0;background:none;color:var(--gris2);font:600 14px "Archivo",sans-serif;cursor:pointer;text-decoration:underline}
-</style>
+<link rel="stylesheet" href="../afiliados.css?v=202612021600">
+<link rel="stylesheet" href="panel.css?v=202612021830">
+<script src="../precios.js?v=202612021500"></script>
 </head>
-<body>
+<body class="oscuro">
 <div class="wrap">
   <header><a class="logo" href="../../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
     <nav class="menu" aria-label="Programa de afiliados"><a href="../">Afiliados</a><a href="../productos/">Qué vendés</a><a href="../manual/">Manual</a><a href="./" aria-current="page">Tu panel</a></nav>
@@ -72,31 +49,89 @@
     <p><button class="salir" type="button" data-salir>Salir</button></p>
   </section>
 
-  <!-- Panel -->
-  <section id="panel" hidden>
-    <p class="ruta-sec">Hola, <b id="nombre"></b> · código <b id="codigo"></b> · <button class="salir" type="button" data-salir>Salir</button></p>
-    <h1>Tu panel <em class="deg">de afiliado.</em></h1>
-    <p class="aviso" id="avisoContrato" style="margin-top:14px"></p>
+  <!-- Panel (2/12/2026, pedido de Budy: «algo así como las fotos»). Como el panel de Hidrolit que pasó, con la marca de
+       MyM Soluciones: menú lateral, barra de arriba e Inicio, Clientes, Productos, Contenido, Cobros, Perfil y Ayuda.
+       Los datos y los id de siempre los pinta el script de abajo; lo nuevo está en panel-extra.js. -->
+  <section id="panel" class="app" hidden>
+    <nav class="lado" aria-label="Tu panel">
+      <a class="lado-logo" href="../../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
+      <a href="#inicio" data-vista="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></a><a href="#clientes" data-vista="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18.4 14.9c1.4.8 2.3 2.4 2.6 5.1"/></svg><span>Tus clientes</span></a><a href="#productos" data-vista="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Productos</span></a><a href="#material" data-vista="material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/></svg><span>Contenido</span></a><a href="#cobros" data-vista="cobros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg><span>Cobros</span></a><a href="#perfil" data-vista="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/></svg><span>Perfil</span></a><a href="#ayuda" data-vista="ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg><span>Ayuda</span></a>
+      <div class="lado-pie"><b>10&nbsp;% por venta</b><span>Del precio final con IVA, de la instalación y de cada mes que el cliente siga.</span></div>
+      <button class="lado-salir" type="button" data-salir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span>Salir</span></button>
+    </nav>
 
-    <h2>Tus links</h2>
-    <p class="sub">Todo cliente que entra por tus links queda a tu nombre durante 60 días en su celular o compu.</p>
-    <h3>Para que conozcan MyM Soluciones</h3>
-    <div class="link-caja"><code id="linkWeb"></code><button class="copiar" type="button" data-copiar="linkWeb">Copiar</button></div>
-    <h3>Para que se den de alta</h3>
-    <div class="link-caja"><code id="linkAlta"></code><button class="copiar" type="button" data-copiar="linkAlta">Copiar</button></div>
+    <div class="principal">
+      <header class="barra"><b id="vTitulo">Inicio</b><span class="quien"><span id="vNombre"></span><i class="avatar" id="vAvatar">A</i></span></header>
+      <div class="vistas">
 
-    <h2>Tus comisiones</h2>
-    <div class="resumen">
-      <div><b id="rPend">$ 0</b><span>Pendientes: esperan los 10 días de arrepentimiento</span></div>
-      <div class="cobrar"><b id="rConf">$ 0</b><span>Confirmadas: se liquidan el día 10</span></div>
-      <div><b id="rPag">$ 0</b><span>Ya cobradas</span></div>
-    </div>
-    <p class="aviso" id="proxLiq" hidden></p>
-    <div class="tabla-scroll"><table class="lista" style="margin-top:18px"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué pagó</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody id="ventas"></tbody></table></div>
-    <p class="vacio" id="ventasVacio" hidden>Todavía no hay ventas a tu nombre. Cuando un cliente tuyo pague, aparece acá.</p>
+      <!-- Inicio -->
+      <section data-v="inicio">
+        <div class="bienvenida" id="avisoContrato"></div>
+        <div class="hola"><i class="avatar grande" id="vAvatar2">A</i><div><h1>Hola, <span id="nombre"></span></h1><p>Tu código es <b id="codigo"></b>. Tu link ya está listo para compartir.</p></div></div>
 
-    <h2>Pasanos un interesado</h2>
-    <p class="sub">Si preferís que lo contactemos nosotros, cargalo acá. Sólo con su permiso.</p>
+        <div class="tarjeta luz">
+          <span class="chip" id="chipCuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tu cuenta está activa</span>
+          <h2 class="t-grande">Compartí tu link para lograr tu primera venta</h2>
+          <p class="sub">Copiá tu link y mandalo hoy por WhatsApp o ponelo en una historia. El negocio que entra por tu link queda a tu nombre durante 60 días.</p>
+          <div class="link-caja">
+            <div><small>Tu link personal</small><code id="linkWeb"></code></div>
+            <div class="link-acc">
+              <button class="btn" type="button" data-copia-link="linkWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copiar link</span></button>
+              <div class="dos"><a class="btn wa" id="waLink" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 1.9 2.6 4.2 4.5 4.5l1.2-1.2 2 1-.4 1.6c-3.6.4-7.9-3.9-7.5-7.5l1.6-.4 1 2z"/></svg>WhatsApp</a><button class="btn ig" type="button" data-copia-link="linkWeb" data-ig><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2v.1"/></svg><span>Instagram</span></button></div>
+            </div>
+          </div>
+          <ol class="avance" aria-label="Tus primeros pasos">
+            <li id="av1"><b>Firmá tu contrato</b><span>Sin contrato firmado, tus ventas quedan registradas pero no se liquidan.</span></li>
+            <li id="av2"><b>Compartí tu link</b><span>Un mensaje a un negocio que conozcas, una historia o un estado de WhatsApp.</span></li>
+            <li id="av3"><b>Tu primera venta</b><span>La vas a ver acá con su comisión, apenas el cliente pague.</span></li>
+          </ol>
+          <div class="consejos">
+            <div><b>Historia con sticker</b><span>Con el botón Instagram copiás tu link para pegarlo en el sticker de enlace.</span></div>
+            <div><b>Un producto puntual</b><span>En <a href="#productos">Productos</a> está lo que gana cada uno y el mensaje listo.</span></div>
+            <div><b>Para que se den de alta</b><span><code id="linkAlta"></code> <button class="copiar" type="button" data-copiar="linkAlta">Copiar</button></span></div>
+          </div>
+        </div>
+        <p class="nota">Tu comisión: <b>10&nbsp;%</b> del precio final con IVA de cada venta, de la instalación y de cada mes que el cliente siga · El negocio queda a tu nombre 60 días desde que entra por tu link · <a href="#productos">Ver productos y comisiones</a> · <a href="#cobros">Ver tus cobros</a></p>
+
+        <div class="tarjeta">
+          <div class="tit-fila"><div><h2>Simulá tus próximas ventas</h2><p class="sub">Mirá cuánto sumarías con los precios de la web.</p></div><span class="etiqueta">Simulación</span></div>
+          <div class="sim">
+            <div>
+              <label for="sProd">Si vendés</label>
+              <div class="sim-prod"><img id="sImg" alt="" width="56" height="56"><select id="sProd"></select></div>
+              <div class="cant"><button type="button" id="sMenos" aria-label="Una venta menos">&minus;</button><output id="sN">2</output><button type="button" id="sMas" aria-label="Una venta más">+</button><span id="sTxt">ventas</span></div>
+              <p class="gana-x" id="sPor"></p>
+            </div>
+            <div class="sim-res">
+              <div><small>El mes en que se instalan</small><b id="s1">—</b></div>
+              <div><small>Cada mes siguiente, mientras sigan</small><b class="verde" id="s2">—</b></div>
+              <p class="sim-nota" id="sNota"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tit-fila"><h2>Tus números</h2><div class="periodos" id="periodos" role="group" aria-label="Período">
+          <button type="button" data-per="7">7 días</button><button type="button" data-per="30" aria-pressed="true">30 días</button><button type="button" data-per="mes">Este mes</button><button type="button" data-per="mesant">Mes pasado</button><button type="button" data-per="todo">Desde que empezaste</button></div></div>
+        <div class="stats">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18.4 14.9c1.4.8 2.3 2.4 2.6 5.1"/></svg><small>Interesados</small><b id="nInt">0</b><span>Los que pasaste o entraron por tu link</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><small>Clientes</small><b id="nCli">0</b><span>Ya contrataron</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg><small>Comisión generada</small><b class="verde" id="nMes">$ 0</b><span id="nVend">En el período</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><small>Conversión</small><b id="nConv">0 %</b><span>Clientes cada 100 interesados</span></div>
+        </div>
+        <p class="nota" id="nDesde"></p>
+      </section>
+
+      <!-- Clientes -->
+      <section data-v="clientes" hidden>
+        <h1>Tus clientes</h1>
+        <p class="sub">Los que pasaste vos y los que entraron por tu link, con el estado que les pone el equipo de ventas.</p>
+        <div class="tarjeta">
+    <div class="tabla-scroll"><table class="lista" style="margin-top:22px"><thead><tr><th>Fecha</th><th>Negocio</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="interesados"></tbody></table></div>
+    <p class="vacio" id="intVacio" hidden>Todavía no pasaste interesados.</p>
+        </div>
+        <div class="tarjeta">
+          <h2>Pasanos un interesado</h2>
+          <p class="sub">Si preferís que lo contactemos nosotros, cargalo acá. Sólo con su permiso.</p>
     <form class="post" id="formInt" novalidate>
       <label>Nombre<input id="iNombre" maxlength="80" required></label>
       <label>Negocio<input id="iNegocio" maxlength="100" required></label>
@@ -109,16 +144,127 @@
       <div class="ancho"><button class="btn" type="submit" id="iEnviar">Pasar el interesado</button></div>
       <div class="aviso ancho" id="iMsg" role="status"></div>
     </form>
-    <div class="tabla-scroll"><table class="lista" style="margin-top:22px"><thead><tr><th>Fecha</th><th>Negocio</th><th>Necesita</th><th>Estado</th></tr></thead><tbody id="interesados"></tbody></table></div>
-    <p class="vacio" id="intVacio" hidden>Todavía no pasaste interesados.</p>
+        </div>
+      </section>
 
-    <h2>Tus cobros</h2>
+      <!-- Productos -->
+      <section data-v="productos" hidden>
+        <h1>Productos y comisiones</h1>
+        <p class="sub">Elegí qué recomendar. Precios finales con IVA, los mismos de <a href="../../">mymsoluciones.online</a>. Tu comisión es el 10&nbsp;% de cada pago: la instalación y cada mes que el cliente siga.</p>
+        <div class="buscar"><input id="pBuscar" type="search" placeholder="Buscá un producto: bot, web, redes…" aria-label="Buscar producto"></div>
+        <div class="grilla" id="vProds"></div>
+      </section>
+
+      <!-- Contenido -->
+      <section data-v="material" hidden>
+        <h1>Contenido para publicar</h1>
+        <p class="sub">Placas oficiales de MyM Soluciones para tus historias y estados, y todo lo que necesitás para tu primera venta.</p>
+        <div class="tarjeta luz fila-link">
+          <div><b>Publicá siempre con tu link</b><span>Así la venta queda a tu nombre.</span></div>
+          <button class="btn chico-btn" type="button" data-copia-link="linkWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copiar mi link</span></button>
+        </div>
+        <h2>Placas para historias</h2>
+        <div class="grilla placas" id="vPlacas"></div>
+        <h2>Para leer y mandar</h2>
+        <div class="grilla docs">
+          <a class="doc" href="../productos/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Fichas y mensajes listos</b><span>Qué incluye cada producto, qué contestar y un mensaje para mandar por WhatsApp.</span></a>
+          <a class="doc" href="../manual/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Manual del referidor</b><span>A quién ofrecer, qué decir y cómo cobrar.</span></a>
+          <a class="doc" href="../guia-de-alta/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Guía de alta</b><span>Del contrato a tu primer cobro, con la inscripción en ARCA.</span></a>
+          <a class="doc" href="../cliente/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Para el cliente</b><span>Qué contrata, que le paga a MyM y cómo arrepentirse.</span></a>
+        </div>
+      </section>
+
+      <!-- Cobros -->
+      <section data-v="cobros" hidden>
+        <h1>Comisiones y cobros</h1>
+        <p class="sub">Cobrás una vez por mes, contra factura: el día 10 se liquida lo confirmado del mes anterior.</p>
+        <div class="cobro-top">
+          <div class="tarjeta luz saldo">
+            <small>Confirmadas para cobrar</small><b class="verde" id="rConf">$ 0</b><span>Se liquidan el día 10</span>
+            <p class="aviso" id="proxLiq" hidden></p>
+          </div>
+          <div class="cobro-lado">
+            <div class="tarjeta mini"><small>En aprobación</small><b id="rPend">$ 0</b><span>Esperan los 10 días de arrepentimiento</span></div>
+            <div class="tarjeta mini"><small>Cobrado en total</small><b class="verde" id="rPag">$ 0</b><span>Desde que empezaste</span></div>
+            <div class="tarjeta mini ancho"><small>Próxima liquidación</small><b id="cProx">—</b><span>Te mandamos el detalle, nos facturás y te transferimos dentro de los 5 días hábiles.</span></div>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <div class="tit-fila"><div><h2>Tu calendario de cobro</h2><p class="sub" id="cMes">Así funciona cada mes</p></div><span class="etiqueta" id="cHoy">Hoy</span></div>
+          <div class="dias" id="cDias" aria-hidden="true"></div>
+          <div class="fases">
+            <div class="f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><small>Del 1 al 9</small><b>Confirmamos</b><span>Las ventas que cumplen sus 10 días de arrepentimiento pasan a confirmadas.</span></div>
+            <div class="f2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><small>Día 10</small><b>Liquidamos y facturás</b><span>Te mandamos el detalle de lo confirmado del mes anterior y nos hacés la factura.</span></div>
+            <div class="f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg><small>Dentro de los 5 días hábiles</small><b>Cobrás</b><span>Te transferimos a la cuenta a tu nombre, la del mismo CUIT que factura.</span></div>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <h2>Tus ventas</h2>
+          <p class="sub">Pendiente, confirmada, cobrada.</p>
+    <div class="tabla-scroll"><table class="lista" style="margin-top:18px"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué pagó</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody id="ventas"></tbody></table></div>
+    <p class="vacio" id="ventasVacio" hidden>Todavía no hay ventas a tu nombre. Cuando un cliente tuyo pague, aparece acá.</p>
+        </div>
+        <div class="tarjeta">
+          <h2>Historial de cobros</h2>
     <div class="tabla-scroll"><table class="lista"><thead><tr><th>Fecha</th><th class="n">Monto</th><th>Factura</th></tr></thead><tbody id="liqs"></tbody></table></div>
     <p class="vacio" id="liqVacio" hidden>Todavía no hubo liquidaciones.</p>
+        </div>
+      </section>
+
+      <!-- Perfil -->
+      <section data-v="perfil" hidden>
+        <h1>Mi perfil</h1>
+        <p class="sub">Tus datos y el estado de tu cuenta.</p>
+        <div class="perfil">
+          <div class="tarjeta yo"><i class="avatar xl" id="vAvatar3">A</i><div><b id="pNombre"></b><span id="pMail"></span><span class="link-chico"><code id="pLink"></code> <button class="copiar" type="button" data-copiar="pLink">Copiar</button></span></div></div>
+          <div class="tarjeta cuenta-estado">
+            <h2>Estado de la cuenta</h2>
+            <dl>
+              <dt>Cuenta</dt><dd id="pCuenta"></dd>
+              <dt>Contrato</dt><dd id="pContrato"></dd>
+              <dt>En el programa desde</dt><dd id="pDesde"></dd>
+              <dt>Comisión</dt><dd>10&nbsp;% de cada venta</dd>
+              <dt>Tu link dura</dt><dd>60 días desde que entra el cliente</dd>
+            </dl>
+          </div>
+          <div class="tarjeta">
+            <h2>WhatsApp de contacto</h2>
+            <p class="dato" id="pWa"></p>
+            <p class="sub">Para hablar con vos sobre el programa: aprobación, cobros y novedades. Si cambió, avisanos desde <a href="#ayuda">Ayuda</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ayuda -->
+      <section data-v="ayuda" hidden>
+        <h1>¿En qué te ayudamos?</h1>
+        <p class="sub">Elegí el motivo, contanos qué pasó y te respondemos por WhatsApp. Nunca te vamos a pedir tu contraseña.</p>
+        <div class="ayuda">
+          <form class="tarjeta" id="formAyuda">
+            <h2>Nueva consulta</h2>
+            <p class="sub">¿Sobre qué es tu consulta?</p>
+            <div class="temas" role="radiogroup" aria-label="Motivo"><button type="button" class="tema" data-tema="Un cliente no me aparece" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18.4 14.9c1.4.8 2.3 2.4 2.6 5.1"/></svg><span>Un cliente no me aparece</span></button><button type="button" class="tema" data-tema="Comisiones y porcentajes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Comisiones y porcentajes</span></button><button type="button" class="tema" data-tema="Cobros y factura" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg><span>Cobros y factura</span></button><button type="button" class="tema" data-tema="Mi link o mi código" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Mi link o mi código</span></button><button type="button" class="tema" data-tema="Productos y precios" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Productos y precios</span></button><button type="button" class="tema" data-tema="Mi cuenta y mis datos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/></svg><span>Mi cuenta y mis datos</span></button><button type="button" class="tema" data-tema="Material para publicar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/></svg><span>Material para publicar</span></button><button type="button" class="tema" data-tema="Otra consulta" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg><span>Otra consulta</span></button></div>
+            <label>Asunto (opcional)<input id="aAsunto" maxlength="80" placeholder="Contanos en pocas palabras"></label>
+            <label>Tu mensaje<textarea id="aMsg" maxlength="600" placeholder="Contanos qué pasó, con el mayor detalle que puedas."></textarea></label>
+            <button class="btn" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 1.9 2.6 4.2 4.5 4.5l1.2-1.2 2 1-.4 1.6c-3.6.4-7.9-3.9-7.5-7.5l1.6-.4 1 2z"/></svg>Enviar consulta por WhatsApp</button>
+            <p class="aviso" id="aAviso" role="status"></p>
+          </form>
+          <div class="tarjeta">
+            <h2>Preguntas que llegan seguido</h2>
+            <details><summary>No veo un cliente que traje</summary><p>Aparece cuando el equipo de ventas lo carga. Si entró por tu link en los últimos 60 días o lo pasaste desde «Tus clientes», queda a tu nombre. Si ya hablaba con nosotros antes, no cuenta como venta de afiliado.</p></details>
+            <details><summary>¿Cuándo cobro?</summary><p>El día 10 te mandamos el detalle de lo confirmado el mes anterior. Nos facturás ese monto y te transferimos dentro de los 5 días hábiles.</p></details>
+            <details><summary>¿Necesito monotributo?</summary><p>Para recomendar, no. Para cobrar, sí: cada liquidación se paga contra tu factura.</p></details>
+            <details><summary>¿Puedo comprar yo con mi código?</summary><p>Podés contratar como cualquier cliente, pero no genera comisión.</p></details>
+          </div>
+        </div>
+      </section>
+      </div>
+    </div>
   </section>
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../manual/">Manual del referidor</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
 </div>
+<script src="panel-extra.js?v=202612021800"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -143,8 +289,8 @@
     $('nombre').textContent = (f.nombre || '').split(' ')[0]; $('codigo').textContent = f.codigo || '';
     $('linkWeb').textContent = BASE + '/?a=' + f.codigo; $('linkAlta').textContent = BASE + '/alta/?a=' + f.codigo;
     var c = $('avisoContrato');
-    if (f.contrato !== 'firmado') { c.textContent = 'Todavía falta firmar tu contrato de afiliado. Hasta que lo firmes, tus ventas quedan registradas pero no se liquidan.'; c.className = 'aviso error'; }
-    else c.className = 'aviso';
+    if (f.contrato !== 'firmado') { c.textContent = 'Todavía falta firmar tu contrato de afiliado. Hasta que lo firmes, tus ventas quedan registradas pero no se liquidan.'; c.className = 'bienvenida falta'; }
+    else c.className = 'bienvenida';
     var pend = 0, conf = 0;
     ventas.sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
     $('ventas').innerHTML = ventas.map(function (v) {
@@ -172,6 +318,7 @@
     $('interesados').innerHTML = ints.map(function (i) { return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.negocio) + '</td><td>' + esc(i.necesita) + '</td><td><span class="estado' + (i.estado === 'cliente' ? ' ok' : /^(descartado|yaEstaba|autocompra)$/.test(i.estado) ? ' no' : '') + '">' + esc(ESTADOS[i.estado] || i.estado) + '</span></td></tr>'; }).join('');
     $('intVacio').hidden = ints.length > 0;
     liqs.sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
+    if (window.PANEL_EXTRA) window.PANEL_EXTRA(f, ventas, ints, liqs, { comision: comision, pesos: pesos, esc: esc });
     $('liqs').innerHTML = liqs.map(function (l) { return '<tr><td>' + fecha(l.fecha) + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura || '—') + '</td></tr>'; }).join('');
     $('liqVacio').hidden = liqs.length > 0;
   }
@@ -214,7 +361,7 @@
   // Modo prueba (sólo en localhost): datos de ejemplo, sin base
   if (PRUEBA) {
     document.querySelectorAll('[data-salir]').forEach(function (b) { b.onclick = function () { ver('entrada'); }; });
-    return pintar({ id: 'x', nombre: 'Persona de Ejemplo', codigo: 'PEEJ-0000', contrato: 'firmado' },
+    return pintar({ id: 'x', nombre: 'Persona de Ejemplo', codigo: 'PEEJ-0000', contrato: 'firmado', contratoFecha: '2026-11-12', alta: '2026-11-10', email: 'persona@ejemplo.com', whatsapp: '11 5555-0000', estado: 'activo' },
       [{ fecha: '2026-11-03', cliente: 'Negocio de ejemplo 1', detalle: 'Promo Redes + WhatsApp, noviembre', monto: 650000, comisionPct: 10, estado: 'confirmada', liquidacionId: 'l1' },
        { fecha: '2026-11-20', cliente: 'Negocio de ejemplo 2', detalle: 'Landing, instalación', monto: 150000, comisionPct: 10, estado: 'confirmada' },
        { fecha: '2026-11-28', cliente: 'Negocio de ejemplo 3', detalle: 'Bot de WhatsApp, instalación', monto: 99900, comisionPct: 10, estado: 'pendiente' }],
