@@ -470,6 +470,38 @@
     n.textContent = !lleno ? '' : ok ? 'CBU o CVU válido' : 'Ese CBU o CVU no es válido: revisá los 22 números';
   }
 
+  // ---------- padrón de ARCA (2/12/2026): con el CUIT bien escrito, ARCA completa la razón social, el IVA y el domicilio ----------
+  var API_PADRON = 'https://plataforma-bots-332174980527.southamerica-east1.run.app/api/afiliados/cuit';
+  var IVA_DE = { 'Monotributo': 'monotributo', 'Responsable Inscripto': 'responsable-inscripto', 'Exento': 'exento' };
+  var arca = { cuit: '', r: null }; // la última respuesta, para no dejar guardar un CUIT que ARCA no tiene o está inactivo
+  function consultarArca(cuit) {
+    if (h && h.prueba) return new Promise(function (ok) { setTimeout(function () { ok({ ok: true, razonSocial: 'PERSONA DE EJEMPLO', estado: 'ACTIVO', condicionIva: 'Monotributo', domicilio: 'AV. CORRIENTES 1234, CIUDAD AUTONOMA BUENOS AIRES' }); }, 500); });
+    var u = h && h.auth && h.auth.currentUser; if (!u) return Promise.resolve({ ok: false, error: 'sin sesión' });
+    return u.getIdToken().then(function (token) {
+      return fetch(API_PADRON, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cuit: cuit, token: token }) }).then(function (r) { return r.json(); });
+    });
+  }
+  function notaDe(input) { return input.parentNode.querySelector('.dato-nota') || input.parentNode.appendChild(document.createElement('small')); }
+  function verificarConArca() {
+    var input = $('fCuit'), c = input.value.replace(/\D/g, '');
+    var n = notaDe(input);
+    if (arca.cuit === c && arca.nota) { n.className = arca.nota[0]; n.textContent = arca.nota[1]; input.classList.toggle('dato-mal', /mal/.test(arca.nota[0])); input.classList.toggle('dato-bien', !/mal/.test(arca.nota[0])); return; }
+    if (!cuitValido(c) || arca.cuit === c) return;
+    arca = { cuit: c, r: null };
+    n.className = 'dato-nota'; n.textContent = 'Consultando en ARCA…';
+    var poner = function (clase, texto) { n.className = clase; n.textContent = texto; arca.nota = [clase, texto]; };
+    consultarArca(c).then(function (r) {
+      if (arca.cuit !== c) return; arca.r = r;
+      if (r.noExiste) { input.classList.add('dato-mal'); input.classList.remove('dato-bien'); poner('dato-nota mal', 'ARCA no tiene ese CUIT: revisá los números.'); return; }
+      if (!r.ok) { poner('dato-nota', 'CUIT válido. ARCA no respondió ahora: completá los datos a mano.'); return; }
+      if (r.estado && r.estado !== 'ACTIVO') { input.classList.add('dato-mal'); input.classList.remove('dato-bien'); poner('dato-nota mal', 'ARCA tiene ese CUIT como ' + r.estado.toLowerCase() + ': así no se puede facturar.'); return; }
+      if (r.razonSocial) $('fRazon').value = r.razonSocial;
+      if (IVA_DE[r.condicionIva]) $('fIva').value = IVA_DE[r.condicionIva];
+      if (r.domicilio) $('fDomicilio').value = r.domicilio;
+      poner('dato-nota bien', 'Verificado con ARCA: ' + r.razonSocial + (r.condicionIva ? ' · ' + r.condicionIva : '') + '. Completamos tus datos.');
+    }, function () { if (arca.cuit === c) { poner('dato-nota', 'CUIT válido. ARCA no respondió ahora: completá los datos a mano.'); } });
+  }
+
   // ---------- cobros: mínimo y datos ----------
   function chip(id, ok) { var c = $(id); c.textContent = ok ? 'Cargado' : 'Falta cargar'; c.classList.toggle('falta', !ok); }
   function pintarCobro(ventas) {
@@ -546,13 +578,16 @@
       if (ficha.factura && ficha.factura.cuit && ficha.factura.cuit !== c.cuit) return aviso('bAviso', 'La cuenta tiene que estar a nombre del mismo CUIT que factura (' + formatoCuit(ficha.factura.cuit) + ').', 'error');
       guardar({ cobro: c }).then(function () { ficha.cobro = c; chip('chipBanco', true); aviso('bAviso', 'Guardado. Te transferimos a esta cuenta.', 'ok'); }, function () { aviso('bAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
     });
-    ['bCuit', 'fCuit'].forEach(function (id) { $(id).addEventListener('input', function () { revisarCuit(this); }); });
+    $('bCuit').addEventListener('input', function () { revisarCuit(this); });
+    $('fCuit').addEventListener('input', function () { revisarCuit(this); verificarConArca(); });
     $('bCbu').addEventListener('input', function () { revisarCbu(this); });
     $('formFactura').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = { razonSocial: $('fRazon').value.trim().slice(0, 120), cuit: digitos($('fCuit').value), condicionIva: $('fIva').value, domicilio: $('fDomicilio').value.trim().slice(0, 160) };
       if (f.razonSocial.length < 3) return aviso('fAviso', 'Escribí tu razón social o tu nombre.', 'error');
       if (!cuitValido(f.cuit)) return aviso('fAviso', 'Ese CUIT no existe: revisá los 11 números.', 'error');
+      if (arca.cuit === f.cuit && arca.r && arca.r.noExiste) return aviso('fAviso', 'ARCA no tiene ese CUIT: revisá los números.', 'error');
+      if (arca.cuit === f.cuit && arca.r && arca.r.ok && arca.r.estado && arca.r.estado !== 'ACTIVO') return aviso('fAviso', 'ARCA tiene ese CUIT como ' + arca.r.estado.toLowerCase() + ': así no se puede facturar.', 'error');
       if (ficha.cobro && ficha.cobro.cuit && ficha.cobro.cuit !== f.cuit) return aviso('fAviso', 'Tiene que ser el mismo CUIT de la cuenta bancaria (' + formatoCuit(ficha.cobro.cuit) + '): te transferimos a quien factura.', 'error');
       if (!f.condicionIva) return aviso('fAviso', 'Elegí tu condición frente al IVA.', 'error');
       guardar({ factura: f }).then(function () { ficha.factura = f; chip('chipFactura', true); aviso('fAviso', 'Guardado.', 'ok'); }, function () { aviso('fAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
