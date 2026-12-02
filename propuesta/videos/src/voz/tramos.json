@@ -1,6 +1,6 @@
 {
  "bot-de-whatsapp": {
-  "dura": 31.5,
+  "dura": 28.0,
   "fuente": "gemini",
   "modelo": "gemini-3.8-flash-tts",
   "voz": "es-419-csagent-10",
@@ -65,20 +65,20 @@
     "tramo": 6,
     "se_ve": "Precio",
     "pantalla_desde": 21.8,
-    "pantalla_hasta": 28.8,
-    "pantalla_dura": 7.0,
+    "pantalla_hasta": 25.3,
+    "pantalla_dura": 3.5,
     "voz_desde": 22.15,
-    "voz_dura": 6.21,
-    "aire_al_final": 0.44,
+    "voz_dura": 2.75,
+    "aire_al_final": 0.4,
     "mp3": "bot-de-whatsapp-6.mp3"
    },
    {
     "tramo": 7,
     "se_ve": "Contacto",
-    "pantalla_desde": 28.8,
-    "pantalla_hasta": 31.5,
+    "pantalla_desde": 25.3,
+    "pantalla_hasta": 28.0,
     "pantalla_dura": 2.7,
-    "voz_desde": 29.15,
+    "voz_desde": 25.65,
     "voz_dura": 1.1,
     "aire_al_final": 1.25,
     "mp3": "bot-de-whatsapp-7.mp3"

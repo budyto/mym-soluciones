@@ -110,7 +110,7 @@
   "modelo": "gemini-3.8-flash-tts"
  },
  "bot-de-whatsapp-6.mp3": {
-  "texto": "La instalación sale noventa y nueve mil novecientos pesos. Después, treinta y nueve mil novecientos por mes, sin permanencia.",
+  "texto": "La instalación sale noventa y nueve mil novecientos pesos.",
   "voz": "es-419-csagent-10",
   "modelo": "gemini-3.8-flash-tts"
  },
