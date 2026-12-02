@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612022340">
-<link rel="stylesheet" href="panel.css?v=202612022340">
+<link rel="stylesheet" href="panel.css?v=202612030130">
 <script src="../precios.js?v=202612021500"></script>
 </head>
 <body class="oscuro">
@@ -135,12 +135,16 @@
         <div class="tarjeta">
           <h2>Links por historia o campaña</h2>
           <p class="sub">Creá un link con etiqueta para cada publicación y mirá cuál te trae más gente. Por ejemplo: <code>historia-lunes</code>, <code>bio-instagram</code>.</p>
+          <!-- «Lleva a» con las opciones a la vista y para quién sirve cada una (Budy, 2/12/2026: «¿cómo podemos mejorarlo?»). -->
           <form class="etiquetas" id="formEtq">
-            <label>Etiqueta<input id="eNombre" maxlength="40" placeholder="nombre-de-tu-historia" autocomplete="off"></label>
-            <label>Lleva a<select id="eDestino"><option value="">Toda la web</option><option value="alta/">El alta (para que contrate directo)</option><option value="diagnostico-redes/">El diagnóstico gratis de redes</option></select></label>
-            <button class="btn" type="submit"><span>Crear y copiar</span></button>
+            <label class="etq-nombre">Etiqueta<input id="eNombre" maxlength="40" placeholder="nombre-de-tu-historia" autocomplete="off"></label>
+            <div class="etq-sugeridas" aria-label="Etiquetas sugeridas"><span>Ideas:</span><button type="button" data-etq="bio-instagram">bio-instagram</button><button type="button" data-etq="historia">historia</button><button type="button" data-etq="estado-whatsapp">estado-whatsapp</button><button type="button" data-etq="grupo-facebook">grupo-facebook</button><button type="button" data-etq="reel">reel</button></div>
+            <fieldset class="destinos"><legend>Lleva a</legend><label class="destino"><input type="radio" name="eDestino" value="" checked><b>Toda la web</b><span>Para que conozca todo lo que hacemos</span></label><label class="destino"><input type="radio" name="eDestino" value="#promo"><b>Promo Redes + WhatsApp</b><span>La más elegida, directo a la oferta</span></label><label class="destino"><input type="radio" name="eDestino" value="#paquetes"><b>Planes y precios</b><span>Para el que pregunta cuánto sale</span></label><label class="destino"><input type="radio" name="eDestino" value="#llamadas"><b>Bot de llamadas</b><span>Para el que atiende mucho por teléfono</span></label><label class="destino"><input type="radio" name="eDestino" value="#redes"><b>Redes en automático</b><span>Para el que no tiene tiempo para publicar</span></label><label class="destino"><input type="radio" name="eDestino" value="diagnostico-redes/"><b>Diagnóstico gratis</b><span>Para el que no sabe qué necesita</span></label><label class="destino"><input type="radio" name="eDestino" value="alta/"><b>Contratar directo</b><span>Para el que ya decidió</span></label></fieldset>
+            <div class="etq-final">
+              <p class="etq-link" id="eLink"><small>Tu link</small><code id="eLinkTxt"></code></p>
+              <button class="btn" type="submit"><span>Crear y copiar</span></button>
+            </div>
           </form>
-          <p class="chico" id="eLink"></p>
           <div class="tabla-scroll"><table class="lista"><thead><tr><th>Etiqueta</th><th class="n">Clics</th><th class="n">Interesados</th><th class="n">Clientes</th><th class="n">Conversión</th></tr></thead><tbody id="tEtq"></tbody></table></div>
           <p class="vacio" id="etqVacio">Creá tu primer link con etiqueta: aparece acá con su primer clic.</p>
         </div>
@@ -189,14 +193,40 @@
 
       <!-- Contenido -->
       <section data-v="material" hidden>
-        <h1>Contenido para publicar</h1>
-        <p class="sub">Placas oficiales de MyM Soluciones para tus historias y estados, y todo lo que necesitás para tu primera venta.</p>
-        <div class="tarjeta luz fila-link">
-          <div><b>Publicá siempre con tu link</b><span>Así la venta queda a tu nombre.</span></div>
-          <button class="btn chico-btn" type="button" data-copia-link="linkWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copiar mi link</span></button>
+        <!-- Contenido como el de Hidrolit que pasó Budy (2/12/2026): material por producto, filtros, buscador y visor. Lo pinta panel-extra.js. -->
+        <div class="mat-cab">
+          <div><p class="volanta">Material oficial</p><h1>Contenido para publicar</h1>
+            <p class="sub">Portadas y videos oficiales de MyM Soluciones para tus historias, reels y estados. Buscá el producto, mirá la vista previa y descargá el original.</p></div>
+          <a class="btn claro chico-btn" id="mOtro" target="_blank" rel="noopener" href="https://wa.me/5491133662080?text=Hola%2C%20soy%20afiliado%20de%20MyM%20Soluciones%20y%20necesito%20otro%20material%3A%20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>¿Necesitás otro material?</span></a>
         </div>
-        <h2>Placas para historias</h2>
-        <div class="grilla placas" id="vPlacas"></div>
+        <div class="tarjeta luz mat-link">
+          <div class="mat-link-fila">
+            <span class="mat-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+            <div><b>Publicá siempre con tu link</b><span>Así la venta queda a tu nombre.</span></div>
+            <button class="btn claro chico-btn" type="button" data-copia-link="linkWeb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copiar mi link</span></button>
+          </div>
+          <details class="mat-pasos">
+            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>Cómo usar el material, en 3 pasos</summary>
+            <ol>
+              <li><b>Elegí la pieza y descargala.</b> Tocala para verla grande; «Descargar el original» la baja en máxima calidad.</li>
+              <li><b>Publicala con tu link.</b> En una historia, sumá el sticker de enlace y pegá tu link. En un reel o un estado, poné el link en el texto o en tu biografía.</li>
+              <li><b>Mirá qué te funciona.</b> Si armás un link con etiqueta para cada publicación (en Inicio), ves cuántas visitas y clientes te trajo cada una.</li>
+            </ol>
+          </details>
+        </div>
+        <div class="mat-barra">
+          <label class="mat-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mBuscar" type="search" placeholder="Buscá un producto…" aria-label="Buscar un producto" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <a class="btn claro mat-volver" href="#productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Productos</span></a>
+          <div class="mat-tipos" role="group" aria-label="Qué mostrar">
+            <button type="button" data-tipo="todo" aria-pressed="true">Todo <i id="nTodo"></i></button><button type="button" data-tipo="foto" aria-pressed="false">Fotos <i id="nFoto"></i></button><button type="button" data-tipo="video" aria-pressed="false">Videos <i id="nVideo"></i></button>
+          </div>
+          <div class="mat-elegir">
+            <button class="btn claro" type="button" id="mElegir" aria-expanded="false" aria-controls="mMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span id="mElegirTxt">Elegir producto</span></button>
+            <div class="mat-menu" id="mMenu" hidden></div>
+          </div>
+        </div>
+        <div id="mGrupos"></div>
+        <p class="vacio" id="mVacio" hidden>No hay material con ese nombre. Probá con «bot», «redes» o «web».</p>
         <h2>Para leer y mandar</h2>
         <div class="grilla docs">
           <a class="doc" href="../productos/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><b>Fichas y mensajes listos</b><span>Qué incluye cada producto, qué contestar y un mensaje para mandar por WhatsApp.</span></a>
@@ -331,6 +361,12 @@
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../manual/">Manual del referidor</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
 </div>
+<dialog id="dlgPieza" class="dlg-pieza" aria-labelledby="dpTitulo">
+  <div class="dp-cabeza"><div><h2 id="dpTitulo">Pieza</h2><small id="dpMeta"></small></div><span id="dpCuenta"></span><button id="dpCerrar" class="df-cerrar" type="button" aria-label="Cerrar">×</button></div>
+  <div class="dp-medio" id="dpMedio"></div>
+  <div class="dp-pie"><button id="dpAnt" class="dp-flecha" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><a id="dpBajar" class="btn" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Descargar el original</span></a><button id="dpSig" class="dp-flecha" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+  <p class="dp-nota">Se baja en máxima calidad, con su nombre original.</p>
+</dialog>
 <dialog id="dlgFicha" class="dlg-ficha" aria-labelledby="dfTitulo">
   <div class="df-cabeza">
     <img id="dfFoto" alt="" width="64" height="64">
@@ -341,7 +377,7 @@
   <div class="df-pie"><button id="dfLink" class="btn" type="button" data-copia-texto=""><span>Copiar mi link</span></button><a class="df-otra" href="../productos/" target="_blank" rel="noopener">Ver todas las fichas</a></div>
 </dialog>
 <script src="../mensajes.js?v=202612022300"></script>
-<script src="panel-extra.js?v=202612022300"></script>
+<script src="panel-extra.js?v=202612030130"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>

@@ -109,13 +109,117 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); // tocar afuera cierra
   })();
 
-  // ---------- contenido: las placas oficiales, para descargar ----------
+  // ---------- contenido para publicar, como el de Hidrolit (Budy, 2/12/2026) ----------
+  // Por producto: la portada (../portadas) y, si tiene, el video del plan (../../propuesta/videos, los mismos de la propuesta).
+  // Filtros Todo / Fotos / Videos, buscador (atajo «/»), «Elegir producto» y un visor con anterior, siguiente y descarga.
+  var VIDEOS = '../../propuesta/videos/';
+  var VIDEO_DE = { bot: 'bot-de-whatsapp', seguimiento: 'seguimiento-de-clientes', paquete: 'paquete-completo', orquestador: 'orquestador', empresa: 'empresa-en-automatico', redesEsencial: 'redes-esencial', redesProfesional: 'redes-profesional', redesPremium: 'redes-premium' };
+  var slug = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  var PIEZAS = [];
+  PRODUCTOS.forEach(function (p) {
+    PIEZAS.push({ g: p, tipo: 'foto', n: 'Portada para historias', url: FOTOS + p.k + '.jpg', ext: 'JPG', baja: 'mym-soluciones-' + slug(p.n) + '-portada.jpg' });
+    if (VIDEO_DE[p.k]) PIEZAS.push({ g: p, tipo: 'video', n: 'Video del producto', url: VIDEOS + VIDEO_DE[p.k] + '.mp4', poster: VIDEOS + VIDEO_DE[p.k] + '.jpg', ext: 'MP4', baja: 'mym-soluciones-' + slug(p.n) + '-video.mp4' });
+  });
+  var mat = { tipo: 'todo', q: '', prod: '', vistas: [] };
+  function peso(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b / 1024) + ' KB'; }
+  function medir() { // el tamaño real de cada archivo, sin bajarlo
+    PIEZAS.forEach(function (x, k) {
+      fetch(x.url, { method: 'HEAD' }).then(function (r) {
+        var b = +r.headers.get('content-length'); if (!b) return;
+        x.peso = peso(b);
+        document.querySelectorAll('[data-peso="' + k + '"]').forEach(function (e) { e.textContent = x.ext + ' · ' + x.peso; });
+      }).catch(function () {});
+    });
+  }
+  var ICO_FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
+  var ICO_VIDEO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  function cuenta(f, v) { return [f ? f + (f === 1 ? ' foto' : ' fotos') : '', v ? v + (v === 1 ? ' video' : ' videos') : ''].filter(Boolean).join(' · '); }
   function pintarPlacas() {
-    var vistas = {}, lista = PRODUCTOS.filter(function (p) { if (!p.foto || vistas[p.foto]) return false; vistas[p.foto] = 1; return true; });
-    $('vPlacas').innerHTML = lista.map(function (p) {
-      return '<a class="placa" href="' + FOTOS + p.foto + '" download><img src="' + FOTOS + p.foto + '" alt="Placa de ' + esc(p.n) + '" loading="lazy"><b>' + esc(p.n.replace(/ (Esencial|Profesional|Premium)$/, ' $1')) + '</b><span>Descargar la placa</span></a>';
+    if (!$('mGrupos')) return;
+    var q = slug(mat.q).replace(/-/g, ' ');
+    var pasa = function (x) { return (!mat.prod || x.g.k === mat.prod) && (!q || slug(x.g.n + ' ' + x.g.d).replace(/-/g, ' ').indexOf(q) >= 0); };
+    var base = PIEZAS.filter(pasa);
+    $('nTodo').textContent = base.length;
+    $('nFoto').textContent = base.filter(function (x) { return x.tipo === 'foto'; }).length;
+    $('nVideo').textContent = base.filter(function (x) { return x.tipo === 'video'; }).length;
+    mat.vistas = base.filter(function (x) { return mat.tipo === 'todo' || x.tipo === mat.tipo; });
+    var html = '';
+    PRODUCTOS.forEach(function (p) {
+      var del = mat.vistas.filter(function (x) { return x.g === p; }); if (!del.length) return;
+      var f = PIEZAS.filter(function (x) { return x.g === p && x.tipo === 'foto'; }).length, v = PIEZAS.filter(function (x) { return x.g === p && x.tipo === 'video'; }).length;
+      html += '<section class="mat-grupo" id="c-' + p.k + '"><header><img src="' + FOTOS + p.k + '.jpg" alt="" width="84" height="84" loading="lazy"><div><h2>' + esc(p.n) + '</h2><span>' + cuenta(f, v) + '</span></div></header>'
+        + '<div class="mat-sub"><span>' + (mat.tipo === 'foto' ? 'Fotos' : mat.tipo === 'video' ? 'Videos' : 'Fotos y videos') + '</span><i></i><b>' + del.length + '</b></div><div class="mat-grilla">'
+        + del.map(function (x) {
+          var n = mat.vistas.indexOf(x), k = PIEZAS.indexOf(x);
+          return '<button class="mat-pieza" type="button" data-pieza="' + n + '" aria-label="Ver ' + esc(x.n + ' de ' + p.n) + '"><span class="mat-tipo">' + (x.tipo === 'video' ? ICO_VIDEO + 'Video' : ICO_FOTO + 'Foto') + '</span>'
+            + '<span class="mat-img"><img src="' + (x.poster || x.url) + '" alt="" loading="lazy">' + (x.tipo === 'video' ? '<span class="mat-play">' + ICO_VIDEO + '</span>' : '') + '</span>'
+            + '<span class="mat-pie"><b>' + esc(x.n) + '</b><small data-peso="' + k + '">' + x.ext + (x.peso ? ' · ' + x.peso : '') + '</small></span></button>';
+        }).join('') + '</div></section>';
+    });
+    $('mGrupos').innerHTML = html;
+    $('mVacio').hidden = !!html;
+  }
+  function pintarMenu() {
+    $('mMenu').innerHTML = '<button type="button" data-prod="">Todos los productos</button>' + PRODUCTOS.map(function (p) {
+      return '<button type="button" data-prod="' + p.k + '"><img src="' + FOTOS + p.k + '.jpg" alt="" width="32" height="32" loading="lazy">' + esc(p.n) + '</button>';
     }).join('');
   }
+  function menu(abrir) { $('mMenu').hidden = !abrir; $('mElegir').setAttribute('aria-expanded', abrir ? 'true' : 'false'); }
+  // el visor
+  var actual = 0;
+  function ver(n) {
+    var x = mat.vistas[n], dlg = $('dlgPieza'); if (!x || !dlg) return;
+    actual = n;
+    $('dpTitulo').textContent = x.n;
+    $('dpMeta').textContent = x.g.n + ' · ' + (x.tipo === 'video' ? 'Video' : 'Foto') + ' · ' + x.ext + (x.peso ? ' · ' + x.peso : '');
+    $('dpCuenta').textContent = (n + 1) + ' de ' + mat.vistas.length;
+    $('dpMedio').innerHTML = (x.tipo === 'video'
+      ? '<video src="' + x.url + '" poster="' + x.poster + '" controls playsinline preload="metadata"></video>'
+      : '<img src="' + x.url + '" alt="' + esc(x.n + ' de ' + x.g.n) + '">')
+      + '<a class="dp-abrir" href="' + x.url + '" target="_blank" rel="noopener" aria-label="Abrir en otra pestaña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
+    $('dpBajar').href = x.url; $('dpBajar').setAttribute('download', x.baja);
+    $('dpAnt').disabled = n === 0; $('dpSig').disabled = n === mat.vistas.length - 1;
+    if (!dlg.open) dlg.showModal();
+  }
+  function iniciarMaterial() {
+    if (!$('mGrupos')) return;
+    pintarMenu(); medir();
+    $('mBuscar').addEventListener('input', function () { mat.q = this.value; pintarPlacas(); });
+    document.querySelectorAll('.mat-tipos button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mat.tipo = b.getAttribute('data-tipo');
+        document.querySelectorAll('.mat-tipos button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        pintarPlacas();
+      });
+    });
+    $('mElegir').addEventListener('click', function (e) { e.stopPropagation(); menu($('mMenu').hidden); });
+    $('mMenu').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-prod]'); if (!b) return;
+      mat.prod = b.getAttribute('data-prod'); menu(false);
+      var p = PRODUCTOS.filter(function (x) { return x.k === mat.prod; })[0];
+      $('mElegirTxt').textContent = p ? p.n : 'Elegir producto';
+      $('mElegir').classList.toggle('activo', !!p);
+      pintarPlacas();
+    });
+    document.addEventListener('click', function (e) { if (!$('mMenu').hidden && !e.target.closest('.mat-elegir')) menu(false); });
+    $('mGrupos').addEventListener('click', function (e) { var b = e.target.closest('[data-pieza]'); if (b) ver(+b.getAttribute('data-pieza')); });
+    $('dpAnt').addEventListener('click', function () { ver(actual - 1); });
+    $('dpSig').addEventListener('click', function () { ver(actual + 1); });
+    $('dpCerrar').addEventListener('click', function () { $('dlgPieza').close(); });
+    $('dlgPieza').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+    $('dlgPieza').addEventListener('close', function () { $('dpMedio').innerHTML = ''; }); // así el video deja de sonar
+    document.addEventListener('keydown', function (e) {
+      if ($('dlgPieza').open) {
+        if (e.key === 'ArrowLeft' && actual > 0) ver(actual - 1);
+        if (e.key === 'ArrowRight' && actual < mat.vistas.length - 1) ver(actual + 1);
+        return;
+      }
+      if (e.key === 'Escape' && !$('mMenu').hidden) return menu(false);
+      var a = document.activeElement, escribiendo = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+      if (e.key === '/' && !escribiendo && !document.querySelector('[data-v="material"]').hidden) { e.preventDefault(); $('mBuscar').focus(); }
+    });
+  }
+
 
   // ---------- simulación ----------
   var n = 2;
@@ -206,7 +310,7 @@
       window.open('https://wa.me/' + SOPORTE + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
       avisoAyuda('Listo: se abrió WhatsApp con tu consulta. Mandala desde ahí y te respondemos por ese mismo chat.', 'ok');
     });
-    simular(); pintarProductos(); pintarPlacas(); pintarCalendario(); mostrar(location.hash.slice(1));
+    simular(); pintarProductos(); iniciarMaterial(); pintarPlacas(); pintarCalendario(); mostrar(location.hash.slice(1));
   });
 
   // ---------- lo que depende de sus datos: lo llama pintar() del panel ----------
@@ -302,7 +406,13 @@
   // ---------- links con etiqueta ----------
   function linkEtiquetado() {
     var etq = String($('eNombre').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-    return { etq: etq, link: WEB + '/' + $('eDestino').value + '?a=' + ficha.codigo + (etq ? '&s=' + etq : '') };
+    var d = (document.querySelector('input[name="eDestino"]:checked') || {}).value || '';
+    var ruta = d.charAt(0) === '#' ? '' : d, ancla = d.charAt(0) === '#' ? d : ''; // #promo va después del ?a=, así la web guarda el código y baja a la sección
+    return { etq: etq, link: WEB + '/' + ruta + '?a=' + (ficha ? ficha.codigo : 'TU-CODIGO') + (etq ? '&s=' + etq : '') + ancla };
+  }
+  function mostrarLinkEtq() { // el link se ve mientras lo armás
+    var x = linkEtiquetado(); $('eLinkTxt').textContent = x.link.replace(/^https:\/\//, '');
+    $('eLink').classList.toggle('sin-etq', !x.etq);
   }
 
   // ---------- mail sin confirmar y términos ----------
@@ -354,11 +464,18 @@
     $('formEtq').addEventListener('submit', function (e) {
       e.preventDefault(); if (!ficha) return;
       var x = linkEtiquetado(), b = this.querySelector('button span');
-      if (!x.etq) { $('eLink').textContent = 'Escribí una etiqueta, por ejemplo historia-lunes.'; return; }
-      $('eLink').innerHTML = 'Tu link: <a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.link) + '</a>';
+      if (!x.etq) { $('eNombre').focus(); $('eNombre').placeholder = 'Escribí una etiqueta, por ejemplo historia-lunes'; return; }
+      mostrarLinkEtq();
       var ok = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Crear y copiar'; }, 1800); };
       if (navigator.clipboard) navigator.clipboard.writeText(x.link).then(ok, ok); else ok();
     });
+    $('formEtq').addEventListener('input', mostrarLinkEtq);
+    $('formEtq').addEventListener('change', mostrarLinkEtq);
+    $('formEtq').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-etq]'); if (!b) return;
+      $('eNombre').value = b.getAttribute('data-etq'); mostrarLinkEtq(); $('eNombre').focus();
+    });
+    mostrarLinkEtq();
     $('reenviar').addEventListener('click', function () {
       var u = h && h.auth && h.auth.currentUser; if (!u) return;
       u.sendEmailVerification({ url: location.origin + location.pathname }).then(function () { $('reenviar').textContent = 'Te lo mandamos de nuevo'; }, function () { $('reenviar').textContent = 'Esperá un rato y probá de nuevo'; });
