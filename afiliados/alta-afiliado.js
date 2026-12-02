@@ -4,13 +4,17 @@
    código (dos letras del nombre, dos del apellido y cuatro números) y avisa a MyM por mail y WhatsApp. Lo lleva a su panel.
    La ficha se llama como su código y se crea junto con porMail/{su mail}: las reglas de grupo-mym no dejan dos fichas
    por mail ni dos códigos iguales. Los términos los acepta después, desde el panel, antes de cobrar.
-   En localhost con ?prueba=1 no toca nada: simula. */
+   De qué pieza del lanzamiento vino (2/12/2026): si llegó con ?s= (lo guarda codigo.js 30 días), la ficha lleva
+   llegada: {etiqueta, red, dia}. Si la base todavía no acepta ese dato, la ficha se crea igual sin él.
+   En localhost con ?prueba=1 no toca nada: simula. Con ?emulador=1 usa los emuladores de Firebase (Auth en 9099 y
+   Firestore en 8085) y no avisa a MyM. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   if (!$('form')) return;
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var PRUEBA = LOCAL && /[?&]prueba=1\b/.test(location.search);
+  var EMU = LOCAL && !PRUEBA && /[?&]emulador=1\b/.test(location.search);
   var BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, ''); // .../afiliados/
   var API = 'https://plataforma-bots-332174980527.southamerica-east1.run.app';
   var CONFIG = { apiKey: 'AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I', authDomain: 'grupo-mym-73b8d.firebaseapp.com', projectId: 'grupo-mym-73b8d', appId: '1:966952304229:web:99501761762dfd290cd08c' };
@@ -19,6 +23,7 @@
     // El mismo nombre de app que el panel: así la sesión que se abre acá ya vale allá.
     var app = firebase.apps.filter(function (a) { return a.name === 'afiliados-panel'; })[0] || firebase.initializeApp(CONFIG, 'afiliados-panel');
     auth = app.auth(); db = app.firestore(); auth.languageCode = 'es';
+    if (EMU && !app.__emu) { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 8085); app.__emu = true; }
   }
   var raiz = function () { return db.collection('empresas').doc('red-afiliados'); };
 
@@ -132,16 +137,21 @@
   function crearFicha(u, d, intento) {
     var codigo = letras(d.nombre) + '-' + String(1000 + Math.floor(Math.random() * 9000));
     var email = String(u.email).toLowerCase(), b = db.batch();
-    b.set(raiz().collection('afiliados').doc(codigo), { nombre: d.nombre, email: email, whatsapp: d.whatsapp, zona: d.zona, perfil: d.perfil, codigo: codigo,
-      estado: 'activo', alta: hoyAca(), empresa: 'Soluciones MyM', origen: 'alta-propia', contrato: '', redes: d.redes, creado: firebase.firestore.FieldValue.serverTimestamp() });
+    var ficha = { nombre: d.nombre, email: email, whatsapp: d.whatsapp, zona: d.zona, perfil: d.perfil, codigo: codigo,
+      estado: 'activo', alta: hoyAca(), empresa: 'Soluciones MyM', origen: 'alta-propia', contrato: '', redes: d.redes, creado: firebase.firestore.FieldValue.serverTimestamp() };
+    if (d.llegada) ficha.llegada = d.llegada;
+    b.set(raiz().collection('afiliados').doc(codigo), ficha);
     b.set(raiz().collection('porMail').doc(email), { codigo: codigo, afiliadoId: codigo });
     return b.commit().then(function () { return codigo; }, function (e) {
+      // Si la base todavía no acepta de qué pieza vino, se prueba sin ese dato: el alta no se pierde nunca.
+      if (d.llegada) { var sin = Object.assign({}, d); delete sin.llegada; return crearFicha(u, sin, intento); }
       // Si el código salió repetido, se prueba con otro número (la base no deja pisar uno que ya existe).
       if ((intento || 0) < 5) return raiz().collection('porMail').doc(email).get().then(function (s) { if (s.exists) return s.data().codigo; return crearFicha(u, d, (intento || 0) + 1); });
       throw e;
     });
   }
   function avisar(d, codigo) {
+    if (EMU) return console.log('[alta] aviso a MyM (no se manda con el emulador)', codigo);
     try { fetch(API + '/api/afiliados/postulacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ nombre: d.nombre, whatsapp: d.whatsapp, email: d.email, zona: d.zona, perfil: d.perfil, consentimiento: true, codigo: codigo, web: v('web') }) }).catch(function () {}); } catch (e) {}
   }
@@ -158,7 +168,8 @@
     var ig = v('instagram').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').slice(0, 60);
     var d = { nombre: v('nombre').slice(0, 100), email: v('email').toLowerCase(), whatsapp: wa.slice(0, 30),
       zona: [v('localidad'), ar ? v('provincia') : '', v('pais')].filter(Boolean).join(', ').slice(0, 160),
-      perfil: (v('perfil') + (v('mas') ? ' · ' + v('mas') : '')).slice(0, 400), redes: ig ? { instagram: ig } : {} };
+      perfil: (v('perfil') + (v('mas') ? ' · ' + v('mas') : '')).slice(0, 400), redes: ig ? { instagram: ig } : {},
+      llegada: (window.AFI_CODIGO && AFI_CODIGO.llegadaPrograma && AFI_CODIGO.llegadaPrograma()) || null };
     $('enviar').disabled = true; decir('Creando tu cuenta…', 'ok');
     var fallo = function (t) { $('enviar').disabled = false; decir(t, 'error'); };
     if (PRUEBA) return setTimeout(function () { decir('Listo, ' + esc(d.nombre.split(' ')[0]) + ': tu código es ' + letras(d.nombre) + '-1234. (Prueba local: no se guardó nada.)', 'ok'); }, 400);
