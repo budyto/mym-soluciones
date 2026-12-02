@@ -17,7 +17,8 @@ img{max-width:100%}
 /* cabecera */
 header{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:inline-flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 22px "Archivo",sans-serif;letter-spacing:-.02em}
+.logo b{font:900 24px "Archivo",sans-serif;letter-spacing:-.06em}
+.logo b small,.lado-logo b small,.pie-marca b small{font-size:.72em;letter-spacing:-.03em} /* el logo real de la web: M y M con la y chica (2/12) */
 .logo span{font:400 14px Michroma,sans-serif;letter-spacing:.2em}
 .menu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font:600 15px "Archivo",sans-serif}
 .menu a{color:var(--gris);text-decoration:none}

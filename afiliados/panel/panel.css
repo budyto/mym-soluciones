@@ -42,7 +42,7 @@ body:has(#panel:not([hidden])) .wrap>header,body:has(#panel:not([hidden])) .wrap
 .app:not([hidden]){display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 .lado{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:22px 14px;background:linear-gradient(180deg,rgba(9,24,58,.96),rgba(5,14,36,.98));border-right:1px solid var(--luz)}
 .lado-logo{display:flex;align-items:baseline;gap:8px;padding:4px 12px 22px;text-decoration:none}
-.lado-logo b{font:900 22px "Archivo",sans-serif;letter-spacing:-.02em}
+.lado-logo b{font:900 24px "Archivo",sans-serif;letter-spacing:-.06em}
 .lado-logo span{font:400 12.5px Michroma,sans-serif;letter-spacing:.2em;color:var(--t1)}
 .lado>a[data-vista]{position:relative;display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:13px;color:var(--t2);text-decoration:none;font:700 15.5px "Archivo",sans-serif}
 .lado>a[data-vista] svg{width:20px;height:20px;flex:none}
