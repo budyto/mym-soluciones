@@ -28,7 +28,7 @@ body.oscuro{
 .btn .flecha{width:18px;height:18px}
 
 /* ---------- portada: titular + alta ---------- */
-.portada{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:clamp(28px,5vw,72px);align-items:center;padding:clamp(24px,5vw,64px) 0 16px}
+.portada{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:clamp(28px,5vw,72px);align-items:start;padding:clamp(24px,5vw,64px) 0 16px}
 .volanta{display:flex;align-items:center;gap:12px;margin:0;font:800 13px "Archivo",sans-serif;letter-spacing:.18em;color:var(--cel)}
 .volanta::before{content:"";width:28px;height:2px;background:var(--cel)}
 .portada h1{font:900 clamp(38px,5vw,62px)/1.04 "Archivo",sans-serif;letter-spacing:-.035em;margin:16px 0 0}
@@ -43,8 +43,7 @@ body.oscuro{
 /* ---------- la tarjeta del alta ---------- */
 .alta{position:relative;background:linear-gradient(180deg,rgba(23,52,118,.78),rgba(10,27,66,.86));border:1px solid var(--luz2);border-radius:28px;padding:clamp(22px,3vw,34px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);scroll-margin-top:16px}
 .alta::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,rgba(150,200,255,.8),transparent)}
-.alta .marca{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:rgba(120,170,255,.14);border:1px solid var(--luz2);margin-bottom:14px}
-.alta .marca b{font:900 17px "Archivo",sans-serif;background:var(--letra);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alta .marca{display:block;width:52px;height:52px;border-radius:14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(40,120,255,.35)} /* el ícono real de la marca (Budy, 2/12) */
 .oscuro .alta h2{margin:0;font:900 clamp(26px,3vw,34px)/1.1 "Archivo",sans-serif;letter-spacing:-.02em}
 .alta .sub{margin:8px 0 18px;font-size:15.5px}
 .pasos-alta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px;padding:0;list-style:none}
@@ -124,3 +123,52 @@ body.oscuro{
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--agua-c);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.alta fieldset:not([hidden]){animation:entra .22s ease-out}@keyframes entra{from{transform:translateX(8px)}to{transform:none}}}
+
+/* ---------- ideas de las referencias del 2/12 (post de Bruno Solenne): luz animada, cierre y pie ---------- */
+/* Luz detrás del titular, como un fondo de shader pero en CSS: liviana y quieta si se pide menos movimiento */
+.portada{position:relative;isolation:isolate}
+.portada::before{content:"";position:absolute;z-index:-1;inset:-120px -8vw auto -8vw;height:720px;pointer-events:none;
+  background:radial-gradient(38% 46% at 22% 38%,rgba(47,107,255,.34),transparent 70%),radial-gradient(30% 40% at 78% 62%,rgba(0,194,168,.22),transparent 70%),radial-gradient(26% 30% at 52% 90%,rgba(120,90,255,.16),transparent 70%);
+  filter:blur(18px)}
+body.oscuro::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){.portada::before{animation:luz 16s ease-in-out infinite alternate}@keyframes luz{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vw,24px,0) scale(1.06)}100%{transform:translate3d(-2vw,-10px,0) scale(1.02)}}}
+
+/* Cierre: tarjeta con borde de luz que gira */
+.cierre{margin:clamp(64px,9vw,110px) 0 0}
+.cierre-borde{position:relative;border-radius:30px;padding:1.5px;background:conic-gradient(from var(--giro,0deg),rgba(122,166,255,.9),rgba(63,227,204,.7),rgba(122,166,255,.15),rgba(63,227,204,.7),rgba(122,166,255,.9));box-shadow:0 40px 120px rgba(47,107,255,.25)}
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+@media (prefers-reduced-motion:no-preference){.cierre-borde{animation:gira 9s linear infinite}@keyframes gira{to{--giro:360deg}}}
+.cierre-in{border-radius:29px;padding:clamp(30px,5vw,64px);text-align:center;background:radial-gradient(60% 90% at 50% 0%,rgba(47,107,255,.28),transparent 70%),linear-gradient(180deg,#0b1d47,#06112b)}
+.cierre h2{margin:14px auto 10px!important;font:900 clamp(32px,4.6vw,56px)/1.05 "Archivo",sans-serif;letter-spacing:-.03em;max-width:760px}
+.cierre p{color:var(--t2);max-width:560px;margin:0 auto}
+.cierre .acciones{justify-content:center}
+.pildora{display:inline-flex!important;align-items:center;gap:8px;margin:0 auto!important;padding:7px 14px;border-radius:999px;border:1px solid var(--luz2);background:rgba(140,185,255,.08);color:var(--t1)!important;font:700 13.5px "Archivo",sans-serif}
+.pildora i{width:7px;height:7px;border-radius:50%;background:var(--agua-c);box-shadow:0 0 10px var(--agua-c)}
+
+/* Pie: el nombre de la marca en grande, como los pies tipográficos de footer.design */
+.oscuro .pie{display:block;margin-top:clamp(64px,8vw,100px);padding:40px 0 30px;border-top:1px solid var(--luz)}
+.pie-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pie-cols b{display:block;color:var(--t1);font:800 15px "Archivo",sans-serif;margin-bottom:10px}
+.pie-cols a{display:block;color:var(--t2);text-decoration:none;font-size:15px;padding:4px 0}
+.pie-cols a:hover{color:var(--t1)}
+.pie-marca{display:flex;align-items:baseline;justify-content:center;gap:clamp(10px,2vw,28px);margin:clamp(36px,6vw,64px) 0 10px;line-height:.8;user-select:none}
+.pie-marca b{font:900 clamp(80px,17vw,230px)/.8 "Archivo",sans-serif;letter-spacing:-.06em;background:linear-gradient(120deg,#5b8cff,#2fd8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pie-marca span{font:400 clamp(16px,3.6vw,46px) Michroma,sans-serif;letter-spacing:.3em;color:rgba(238,244,255,.8)}
+.pie-legal{text-align:center;color:var(--t3);font-size:13.5px;margin:18px 0 0}
+@media (max-width:640px){.pie-cols{grid-template-columns:1fr 1fr}.pie-marca{flex-direction:column;align-items:center}}
+
+/* Alta: contraseña con ojo y fuerza, y Google */
+.pass-caja{position:relative;display:block}
+.pass-caja input{padding-right:48px!important}
+.ojo{position:absolute;right:8px;top:calc(50% + 3px);transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--t2);cursor:pointer;border-radius:10px}
+.ojo svg{width:20px;height:20px}
+.ojo[aria-pressed="true"]{color:var(--cel)}
+.fuerza{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.fuerza i{height:4px;border-radius:4px;background:rgba(140,185,255,.18)}
+.fuerza i.f1{background:#ff8a8a}.fuerza i.f2{background:#ffcf7a}.fuerza i.f3{background:#7fc8ff}.fuerza i.f4{background:var(--agua-c)}
+.o-alta{display:flex;align-items:center;gap:12px;color:var(--t3);font-size:13.5px}
+.o-alta::before,.o-alta::after{content:"";flex:1;height:1px;background:var(--luz)}
+.oscuro .btn.google{background:rgba(255,255,255,.96);color:#1f2a44;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 30px rgba(0,0,0,.25)}
+.btn.google svg{width:20px;height:20px}
+html:has(body.oscuro),body.oscuro{overflow-x:clip}

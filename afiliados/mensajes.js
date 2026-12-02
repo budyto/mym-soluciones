@@ -3,13 +3,16 @@
    - hace editable la burbuja (se toca y se escribe, como en WhatsApp);
    - guarda lo que cambió en ese celular o esa compu, para la próxima vez;
    - suma «Mandar por WhatsApp» y «Volver al original».
-   Va al final de la página, después de precios.js, así toma el texto con los precios ya puestos. */
+   Va al final de la página, después de precios.js, así toma el texto con los precios ya puestos.
+   El panel lo usa para la ficha del modal: window.AFI_MENSAJES(raíz, ruta) con la ruta de la página de fichas,
+   así lo que el afiliado cambió en un lado lo ve en el otro (2/12/2026). */
 (function () {
-  function iniciar() {
-    document.querySelectorAll('.msj').forEach(function (m, i) {
+  function iniciar(raiz, ruta) {
+    (raiz && raiz.querySelectorAll ? raiz : document).querySelectorAll('.msj').forEach(function (m, i) {
       var b = m.querySelector('.burbuja'), copiar = m.querySelector('.copiar');
-      if (!b) return;
-      var clave = 'afi-msj:' + location.pathname + ':' + i;
+      if (!b || m.hasAttribute('data-listo')) return;
+      m.setAttribute('data-listo', '');
+      var clave = 'afi-msj:' + (ruta || location.pathname) + ':' + (m.getAttribute('data-i') || i);
       var original = b.textContent.trim();
 
       try { b.contentEditable = 'plaintext-only'; } catch (e) { b.contentEditable = 'true'; }
@@ -54,6 +57,7 @@
       });
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  window.AFI_MENSAJES = iniciar;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { iniciar(); });
   else iniciar();
 })();

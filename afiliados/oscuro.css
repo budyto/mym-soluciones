@@ -1,0 +1,45 @@
+/* Páginas de la sección de afiliados con el diseño de la landing (2/12/2026, Budy: «todas las secciones tienen que
+   tener este diseño»). Va después de afiliados.css y landing.css, sólo en pantalla (media="screen" en el link): los PDF
+   para el celular que salen de estas páginas se siguen imprimiendo en claro. */
+.oscuro .wrap>h1{font:900 clamp(38px,5.4vw,64px)/1.04 "Archivo",sans-serif;letter-spacing:-.035em;margin:clamp(20px,4vw,48px) 0 10px}
+.oscuro .wrap>h1 em{display:block;font:900 1em/1.04 "Archivo",sans-serif;letter-spacing:-.035em;background:var(--letra);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oscuro .ruta-sec,.oscuro .ruta-sec a{color:var(--t3)}
+.oscuro .bajada{max-width:680px}
+
+/* índice de fichas: píldoras de vidrio */
+.oscuro .indice-fichas a{background:var(--vidrio);border:1px solid var(--luz2);color:var(--t1)}
+.oscuro .indice-fichas a:hover{border-color:var(--cel);color:var(--cel)}
+
+/* fichas de producto: cada una, una tarjeta con borde de luz */
+.oscuro .ficha{margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid var(--luz);border-top:1px solid var(--luz2);border-radius:24px;background:linear-gradient(180deg,rgba(23,52,118,.55),rgba(10,27,66,.7));box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.oscuro .ficha h2{margin:0 0 6px!important}
+.oscuro .ficha .para,.oscuro .aparte,.oscuro .ficha ul.incluye li,.oscuro .objeciones p{color:var(--t2)}
+.oscuro .ficha h3.mini{color:var(--cel);font:800 12.5px "Archivo",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.oscuro .ficha ul.incluye li::marker{color:var(--agua-c)}
+.oscuro .objeciones p b{color:var(--t1)}
+.oscuro .precio-tabla th{color:var(--t3);border-bottom-color:var(--luz2)}
+.oscuro .precio-tabla td{color:var(--t1);border-bottom-color:var(--luz)}
+.oscuro .precio-tabla tr.gana td,.oscuro .precio-tabla td.gana-celda{color:var(--agua-c)}
+.oscuro .ficha-grid>div:last-child{background:rgba(4,12,32,.45);border:1px solid var(--luz);border-radius:18px;padding:16px 18px;align-self:start}
+
+/* mensajes listos: la burbuja de WhatsApp se queda verde, sobre vidrio */
+.oscuro .msj{background:rgba(4,12,32,.5);border:1px solid var(--luz2);border-radius:20px}
+.oscuro .msj .tipo b{color:var(--t1)}
+.oscuro .burbuja{background:#1d4d3a;color:#e7fff1}
+.oscuro .burbuja[contenteditable]:hover{box-shadow:inset 0 0 0 1.5px rgba(120,230,170,.5)}
+.oscuro .copiar{background:var(--brillo);color:#061633;font-weight:800}
+.oscuro .msj-ayuda{color:var(--t3)}
+.oscuro .msj-volver{background:transparent;border-color:var(--luz2);color:var(--t1)}
+.oscuro .objeciones{margin-top:22px;padding-top:16px;border-top:1px solid var(--luz)}
+
+/* bloques (manual, guía, cliente): filas en una tarjeta */
+.oscuro .bloque{border-bottom:1px solid var(--luz);padding:20px 22px;background:var(--vidrio)}
+.oscuro .bloque:first-of-type{border-top:1px solid var(--luz2);border-radius:22px 22px 0 0}
+.oscuro .bloque:last-of-type{border-radius:0 0 22px 22px}
+.oscuro .bloque h3{color:var(--t1)}
+.oscuro .bloque p,.oscuro .bloque li{color:var(--t2)}
+.oscuro table:not(.precio-tabla) th{color:var(--t3);border-color:var(--luz2)}
+.oscuro table:not(.precio-tabla) td{color:var(--t1);border-color:var(--luz)}
+.oscuro code{color:var(--cel)}
+.oscuro .reglas li{color:var(--t1)}
+.oscuro .wrap>footer{border-top:1px solid var(--luz);padding-top:28px}
