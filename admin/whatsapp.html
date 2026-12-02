@@ -534,6 +534,7 @@
       <button class="btn gris" id="puenteBtn" type="button" hidden title="El segundo número de WhatsApp (por el puente): estado y QR para vincularlo"><span class="pt"></span>📱<span class="wa-lbl"> Número 2</span></button>
       <button class="btn" id="nuevaBtn" type="button" title="Escribirle a alguien que no está en la lista">💬<span class="wa-lbl"> Nueva charla</span></button>
       <button class="btn" id="propuestaBtn" type="button" title="Mandarle la propuesta en PDF a un cliente, aunque no haya escrito">📄<span class="wa-lbl"> Mandar propuesta</span></button>
+      <button class="btn" id="seguimientoBtn" type="button" title="Mandarles la plantilla de seguimiento a los que llegaron del anuncio y no eligieron llamada">📣<span class="wa-lbl"> Seguimiento</span></button>
       <button class="btn gris" id="avisos" type="button" title="Avisos en este celular o compu, aunque el panel esté cerrado">🔔<span class="wa-lbl"> Avisos</span></button>
       <button class="btn gris" id="sonido" type="button" title="Sonido cuando escribe un cliente">🔊<span class="wa-lbl"> Sonido</span></button>
       <button class="btn" id="pausar" type="button" title="Pausar o prender TODAS las respuestas automáticas del robot">⏸️<span class="wa-lbl"> Pausar bot</span></button>
@@ -573,6 +574,32 @@
     <div class="acc">
       <button class="btn gris" type="button" id="propCerrar">Cancelar</button>
       <button class="btn" type="submit" id="propMandar">Mandar</button>
+    </div>
+  </form>
+</dialog>
+<!-- Seguimiento a los del anuncio (2/12/2026, Budy). La lista la propone el server de MyM (los que llegaron del
+     anuncio desde el 26/11 y no eligieron llamada) y acá se elige a quién va. Sale del número oficial con la
+     plantilla de Marketing seguimiento_diagnostico_soluciones_v2 (en vos) o la vieja (en usted). -->
+<dialog id="dlgSeg" class="dlg" aria-labelledby="segTit">
+  <form id="segForm" method="dialog" style="max-width:640px">
+    <h2 id="segTit">📣 Seguimiento a los del anuncio</h2>
+    <p class="ayuda">Sale del número oficial de MyM Soluciones (11 3366-2080), la misma cuenta del robot. Meta cobra <b>$ 89,56</b> por cada mensaje entregado (marketing, Argentina). Si tocan «Sí, llámenme», les llega un mail a quienes llaman y el robot les pregunta el día.</p>
+    <div id="segEstado" class="ayuda">Revisando la plantilla en Meta…</div>
+    <label>Plantilla<select id="segPlantilla" style="font:inherit;font-weight:400;padding:9px 10px;border:1px solid #cfd6e4;border-radius:9px">
+      <option value="v2">Nueva, en vos (seguimiento_diagnostico_soluciones_v2)</option>
+      <option value="vieja">La primera, en usted (seguimiento_diagnostico_soluciones)</option>
+    </select></label>
+    <p class="ayuda" id="segTexto" style="background:#f3f6fb;border-radius:9px;padding:10px 12px"></p>
+    <div id="segLista" style="max-height:42vh;overflow:auto;display:grid;gap:4px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+      <label style="flex:1;min-width:180px">Probar antes con un número del equipo<input id="segPruebaTel" inputmode="tel" placeholder="11 5555-1234" autocomplete="off"></label>
+      <button class="btn gris" type="button" id="segProbar">Mandar la prueba</button>
+    </div>
+    <p id="segMsg" class="ayuda" aria-live="polite"></p>
+    <div class="acc">
+      <button class="btn gris" type="button" id="segCerrar">Cerrar</button>
+      <button class="btn gris" type="button" id="segAlta" hidden>Mandar la v2 a aprobar</button>
+      <button class="btn" type="button" id="segMandar" disabled>Mandar</button>
     </div>
   </form>
 </dialog>
@@ -2309,6 +2336,7 @@
     const items = [
       { ico: '💬', txt: 'Nueva charla', fn: abrirNueva },
       { ico: '📄', txt: 'Mandar propuesta', fn: () => abrirPropuesta(null) },
+      { ico: '📣', txt: 'Seguimiento del anuncio', fn: abrirSeguimiento },
       !boton('puenteBtn').hidden && { ico: '📱', txt: 'Número 2', fn: () => boton('puenteBtn').click() },
       { ico: pushActivo ? '🔔' : '🔕', txt: 'Avisos en este celular', fn: abrirAvisos },
       instalarApp && { ico: '📲', txt: 'Instalar el panel', fn: () => { const p = instalarApp; instalarApp = null; p.prompt(); } },
@@ -2563,6 +2591,70 @@
     dlg.showModal(); estadoPlantilla(false);
   }
   $('#propuestaBtn').addEventListener('click', () => abrirPropuesta(null));
+
+  // ---------- Seguimiento a los del anuncio (2/12/2026, Budy) ----------
+  // GET /api/ventas-sol/seguimiento trae el estado de las dos plantillas, el texto de la v2 y la lista con el motivo
+  // de cada una que no va. Mandar pide confirmar con un segundo toque; el server relee la lista antes de mandar.
+  const TARIFA_SEG = 89.562;
+  const pesos = (n) => '$ ' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let segDatos = null, segConfirmar = false;
+  const segElegidos = () => [...document.querySelectorAll('#segLista input[type=checkbox]:checked')].map(x => x.value);
+  const segAprobada = () => { const p = segDatos && segDatos.plantillas[$('#segPlantilla').value]; return !!p && (p.estado === 'APPROVED' || p.estado === 'ACTIVE'); };
+  function segPintar() {
+    const d = segDatos; if (!d) return;
+    const cual = $('#segPlantilla').value, p = d.plantillas[cual] || {};
+    const est = p.error ? 'no se pudo revisar (' + p.error + ')' : ({ APPROVED: 'aprobada', ACTIVE: 'aprobada', PENDING: 'en revisión de Meta', REJECTED: 'rechazada por Meta', NO_EXISTE: 'todavía no está creada' }[p.estado] || p.estado || 'sin estado');
+    $('#segEstado').textContent = 'Plantilla ' + (p.nombre || '') + ': ' + est + '.';
+    $('#segAlta').hidden = !(cual === 'v2' && p.estado === 'NO_EXISTE');
+    $('#segTexto').textContent = cual === 'v2' ? d.texto_v2.replace('{{1}}', '(nombre)') + ' [Sí, llámenme] [No me interesa]' : 'La primera plantilla, en usted y firmada por Daniel. [Sí, llámenme] [No me interesa]';
+    const n = segElegidos().length;
+    $('#segMandar').disabled = !n || !segAprobada();
+    $('#segMandar').textContent = segConfirmar ? 'Confirmar: mandar a ' + n + ' (hasta ' + pesos(n * TARIFA_SEG) + ')' : 'Mandar a ' + n + ' · hasta ' + pesos(n * TARIFA_SEG);
+    $('#segProbar').disabled = !segAprobada();
+  }
+  async function abrirSeguimiento() {
+    segDatos = null; segConfirmar = false;
+    $('#segLista').innerHTML = ''; $('#segMsg').textContent = ''; $('#segEstado').textContent = 'Revisando la plantilla en Meta…';
+    $('#dlgSeg').showModal();
+    try {
+      segDatos = await pedir('/api/ventas-sol/seguimiento');
+      $('#segLista').innerHTML = segDatos.lista.map(f => '<label style="display:flex;gap:8px;align-items:center;font-weight:400;' + (f.va ? '' : 'color:#7a8496') + '">'
+        + '<input type="checkbox" value="' + esc(f.telefono) + '"' + (f.va ? ' checked' : ' disabled') + '>'
+        + '<span style="flex:1">' + esc(f.nombre || f.perfil || 'Sin nombre') + ' · escribió el ' + esc(f.desde.split('-').reverse().slice(0, 2).join('/')) + ' · …' + esc(f.telefono.slice(-4)) + '</span>'
+        + (f.va ? '' : '<span class="ayuda" style="margin:0">' + esc(f.motivo) + '</span>') + '</label>').join('') || '<p class="ayuda">No hay nadie del anuncio para seguir.</p>';
+      segPintar();
+    } catch (e) { $('#segEstado').textContent = 'No pude traer la lista: ' + e.message; }
+  }
+  $('#seguimientoBtn').addEventListener('click', abrirSeguimiento);
+  $('#segCerrar').addEventListener('click', () => $('#dlgSeg').close());
+  $('#segPlantilla').addEventListener('change', () => { segConfirmar = false; segPintar(); });
+  $('#segLista').addEventListener('change', () => { segConfirmar = false; segPintar(); });
+  $('#segAlta').addEventListener('click', async () => {
+    $('#segAlta').disabled = true;
+    try { const r = await post('/api/ventas-sol/seguimiento/plantilla', {}); segDatos.plantillas.v2 = r.plantilla; $('#segMsg').textContent = r.plantilla.error ? 'Meta no la aceptó: ' + r.plantilla.error : 'Listo: la v2 quedó en revisión de Meta. Volvé a abrir esta ventana en un rato para ver si la aprobaron.'; segPintar(); }
+    catch (e) { $('#segMsg').textContent = 'No se pudo: ' + e.message; }
+    $('#segAlta').disabled = false;
+  });
+  const segResumen = (r) => 'Salieron ' + r.salieron + ', fallaron ' + r.fallaron + ' · hasta ' + pesos(r.costo_maximo_ars) + ' (Meta cobra sólo los entregados).'
+    + (r.fallaron ? ' ' + r.resultado.filter(x => !x.ok).map(x => '…' + x.telefono.slice(-4) + ': ' + x.error).join(' · ') : '');
+  $('#segProbar').addEventListener('click', async () => {
+    const tel = $('#segPruebaTel').value.trim();
+    if (!tel) { $('#segMsg').textContent = 'Poné el celular del equipo para la prueba.'; return; }
+    $('#segProbar').disabled = true; $('#segMsg').textContent = 'Mandando la prueba…';
+    try { const r = await post('/api/ventas-sol/seguimiento/enviar', { telefonos: [tel], prueba: true, plantilla: $('#segPlantilla').value }); $('#segMsg').textContent = 'Prueba: ' + segResumen(r) + ' Tocá «Sí, llámenme» en ese celular y fijate que lleguen los mails.'; }
+    catch (e) { $('#segMsg').textContent = 'La prueba no salió: ' + e.message; }
+    segPintar();
+  });
+  $('#segMandar').addEventListener('click', async () => {
+    const tels = segElegidos();
+    if (!tels.length) return;
+    if (!segConfirmar) { segConfirmar = true; segPintar(); return; }
+    segConfirmar = false;
+    $('#segMandar').disabled = true; $('#segMsg').textContent = 'Mandando de a uno…';
+    try { const r = await post('/api/ventas-sol/seguimiento/enviar', { telefonos: tels, plantilla: $('#segPlantilla').value }); $('#segMsg').textContent = segResumen(r); cargar(); }
+    catch (e) { $('#segMsg').textContent = 'No se pudo mandar: ' + e.message; }
+    segPintar();
+  });
   $('#propCerrar').addEventListener('click', () => dlg.close());
   $('#propEstado').addEventListener('click', (e) => { if (e.target.id === 'propAlta') { e.target.disabled = true; estadoPlantilla(true); } });
   $('#propDesde').addEventListener('change', () => { $('#propEstado').hidden = !!$('#propDesde').value; pf.dispatchEvent(new Event('input')); });
