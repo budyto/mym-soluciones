@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tramites/tramite.css?v=202611192000">
-<link rel="stylesheet" href="panel.css?v=202611301200">
+<link rel="stylesheet" href="panel.css?v=202612020100">
 </head>
 <body>
 
@@ -53,9 +53,9 @@
   <section class="tarjeta resumen" aria-label="Tu negocio">
     <div class="resumen-datos">
       <h1 class="negocio" id="r-negocio">Cargando…</h1>
-      <p class="resumen-linea"><span class="numero" id="r-numero"></span><span class="estado" id="r-estado" hidden></span></p>
-      <p class="resumen-espera" id="r-espera" aria-live="polite"></p>
+      <p class="resumen-linea"><span class="estado" id="r-estado" hidden></span><span class="numero" id="r-numero"></span></p>
     </div>
+    <button type="button" class="resumen-espera" id="r-espera" aria-live="polite"></button>
     <div class="resumen-boton">
       <button class="btn sec" type="button" id="r-pausar" hidden>Pausar el bot</button>
       <button class="btn" type="button" id="r-prender" hidden>Prender el bot</button>
@@ -80,6 +80,9 @@
     <button type="button" data-seccion="ventas" data-bot id="tab-ventas">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
       <span>Ventas</span></button>
+    <button type="button" data-seccion="precios" data-bot id="tab-precios" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></svg>
+      <span data-corto="Precios">Precios y stock</span></button>
     <button type="button" data-seccion="campanas" data-bot id="tab-campanas" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
       <span data-corto="Promos">Campañas</span></button>
@@ -92,54 +95,75 @@
   </nav>
 
   <!-- ---- Inicio: lo que tiene contratado (20/11/2026). Sólo muestra lo que MyM ya cargó: no promete nada. ---- -->
-  <section id="s-inicio" class="seccion angosta">
-    <div class="tarjeta" style="margin-bottom:16px">
-      <h2 class="titulo">Tus servicios</h2>
-      <p class="paso">El estado de cada servicio contratado. Si notás alguna diferencia con lo acordado, contactanos y lo revisamos.</p>
-      <p class="error" id="cuenta-error" role="alert"></p>
-      <div class="servicios" id="servicios"><p class="chica">Cargando…</p></div>
-    </div>
-    <!-- Consumo del Boti, calendario de redes y material (21/11/2026, pedido de Matías). Cada caja aparece sólo si
-         hay algo para mostrar: sin bot no hay consumo, sin espacio del CRM no hay calendario, sin carpeta no hay material. -->
-    <div class="tarjeta" id="caja-consumo" hidden style="margin-bottom:16px">
-      <h2 class="titulo">Lo que consume tu Boti</h2>
-      <div id="consumo"></div>
-    </div>
-    <div class="tarjeta" id="caja-calendario" hidden style="margin-bottom:16px">
-      <h2 class="titulo">Lo que viene en tus redes</h2>
-      <div id="calendario"></div>
-    </div>
-    <div class="tarjeta" id="caja-material" hidden style="margin-bottom:16px">
-      <h2 class="titulo">Tu material</h2>
-      <div id="material"></div>
-    </div>
-    <div class="tarjeta" id="caja-cobro-inicio">
-      <h3 class="subtitulo">Próximo vencimiento</h3>
-      <div id="cobro-inicio"><p class="chica">Cargando…</p></div>
+  <section id="s-inicio" class="seccion">
+    <!-- Etapa 2 del estilo WhatsApp Web (1/12/2026): en la compu, dos columnas que usan todo el ancho. A la izquierda
+         lo que se mira y se toca (servicios, redes, material); a la derecha, fija, la plata (vencimiento y consumo).
+         En el celular las columnas se deshacen y las cajas quedan en el orden de antes. -->
+    <div class="tablero">
+      <div class="col-main">
+        <div class="tarjeta caja-servicios">
+          <h2 class="titulo">Tus servicios</h2>
+          <p class="error" id="cuenta-error" role="alert"></p>
+          <div class="servicios" id="servicios"><p class="chica">Cargando…</p></div>
+          <p class="chica pie-caja">Si algo no coincide con lo que acordamos, escribinos y lo revisamos.</p>
+        </div>
+        <!-- Consumo del Boti, calendario de redes y material (21/11/2026, pedido de Matías). Cada caja aparece sólo si
+             hay algo para mostrar: sin bot no hay consumo, sin espacio del CRM no hay calendario, sin carpeta no hay material. -->
+        <div class="tarjeta" id="caja-calendario" hidden>
+          <h2 class="titulo">Lo que viene en tus redes</h2>
+          <div id="calendario"></div>
+        </div>
+        <div class="tarjeta" id="caja-material" hidden>
+          <h2 class="titulo">Tu material</h2>
+          <div id="material"></div>
+        </div>
+      </div>
+      <div class="col-lado">
+        <div class="tarjeta" id="caja-cobro-inicio">
+          <h3 class="subtitulo">Tu abono</h3>
+          <div id="cobro-inicio"><p class="chica">Cargando…</p></div>
+        </div>
+        <div class="tarjeta" id="caja-consumo" hidden>
+          <h2 class="titulo">Lo que consume tu Boti</h2>
+          <div id="consumo"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ---- Pagos y facturas (20/11/2026) ---- -->
-  <section id="s-pagos" class="seccion angosta" hidden>
-    <div class="tarjeta" style="margin-bottom:16px">
-      <h2 class="titulo">Pagos y facturas</h2>
-      <div id="cobro-pagos"></div>
-    </div>
-    <div class="tarjeta" style="margin-bottom:16px">
-      <h3 class="subtitulo">Comprobantes</h3>
-      <p class="chica" style="margin-bottom:8px">Facturas electrónicas emitidas ante ARCA, disponibles en PDF.</p>
-      <ul class="movs" id="facturas"></ul>
-    </div>
-    <div class="tarjeta">
-      <h3 class="subtitulo">Historial de pagos</h3>
-      <ul class="movs" id="pagos"></ul>
+  <!-- ---- Pagos y facturas (20/11/2026; dos columnas en la compu desde el 1/12/2026) ---- -->
+  <section id="s-pagos" class="seccion" hidden>
+    <div class="tablero">
+      <div class="col-main">
+        <div class="tarjeta">
+          <h3 class="subtitulo">Comprobantes</h3>
+          <p class="chica">Facturas electrónicas emitidas ante ARCA, en PDF.</p>
+          <ul class="movs" id="facturas"></ul>
+        </div>
+        <div class="tarjeta">
+          <h3 class="subtitulo">Historial de pagos</h3>
+          <ul class="movs" id="pagos"></ul>
+        </div>
+      </div>
+      <div class="col-lado">
+        <div class="tarjeta">
+          <h2 class="titulo">Tu próximo pago</h2>
+          <div id="cobro-pagos"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ---- Charlas ---- -->
+  <!-- Rediseño estilo WhatsApp Web (1/12/2026, pedido de Matías): un solo marco con la lista a la izquierda, la charla
+       al medio y, al tocar «Datos», un panel a la derecha con los datos de la venta (antes iban apilados arriba de los
+       mensajes). En el celular, la charla y los datos se abren a pantalla completa. -->
   <section id="s-charlas" class="seccion" hidden>
-    <div class="dos-paneles">
-      <div class="tarjeta lista-caja">
+    <div class="dos-paneles" id="marco-charlas">
+      <div class="lista-caja">
+        <label class="buscar"><span class="oculto">Buscar una charla</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input type="search" id="buscar" placeholder="Buscar por nombre o número" autocomplete="off" enterkeyhint="search"></label>
         <div class="filtros" role="group" aria-label="Qué charlas ver">
           <button type="button" class="filtro" data-filtro="todas" aria-pressed="true">Todas</button>
           <button type="button" class="filtro" data-filtro="esperan" aria-pressed="false">Te esperan <b id="f-cuantas"></b></button>
@@ -149,27 +173,32 @@
         <p class="lista-vacia" id="lista-vacia" hidden></p>
       </div>
 
-      <div class="tarjeta charla" id="charla">
-        <p class="charla-vacia" id="charla-vacia">Elegí una charla de la lista para verla acá.</p>
+      <div class="charla" id="charla">
+        <div class="charla-vacia" id="charla-vacia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <p id="charla-vacia-texto">Elegí una charla de la lista para verla acá.</p>
+        </div>
         <div class="charla-abierta" id="charla-abierta" hidden>
           <div class="charla-cab">
             <button type="button" class="volver" id="volver" aria-label="Volver a la lista de charlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <div class="charla-quien"><b id="c-nombre"></b><span id="c-numero"></span></div>
-          </div>
-          <div class="charla-acc">
-            <div class="marcas" id="c-marcas"></div>
+            <span class="avatar chico" id="c-avatar" aria-hidden="true"></span>
+            <div class="charla-quien"><b id="c-nombre"></b><span class="charla-sub"><span id="c-numero"></span><span class="marcas" id="c-marcas"></span></span></div>
+            <button type="button" class="ver-datos" id="c-ver-datos" aria-expanded="false" aria-controls="c-datos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span>Datos</span><i class="punto" id="c-datos-punto" hidden></i></button>
             <div class="charla-botones" id="c-botones"></div>
-            <p class="chica" id="c-explica">Cuando contestás vos (desde acá o desde tu celular), el bot se corre 12 horas de esta charla.</p>
-            <p class="error" id="c-acc-error" role="alert"></p>
           </div>
-          <div class="charla-extra" id="c-extra"></div>
+          <p class="error charla-acc-error" id="c-acc-error" role="alert"></p>
           <div class="mensajes" id="mensajes" role="log" aria-label="Mensajes de la charla" tabindex="0"></div>
+          <button type="button" class="sugiere" id="c-sugiere" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>
+            <span>El Boti te sugiere una respuesta</span><b>Verla</b></button>
           <p class="cerrada" id="c-cerrada" hidden>Pasaron más de 24 h desde su último mensaje: WhatsApp no deja escribirle hasta que vuelva a escribir.</p>
           <form class="redactar" id="redactar" novalidate>
             <div class="adjunto" id="adjunto" hidden><span class="adjunto-nombre" id="adjunto-nombre"></span><button type="button" class="btn-chico" id="adjunto-quitar">Quitar</button></div>
             <p class="error" id="c-error" role="alert"></p>
             <div class="redactar-fila">
-              <input type="file" id="archivo" class="oculto" accept="image/*,video/*,audio/*,application/pdf" tabindex="-1" aria-hidden="true">
+              <input type="file" id="archivo" class="oculto" tabindex="-1" aria-hidden="true">
               <button type="button" class="redondo" id="clip" aria-label="Adjuntar una foto, un video, un PDF o un audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.8 17.1a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg></button>
               <textarea id="texto" rows="1" placeholder="Escribí tu respuesta" aria-label="Tu respuesta"></textarea>
               <button type="submit" class="redondo enviar" id="enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.5 11l9.5 1-9.5 1L2 19.2a1 1 0 0 0 1.4 1.2z"/></svg></button>
@@ -177,6 +206,18 @@
           </form>
         </div>
       </div>
+
+      <aside class="datos" id="c-datos" aria-labelledby="c-datos-titulo" hidden>
+        <div class="datos-cab">
+          <button type="button" class="volver" id="c-datos-cerrar" aria-label="Cerrar los datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <h2 id="c-datos-titulo">Datos de la charla</h2>
+        </div>
+        <div class="datos-cuerpo">
+          <div class="datos-quien"><span class="avatar grande" id="c-d-avatar" aria-hidden="true"></span><b id="c-d-nombre"></b><span id="c-d-numero"></span></div>
+          <div class="charla-extra" id="c-extra"></div>
+          <p class="datos-nota" id="c-explica">Cuando contestás vos, desde acá o desde tu celular, el bot deja de contestar en esta charla por 12 horas.</p>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -260,40 +301,52 @@
   <section id="s-campanas" class="seccion" hidden></section>
   <!-- ---- Ventas (1/12/2026): tablero, ventas y anuncios, equipo y respuestas rápidas. Lo dibuja ventas.js. ---- -->
   <section id="s-ventas" class="seccion" hidden></section>
+  <!-- ---- Precios y stock (1/12/2026): la planilla de Google del negocio, por código. Lo dibuja precios.js. ---- -->
+  <section id="s-precios" class="seccion" hidden></section>
 
-  <section id="s-avisos" class="seccion angosta" hidden>
-    <form class="tarjeta" id="form-avisos" novalidate>
-      <h2 class="titulo">Avisos</h2>
-      <p class="paso">Te avisamos al instante cuando alguien pide hablar con vos. También del consumo de IA, del fin de la prueba gratis, de los pagos y, cada lunes, cómo fue tu semana.</p>
+  <section id="s-avisos" class="seccion" hidden>
+    <!-- 1/12/2026: en la compu, el formulario a la izquierda y, al lado, cómo le llega el aviso, como una charla de WhatsApp. -->
+    <form class="tarjeta avisos" id="form-avisos" novalidate>
+      <div class="avisos-campos">
+        <h2 class="titulo">Avisos</h2>
+        <p class="paso">Te avisamos al instante cuando alguien pide hablar con vos. También del consumo de IA, del fin de la prueba gratis, de los pagos y, cada lunes, cómo fue tu semana.</p>
 
-      <h3 class="subtitulo">Por mail</h3>
-      <label class="interruptor"><input type="checkbox" role="switch" id="avisos-si"><span class="pista" aria-hidden="true"></span><span class="interruptor-texto"><b>Avisarme por mail</b><small id="avisos-estado"></small></span></label>
-      <label><span class="rot">¿A qué mail te avisamos?</span><input type="email" id="avisos-email" autocomplete="email" inputmode="email"></label>
+        <h3 class="subtitulo">Por mail</h3>
+        <label class="interruptor"><input type="checkbox" role="switch" id="avisos-si"><span class="pista" aria-hidden="true"></span><span class="interruptor-texto"><b>Avisarme por mail</b><small id="avisos-estado"></small></span></label>
+        <label><span class="rot">¿A qué mail te avisamos?</span><input type="email" id="avisos-email" autocomplete="email" inputmode="email"></label>
 
-      <fieldset class="canales" id="avisos-canal">
-        <legend class="subtitulo">Por WhatsApp, ¿desde dónde te escribimos?</legend>
-        <label class="canal"><input type="radio" name="canal" value="mym"><span><b>Desde MyM Soluciones</b><small>Te llega del 11 3366-2080, aparte de las charlas de tu negocio.</small></span></label>
-        <label class="canal"><input type="radio" name="canal" value="negocio"><span><b>Desde el número de tu negocio</b><small id="canal-negocio-texto">A tu celular personal, desde el WhatsApp de tu Boti.</small></span></label>
-        <label class="canal"><input type="radio" name="canal" value="no"><span><b>No quiero avisos por WhatsApp</b><small>Te seguimos avisando por mail.</small></span></label>
-      </fieldset>
-      <label id="avisos-cel-caja"><span class="rot">Tu celular personal</span><input type="tel" id="avisos-cel" autocomplete="tel" inputmode="tel" placeholder="11 3163-8945"><small class="ayuda" id="avisos-cel-ayuda"></small></label>
+        <fieldset class="canales" id="avisos-canal">
+          <legend class="subtitulo">Por WhatsApp, ¿desde dónde te escribimos?</legend>
+          <label class="canal"><input type="radio" name="canal" value="mym"><span><b>Desde MyM Soluciones</b><small>Te llega del 11 3366-2080, aparte de las charlas de tu negocio.</small></span></label>
+          <label class="canal"><input type="radio" name="canal" value="negocio"><span><b>Desde el número de tu negocio</b><small id="canal-negocio-texto">A tu celular personal, desde el WhatsApp de tu Boti.</small></span></label>
+          <label class="canal"><input type="radio" name="canal" value="no"><span><b>No quiero avisos por WhatsApp</b><small>Te seguimos avisando por mail.</small></span></label>
+        </fieldset>
+        <label id="avisos-cel-caja"><span class="rot">Tu celular personal</span><input type="tel" id="avisos-cel" autocomplete="tel" inputmode="tel" placeholder="11 3163-8945"><small class="ayuda" id="avisos-cel-ayuda"></small></label>
+      </div>
 
-      <div class="muestra-wa" id="avisos-muestra" aria-label="Así te llega el aviso por WhatsApp">
-        <p class="muestra-de"><span class="muestra-avatar" aria-hidden="true" id="muestra-inicial">M</span><span><b id="muestra-quien">MyM Soluciones</b><small id="muestra-numero">+54 9 11 3366-2080</small></span></p>
-        <div class="muestra-globo">
-          <p>Aviso de tu Boti: <b>Marta</b> pide hablar con una persona en el WhatsApp de <b id="muestra-negocio">tu negocio</b>.</p>
-          <p>Tocá «Abrir la charla» para verla y contestarle.</p>
-          <p class="muestra-pie">MyM Soluciones · Lo cambiás en tu panel, en «Avisos»</p>
-          <span class="muestra-boton">Abrir la charla</span>
+      <div class="avisos-vista">
+        <p class="vista-rotulo">Así te llega por WhatsApp</p>
+        <div class="muestra-wa" id="avisos-muestra" aria-label="Así te llega el aviso por WhatsApp">
+          <p class="muestra-de"><span class="muestra-avatar" aria-hidden="true" id="muestra-inicial">M</span><span><b id="muestra-quien">MyM Soluciones</b><small id="muestra-numero">+54 9 11 3366-2080</small></span></p>
+          <div class="muestra-fondo">
+            <div class="muestra-globo">
+              <p>Aviso de tu Boti: <b>Marta</b> pide hablar con una persona en el WhatsApp de <b id="muestra-negocio">tu negocio</b>.</p>
+              <p>Tocá «Abrir la charla» para verla y contestarle.</p>
+              <p class="muestra-pie">MyM Soluciones · Lo cambiás en tu panel, en «Avisos»</p>
+              <span class="muestra-boton">Abrir la charla</span>
+            </div>
+          </div>
         </div>
         <p class="muestra-a" id="muestra-a"></p>
+        <p class="nota">El mail y el WhatsApp traen un botón que te abre esa charla directamente acá, en tu panel.</p>
       </div>
-      <p class="aviso" id="avisos-revision" hidden></p>
 
-      <p class="error" id="avisos-error" role="alert"></p>
-      <p class="ok-linea" id="avisos-ok" aria-live="polite"></p>
-      <button class="btn grande" type="submit" id="avisos-guardar">Guardar</button>
-      <p class="nota">El mail y el WhatsApp traen un botón que te abre esa charla directamente acá, en tu panel.</p>
+      <div class="avisos-guardar">
+        <p class="aviso" id="avisos-revision" hidden></p>
+        <p class="error" id="avisos-error" role="alert"></p>
+        <p class="ok-linea" id="avisos-ok" aria-live="polite"></p>
+        <button class="btn grande" type="submit" id="avisos-guardar">Guardar</button>
+      </div>
     </form>
   </section>
 
@@ -321,9 +374,10 @@
 <script>try{var h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir==='preguntas'||ir==='revisar')sessionStorage.setItem('panel-ir',ir)}catch(e){}</script>
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202611212200"></script>
-<script src="panel.js?v=202612011500"></script>
+<script src="panel.js?v=202612020100"></script>
 <script src="campanas.js?v=202612011500"></script>
-<script src="ventas.js?v=202612011800"></script>
+<script src="ventas.js?v=202612012300"></script>
+<script src="precios.js?v=202612012300"></script>
 <!-- «Lo que aprendió tu Boti» (21/11/2026; aprobar desde el panel y preguntas sin respuesta, 25/11/2026): archivo aparte, se cuelga de lo que dibuja panel.js. -->
 <script src="aprendido.js?v=202611252100"></script>
 <script src="../whatsapp-link.js?v=202611211930" defer></script>

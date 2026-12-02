@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../afiliados.css?v=202611301630">
+<link rel="stylesheet" href="../afiliados.css?v=202612011600">
 </head>
 <body>
 <div class="wrap">
@@ -29,7 +29,7 @@
   <h2 id="antes">1. Antes de empezar</h2>
   <div class="bloque"><h3>Qué sos</h3><div><p>Un afiliado independiente: recomendás servicios de MyM Soluciones por tu cuenta y cobrás una comisión por cada venta. No sos empleado ni representante de MyM, y no tenés jefe, horario, zona ni mínimos.</p></div></div>
   <div class="bloque"><h3>Qué vendés</h3><div><p>Resultados, no tecnología: «que tu WhatsApp conteste solo», «que te encuentren», «que tus redes publiquen todas las semanas». Las <a href="../productos/">fichas de cada producto</a> tienen qué incluye cada uno, el precio y cuánto ganás.</p></div></div>
-  <div class="bloque"><h3>Cómo hablás</h3><div><p>Sin palabras técnicas. No digas «API», «tokens» ni «n8n»: decí «turnos», «consultas», «horas» y «plata». Y siempre contá que cobrás una comisión: genera confianza y lo pide la ley.</p></div></div>
+  <div class="bloque"><h3>Cómo hablás</h3><div><p>Sin palabras técnicas. No digas «API», «tokens» ni «n8n»: decí «turnos», «consultas», «horas» y «plata». Si te preguntan si ganás algo, decí la verdad: cobrás una comisión.</p></div></div>
 
   <h2 id="lista">2. Tu lista de 20</h2>
   <p class="sub">Tu primer cliente está en tus contactos.</p>
@@ -42,8 +42,8 @@
   <p class="chico" style="margin-top:14px">Sólo gente que conocés o que te pidió información. Nada de listas compradas ni mensajes a desconocidos.</p>
 
   <h2 id="mensaje">3. El primer mensaje</h2>
-  <p class="sub">Corto, con su nombre, sin jerga y terminando en una pregunta. Cada ficha tiene uno listo para copiar; este es el molde.</p>
-  <div class="msj"><div class="tipo"><b>El molde</b><button class="copiar no-imprimir" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿cómo va? Me quedé pensando en [su negocio]: ¿cuántas consultas te llegan por WhatsApp que no llegás a contestar? Estoy trabajando con MyM Soluciones, que arma que tu WhatsApp conteste solo, con tus precios y horarios. ¿Te sirve que te muestre cómo quedaría el tuyo? Te aviso que, si lo contratás, yo cobro una comisión.</div></div>
+  <p class="sub">Corto, con su nombre, sin jerga y terminando en una pregunta. Cada ficha tiene uno listo: lo podés cambiar, copiar o mandar por WhatsApp. Este es el molde.</p>
+  <div class="msj"><div class="tipo"><b>El molde</b><button class="copiar no-imprimir" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿cómo va? Me quedé pensando en [su negocio]: ¿cuántas consultas te llegan por WhatsApp que no llegás a contestar? Estoy trabajando con MyM Soluciones, que hace que tu WhatsApp conteste solo, con tus precios y horarios. ¿Te muestro cómo quedaría el tuyo?</div></div>
 
   <h2 id="charla">4. La charla</h2>
   <p class="sub">Si te contesta, conversá. Hacé estas cuatro preguntas, en este orden, y escuchá.</p>
@@ -71,6 +71,7 @@
     <li><b>Facturás y cobrás</b><span>Te transferimos dentro de los 5 días hábiles.</span></li>
   </ol>
   <p class="chico" style="margin-top:14px">Ganás el 10&nbsp;% del precio final, por la instalación y por cada mes que el cliente pague, mientras siga con nosotros. Si se da de baja, cobraste los meses que pagó y no devolvés nada. La calculadora de la <a href="../#calculadora">portada</a> te muestra ejemplos.</p>
+  <p class="chico">El cliente queda a tu nombre si entra por tu link, si nos escribe por el WhatsApp de tu link o si lo cargás en tu panel. Si dos afiliados traen al mismo negocio, es del primero que lo registró; si ya estaba hablando con nosotros, no cuenta.</p>
 
   <h2 id="reglas">9. Lo que no se hace</h2>
   <div class="reglas">
@@ -80,6 +81,7 @@
       <li>Inventar descuentos, promociones o plazos.</li>
       <li>Escribir o llamar a desconocidos, o a quien pidió que no lo contacten.</li>
       <li>Pautar o abrir cuentas con el nombre o el logo de MyM.</li>
+      <li>Usar tu código para una compra tuya o de tu propio negocio: no genera comisión.</li>
     </ul></div>
     <div class="si"><h3>Por qué</h3><ul>
       <li>La ley de defensa del consumidor (24.240) pide precio total y nada de publicidad engañosa.</li>
@@ -97,14 +99,6 @@
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../guia-de-alta/">Guía de alta</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
 </div>
-<script>
-document.querySelectorAll('.copiar').forEach(function (b) {
-  b.addEventListener('click', function () {
-    var t = b.closest('.msj').querySelector('.burbuja').textContent.trim();
-    var ok = function () { b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800); };
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, ok); else ok();
-  });
-});
-</script>
+<script src="../mensajes.js?v=202612011600"></script>
 </body>
 </html>

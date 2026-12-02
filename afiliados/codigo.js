@@ -1,13 +1,13 @@
 /* Código de afiliado (30/11/2026, entrega 3 de la sección de afiliados).
-   El afiliado comparte mymsoluciones.online/?a=AF-0001 (o /alta/?a=..., /diagnostico-redes/?a=...).
+   El afiliado comparte mymsoluciones.online/?a=JUPE-0001 (o /alta/?a=..., /diagnostico-redes/?a=...).
    - Guarda el código 60 días en este navegador. Si ya hay uno vigente, se queda el primero.
-   - Suma «(Vengo de parte de AF-0001)» a los mensajes de WhatsApp que abre la web.
+   - Suma «(Vengo de parte de JUPE-0001)» a los mensajes de WhatsApp que abre la web.
    - AFI_CODIGO.registrar({tipo, negocio, clienteId}) deja constancia en la base del grupo
      (empresas/red-afiliados/referidos), para que Budy lo vea en el admin de afiliados.
    En localhost no guarda nada en la base: lo muestra en la consola. */
 (function () {
   if (window.AFI_CODIGO) return;
-  var CLAVE = 'mym-afiliado', DIAS = 60, FORMATO = /^AF-\d{4,6}$/;
+  var CLAVE = 'mym-afiliado', DIAS = 60, FORMATO = /^[A-Z]{2,4}-\d{4,6}$/; // JUPE-0001: 2 letras del nombre, 2 del apellido y el número (1/12/2026). Acepta los AF-0001 viejos.
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var CONFIG = { apiKey: 'AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I', authDomain: 'grupo-mym-73b8d.firebaseapp.com', projectId: 'grupo-mym-73b8d', appId: '1:966952304229:web:99501761762dfd290cd08c' };
 

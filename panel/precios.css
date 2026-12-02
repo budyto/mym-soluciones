@@ -1,0 +1,54 @@
+/* Precios y stock (1/12/2026). Usa los colores de tramite.css y panel.css. Lo que se destaca es la última columna:
+   qué va a contestar el Boti con cada producto, que cambia en el momento al tocar el precio o el stock. */
+.pr-caja{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.pr-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pr-cab>div{flex:1 1 420px;min-width:0}
+.pr-cab .chica{max-width:70ch}
+.pr-busca{width:100%;font-size:17px}
+.pr-filtros{flex-wrap:wrap;margin:0}
+.pr-filtros .filtro{flex:0 1 auto;border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px}
+.pr-n{font-weight:500;opacity:.75}
+.pr-lista{display:flex;flex-direction:column}
+.pr-fila{display:grid;grid-template-columns:minmax(0,1fr) 150px 104px 270px;gap:6px 14px;align-items:center;padding:10px 8px;border-bottom:1px solid #eef2fb;border-radius:10px}
+.pr-fila.con-cambios{background:#f3f7ff}
+.pr-fila.rechazada{background:var(--rojo-suave)}
+.pr-titulos{font:600 13.5px Archivo,sans-serif;color:var(--gris);padding-top:0;padding-bottom:6px;border-bottom-color:var(--borde);border-radius:0}
+.pr-prod{display:flex;flex-direction:column;min-width:0}
+.pr-prod b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.pr-prod small{color:var(--gris);font-size:13px}
+.pr-campo{display:flex;flex-direction:column;gap:2px;margin:0}
+.pr-etq{display:none}
+.pr-in{width:100%;font-size:16px;padding:8px 10px;min-height:42px;text-align:right;font-variant-numeric:tabular-nums;border:1.5px solid var(--borde);border-radius:10px;background:#fff}
+.pr-in::placeholder{color:#9aa6bf;text-align:right}
+.pr-in:focus{outline:3px solid rgba(47,107,255,.25);border-color:var(--azul)}
+.pr-in.cambiado{border-color:var(--azul);background:#fff;font-weight:700}
+.pr-in[disabled]{background:#f6f8fe;color:var(--ink);opacity:1}
+.pr-revisar{color:var(--ambar);font-size:12.5px;line-height:1.25}
+/* Lo que dice el Boti: una frase, con el color de lo que pasa en la charla. */
+.pr-boti{font-size:14px;line-height:1.3;padding:7px 10px 7px 12px;border-radius:10px;border-left:4px solid}
+.pr-boti.si{background:#e2f6ee;color:#075c41;border-color:var(--ok)}
+.pr-boti.pasa{background:var(--ambar-suave);color:var(--ambar);border-color:#e0a73a}
+.pr-boti.no{background:#eef1f6;color:var(--gris);border-color:#a8b3c9}
+.pr-motivo{grid-column:1/-1;margin:0;color:#a3203a;font-size:14px}
+.pr-mas{align-self:center;margin-top:12px}
+.pr-vacio{padding:18px 4px}
+.pr-barra{position:sticky;bottom:12px;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:12px 0 0;padding:12px 16px;background:var(--ink);color:#fff;border-radius:16px;box-shadow:0 14px 30px -14px rgba(14,26,51,.6);font-weight:700}
+.pr-barra .btn{min-height:46px;padding:0 20px}
+.pr-barra .btn-chico{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+@media (max-width:899px){
+  .pr-titulos{display:none}
+  .pr-fila{grid-template-columns:1fr 1fr;padding:12px 4px;gap:8px 10px}
+  .pr-prod,.pr-boti{grid-column:1/-1}
+  .pr-etq{display:block;font-size:13px;color:var(--gris);font-weight:600}
+  .pr-in{text-align:left}
+  .pr-in::placeholder{text-align:left}
+  .pr-barra{bottom:calc(84px + env(safe-area-inset-bottom));padding:10px 12px}
+  .pr-barra .fila-btns{flex:1 1 100%;display:flex;gap:8px}
+  .pr-barra .btn{flex:1}
+}
+/* Con esta pestaña son 8 abajo en el celular: letra un poco más chica para que «Tu bot» y «Contactos» no se toquen. */
+@media (max-width:420px){
+  .pestanas:has(#tab-precios:not([hidden])) button{padding-left:0;padding-right:0}
+  .pestanas:has(#tab-precios:not([hidden])) button span[data-corto]::after,
+  .pestanas:has(#tab-precios:not([hidden])) button>span:not([data-corto]){font-size:11px;letter-spacing:-.02em}
+}

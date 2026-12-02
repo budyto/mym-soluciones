@@ -10,7 +10,8 @@ html{scroll-behavior:smooth}
 body{margin:0;background:linear-gradient(180deg,var(--fondo),#fff 560px) #fff;color:var(--ink);font:17px/1.6 "Archivo",ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--azul-t)}
 img{max-width:100%}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+/* Todo el ancho de la pantalla (Budy, 1/12/2026). Los párrafos largos conservan su ancho de lectura. */
+.wrap{max-width:none;margin:0;padding:0 clamp(20px,4vw,64px)}
 .deg{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* cabecera */
@@ -120,6 +121,17 @@ details p{margin:8px 0 0;color:var(--gris);font-size:16px}
 .burbuja{background:#d9fdd3;border-radius:14px 4px 14px 14px;padding:13px 15px;font-size:16px;line-height:1.5;white-space:pre-line}
 .copiar{flex:none;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14px "Archivo",sans-serif;padding:8px 16px;cursor:pointer}
 .copiar.ok{background:var(--wa)}
+/* Mensajes editables (1/12/2026) */
+.burbuja[contenteditable]{cursor:text;outline:0;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
+.burbuja[contenteditable]:hover{box-shadow:inset 0 0 0 1.5px #a8e6a0}
+.burbuja[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--wa)}
+.msj-acciones{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px}
+.msj-ayuda{color:var(--gris2);font-size:13.5px}
+.msj-botones{display:flex;flex-wrap:wrap;gap:8px}
+.msj-wa,.msj-volver{border-radius:999px;font:600 14px "Archivo",sans-serif;padding:8px 16px;cursor:pointer;text-decoration:none}
+.msj-wa{background:var(--wa);color:#fff}
+.msj-volver{background:#fff;border:1px solid var(--borde);color:var(--ink)}
+.msj-wa:focus-visible,.msj-volver:focus-visible,.copiar:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
 .objeciones{margin-top:18px}
 .objeciones p{margin:0 0 10px;font-size:15.5px}
 .objeciones p b{display:block}

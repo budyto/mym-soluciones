@@ -80,7 +80,7 @@ td.txt{max-width:460px;color:var(--gris)}
       <div class="estado-linea">
         <p><span class="modo" id="modo">Cargando…</span></p>
         <p class="gris chica" id="modo-texto"></p>
-        <button class="btn principal" id="mandar" disabled>Mandar a revisión de Meta las que faltan</button>
+        <button class="btn principal" id="mandar" disabled>Enviar a revisión de Meta las que faltan</button>
       </div>
       <p class="error" id="error"></p>
     </div>
@@ -118,12 +118,12 @@ td.txt{max-width:460px;color:var(--gris)}
   const conVariables = (p) => esc(p.cuerpo).replace(/\{\{(\d+)\}\}/g, (_, n) => `<span class="var">${esc(p.vars[n - 1] || '')}</span>`);
 
   function pintar(d) {
-    const modos = { simulado: ['Simulado', 'm-simulado', 'No se manda nada a Meta: cada aviso se arma y queda anotado acá abajo.'], real: ['Mandando de verdad', 'm-real', `Desde ${d.numero} (cuenta de WhatsApp ${d.waba}).`], 'sin token': ['Sin token', 'm-sin', 'Falta AVISOS_WA_TOKEN en el servidor: los avisos por WhatsApp no salen (el mail sí).'] };
+    const modos = { simulado: ['Simulado', 'm-simulado', 'No se envía nada a Meta: cada aviso se arma y queda anotado acá abajo.'], real: ['Enviando de verdad', 'm-real', `Desde ${d.numero} (cuenta de WhatsApp ${d.waba}).`], 'sin token': ['Sin token', 'm-sin', 'Falta AVISOS_WA_TOKEN en el servidor: los avisos por WhatsApp no salen (el mail sí).'] };
     const [txt, cls, expl] = modos[d.modo] || modos.simulado;
     $('#modo').textContent = txt; $('#modo').className = 'modo ' + cls; $('#modo-texto').textContent = expl;
     const faltan = d.plantillas.filter((p) => p.estado === 'SIN CREAR').length;
     $('#mandar').disabled = d.modo !== 'real' || !faltan;
-    $('#mandar').textContent = d.modo === 'real' && faltan ? `Mandar a revisión de Meta las ${faltan} que faltan` : 'Mandar a revisión de Meta las que faltan';
+    $('#mandar').textContent = d.modo === 'real' && faltan ? `Enviar a revisión de Meta las ${faltan} que faltan` : 'Enviar a revisión de Meta las que faltan';
     $('#error').textContent = d.error || '';
     $('#plantillas').innerHTML = d.plantillas.map((p) => `
       <article class="pl">
@@ -144,7 +144,7 @@ td.txt{max-width:460px;color:var(--gris)}
   $('#mandar').addEventListener('click', async () => {
     const ok = prompt('Esto crea en Meta las plantillas que faltan, en la cuenta de WhatsApp de MyM Soluciones. Meta las revisa en minutos u horas.\n\nPara seguir, escribí MANDAR:');
     if (ok !== 'MANDAR') return;
-    $('#mandar').disabled = true; $('#mandar').textContent = 'Mandando…';
+    $('#mandar').disabled = true; $('#mandar').textContent = 'Enviando…';
     await cargar({ mandar: true, confirmo: 'MANDAR' });
   });
 

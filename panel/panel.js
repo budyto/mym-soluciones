@@ -215,7 +215,7 @@
   }
   function pintarEspera(n) {
     const p = $('#r-espera');
-    p.textContent = n === 0 ? 'Nadie está esperando que le contestes.' : n === 1 ? '1 charla espera que le contestes vos.' : `${n} charlas esperan que les contestes vos.`;
+    p.textContent = n === 0 ? 'Nadie te espera' : n === 1 ? '1 charla te espera' : `${n} charlas te esperan`;
     p.classList.toggle('hay', n > 0);
     const g = $('#globo-espera'); g.hidden = n === 0; g.textContent = n > 99 ? '99+' : String(n);
     $('#f-cuantas').textContent = n ? String(n) : '';
@@ -233,11 +233,16 @@
     refrescarResumen();
   }
   $('#r-pausar').addEventListener('click', () => cambiarBot('pausar'));
+  // «1 charla te espera» lleva a las charlas; si hay alguien esperando, ya filtradas.
+  $('#r-espera').addEventListener('click', () => {
+    if (seccion !== 'charlas') verSeccion('charlas');
+    elegirFiltro($('#r-espera').classList.contains('hay') ? 'esperan' : 'todas');
+  });
   $('#r-prender').addEventListener('click', () => cambiarBot('prender'));
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'ventas', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (cual === 'bot' && fichaDe !== cliente()) cargarFicha();
     if (cual === 'charlas') refrescarLista();
@@ -313,7 +318,7 @@
     const co = (cuenta && cuenta.cobro) || {};
     const pr = cuenta && cuenta.prueba; const px = cuenta && cuenta.proximo;
     const enPrueba = !!(pr && (pr.activa || pr.porEmpezar));
-    if (!conDetalle) $('#caja-cobro-inicio .subtitulo').textContent = enPrueba ? 'Tu prueba gratis' : 'Próximo vencimiento';
+    if (!conDetalle) $('#caja-cobro-inicio .subtitulo').textContent = enPrueba ? 'Tu prueba gratis' : 'Tu abono';
     if (enPrueba) caja.append(bloquePrueba(pr));
     if (co.pendiente && co.pendiente.monto) {
       caja.append(el('div', { class: 'cobro' }, el('span', { class: 'grande' }, plata(co.pendiente.monto)), el('span', { class: 'chica' }, co.pendiente.detalle || 'Pago pendiente')));
@@ -543,6 +548,7 @@
   // Lo que usa pieza.js (el visor de una publicación) de este archivo: los pedidos con la sesión, los avisos y los nombres.
   window.PanelMyM = {
     api: (ruta, cuerpo) => api(ruta, con(cuerpo)),
+    apiArchivo: (ruta, cuerpo) => api(ruta, con(cuerpo), { binario: true }),
     tostada,
     confirmar,
     cliente: () => cliente(),
@@ -576,11 +582,20 @@
       const ul = el('ul', { class: 'archivos' });
       for (const a of archivos) {
         const foto = el('span', { class: 'foto' }, /pdf/i.test(a.tipo || '') ? 'PDF' : '');
-        ul.append(el('li', null, foto, el('small', { title: a.nombre }, a.nombre)));
-        const cli = cliente();
+        const cli = cliente(); let chica = null;
+        // 1/12/2026 (Budy): cada archivo se abre grande en el visor, en la misma página.
+        const abrir = async () => {
+          if (chica) abrirVisor(chica, 'image', a.nombre); else abrirVisorCargando(a.nombre);
+          try {
+            const grande = await api('/api/panel/material/miniatura', { cliente: cli, archivo: a.id, grande: true }, { binario: true });
+            if (grande instanceof Blob && /^image\//.test(grande.type) && $('#visor').open && $('#visor-titulo').textContent === a.nombre) abrirVisor(URL.createObjectURL(grande), 'image', a.nombre);
+          } catch (e) { if (!chica && $('#visor').open) abrirVisor('', 'otro', a.nombre, 'Todavía no se puede ver este archivo acá. Abrilo desde tu carpeta de Drive.'); }
+        };
+        ul.append(el('li', null, el('button', { type: 'button', class: 'foto-boton', 'aria-label': `Ver ${a.nombre}`, onclick: abrir }, foto), el('small', { title: a.nombre }, a.nombre)));
         api('/api/panel/material/miniatura', { cliente: cli, archivo: a.id }, { binario: true }).then((blob) => {
           if (!foto.isConnected || !(blob instanceof Blob) || !/^image\//.test(blob.type)) return;
-          vaciar(foto); foto.append(el('img', { src: URL.createObjectURL(blob), alt: a.nombre }));
+          chica = URL.createObjectURL(blob);
+          vaciar(foto); foto.append(el('img', { src: chica, alt: a.nombre }));
         }).catch(() => { /* sin miniatura queda el recuadro con el nombre */ });
       }
       caja.append(ul);
@@ -663,15 +678,19 @@
     pidiendoLista = false;
   }
   const nombreDe = (c) => c.nombre || c.numero || 'Sin nombre';
+  const inicialDe = (c) => (c.nombre || '').trim().charAt(0) || '#';
+  const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   function pintarLista() {
     const ul = $('#lista');
     const conFoco = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     const arriba = ul.scrollTop;
-    const ver = filtro === 'esperan' ? charlas.filter((c) => c.esperaPersona) : charlas;
+    const busca = normalizar($('#buscar').value); const buscaNum = busca.replace(/\D/g, '');
+    const ver = charlas.filter((c) => (filtro !== 'esperan' || c.esperaPersona) &&
+      (!busca || normalizar(c.nombre).includes(busca) || (buscaNum.length > 2 && String(c.numero || '').replace(/\D/g, '').includes(buscaNum))));
     vaciar(ul);
     for (const c of ver) {
-      const nombre = nombreDe(c); const inicial = (c.nombre || '').trim().charAt(0) || '#';
-      const marcas = [c.esperaPersona && el('span', { class: 'marca roja' }, 'Te espera'), c.botCorridoHasta && el('span', { class: 'marca ambar' }, 'Bot en pausa en esta charla')].filter(Boolean);
+      const nombre = nombreDe(c); const inicial = inicialDe(c);
+      const marcas = [c.esperaPersona && el('span', { class: 'marca roja' }, 'Te espera'), c.botCorridoHasta && el('span', { class: 'marca ambar' }, 'Bot pausado')].filter(Boolean);
       const clases = ['item', c.esperaPersona && 'espera', c.noLeidos > 0 && 'sin-leer', abierta && abierta.id === c.id && 'abierta'].filter(Boolean).join(' ');
       const leyenda = `${nombre}${c.esperaPersona ? ', te espera' : ''}${c.noLeidos > 0 ? `, ${c.noLeidos} sin leer` : ''}`;
       ul.append(el('li', {}, el('button', { type: 'button', class: clases, 'data-id': c.id, 'aria-label': leyenda, onclick: () => irACharla(c.id) },
@@ -683,15 +702,17 @@
         c.noLeidos > 0 ? el('span', { class: 'noleidos', 'aria-hidden': 'true' }, c.noLeidos > 99 ? '99+' : String(c.noLeidos)) : null)));
     }
     const vacia = $('#lista-vacia'); vacia.hidden = ver.length > 0;
-    vacia.textContent = filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
+    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
     ul.scrollTop = arriba;
     if (conFoco) { const b = [...ul.querySelectorAll('.item')].find((x) => x.dataset.id === conFoco); if (b) b.focus({ preventScroll: true }); }
   }
-  document.querySelectorAll('.filtro').forEach((b) => b.addEventListener('click', () => {
-    filtro = b.dataset.filtro;
-    document.querySelectorAll('.filtro').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  function elegirFiltro(cual) {
+    filtro = cual;
+    document.querySelectorAll('.lista-caja .filtro').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtro === cual)));
     pintarLista();
-  }));
+  }
+  document.querySelectorAll('.lista-caja .filtro').forEach((b) => b.addEventListener('click', () => elegirFiltro(b.dataset.filtro)));
+  $('#buscar').addEventListener('input', pintarLista);
 
   // =====================================================================================
   // Charla abierta
@@ -731,7 +752,8 @@
     if (mirador) { mirador.disconnect(); mirador = null; }
     vaciar($('#mensajes')); quitarAdjunto(); $('#texto').value = ''; ajustarAlto();
     $('#c-error').textContent = ''; $('#c-acc-error').textContent = '';
-    $('#charla-abierta').hidden = true; $('#charla-vacia').hidden = false; $('#charla-vacia').textContent = 'Elegí una charla de la lista para verla acá.';
+    $('#charla-abierta').hidden = true; $('#charla-vacia').hidden = false; $('#charla-vacia-texto').textContent = 'Elegí una charla de la lista para verla acá.';
+    verDatos(false); $('#c-sugiere').hidden = true; $('#c-datos-punto').hidden = true;
     document.body.classList.remove('en-charla');
     document.querySelectorAll('.item.abierta').forEach((x) => x.classList.remove('abierta'));
   }
@@ -758,8 +780,8 @@
     if (!abierta) {
       abierta = { id, datos: null, firma: '' };
       const previa = charlas.find((c) => c.id === id);
-      $('#c-nombre').textContent = previa ? nombreDe(previa) : 'Charla'; $('#c-numero').textContent = previa && previa.nombre ? previa.numero || '' : '';
-      vaciar($('#c-marcas')); vaciar($('#c-botones')); $('#c-cerrada').hidden = true;
+      ponerQuien(previa || { nombre: 'Charla' });
+      vaciar($('#c-marcas')); vaciar($('#c-botones')); $('#c-cerrada').hidden = true; $('#c-sugiere').hidden = true; $('#c-datos-punto').hidden = true;
       vaciar($('#mensajes')); $('#mensajes').append(el('p', { class: 'dia' }, 'Cargando la charla…'));
       $('#charla-vacia').hidden = true; $('#charla-abierta').hidden = false;
       document.body.classList.add('en-charla');
@@ -782,14 +804,16 @@
 
   function pintarCharla(d, primera) {
     abierta.datos = d;
-    $('#c-nombre').textContent = nombreDe(d); $('#c-numero').textContent = d.nombre ? d.numero || '' : '';
+    ponerQuien(d);
+    // La respuesta que sugiere el Boti está en «Datos»: abajo de los mensajes queda un aviso que la abre.
+    $('#c-sugiere').hidden = !d.sugerencia; $('#c-datos-punto').hidden = !d.sugerencia;
     // Marcas y botones: solo se rearman si cambió algo (así no se pierde el foco con cada actualización).
     const firma = [d.esperaPersona, d.esperaPersona && haceCuanto(d.esperaDesde), d.botCorridoHasta, d.ventanaAbierta].join('|');
     if (firma !== abierta.firma) {
       abierta.firma = firma;
       const m = $('#c-marcas'); vaciar(m);
       if (d.esperaPersona) m.append(el('span', { class: 'marca roja' }, 'Te espera' + (d.esperaDesde ? ' · ' + haceCuanto(d.esperaDesde) : '')));
-      if (d.botCorridoHasta) m.append(el('span', { class: 'marca ambar' }, 'El bot no contesta acá hasta ' + hastaCuando(d.botCorridoHasta)));
+      if (d.botCorridoHasta) m.append(el('span', { class: 'marca ambar', title: 'El bot no contesta en esta charla hasta ' + hastaCuando(d.botCorridoHasta) }, 'Bot pausado hasta ' + hastaCuando(d.botCorridoHasta).replace(/^(el )?/, '').replace(' a las ', ' ')));
       const b = $('#c-botones'); vaciar(b);
       if (d.esperaPersona) b.append(el('button', { type: 'button', class: 'btn listo', onclick: () => accionCharla('listo') }, 'Ya lo atendí'));
       if (d.botCorridoHasta) b.append(el('button', { type: 'button', class: 'btn sec', onclick: () => accionCharla('devolver') }, 'Devolverle la charla al bot'));
@@ -806,6 +830,29 @@
     const enLista = charlas.find((c) => c.id === d.id);
     if (enLista && enLista.noLeidos) { enLista.noLeidos = 0; pintarLista(); }
   }
+
+  function ponerQuien(c) {
+    const nombre = nombreDe(c); const numero = c.nombre ? c.numero || '' : '';
+    $('#c-nombre').textContent = nombre; $('#c-numero').textContent = numero;
+    $('#c-d-nombre').textContent = nombre; $('#c-d-numero').textContent = c.numero || '';
+    $('#c-avatar').textContent = inicialDe(c); $('#c-d-avatar').textContent = inicialDe(c);
+  }
+
+  // ---------- «Datos»: el panel con lo de la venta (lo llena ventas.js en #c-extra) ----------
+  function verDatos(si) {
+    const p = $('#c-datos'); if (p.hidden === !si) return;
+    p.hidden = !si; $('#c-ver-datos').setAttribute('aria-expanded', String(si));
+    $('#marco-charlas').classList.toggle('con-datos', si);
+    if (si) $('#c-datos-cerrar').focus({ preventScroll: true });
+  }
+  $('#c-ver-datos').addEventListener('click', () => verDatos($('#c-datos').hidden));
+  $('#c-datos-cerrar').addEventListener('click', () => { verDatos(false); $('#c-ver-datos').focus({ preventScroll: true }); });
+  $('#c-datos').addEventListener('keydown', (e) => { if (e.key === 'Escape') { verDatos(false); $('#c-ver-datos').focus({ preventScroll: true }); } });
+  $('#c-sugiere').addEventListener('click', () => {
+    verDatos(true);
+    const t = $('#c-extra .vx-sug textarea');
+    if (t) { const caja = t.closest('.datos-cuerpo'); caja.scrollTop = Math.max(0, t.offsetTop - caja.offsetTop - 120); t.focus({ preventScroll: true }); }
+  });
 
   async function accionCharla(accion) {
     if (!abierta) return;
@@ -885,14 +932,20 @@
   }
   const pegadoAbajo = () => { const c = $('#mensajes'); return c.scrollHeight - c.scrollTop - c.clientHeight < 140; };
   // Visor dentro del panel: fotos y PDF se ven sin salir de la página (antes se abrían en otra pestaña).
-  function abrirVisor(u, tipo, nombre) {
+  function abrirVisor(u, tipo, nombre, aviso) {
     const v = $('#visor'); const cuerpo = $('#visor-cuerpo');
     $('#visor-titulo').textContent = nombre;
-    const bajar = $('#visor-bajar'); bajar.href = u; bajar.download = nombre;
+    const bajar = $('#visor-bajar'); bajar.hidden = !u; if (u) { bajar.href = u; bajar.download = nombre; }
     vaciar(cuerpo);
     if (tipo === 'image') cuerpo.append(el('img', { src: u, alt: nombre }));
     else if (tipo === 'pdf') cuerpo.append(el('iframe', { src: u, title: nombre }));
-    else cuerpo.append(el('p', { class: 'visor-aviso' }, 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    else cuerpo.append(el('p', { class: 'visor-aviso' }, aviso || 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    if (!v.open) v.showModal();
+  }
+  // Mientras llega el archivo, el visor ya se abre con un «Cargando…».
+  function abrirVisorCargando(nombre) {
+    const v = $('#visor'); $('#visor-titulo').textContent = nombre; $('#visor-bajar').hidden = true;
+    vaciar($('#visor-cuerpo')); $('#visor-cuerpo').append(el('p', { class: 'visor-aviso' }, 'Cargando…'));
     if (!v.open) v.showModal();
   }
   $('#visor-cerrar').addEventListener('click', () => $('#visor').close());
@@ -984,7 +1037,7 @@
     l.onerror = () => mal(new Error('No se pudo leer el archivo. Probá de nuevo.'));
     l.readAsDataURL(archivo);
   });
-  const MIME_POR_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf', mp4: 'video/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac' };
+  const MIME_POR_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf', mp4: 'video/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', csv: 'text/csv', txt: 'text/plain', zip: 'application/zip', rar: 'application/x-rar-compressed', dwg: 'application/acad', dxf: 'application/dxf' };
   let enviando = false;
   $('#redactar').addEventListener('submit', async (e) => {
     e.preventDefault();
