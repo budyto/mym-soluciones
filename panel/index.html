@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tramites/tramite.css?v=202611192000">
-<link rel="stylesheet" href="panel.css?v=202612021200">
+<link rel="stylesheet" href="panel.css?v=202612021500">
 </head>
 <body>
 
@@ -188,13 +188,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
               <span>Datos</span><i class="punto" id="c-datos-punto" hidden></i></button>
             <div class="charla-botones" id="c-botones"></div>
-            <!-- Más opciones (2/12/2026, pedido de Matías): archivar, marcar como no leída y eliminar. Sólo aparece si el
-                 servidor ya sabe hacerlo (manda «acciones» con la lista de charlas). -->
-            <div class="mas" id="c-mas-caja" hidden>
-              <button type="button" class="mas-boton" id="c-mas" aria-haspopup="menu" aria-expanded="false" aria-controls="c-menu" aria-label="Más opciones de la charla">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg></button>
-              <div class="mas-menu" id="c-menu" role="menu" aria-label="Opciones de la charla" hidden></div>
-            </div>
           </div>
           <p class="error charla-acc-error" id="c-acc-error" role="alert"></p>
           <div class="mensajes" id="mensajes" role="log" aria-label="Mensajes de la charla" tabindex="0"></div>
@@ -375,6 +368,9 @@
   <div class="btns"><a class="btn" id="visor-bajar" download>Descargar</a></div>
 </dialog>
 
+<!-- Menú de una charla (2/12/2026, pedido de Matías): sale con clic derecho sobre la charla, o dejándola apretada en el
+     celular. Archivar, marcar como no leída y eliminar; sólo lo que el servidor sabe hacer. -->
+<div class="menu-charla" id="c-menu" role="menu" aria-label="Opciones de la charla" hidden></div>
 <div class="tostada" id="tostada" role="status" aria-live="polite"></div>
 
 <!-- Links directos a «Para revisar» (25/11/2026): panel.js borra el hash al entrar con el link del mail
@@ -382,7 +378,7 @@
 <script>try{var h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir==='preguntas'||ir==='revisar')sessionStorage.setItem('panel-ir',ir)}catch(e){}</script>
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202611212200"></script>
-<script src="panel.js?v=202612021200"></script>
+<script src="panel.js?v=202612021500"></script>
 <script src="campanas.js?v=202612011500"></script>
 <script src="ventas.js?v=202612012300"></script>
 <script src="precios.js?v=202612012300"></script>
