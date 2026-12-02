@@ -299,7 +299,27 @@
     var b = e.target.closest && e.target.closest('[data-tema]'); if (!b) return;
     tema = b.getAttribute('data-tema');
     document.querySelectorAll('[data-tema]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    ayudaRapida(tema);
   });
+  // la ayuda rápida de cada motivo, con la solución y a dónde ir (Budy, 2/12/2026: como la de Hidrolit)
+  var AYUDA = {
+    'Un cliente no me aparece': ['Un negocio queda a tu nombre si entró por tu link en los últimos 30 días o si lo cargaste vos en «Tus clientes» con su WhatsApp. Si ya hablaba con nosotros antes o entró por el link de otra persona, no cuenta como tuyo. Los que cargás aparecen apenas los guardás; la venta, cuando el equipo la confirma.', '#clientes', 'Ir a Tus clientes'],
+    'Comisiones y porcentajes': ['Ganás el 10 % del precio final con IVA que paga el cliente: de la instalación y de cada mes, mientras siga con nosotros. Las ventas que se dan de baja dentro de los 10 días de arrepentimiento no generan comisión.', '#productos', 'Ver cuánto ganás por producto'],
+    'Pagos y cobros': ['Del 1 al 9 confirmamos las ventas del mes anterior. El día 10 te mandamos el detalle, nos facturás y te transferimos dentro de los 5 días hábiles. Se cobra desde $ 100.000: si no llegás, se acumula para el mes siguiente.', '#cobros', 'Ver tu calendario de cobro'],
+    'Datos de cobro y factura': ['La cuenta tiene que estar a tu nombre, con el mismo CUIT que factura. Al escribir tu CUIT lo verificamos con ARCA y completamos tu razón social, tu condición de IVA y tu domicilio. La factura va a Electro MyM S.R.L., CUIT 30-71918694-3.', '#cobros', 'Cargar mis datos de cobro'],
+    'Mi link o mi código': ['Tu link es mymsoluciones.online/?a= y tu código: el negocio que entra por ahí queda a tu nombre durante 30 días. Para saber qué publicación te trae más gente, armá un link con etiqueta para cada una.', '#inicio', 'Armar un link con etiqueta'],
+    'Productos y precios': ['Los precios son los finales con IVA, los mismos de mymsoluciones.online. En cada producto tenés la ficha con lo que incluye, qué contestar cuando dudan y un mensaje listo para mandar.', '#productos', 'Ver los productos'],
+    'Mi cuenta y mis datos': ['Tu WhatsApp y tus redes se cambian en Mi perfil. Si no te llegó el mail para confirmar la cuenta, revisá el correo no deseado o pedilo de nuevo desde Inicio. Nunca te vamos a pedir tu contraseña.', '#perfil', 'Ir a Mi perfil'],
+    'Material para publicar': ['En Contenido tenés las portadas y los videos oficiales de cada producto, para bajar en máxima calidad. Publicalos siempre con tu link. Si necesitás otra pieza, pedila desde ahí mismo.', '#material', 'Ver el contenido'],
+    'Otra consulta': ['Contanos abajo qué necesitás, con el mayor detalle que puedas, y te respondemos por WhatsApp.', '', '']
+  };
+  function ayudaRapida(t) {
+    var a = AYUDA[t], caja = $('aRapida'); if (!caja) return;
+    if (!a) { caja.hidden = true; return; }
+    $('aRapidaTxt').textContent = a[0];
+    $('aRapidaLink').hidden = !a[1]; $('aRapidaLink').href = a[1] || '#ayuda'; $('aRapidaLink').textContent = a[2];
+    caja.hidden = false;
+  }
   function avisoAyuda(t, tipo) { var a = $('aAviso'); a.textContent = t; a.className = 'aviso ' + tipo; }
 
   document.addEventListener('DOMContentLoaded', function () {

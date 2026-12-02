@@ -526,3 +526,13 @@ body:has(.dlg-ficha[open]){overflow:hidden}
 .dato-nota{display:block;margin-top:5px;font:600 12.5px "Archivo",sans-serif;color:var(--t3)}
 .dato-nota.mal{color:#ffb0b0}
 .dato-nota.bien{color:var(--agua-c)}
+
+/* ayuda rápida de cada motivo, como la de Hidrolit (2/12/2026) */
+.ayuda-rapida{display:flex;gap:12px;margin:16px 0 4px;padding:14px 16px;border:1px solid var(--luz2);border-radius:16px;background:rgba(40,90,190,.22)}
+.ayuda-rapida>svg{width:20px;height:20px;flex:none;color:var(--cel);margin-top:2px}
+.ayuda-rapida b{display:block;font:800 15px "Archivo",sans-serif;color:var(--t1)}
+.ayuda-rapida p{margin:4px 0 8px;color:var(--t2);font-size:14.5px;line-height:1.5}
+.ayuda-rapida a{display:inline-block;color:var(--cel);font:700 14.5px "Archivo",sans-serif;text-decoration:underline;text-decoration-style:dashed;text-underline-offset:4px}
+.ayuda-rapida a::after{content:" →"}
+.ayuda-rapida small{display:block;margin-top:8px;color:var(--t3);font-size:13px}
+.ayuda .temas .tema[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cel),0 0 0 5px rgba(158,196,255,.18)}
