@@ -172,8 +172,8 @@ ol.avance span{color:var(--t2);font-size:13.8px;line-height:1.45}
 
 /* contenido */
 .fila-link{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.fila-link b{display:block;font-size:16.5px}
-.fila-link span{color:var(--t2);font-size:14.5px}
+.fila-link>div>b{display:block;font-size:16.5px}
+.fila-link>div>span{color:var(--t2);font-size:14.5px}
 .chico-btn{padding:11px 20px}
 .placas .placa{display:block;background:var(--vidrio);border:1px solid var(--luz);border-radius:18px;padding:10px;text-decoration:none;color:var(--t1)}
 .placas img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block}
