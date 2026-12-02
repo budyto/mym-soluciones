@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612021600">
-<link rel="stylesheet" href="panel.css?v=202612022140">
+<link rel="stylesheet" href="panel.css?v=202612022320">
 <script src="../precios.js?v=202612021500"></script>
 </head>
 <body class="oscuro">
@@ -331,7 +331,17 @@
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../manual/">Manual del referidor</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
 </div>
-<script src="panel-extra.js?v=202612022200"></script>
+<dialog id="dlgFicha" class="dlg-ficha" aria-labelledby="dfTitulo">
+  <div class="df-cabeza">
+    <img id="dfFoto" alt="" width="64" height="64">
+    <div><small>Ficha y mensaje listo</small><h2 id="dfTitulo">Ficha</h2></div>
+    <button id="dfCerrar" class="df-cerrar" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div id="dfCuerpo" class="df-cuerpo"></div>
+  <div class="df-pie"><button id="dfLink" class="btn" type="button" data-copia-texto=""><span>Copiar mi link</span></button><a class="df-otra" href="../productos/" target="_blank" rel="noopener">Ver todas las fichas</a></div>
+</dialog>
+<script src="../mensajes.js?v=202612022300"></script>
+<script src="panel-extra.js?v=202612022300"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>

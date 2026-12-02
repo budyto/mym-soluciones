@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Portada de producto · MyM Soluciones</title>
+<!-- Portadas de cada producto (2/12/2026, Budy: «hacer una portada para cada una»). Mismo molde que las placas de los
+     videos de la propuesta (propuesta/videos/src/video.css), quieto: título y bajada en el centro, así sirve recortada en
+     cuadrado (tarjetas del panel) y entera en una historia (1080 x 1920). Se arma con ?t=Título&e=Bajada y se saca la foto
+     con Chrome sin ventana (herramientas/hacer-portadas.sh). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../propuesta/videos/src/video.css">
+<style>
+/* Quieto: sin animaciones, todo a la vista */
+.esc,.ap{opacity:1!important;animation:none!important;transform:none!important}
+.halo{animation:none!important}
+#lienzo{transform:translate(-50%,-50%)!important}
+.portada{justify-content:center;gap:34px;padding-top:120px}
+.portada h1{white-space:pre-line}
+.pie-web{position:absolute;left:64px;right:64px;bottom:90px;display:flex;justify-content:space-between;align-items:center;font:600 30px var(--sans);color:var(--ink-2)}
+.pie-web b{font-weight:800;background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <i class="halo h1"></i><i class="halo h2"></i>
+  <div class="logo"><span class="logo-mym deg">M<small>y</small>M</span><span class="logo-sol">SOLUCIONES</span></div>
+  <section class="esc portada">
+    <span class="eyebrow" id="volanta">MyM Soluciones</span>
+    <h1 id="titulo"></h1>
+    <span class="em" id="bajada"></span>
+  </section>
+  <div class="pie-web"><span>Parte del Grupo MyM</span><b>mymsoluciones.online</b></div>
+</div>
+<script>
+  var q = new URLSearchParams(location.search);
+  document.getElementById('titulo').textContent = (q.get('t') || 'Producto').replace(/\|/g, '\n');
+  document.getElementById('bajada').textContent = q.get('e') || '';
+  if (q.get('v')) document.getElementById('volanta').textContent = q.get('v');
+</script>
+</body>
+</html>

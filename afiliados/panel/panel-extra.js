@@ -2,13 +2,14 @@
    Lo de siempre (link, comisiones, interesados, cobros) lo pinta el script de index.html con los mismos id.
    Acá va lo nuevo: el menú, la barra de arriba, la bienvenida, los primeros pasos, la simulación, los números por período,
    productos con foto, contenido para descargar, el calendario de cobro, el perfil y la ayuda por WhatsApp.
-   Los precios salen de ../precios.js (los mismos de la web). Las fotos, de las placas de propuesta/videos (sin precios). */
+   Los precios salen de ../precios.js (los mismos de la web). Las fotos son las portadas de ../portadas (una por producto, sin precios).
+   «Ver la ficha y el mensaje listo» abre la ficha de ../productos en un modal, sin salir del panel (Budy, 2/12/2026). */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var SOPORTE = '5491133662080'; // el WhatsApp de MyM Soluciones que ya figura en el panel
   var WEB = 'https://mymsoluciones.online';
-  var FOTOS = '../../propuesta/videos/';
+  var FOTOS = '../portadas/';
   var TITULOS = { inicio: 'Inicio', clientes: 'Tus clientes', productos: 'Productos y comisiones', material: 'Contenido para publicar', cobros: 'Comisiones y cobros', perfil: 'Mi perfil', ayuda: 'Ayuda' };
   var yo = { nombre: '', codigo: '' }, datos = null, h = null, periodo = '30';
 
@@ -34,21 +35,22 @@
   // ---------- productos (con los precios de la web) ----------
   var PRODUCTOS = [
     { k: 'promo', ficha: 'promo', n: 'Promo Redes + WhatsApp', d: 'La más elegida: contenido, publicidad en Meta y Bot de WhatsApp.' },
-    { k: 'bot', ficha: 'bot', n: 'Bot de WhatsApp', d: 'Contesta al instante con sus precios y horarios, y agenda.', foto: 'bot-de-whatsapp.jpg' },
-    { k: 'seguimiento', ficha: 'bot', n: 'Seguimiento de clientes', d: 'Le vuelve a escribir al que preguntó y no compró.', foto: 'seguimiento-de-clientes.jpg' },
-    { k: 'paquete', ficha: 'bot', n: 'Paquete completo', d: 'Landing, Bot de WhatsApp y Seguimiento, conectados.', foto: 'paquete-completo.jpg' },
+    { k: 'bot', ficha: 'bot', n: 'Bot de WhatsApp', d: 'Contesta al instante con sus precios y horarios, y agenda.' },
+    { k: 'seguimiento', ficha: 'bot', n: 'Seguimiento de clientes', d: 'Le vuelve a escribir al que preguntó y no compró.' },
+    { k: 'paquete', ficha: 'bot', n: 'Paquete completo', d: 'Landing, Bot de WhatsApp y Seguimiento, conectados.' },
     { k: 'llamadas', ficha: 'llamadas', n: 'Bot de llamadas de WhatsApp', d: 'Atiende con voz las llamadas de WhatsApp y deja el resumen.' },
     { k: 'landing', ficha: 'landing', n: 'Landing de ventas', d: 'Una página para un producto o una campaña, con botón a WhatsApp.' },
     { k: 'web', ficha: 'web', n: 'Página web institucional', d: 'La empresa en internet, conectada a su WhatsApp.' },
-    { k: 'orquestador', ficha: 'automatizaciones', n: 'Orquestador', d: 'Agentes de inteligencia artificial que proponen y el dueño aprueba.', foto: 'orquestador.jpg' },
-    { k: 'empresa', ficha: 'automatizaciones', n: 'Empresa en automático', d: 'El Orquestador y el Paquete completo, conectados.', foto: 'empresa-en-automatico.jpg' },
-    { k: 'redesEsencial', ficha: 'redes', n: 'Redes en automático Esencial', d: '4 reels, 4 carruseles y 20 historias por mes.', foto: 'redes-esencial.jpg' },
-    { k: 'redesProfesional', ficha: 'redes', n: 'Redes en automático Profesional', d: '8 reels, 10 carruseles y 30 historias por mes.', foto: 'redes-profesional.jpg' },
-    { k: 'redesPremium', ficha: 'redes', n: 'Redes en automático Premium', d: '12 reels, 14 carruseles, 40 historias y publicidad en Meta.', foto: 'redes-premium.jpg' }
+    { k: 'orquestador', ficha: 'automatizaciones', n: 'Orquestador', d: 'Agentes de inteligencia artificial que proponen y el dueño aprueba.' },
+    { k: 'empresa', ficha: 'automatizaciones', n: 'Empresa en automático', d: 'El Orquestador y el Paquete completo, conectados.' },
+    { k: 'redesEsencial', ficha: 'redes', n: 'Redes en automático Esencial', d: '4 reels, 4 carruseles y 20 historias por mes.' },
+    { k: 'redesProfesional', ficha: 'redes', n: 'Redes en automático Profesional', d: '8 reels, 10 carruseles y 30 historias por mes.' },
+    { k: 'redesPremium', ficha: 'redes', n: 'Redes en automático Premium', d: '12 reels, 14 carruseles, 40 historias y publicidad en Meta.' }
   ];
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function precioTxt(s) { var A = window.AFI, d = s.desde ? 'desde ' : ''; return s.instalacion ? d + A.pesos(s.instalacion) + ' de instalación + ' + A.pesos(s.mes) + ' por mes' : A.pesos(s.mes) + ' por mes'; }
   function ganaTxt(s) { var A = window.AFI, d = s.desde ? 'desde ' : ''; return s.instalacion ? d + A.pesos(A.gana(s.instalacion)) + ' + ' + A.pesos(A.gana(s.mes)) + '/mes' : A.pesos(A.gana(s.mes)) + ' por mes'; }
+  PRODUCTOS.forEach(function (p) { p.foto = p.k + '.jpg'; });
   function foto(p) { return p.foto ? '<img src="' + FOTOS + p.foto + '" alt="" loading="lazy">' : '<span>' + esc(p.n) + '</span>'; }
   function pintarProductos() {
     var q = String(($('pBuscar') || {}).value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -57,7 +59,7 @@
       var s = A.P[p.k];
       return '<article class="prod-card"><div class="foto">' + foto(p) + '</div><h3>' + esc(p.n) + '</h3><p class="precio">' + esc(precioTxt(s)) + '</p>'
         + '<div class="gana-box"><small>Por venta ganás</small><b>' + esc(ganaTxt(s)) + '</b></div>'
-        + '<div class="acc"><button class="btn" type="button" data-copia-texto="' + esc(link) + '"><span>Copiar mi link</span></button><a class="ver" href="../productos/#' + p.ficha + '">Ver la ficha y el mensaje listo</a></div></article>';
+        + '<div class="acc"><button class="btn" type="button" data-copia-texto="' + esc(link) + '"><span>Copiar mi link</span></button><a class="ver" href="../productos/#' + p.ficha + '" data-ficha="' + p.ficha + '" data-prod="' + p.k + '">Ver la ficha y el mensaje listo</a></div></article>';
     }).join('') || '<p class="vacio">No hay productos con ese nombre.</p>';
   }
   document.addEventListener('click', function (e) {
@@ -66,6 +68,46 @@
     if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copia-texto')).then(ok, ok); else ok();
   });
   function linkDe() { return WEB + '/?a=' + (yo.codigo || 'TU-CODIGO'); }
+
+  // ---------- la ficha y el mensaje listo, en un modal ----------
+  // Se trae la ficha de ../productos (la misma que ve cualquiera), así hay un solo texto que mantener.
+  var RUTA_FICHAS = new URL('../productos/', location.href).pathname, fichas = null;
+  function traerFichas() {
+    if (!fichas) fichas = fetch('../productos/', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); })
+      .catch(function (e) { fichas = null; throw e; });
+    return fichas;
+  }
+  function abrirFicha(id, k) {
+    var dlg = $('dlgFicha'), cuerpo = $('dfCuerpo'), p = PRODUCTOS.filter(function (x) { return x.k === k; })[0];
+    if (!dlg || !dlg.showModal) return false;
+    $('dfFoto').src = FOTOS + (p ? p.foto : 'promo.jpg');
+    $('dfLink').setAttribute('data-copia-texto', linkDe());
+    cuerpo.innerHTML = '<p class="df-cargando">Cargando la ficha…</p>';
+    dlg.showModal(); dlg.scrollTop = 0;
+    traerFichas().then(function (doc) {
+      doc.querySelectorAll('.msj').forEach(function (m, i) { m.setAttribute('data-i', i); }); // mismo lugar que en la página de fichas: comparten lo que cambió
+      var f = doc.getElementById(id);
+      if (!f) throw new Error('sin ficha ' + id);
+      f = document.importNode(f, true); f.removeAttribute('id');
+      cuerpo.innerHTML = ''; cuerpo.appendChild(f);
+      $('dfTitulo').textContent = f.querySelector('h2') ? f.querySelector('h2').textContent : (p ? p.n : 'Ficha');
+      window.AFI.pintar(cuerpo);
+      if (window.AFI_MENSAJES) window.AFI_MENSAJES(cuerpo, RUTA_FICHAS);
+    }).catch(function () {
+      cuerpo.innerHTML = '<p class="df-cargando">No se pudo cargar la ficha. <a href="../productos/#' + id + '">Abrila en otra página</a>.</p>';
+    });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-ficha]');
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && abrirFicha(a.getAttribute('data-ficha'), a.getAttribute('data-prod'))) e.preventDefault();
+  });
+  (function () {
+    var dlg = $('dlgFicha'); if (!dlg) return;
+    $('dfCerrar').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); // tocar afuera cierra
+  })();
 
   // ---------- contenido: las placas oficiales, para descargar ----------
   function pintarPlacas() {
