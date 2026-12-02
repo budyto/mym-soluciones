@@ -53,7 +53,7 @@
 @media (max-width:520px){.panel-lista{grid-template-columns:1fr}}
 
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){.alta fieldset:not([hidden]){animation:entra .22s ease-out}@keyframes entra{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:no-preference){.alta fieldset:not([hidden]){animation:entra .22s ease-out}@keyframes entra{from{transform:translateX(8px)}to{transform:none}}}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 .alta form[hidden]{display:none}
 /* En el celular, el alta va enseguida del titular: los beneficios quedan abajo */
