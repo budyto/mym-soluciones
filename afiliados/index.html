@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Programa de afiliados · MyM Soluciones</title>
 <meta name="description" content="Recomendá las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y cobrá el 10 % de cada venta, todos los meses que el cliente siga. Sumarse es gratis.">
-<meta name="theme-color" content="#f4f7ff">
+<meta name="theme-color" content="#071533">
 <meta property="og:title" content="Programa de afiliados de MyM Soluciones">
 <meta property="og:description" content="Recomendá lo que funciona y cobrá el 10 % de cada venta, todos los meses que el cliente siga.">
 <meta property="og:image" content="https://mymsoluciones.online/img/og-2.jpg">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="afiliados.css?v=202612021600">
-<link rel="stylesheet" href="landing.css?v=202612021600">
+<link rel="stylesheet" href="landing.css?v=202612021800">
 <script src="precios.js?v=202612011500"></script>
 <!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8BTZ6ZQT9H"></script>
@@ -29,7 +29,7 @@
   gtag('config', 'G-8BTZ6ZQT9H');
 </script>
 </head>
-<body>
+<body class="oscuro">
 <div class="wrap">
   <header><a class="logo" href="../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
     <nav class="menu" aria-label="Programa de afiliados"><a href="./" aria-current="page">Afiliados</a><a href="productos/">Qué vendés</a><a href="manual/">Manual</a><a href="cliente/">Para clientes</a><a href="panel/">Entrar a mi panel</a><a class="sumate" href="#alta">Quiero ser afiliado</a></nav>
@@ -37,7 +37,8 @@
 
   <section class="portada">
     <div>
-      <h1>Recomendá lo que funciona. <em class="deg">Cobrá todos los meses.</em></h1>
+      <p class="volanta">PROGRAMA DE AFILIADOS MYM SOLUCIONES</p>
+      <h1>Recomendá lo que funciona. <span class="grad">10&nbsp;% por cada venta,</span> todos los meses.</h1>
       <p class="bajada">Ofrecé las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y quedate con el 10&nbsp;% de cada venta: de la instalación y de cada mes que el cliente siga con nosotros.</p>
       <ul class="beneficios">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>Sumarte es gratis</b><span>Sin cuota, sin stock y sin metas. Vos recomendás; nosotros instalamos y atendemos.</span></li>
@@ -48,6 +49,7 @@
     </div>
 
     <div class="alta" id="alta">
+      <div class="marca" aria-hidden="true"><b>MyM</b></div>
       <h2>Sumate como afiliado</h2>
       <p class="sub">Dos pasos y te escribimos por WhatsApp para el contrato y tu código.</p>
       <ol class="pasos-alta" aria-label="Pasos del alta">
@@ -61,7 +63,7 @@
           <label>WhatsApp<small id="waAyuda">Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
           <label>Mail<small>Con este vas a entrar a tu panel</small><input id="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com"></label>
           <label class="trampa" aria-hidden="true">Tu web<input id="web" tabindex="-1" autocomplete="off"></label>
-          <button class="btn" type="button" id="seguir">Continuar</button>
+          <button class="btn" type="button" id="seguir">Continuar <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </fieldset>
         <fieldset id="paso2" hidden>
           <legend class="sr">Dónde vivís y cómo pensás recomendar</legend>
@@ -85,13 +87,15 @@
         </fieldset>
         <div class="aviso" id="aviso" role="status"></div>
       </form>
-      <p class="pie-alta">Sin costo. Para cobrar vas a necesitar estar inscripto en ARCA, por ejemplo como monotributista.</p>
+      <p class="pie-alta">¿Ya sos afiliado? <a href="panel/">Ingresá a tu panel</a></p>
     </div>
   </section>
 
-  <section class="diez" aria-label="Cuánto ganás">
-    <strong>10&nbsp;%</strong>
-    <p>de cada venta, sobre el precio final con IVA: <em>una vez por la instalación y otra por cada mes</em> que el cliente siga con nosotros.<small>El mismo 10&nbsp;% para todos, sin niveles, desde la primera venta.</small></p>
+  <section class="cifras" aria-label="El programa en cifras">
+    <div><b>10&nbsp;%</b><span>del precio final con IVA, de la instalación y de cada mes que el cliente siga.</span></div>
+    <div><b>60 días</b><span>queda a tu nombre el negocio que entra por tu link.</span></div>
+    <div><b>Día 10</b><span>se liquida lo confirmado del mes anterior, contra tu factura.</span></div>
+    <div><b>$&nbsp;0</b><span>para sumarte: sin cuota, sin stock y sin metas.</span></div>
   </section>
 
   <h2>Cómo funciona</h2>
@@ -236,7 +240,7 @@
     $('pa2').classList.add('hecho');
     var f = $('form'); f.hidden = true;
     var d = document.createElement('div'); d.className = 'listo-alta';
-    d.innerHTML = '<b>Listo, ' + String(e.detail.nombre).replace(/[<>&"]/g, '') + '.</b><p>Te vamos a escribir por WhatsApp para el contrato, tu código y el material.</p><p><a href="guia-de-alta/">Mirá la guía de alta mientras tanto</a>.</p>';
+    d.innerHTML = '<span class="ok-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b>Listo, ' + String(e.detail.nombre).replace(/[<>&"]/g, '') + '.</b><p>Te vamos a escribir por WhatsApp para el contrato, tu código y el material.</p><p><a href="guia-de-alta/">Mirá la guía de alta mientras tanto</a>.</p>';
     f.parentNode.insertBefore(d, f.nextSibling);
   });
   $('ctaAlta').addEventListener('click', function (e) { e.preventDefault(); $('alta').scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { $('nombre').focus({ preventScroll: true }); }, 450); });
