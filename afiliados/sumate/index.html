@@ -3,72 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiero ser afiliado · MyM Soluciones</title>
-<meta name="description" content="Dejá tus datos para sumarte al programa de afiliados de MyM Soluciones. Es gratis.">
-<meta name="theme-color" content="#f4f7ff">
-<link rel="icon" href="../../img/favicon-2.png" type="image/png">
-<!-- Postulación al programa de afiliados (30/11/2026). Guarda en la base del Grupo MyM (grupo-mym-73b8d),
-     empresas/red-afiliados/postulaciones, con las claves que permiten las reglas publicadas
-     (nombre, whatsapp, email, zona, perfil, consentimiento, creado, origen). En localhost NO guarda: sólo simula.
-     Después avisa por mail y WhatsApp a MyM y a quien se postuló: plataforma-bots, /api/afiliados/postulacion (1/12/2026). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../afiliados.css?v=202612021600">
-<!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-8BTZ6ZQT9H"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-8BTZ6ZQT9H');
-</script>
+<title>Sumate como afiliado · MyM Soluciones</title>
+<meta name="robots" content="noindex">
+<!-- 2/12/2026: el alta es al instante, en la portada del programa (pedido de Budy, «como Hidrolit»).
+     Esta dirección se queda para los links viejos y lleva directo a la tarjeta del alta. -->
+<meta http-equiv="refresh" content="0; url=../#alta">
+<link rel="canonical" href="https://mymsoluciones.online/afiliados/#alta">
+<script>location.replace('../#alta');</script>
 </head>
 <body>
-<div class="wrap">
-  <header><a class="logo" href="../../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
-    <nav class="menu" aria-label="Programa de afiliados"><a href="../">Afiliados</a><a href="../productos/">Qué vendés</a><a href="../manual/">Manual</a><a href="../cliente/">Para clientes</a><a class="sumate" href="./" aria-current="page">Quiero ser afiliado</a></nav>
-  </header>
-
-  <h1>Sumate al programa <em class="deg">de afiliados.</em></h1>
-  <p class="bajada">Dejanos tus datos y te escribimos por WhatsApp. Te contamos cómo seguimos: el contrato, tu código y el material para empezar.</p>
-
-  <h2>Tus datos</h2>
-  <form class="post" id="form" novalidate>
-    <label>Nombre y apellido<small>Como figura en tu documento</small><input id="nombre" required maxlength="100" autocomplete="name"></label>
-    <label>WhatsApp<small id="waAyuda">Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
-    <label>Mail<small>Con este vas a entrar a tu panel</small><input id="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com"></label>
-    <label class="trampa" aria-hidden="true">Tu web<input id="web" tabindex="-1" autocomplete="off"></label>
-    <label>País<small>Donde vivís</small><select id="pais" autocomplete="country-name"><option value="Argentina" data-cod="54">Argentina</option><option value="Uruguay" data-cod="598">Uruguay</option><option value="Chile" data-cod="56">Chile</option><option value="Paraguay" data-cod="595">Paraguay</option><option value="Bolivia" data-cod="591">Bolivia</option><option value="Perú" data-cod="51">Perú</option><option value="Brasil" data-cod="55">Brasil</option><option value="Colombia" data-cod="57">Colombia</option><option value="Ecuador" data-cod="593">Ecuador</option><option value="Venezuela" data-cod="58">Venezuela</option><option value="México" data-cod="52">México</option><option value="España" data-cod="34">España</option><option value="Estados Unidos" data-cod="1">Estados Unidos</option><option value="Otro país" data-cod="">Otro país</option></select></label>
-    <label id="provinciaL">Provincia<small>Elegila de la lista</small><select id="provincia" required><option value="">Elegí tu provincia</option><option>Buenos Aires</option><option>Ciudad de Buenos Aires (CABA)</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Corrientes</option><option>Córdoba</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></label>
-    <label>Localidad o barrio<small id="locAyuda">Escribí y elegí de la lista</small><span class="sug-caja"><input id="localidad" maxlength="80" autocomplete="off" placeholder="Ej.: Lanús" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias"><ul id="sugerencias" class="sug" role="listbox" hidden></ul></span></label>
-    <label>¿Cómo pensás vender?<small>Lo que más se parezca</small>
-      <select id="perfil">
-        <option value="Conozco dueños de negocios">Conozco dueños de negocios</option>
-        <option value="Tengo un negocio y conozco a otros del rubro">Tengo un negocio y conozco a otros del rubro</option>
-        <option value="Tengo redes con seguidores que tienen negocios">Tengo redes con seguidores que tienen negocios</option>
-        <option value="Ya vendo servicios a empresas">Ya vendo servicios a empresas</option>
-        <option value="Otro">Otro</option>
-      </select></label>
-    <label class="ancho">Contanos algo más (opcional)<textarea id="mas" maxlength="300" placeholder="Por ejemplo, qué rubros conocés o si ya vendiste algo parecido"></textarea></label>
-    <label class="check ancho"><input type="checkbox" id="consentimiento" required> Acepto que MyM Soluciones use estos datos para contactarme por WhatsApp sobre el programa de afiliados. Puedo pedir que los borren cuando quiera (Ley 25.326, ver <a href="../../privacidad.html">privacidad</a>).</label>
-    <div class="ancho"><button class="btn" type="submit" id="enviar">Quiero ser afiliado</button></div>
-    <div class="aviso ancho" id="aviso" role="status"></div>
-  </form>
-
-  <h2>Qué pasa después</h2>
-  <ol class="pasos">
-    <li><b>Te escribimos</b><span>Por WhatsApp, para conocerte y contestar tus dudas.</span></li>
-    <li><b>Firmamos</b><span>Te mandamos el contrato de afiliado para leer y firmar.</span></li>
-    <li><b>Tu código</b><span>Te damos tu link, tu código y el material para vender.</span></li>
-    <li><b>Empezás</b><span>Recomendás. Para cobrar, te inscribís en ARCA.</span></li>
-  </ol>
-
-  <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="../">Volver al programa</a> · <a href="../../privacidad.html">Privacidad</a></span></footer>
-</div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>window.FIREBASE_GRUPO={apiKey:"AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I",authDomain:"grupo-mym-73b8d.firebaseapp.com",projectId:"grupo-mym-73b8d",appId:"1:966952304229:web:99501761762dfd290cd08c"}; /* Base del Grupo MyM: config pública, no es secreta. La misma que usa diagnostico-redes. */</script>
-<script src="../postulacion.js?v=202612021600"></script>
+<p>Te llevamos al alta del programa de afiliados. Si no pasa nada, <a href="../#alta">tocá acá</a>.</p>
 </body>
 </html>
