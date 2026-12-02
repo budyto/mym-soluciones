@@ -10,12 +10,15 @@
 <meta property="og:description" content="Recomendá lo que funciona y cobrá el 10 % de cada venta, todos los meses que el cliente siga.">
 <meta property="og:image" content="https://mymsoluciones.online/img/og-2.jpg">
 <link rel="icon" href="../img/favicon-2.png" type="image/png">
-<!-- Sección de afiliados, entrega 1 (30/11/2026, pedido de Budy; plan en grupo-mym docs/afiliados/2026-11-30-Seccion-afiliados-indice-y-entregas.md).
+<!-- 2/12/2026: la portada pasa a ser la landing del programa, con el alta en dos pasos (pedido de Budy, con las referencias
+     de Hidrolit y Libertex). El formulario es el mismo de sumate/: afiliados/postulacion.js.
+     Sección de afiliados, entrega 1 (30/11/2026, pedido de Budy; plan en grupo-mym docs/afiliados/2026-11-30-Seccion-afiliados-indice-y-entregas.md).
      Precios y comisiones: afiliados/precios.js (los publicados en la web). Comisión: 10 % del precio final con IVA, mientras el cliente siga (Matías, 28/11). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="afiliados.css?v=202612011600">
+<link rel="stylesheet" href="afiliados.css?v=202612021600">
+<link rel="stylesheet" href="landing.css?v=202612021600">
 <script src="precios.js?v=202612011500"></script>
 <!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-8BTZ6ZQT9H"></script>
@@ -29,12 +32,67 @@
 <body>
 <div class="wrap">
   <header><a class="logo" href="../"><b class="deg">MyM</b><span>SOLUCIONES</span></a>
-    <nav class="menu" aria-label="Programa de afiliados"><a href="./" aria-current="page">Afiliados</a><a href="productos/">Qué vendés</a><a href="manual/">Manual</a><a href="cliente/">Para clientes</a><a class="sumate" href="sumate/">Quiero ser afiliado</a></nav>
+    <nav class="menu" aria-label="Programa de afiliados"><a href="./" aria-current="page">Afiliados</a><a href="productos/">Qué vendés</a><a href="manual/">Manual</a><a href="cliente/">Para clientes</a><a href="panel/">Entrar a mi panel</a><a class="sumate" href="#alta">Quiero ser afiliado</a></nav>
   </header>
 
-  <h1>Recomendá lo que funciona. <em class="deg">Cobrá todos los meses.</em></h1>
-  <p class="bajada">Ofrecé las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y quedate con el 10&nbsp;% de cada venta: de la instalación y de cada mes que el cliente siga con nosotros.</p>
-  <div class="acciones"><a class="btn" href="sumate/">Quiero ser afiliado</a><a class="btn claro" href="productos/">Ver qué podés vender</a></div>
+  <section class="portada">
+    <div>
+      <h1>Recomendá lo que funciona. <em class="deg">Cobrá todos los meses.</em></h1>
+      <p class="bajada">Ofrecé las automatizaciones, webs y redes de MyM Soluciones a negocios que conocés y quedate con el 10&nbsp;% de cada venta: de la instalación y de cada mes que el cliente siga con nosotros.</p>
+      <ul class="beneficios">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>Sumarte es gratis</b><span>Sin cuota, sin stock y sin metas. Vos recomendás; nosotros instalamos y atendemos.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><b>Tu link y tu código</b><span>El negocio que entra por tu link queda a tu nombre durante 60 días.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Cobrás el día 10</b><span>Contra factura, por transferencia, mientras el cliente siga.</span></li>
+      </ul>
+      <p class="entrar">¿Ya sos afiliado? <a href="panel/">Entrá a tu panel</a>.</p>
+    </div>
+
+    <div class="alta" id="alta">
+      <h2>Sumate como afiliado</h2>
+      <p class="sub">Dos pasos y te escribimos por WhatsApp para el contrato y tu código.</p>
+      <ol class="pasos-alta" aria-label="Pasos del alta">
+        <li id="pa1" aria-current="step"><i>1</i>Tus datos</li>
+        <li id="pa2"><i>2</i>Dónde y cómo</li>
+      </ol>
+      <form class="post" id="form" novalidate>
+        <fieldset id="paso1">
+          <legend class="sr">Tus datos</legend>
+          <label>Nombre y apellido<small>Como figura en tu documento</small><input id="nombre" required maxlength="100" autocomplete="name"></label>
+          <label>WhatsApp<small id="waAyuda">Te escribimos acá</small><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 1234-5678"></label>
+          <label>Mail<small>Con este vas a entrar a tu panel</small><input id="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com"></label>
+          <label class="trampa" aria-hidden="true">Tu web<input id="web" tabindex="-1" autocomplete="off"></label>
+          <button class="btn" type="button" id="seguir">Continuar</button>
+        </fieldset>
+        <fieldset id="paso2" hidden>
+          <legend class="sr">Dónde vivís y cómo pensás recomendar</legend>
+          <div class="doble">
+            <label>País<small>Donde vivís</small><select id="pais" autocomplete="country-name"><option value="Argentina" data-cod="54">Argentina</option><option value="Uruguay" data-cod="598">Uruguay</option><option value="Chile" data-cod="56">Chile</option><option value="Paraguay" data-cod="595">Paraguay</option><option value="Bolivia" data-cod="591">Bolivia</option><option value="Perú" data-cod="51">Perú</option><option value="Brasil" data-cod="55">Brasil</option><option value="Colombia" data-cod="57">Colombia</option><option value="Ecuador" data-cod="593">Ecuador</option><option value="Venezuela" data-cod="58">Venezuela</option><option value="México" data-cod="52">México</option><option value="España" data-cod="34">España</option><option value="Estados Unidos" data-cod="1">Estados Unidos</option><option value="Otro país" data-cod="">Otro país</option></select></label>
+            <label id="provinciaL">Provincia<small>Elegila de la lista</small><select id="provincia" required><option value="">Elegí</option><option>Buenos Aires</option><option>Ciudad de Buenos Aires (CABA)</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Corrientes</option><option>Córdoba</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option></select></label>
+          </div>
+          <label>Localidad o barrio<small id="locAyuda">Escribí y elegí de la lista</small><span class="sug-caja"><input id="localidad" maxlength="80" autocomplete="off" placeholder="Ej.: Lanús" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias"><ul id="sugerencias" class="sug" role="listbox" hidden></ul></span></label>
+          <label>¿Cómo pensás recomendar?<small>Lo que más se parezca</small>
+            <select id="perfil">
+              <option value="Conozco dueños de negocios">Conozco dueños de negocios</option>
+              <option value="Tengo un negocio y conozco a otros del rubro">Tengo un negocio y conozco a otros del rubro</option>
+              <option value="Tengo redes con seguidores que tienen negocios">Tengo redes con seguidores que tienen negocios</option>
+              <option value="Ya vendo servicios a empresas">Ya vendo servicios a empresas</option>
+              <option value="Otro">Otro</option>
+            </select></label>
+          <label>Contanos algo más (opcional)<textarea id="mas" maxlength="300" placeholder="Por ejemplo, qué rubros conocés"></textarea></label>
+          <label class="check"><input type="checkbox" id="consentimiento" required> Acepto que MyM Soluciones use estos datos para contactarme por WhatsApp sobre el programa de afiliados. Puedo pedir que los borren cuando quiera (Ley 25.326, ver <a href="../privacidad.html">privacidad</a>).</label>
+          <button class="btn" type="submit" id="enviar">Quiero ser afiliado</button>
+          <button class="volver" type="button" id="atras">Volver a tus datos</button>
+        </fieldset>
+        <div class="aviso" id="aviso" role="status"></div>
+      </form>
+      <p class="pie-alta">Sin costo. Para cobrar vas a necesitar estar inscripto en ARCA, por ejemplo como monotributista.</p>
+    </div>
+  </section>
+
+  <section class="diez" aria-label="Cuánto ganás">
+    <strong>10&nbsp;%</strong>
+    <p>de cada venta, sobre el precio final con IVA: <em>una vez por la instalación y otra por cada mes</em> que el cliente siga con nosotros.<small>El mismo 10&nbsp;% para todos, sin niveles, desde la primera venta.</small></p>
+  </section>
 
   <h2>Cómo funciona</h2>
   <p class="sub">No hace falta saber de tecnología. Vos abrís la puerta; nosotros atendemos, instalamos y cobramos.</p>
@@ -92,13 +150,17 @@
     <a class="prod" href="productos/#redes"><div><h3>Redes en automático</h3><p>Contenido del mes hecho y publicado. Tres planes, sin instalación.</p></div><div class="val">desde <span data-p="redesEsencial.mes"></span><small>por mes</small><span class="gan">Ganás desde <span data-g="redesEsencial.mes"></span> por mes</span></div></a>
   </div>
 
-  <h2>El material para empezar</h2>
-  <p class="sub">Todo lo que necesitás para tu primera venta, en la web y en PDF para el celular.</p>
-  <div class="prods">
-    <a class="prod" href="guia-de-alta/"><div><h3>Guía de alta paso a paso</h3><p>De la postulación a tu primer cobro: contrato, código, panel e inscripción en ARCA.</p></div><div class="val">7 pasos</div></a>
-    <a class="prod" href="manual/"><div><h3>Manual del referidor</h3><p>A quién ofrecer, qué decir, cómo mostrar la demo, cómo cargar al cliente y cómo cobrar.</p></div><div class="val">9 capítulos</div></a>
-    <a class="prod" href="productos/"><div><h3>Fichas de cada producto</h3><p>Qué incluye, precio, lo que se paga aparte, cuánto ganás y un mensaje listo para mandar.</p></div><div class="val">7 fichas</div></a>
+  <h2>Lo que tenés en tu panel</h2>
+  <p class="sub">Desde el primer día, con tu mail. Todo lo que pasa con tus clientes lo ves ahí.</p>
+  <div class="panel-lista">
+    <div><b>Tu link y tu código</b><span>Para copiar, mandar por WhatsApp o pegar en tus redes.</span></div>
+    <div><b>Tus interesados</b><span>Cargás a quien te pidió información y ves en qué quedó: contactado, cliente o no avanzó.</span></div>
+    <div><b>Tus comisiones</b><span>Pendientes, confirmadas y cobradas, y cuánto entra en la próxima liquidación.</span></div>
+    <div><b>Mensajes listos</b><span>Uno por producto, para cambiar a tu manera y mandar por WhatsApp.</span></div>
+    <div><b>Fichas de cada producto</b><span>Qué incluye, precio, lo que se paga aparte y qué contestar a las dudas.</span></div>
+    <div><b>Guía y manual</b><span>De la postulación a tu primer cobro, en la web y en PDF para el celular.</span></div>
   </div>
+  <div class="acciones"><a class="btn claro" href="productos/">Ver las fichas</a><a class="btn claro" href="manual/">Leer el manual</a><a class="btn claro" href="guia-de-alta/">Guía de alta</a></div>
 
   <h2>Las reglas</h2>
   <p class="sub">Para que el cliente confíe en vos y en nosotros. Están en el contrato.</p>
@@ -130,8 +192,8 @@
 
   <section class="cta">
     <h2>Sumate al programa</h2>
-    <p>Dejanos tus datos y te escribimos por WhatsApp para contarte el paso siguiente.</p>
-    <a class="btn" href="sumate/">Quiero ser afiliado</a>
+    <p>Dos pasos y te escribimos por WhatsApp para contarte cómo seguimos. Sumarte no cuesta nada.</p>
+    <a class="btn" href="#alta" id="ctaAlta">Quiero ser afiliado</a>
   </section>
 
   <footer><span>MyM Soluciones · Programa de afiliados</span><span><a href="cliente/">Si llegaste por un afiliado</a> · <a href="../privacidad.html">Privacidad</a> · <a href="../arrepentimiento/">Botón de arrepentimiento</a></span></footer>
@@ -150,6 +212,34 @@
   $('c-menos').onclick = function () { if (n > 1) { n--; calc(); } };
   $('c-mas').onclick = function () { if (n < 50) { n++; calc(); } };
   calc();
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.FIREBASE_GRUPO={apiKey:"AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I",authDomain:"grupo-mym-73b8d.firebaseapp.com",projectId:"grupo-mym-73b8d",appId:"1:966952304229:web:99501761762dfd290cd08c"}; /* Base del Grupo MyM: config pública, no es secreta. */</script>
+<script src="postulacion.js?v=202612021600"></script>
+<script>
+/* El alta en dos pasos: el primero se revisa antes de pasar al segundo. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function ir(n) {
+    $('paso1').hidden = n !== 1; $('paso2').hidden = n !== 2;
+    $('pa1').toggleAttribute('aria-current', n === 1); if (n === 1) $('pa1').setAttribute('aria-current', 'step');
+    $('pa2').toggleAttribute('aria-current', n === 2); if (n === 2) $('pa2').setAttribute('aria-current', 'step');
+    $('pa1').classList.toggle('hecho', n === 2);
+  }
+  $('seguir').addEventListener('click', function () { if (window.POSTULACION.primerPaso()) { ir(2); $('pais').focus(); } });
+  $('atras').addEventListener('click', function () { ir(1); $('nombre').focus(); });
+  document.addEventListener('postulacion:paso', function (e) { ir(e.detail); });
+  ['nombre', 'whatsapp', 'email'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('seguir').click(); } }); });
+  document.addEventListener('postulacion:lista', function (e) {
+    $('pa2').classList.add('hecho');
+    var f = $('form'); f.hidden = true;
+    var d = document.createElement('div'); d.className = 'listo-alta';
+    d.innerHTML = '<b>Listo, ' + String(e.detail.nombre).replace(/[<>&"]/g, '') + '.</b><p>Te vamos a escribir por WhatsApp para el contrato, tu código y el material.</p><p><a href="guia-de-alta/">Mirá la guía de alta mientras tanto</a>.</p>';
+    f.parentNode.insertBefore(d, f.nextSibling);
+  });
+  $('ctaAlta').addEventListener('click', function (e) { e.preventDefault(); $('alta').scrollIntoView({ behavior: 'smooth' }); setTimeout(function () { $('nombre').focus({ preventScroll: true }); }, 450); });
 })();
 </script>
 </body>

@@ -188,3 +188,16 @@ footer a{color:var(--gris2)}
   .msj{break-inside:avoid}
   footer{padding:6mm 0 0}
 }
+
+/* Formulario de postulación (2/12/2026: estaba dentro de sumate/index.html; ahora lo usa también la portada) */
+form.post{align-items:end}
+form.post label[hidden]{display:none}
+.trampa{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Sugerencias de localidad: lista propia, pegada al campo (la del navegador aparecía lejos en algunos equipos) */
+.sug-caja{position:relative;display:block}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:0 12px 32px rgba(14,26,51,.14);max-height:280px;overflow-y:auto}
+.sug li{padding:10px 12px;border-radius:10px;font-weight:500;font-size:16px;cursor:pointer}
+.sug li[aria-selected="true"],.sug li:hover{background:var(--suave)}
+.sug li b{font-weight:800}
+.sug .nada{color:var(--gris2);cursor:default;font-size:14.5px}
+.sug .nada:hover{background:none}
