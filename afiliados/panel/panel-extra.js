@@ -105,12 +105,16 @@
     var r = rango(periodo), en = function (x) { var t = cuando(x); return t >= r[0] && t < r[1]; };
     var ints = datos.ints.filter(en), cli = ints.filter(function (i) { return i.estado === 'cliente'; });
     var vtas = datos.vivas.filter(en), com = vtas.reduce(function (s, v) { return s + h.comision(v); }, 0), vend = vtas.reduce(function (s, v) { return s + (Number(v.monto) || 0); }, 0);
+    var clics = (window.VISITAS || []).filter(en);
+    $('nClics').textContent = clics.length;
     $('nInt').textContent = ints.length; $('nCli').textContent = cli.length; $('nMes').textContent = h.pesos(com);
     $('nVend').textContent = 'En el período · vendido ' + h.pesos(vend);
-    $('nConv').textContent = (ints.length ? Math.round(100 * cli.length / ints.length) : 0) + ' %';
-    var tc = datos.ints.filter(function (i) { return i.estado === 'cliente'; }).length;
-    $('nDesde').innerHTML = 'Desde que empezaste: <b>' + datos.ints.length + '</b> interesados · <b>' + tc + '</b> clientes · <b>' + h.pesos(datos.vivas.reduce(function (s, v) { return s + h.comision(v); }, 0)) + '</b> en comisiones';
+    $('nConv').textContent = (clics.length ? Math.round(100 * cli.length / clics.length) : 0) + ' % de conversión (clientes cada 100 clics)';
+    var tc = datos.ints.filter(function (i) { return i.estado === 'cliente'; }).length, tv = (window.VISITAS || []).length;
+    $('nDesde').innerHTML = 'Desde que empezaste: <b>' + tv + '</b> clics · <b>' + datos.ints.length + '</b> interesados · <b>' + tc + '</b> clientes · <b>' + h.pesos(datos.vivas.reduce(function (s, v) { return s + h.comision(v); }, 0)) + '</b> en comisiones';
+    if (window.PANEL_GRAFICOS) window.PANEL_GRAFICOS(r, en, ints);
   }
+  window.PANEL_NUMEROS = function () { pintarNumeros(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-per]'); if (!b) return;
     periodo = b.getAttribute('data-per');
@@ -190,6 +194,170 @@
     $('pContrato').innerHTML = firmado ? '<span class="estado ok">Firmado' + (f.contratoFecha ? ' el ' + new Date(f.contratoFecha + 'T12:00:00').toLocaleDateString('es-AR') : '') + '</span>' : '<span class="estado no">Falta firmar</span>';
     var alta = f.alta ? new Date(String(f.alta).slice(0, 10) + 'T12:00:00') : null;
     $('pDesde').textContent = alta && !isNaN(alta) ? alta.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) : '—';
-    $('pWa').textContent = f.whatsapp || 'Sin cargar';
+    if ($('pWa')) $('pWa').textContent = f.whatsapp || 'Sin cargar';
   };
+})();
+
+/* ---------- 2/12/2026, decisiones de Budy: alta al instante, términos en el panel, 30 días, cobro desde $ 100.000,
+   «que se pueda medir todo» y los datos de cobro y de factura en el panel, como en Hidrolit ---------- */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var VERSION_TERMINOS = '2026-12-02', MINIMO = 100000, WEB = 'https://mymsoluciones.online';
+  var RED = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', tiktok: 'TikTok', google: 'Google', youtube: 'YouTube', linkedin: 'LinkedIn', directo: 'Directo', otro: 'Otro' };
+  var ficha = null, h = null, ref = null, datosInts = [];
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var digitos = function (t) { return String(t || '').replace(/\D/g, ''); };
+  var ms = function (x) { var f = x.creado || x.fecha; if (!f) return 0; if (f.seconds) return f.seconds * 1000; if (f.toDate) return f.toDate().getTime(); var d = new Date(String(f).length === 10 ? f + 'T12:00:00' : f); return isNaN(d) ? 0 : d.getTime(); };
+  function aviso(id, t, tipo) { var a = $(id); if (!a) return; a.textContent = t; a.className = 'aviso ' + (tipo || ''); }
+  function guardar(datos) { return h.prueba ? Promise.resolve() : ref.update(datos); }
+
+  // ---------- visitas por link ----------
+  function cargarVisitas() {
+    if (h.prueba) {
+      var redes = ['instagram', 'instagram', 'whatsapp', 'directo', 'facebook', 'instagram', 'tiktok'], etq = ['historia-lunes', '', 'bio-instagram', '', 'historia-lunes'];
+      window.VISITAS = Array.from({ length: 46 }, function (_, i) { return { codigo: ficha.codigo, red: redes[i % redes.length], etiqueta: etq[i % etq.length], pagina: i % 4 ? '/' : '/alta/', creado: { seconds: (Date.now() - (i * 15.3) * 3600e3) / 1000 } }; });
+      return Promise.resolve();
+    }
+    return h.db.collection('empresas').doc('red-afiliados').collection('visitas').where('codigo', '==', ficha.codigo).get()
+      .then(function (q) { window.VISITAS = q.docs.map(function (d) { return d.data(); }); }, function () { window.VISITAS = []; });
+  }
+  window.PANEL_GRAFICOS = function (r, en, ints) {
+    var vis = (window.VISITAS || []).filter(en);
+    // visitas y clientes nuevos por día: los últimos 30 días del período (o el período, si es más corto)
+    var fin = Math.min(r[1], Date.now()), ini = Math.max(r[0], fin - 30 * 864e5), dias = Math.max(1, Math.ceil((fin - ini) / 864e5));
+    var cuenta = new Array(dias).fill(0), clientes = new Array(dias).fill(0);
+    vis.forEach(function (v) { var k = Math.floor((ms(v) - ini) / 864e5); if (k >= 0 && k < dias) cuenta[k]++; });
+    ints.filter(function (i) { return i.estado === 'cliente'; }).forEach(function (i) { var k = Math.floor((ms(i) - ini) / 864e5); if (k >= 0 && k < dias) clientes[k]++; });
+    var max = Math.max.apply(null, cuenta.concat([1]));
+    $('gSub').textContent = 'Últimos ' + dias + ' días, por día';
+    $('gDias').innerHTML = vis.length ? cuenta.map(function (n, k) {
+      var d = new Date(ini + k * 864e5).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
+      return '<span class="col" title="' + d + ': ' + n + ' visitas' + (clientes[k] ? ', ' + clientes[k] + ' clientes' : '') + '"><i style="height:' + Math.round(100 * n / max) + '%"></i>' + (clientes[k] ? '<b></b>' : '') + '</span>';
+    }).join('') : '<p class="vacio">Todavía no hay visitas en este período. Cuando compartas tu link, vas a ver acá tus clics de cada día.</p>';
+    // de dónde vienen
+    var porRed = {}; vis.forEach(function (v) { porRed[v.red] = (porRed[v.red] || 0) + 1; });
+    var orden = Object.keys(porRed).sort(function (a, b) { return porRed[b] - porRed[a]; });
+    $('gRedes').innerHTML = orden.length ? orden.map(function (k) {
+      var p = Math.round(100 * porRed[k] / vis.length);
+      return '<div class="red-fila"><span>' + esc(RED[k] || k) + '</span><div class="red-barra"><i style="width:' + p + '%"></i></div><b>' + porRed[k] + '</b></div>';
+    }).join('') : '<p class="vacio">Sin visitas en el período. Cuando entren a tu link vas a ver desde qué red llegan.</p>';
+    // links con etiqueta: clics, interesados y clientes de cada uno
+    var e = {};
+    (window.VISITAS || []).forEach(function (v) { if (!v.etiqueta) return; (e[v.etiqueta] = e[v.etiqueta] || { c: 0, i: 0, k: 0 }).c++; });
+    datosInts.forEach(function (i) { if (!i.etiqueta) return; var x = (e[i.etiqueta] = e[i.etiqueta] || { c: 0, i: 0, k: 0 }); x.i++; if (i.estado === 'cliente') x.k++; });
+    var ks = Object.keys(e).sort(function (a, b) { return e[b].c - e[a].c; });
+    $('tEtq').innerHTML = ks.map(function (k) { var x = e[k]; return '<tr><td><code>' + esc(k) + '</code></td><td class="n">' + x.c + '</td><td class="n">' + x.i + '</td><td class="n">' + x.k + '</td><td class="n">' + (x.c ? Math.round(100 * x.k / x.c) : 0) + ' %</td></tr>'; }).join('');
+    $('etqVacio').hidden = ks.length > 0;
+    // últimos clics
+    var ult = (window.VISITAS || []).slice().sort(function (a, b) { return ms(b) - ms(a); }).slice(0, 12);
+    $('tClics').innerHTML = ult.map(function (v) {
+      return '<tr><td>' + new Date(ms(v)).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(RED[v.red] || v.red) + '</td><td>' + (v.etiqueta ? '<code>' + esc(v.etiqueta) + '</code>' : '—') + '</td><td>' + esc(v.pagina) + '</td></tr>';
+    }).join('');
+    $('clicsVacio').hidden = ult.length > 0;
+  };
+
+  // ---------- links con etiqueta ----------
+  function linkEtiquetado() {
+    var etq = String($('eNombre').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    return { etq: etq, link: WEB + '/' + $('eDestino').value + '?a=' + ficha.codigo + (etq ? '&s=' + etq : '') };
+  }
+
+  // ---------- mail sin confirmar y términos ----------
+  function pintarCuenta() {
+    var u = h.auth && h.auth.currentUser, sinConfirmar = !h.prueba && u && !u.emailVerified;
+    $('avisoMail').hidden = !sinConfirmar; if (u) $('mailAConfirmar').textContent = u.email;
+    $('cardTerminos').hidden = ficha.contrato === 'firmado' || ficha.contrato === 'aceptado';
+    $('tAceptar').disabled = false;
+  }
+  function confirmarMail() {
+    var u = h.auth.currentUser; if (!u) return Promise.resolve(false);
+    return u.reload().then(function () { return h.auth.currentUser.emailVerified ? h.auth.currentUser.getIdToken(true).then(function () { return true; }) : false; });
+  }
+
+  // ---------- cobros: mínimo y datos ----------
+  function chip(id, ok) { var c = $(id); c.textContent = ok ? 'Cargado' : 'Falta cargar'; c.classList.toggle('falta', !ok); }
+  function pintarCobro(ventas) {
+    var conf = ventas.filter(function (v) { return v.estado === 'confirmada' && !v.liquidacionId; }).reduce(function (s, v) { return s + h.comision(v); }, 0);
+    $('mBarra').style.width = Math.min(100, Math.round(100 * conf / MINIMO)) + '%';
+    $('mFalta').textContent = conf >= MINIMO ? 'Llegaste al mínimo: entra en la próxima liquidación' : 'Te faltan ' + h.pesos(MINIMO - conf) + ' para cobrar';
+    var c = ficha.cobro || {}, f = ficha.factura || {};
+    $('bTitular').value = c.titular || ficha.nombre || ''; $('bCuit').value = c.cuit || ''; $('bBanco').value = c.banco || ''; $('bAlias').value = c.alias || ''; $('bCbu').value = c.cbu || '';
+    $('fRazon').value = f.razonSocial || ''; $('fCuit').value = f.cuit || ''; $('fIva').value = f.condicionIva || ''; $('fDomicilio').value = f.domicilio || '';
+    chip('chipBanco', c.cbu || c.alias); chip('chipFactura', f.cuit && f.condicionIva);
+  }
+
+  // ---------- perfil ----------
+  function pintarPerfil() {
+    var r = ficha.redes || {};
+    $('pWaIn').value = ficha.whatsapp || ''; $('rInstagram').value = r.instagram || ''; $('rTiktok').value = r.tiktok || ''; $('rFacebook').value = r.facebook || ''; $('rYoutube').value = r.youtube || ''; $('rLinkedin').value = r.linkedin || '';
+    $('pNovedades').checked = ficha.novedades !== false;
+  }
+
+  var previo = window.PANEL_EXTRA;
+  window.PANEL_EXTRA = function (f, ventas, ints, liqs, ayudas) {
+    ficha = f; h = ayudas; datosInts = ints;
+    ref = h.prueba ? null : h.db.collection('empresas').doc('red-afiliados').collection('afiliados').doc(f.id);
+    if (previo) previo(f, ventas, ints, liqs, ayudas);
+    if (/[?&]bienvenida=1/.test(location.search)) {
+      var c = $('avisoContrato'); c.className = 'bienvenida';
+      c.innerHTML = '<b>¡Bienvenido a bordo, ' + esc(String(f.nombre || '').split(' ')[0]) + '! Tu cuenta está activa.</b> Ya podés compartir tu link. Antes de tu primer cobro, aceptá los términos acá abajo.';
+    }
+    pintarCuenta(); pintarCobro(ventas); pintarPerfil();
+    cargarVisitas().then(function () { if (window.PANEL_NUMEROS) window.PANEL_NUMEROS(); });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!$('formEtq')) return;
+    $('formEtq').addEventListener('submit', function (e) {
+      e.preventDefault(); if (!ficha) return;
+      var x = linkEtiquetado(), b = this.querySelector('button span');
+      if (!x.etq) { $('eLink').textContent = 'Escribí una etiqueta, por ejemplo historia-lunes.'; return; }
+      $('eLink').innerHTML = 'Tu link: <a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.link) + '</a>';
+      var ok = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Crear y copiar'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(x.link).then(ok, ok); else ok();
+    });
+    $('reenviar').addEventListener('click', function () {
+      var u = h && h.auth && h.auth.currentUser; if (!u) return;
+      u.sendEmailVerification({ url: location.origin + location.pathname }).then(function () { $('reenviar').textContent = 'Te lo mandamos de nuevo'; }, function () { $('reenviar').textContent = 'Esperá un rato y probá de nuevo'; });
+    });
+    $('yaConfirme').addEventListener('click', function () { confirmarMail().then(function (ok) { if (ok) pintarCuenta(); else $('yaConfirme').textContent = 'Todavía no figura: tocá el link del mail'; }); });
+    $('tAceptar').addEventListener('click', function () {
+      if (!$('tAcepto').checked) return aviso('tAviso', 'Tildá que leíste y aceptás los términos.', 'error');
+      $('tAceptar').disabled = true; aviso('tAviso', 'Guardando…', 'ok');
+      var hoy = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+      (h.prueba ? Promise.resolve(true) : confirmarMail()).then(function (ok) {
+        if (!ok) { $('tAceptar').disabled = false; return aviso('tAviso', 'Primero confirmá tu mail: tocá el link que te mandamos y volvé a apretar «Aceptar».', 'error'); }
+        return guardar({ terminos: { version: VERSION_TERMINOS, aceptado: h.prueba ? null : firebase.firestore.FieldValue.serverTimestamp() }, contrato: 'aceptado', contratoFecha: hoy }).then(function () {
+          ficha.contrato = 'aceptado'; aviso('tAviso', 'Listo: aceptaste los términos. Ya podés cobrar tus comisiones.', 'ok');
+          setTimeout(function () { if (h.recargar && !h.prueba) h.recargar(); else pintarCuenta(); }, 900);
+        });
+      }).catch(function () { $('tAceptar').disabled = false; aviso('tAviso', 'No se pudo guardar. Probá de nuevo en un rato.', 'error'); });
+    });
+    $('formBanco').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = { titular: $('bTitular').value.trim().slice(0, 100), cuit: digitos($('bCuit').value), banco: $('bBanco').value.trim().slice(0, 60), alias: $('bAlias').value.trim().slice(0, 40), cbu: digitos($('bCbu').value) };
+      if (c.titular.length < 3) return aviso('bAviso', 'Escribí el titular de la cuenta.', 'error');
+      if (c.cuit.length !== 11) return aviso('bAviso', 'El CUIT o CUIL tiene que tener 11 números.', 'error');
+      if (!c.cbu && !c.alias) return aviso('bAviso', 'Cargá el CBU o CVU, o el alias.', 'error');
+      if (c.cbu && c.cbu.length !== 22) return aviso('bAviso', 'El CBU o CVU tiene que tener 22 números.', 'error');
+      guardar({ cobro: c }).then(function () { ficha.cobro = c; chip('chipBanco', true); aviso('bAviso', 'Guardado. Te transferimos a esta cuenta.', 'ok'); }, function () { aviso('bAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
+    });
+    $('formFactura').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = { razonSocial: $('fRazon').value.trim().slice(0, 120), cuit: digitos($('fCuit').value), condicionIva: $('fIva').value, domicilio: $('fDomicilio').value.trim().slice(0, 160) };
+      if (f.razonSocial.length < 3) return aviso('fAviso', 'Escribí tu razón social o tu nombre.', 'error');
+      if (f.cuit.length !== 11) return aviso('fAviso', 'El CUIT tiene que tener 11 números.', 'error');
+      if (!f.condicionIva) return aviso('fAviso', 'Elegí tu condición frente al IVA.', 'error');
+      guardar({ factura: f }).then(function () { ficha.factura = f; chip('chipFactura', true); aviso('fAviso', 'Guardado.', 'ok'); }, function () { aviso('fAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
+    });
+    $('formPerfil').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var limpio = function (id) { return $(id).value.trim().replace(/^https?:\/\/(www\.)?/i, '').slice(0, 120); };
+      var wa = $('pWaIn').value.replace(/[^\d+ -]/g, '').slice(0, 30);
+      if (digitos(wa).length < 8) return aviso('pAviso', 'Revisá el WhatsApp: tiene que tener al menos 8 números.', 'error');
+      var r = {}; [['instagram', 'rInstagram'], ['tiktok', 'rTiktok'], ['facebook', 'rFacebook'], ['youtube', 'rYoutube'], ['linkedin', 'rLinkedin']].forEach(function (x) { var v = limpio(x[1]); if (v) r[x[0]] = v; });
+      guardar({ whatsapp: wa, redes: r, novedades: $('pNovedades').checked }).then(function () { ficha.whatsapp = wa; ficha.redes = r; aviso('pAviso', 'Guardado.', 'ok'); }, function () { aviso('pAviso', 'No se pudo guardar. Probá de nuevo.', 'error'); });
+    });
+  });
 })();

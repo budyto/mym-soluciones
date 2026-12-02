@@ -268,3 +268,60 @@ ol.avance span{color:var(--t2);font-size:13.8px;line-height:1.45}
 }
 @media (max-width:520px){.stats,.cobro-lado{grid-template-columns:1fr}.link-acc .dos{grid-template-columns:1fr}}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--agua-c);outline-offset:2px}
+
+/* ---------- 2/12/2026: términos, mínimo, datos de cobro, perfil editable y visitas ---------- */
+#avisoMail{margin-top:10px}
+#avisoMail .copiar{font-size:14px}
+.terminos-caja{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;margin-top:14px}
+.terminos-caja h2{margin:0}
+.check-t{display:block;position:relative;padding-left:32px;color:var(--t2);font-size:15px;line-height:1.5;margin-top:4px}
+.check-t input{position:absolute;left:0;top:1px;width:20px;height:20px;accent-color:#7fe9dc}
+.terminos-caja .aviso{margin:10px 0 0}
+.minimo{margin-top:16px}
+.minimo-fila{display:flex;justify-content:space-between;gap:12px;color:var(--t2);font-size:14px;margin-bottom:8px}
+.minimo-fila span:first-child{color:var(--t1);font-weight:800}
+.barra-min{height:10px;border-radius:99px;background:rgba(140,185,255,.14);overflow:hidden}
+.barra-min i{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(135deg,#5ee6d4 0 10px,#3fcfbd 10px 20px);box-shadow:0 0 16px rgba(94,230,212,.5)}
+.datos-cobro{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.datos-cobro .tarjeta,.dos-col .tarjeta{margin-top:16px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:6px 0 10px}
+.campos .ancho{grid-column:1/-1}
+.campos label,#formPerfil label{display:block;font:700 14.5px "Archivo",sans-serif;color:var(--t1)}
+.campos input,.campos select{display:block;width:100%;margin-top:6px;font:500 16px "Archivo",sans-serif;padding:12px 14px;background:rgba(4,12,32,.65);border:1px solid var(--luz2);color:var(--t1);border-radius:13px}
+.campos select option{background:var(--n1)}
+.datos-cobro .btn,#formPerfil .btn{margin-top:8px}
+.datos-cobro .aviso,#formPerfil .aviso{margin-top:10px}
+.interruptor{display:grid!important;grid-template-columns:52px 1fr;gap:2px 14px;align-items:center;background:rgba(4,12,32,.45);border:1px solid var(--luz);border-radius:16px;padding:14px 16px;margin:6px 0 4px;cursor:pointer}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor span{grid-row:1/3;width:48px;height:28px;border-radius:99px;background:rgba(140,185,255,.25);position:relative;transition:background .2s}
+.interruptor span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.interruptor input:checked+span{background:#3fd8c4}
+.interruptor input:checked+span::after{transform:translateX(20px)}
+.interruptor input:focus-visible+span{outline:3px solid var(--agua-c);outline-offset:2px}
+.interruptor b{font-size:15px}
+.interruptor small{color:var(--t2);font-size:13.5px;font-weight:500}
+.dos-col{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.grafico{display:flex;align-items:flex-end;gap:3px;height:170px;margin-top:10px;padding-top:6px;border-bottom:1px solid var(--luz2)}
+.grafico .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0}
+.grafico .col i{display:block;width:100%;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#8fb4ff,#3f6fe0)}
+.grafico .col b{position:absolute;bottom:-14px;width:8px;height:8px;border-radius:50%;background:var(--agua-c);box-shadow:0 0 8px var(--agua-c)}
+.grafico .vacio{width:100%;align-self:center}
+.leyenda{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:13px;margin:22px 0 0}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:4px}
+.leyenda .l-v{background:#5b8cff}.leyenda .l-c{background:var(--agua-c);border-radius:50%;margin-left:12px}
+.red-fila{display:grid;grid-template-columns:96px 1fr 38px;gap:10px;align-items:center;padding:8px 0}
+.red-fila span{color:var(--t1);font-weight:700;font-size:14.5px}
+.red-fila b{text-align:right}
+.red-barra{height:10px;border-radius:99px;background:rgba(140,185,255,.12);overflow:hidden}
+.red-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7aa6ff,#3fe3cc)}
+.etiquetas{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:end;margin:8px 0 6px}
+.etiquetas label{display:block;font:700 14.5px "Archivo",sans-serif;color:var(--t1)}
+.etiquetas input,.etiquetas select{display:block;width:100%;margin-top:6px;font:500 16px "Archivo",sans-serif;padding:12px 14px;background:rgba(4,12,32,.65);border:1px solid var(--luz2);color:var(--t1);border-radius:13px}
+.etiquetas select option{background:var(--n1)}
+#eLink{margin:6px 0 10px;overflow-wrap:anywhere}
+@media (max-width:1000px){.datos-cobro,.dos-col{grid-template-columns:1fr}.terminos-caja{grid-template-columns:1fr}.etiquetas{grid-template-columns:1fr}}
+@media (max-width:520px){.campos{grid-template-columns:1fr}}
+
+/* lo que está oculto, oculto: algunas cajas tienen display propio y le ganaban al atributo hidden */
+.app [hidden]{display:none!important}
+.sim-prod:has(img[hidden]){grid-template-columns:1fr}
