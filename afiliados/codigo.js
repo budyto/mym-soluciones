@@ -60,7 +60,9 @@
     return cargarFirebase().then(function () {
       var app = firebase.apps.filter(function (x) { return x.name === 'afiliados-codigo'; })[0] || firebase.initializeApp(CONFIG, 'afiliados-codigo');
       doc.creado = firebase.firestore.FieldValue.serverTimestamp();
-      return app.firestore().collection('empresas').doc('red-afiliados').collection('referidos').add(doc);
+      var col = app.firestore().collection('empresas').doc('red-afiliados').collection('referidos');
+      // Si la base todavía no acepta contacto y celular, se guarda igual sin ellos: el código no se pierde nunca.
+      return col.add(doc).catch(function () { delete doc.contacto; delete doc.celular; return col.add(doc); });
     }).then(function () { return true; }, function () { return false; });
   }
   // Las páginas que no usan la base (el alta) cargan Firebase recién acá, sólo si hay código.
