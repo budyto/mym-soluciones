@@ -79,7 +79,7 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
   <section data-sec="post" class="panel"><h2>Postulaciones</h2><p class="muted small">Las que llegan de mymsoluciones.online/afiliados/sumate. Al aprobar se crea la ficha con su código; pedile el mail con el que va a entrar a su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Zona</th><th>Cómo vende</th><th>Estado</th><th></th></tr></thead><tbody id="tPost"></tbody></table></div></section>
 
-  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Hasta que el contrato esté firmado, sus ventas no se liquidan.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
+  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Desde el 2/12 se registran solos en mymsoluciones.online/afiliados y aceptan los términos desde su panel; hasta entonces, sus ventas no se liquidan. Se liquida desde $ 100.000.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
 
   <section data-sec="int" hidden>
     <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel. «Pasar a Ventas» lo carga en el tablero a nombre del afiliado, después de revisar que el negocio no estuviera ya.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th><th>Ventas</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
@@ -145,6 +145,11 @@ function escuchar(){
   ['postulaciones','afiliados','interesados','referidos','ventasAfi','liquidaciones'].forEach(function(col){
     raiz.collection(col).onSnapshot(function(q){ S[col] = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){ toast('No se pudo leer ' + col + '.'); });
   });
+  raiz.collection('porMail').get().then(function(q){
+    var hay = {}; q.docs.forEach(function(d){ hay[d.id] = 1; });
+    raiz.collection('afiliados').get().then(function(a){ a.docs.forEach(function(d){ var x = d.data(), m = String(x.email || '').toLowerCase();
+      if (m && x.codigo && !hay[m]) raiz.collection('porMail').doc(m).set({ codigo:x.codigo, afiliadoId:d.id }).catch(function(){}); }); });
+  }).catch(function(){});
   fs.collection('empresas').doc('ventas').collection('embudo').where('canal', '==', 'Afiliado').onSnapshot(function(q){ S.tablero = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){});
 }
 /* Código del afiliado (Budy, 1/12/2026): «cada código tiene que ser entendible»: dos letras del nombre, dos del
@@ -265,9 +270,19 @@ function vtaGuardar(d){
   return guardar('ventasAfi', nuevoId(), { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), afiliadoCodigo:a.codigo || '', empresa:EMPRESA,
     fecha:d.fecha, cliente:d.cliente, detalle:d.detalle, monto:Math.round(Number(d.monto)), moneda:'ARS', comisionPct:COMISION_PCT, estado:'pendiente', origen:'admin-soluciones', tableroId:d.tableroId || '' });
 }
+var MINIMO = 100000; // Budy, 2/12/2026: se cobra desde $ 100.000; si no llega, se acumula
+var contratoOk = function(a){ return a.contrato === 'firmado' || a.contrato === 'aceptado'; };
+function datosCobro(a){
+  var c = a.cobro || {}, f = a.factura || {};
+  if (!c.cbu && !c.alias) return '';
+  return 'Transferir a ' + (c.titular || a.nombre) + ' (CUIT ' + (c.cuit || '¿?') + '), ' + (c.banco || '') + (c.cbu ? ', CBU ' + c.cbu : '') + (c.alias ? ', alias ' + c.alias : '') + '. '
+    + (f.cuit ? 'Factura de ' + (f.razonSocial || a.nombre) + ', CUIT ' + f.cuit + ', ' + (f.condicionIva || 'condición sin cargar') + '.' : 'Faltan sus datos de facturación.');
+}
 function liquidar(a, items){
   var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
-  pedir('Liquidar a ' + a.nombre, 'Total ' + pesos(tot) + ' por ' + items.length + (items.length === 1 ? ' comisión confirmada' : ' comisiones confirmadas') + '. Cargá los datos de su factura.',
+  if (tot < MINIMO) return toast('Todavía no llega al mínimo de ' + pesos(MINIMO) + ': se acumula para el mes siguiente.');
+  if (!datosCobro(a)) return toast('Le falta cargar su cuenta bancaria en el panel: sin eso no se le puede transferir.');
+  pedir('Liquidar a ' + a.nombre, 'Total ' + pesos(tot) + ' por ' + items.length + (items.length === 1 ? ' comisión confirmada' : ' comisiones confirmadas') + '. ' + datosCobro(a) + ' Cargá los datos de su factura.',
     [{ k:'factura', label:'Número de factura', req:true }, { k:'fecha', label:'Fecha del pago', type:'date', v:hoy(), req:true }, { k:'medio', label:'Medio', v:'Transferencia' }], 'Liquidar').then(function(r){
     if (!r) return;
     if (!r.factura) return toast('Sin factura no se liquida.');
@@ -292,9 +307,11 @@ function pintar(){
   var afis = S.afiliados.filter(deSol).sort(function(a, b){ return String(a.codigo).localeCompare(String(b.codigo)); });
   $('nAfi').textContent = afis.length || '';
   $('tAfi').innerHTML = afis.map(function(a){
-    return '<tr><td><b>' + esc(a.codigo) + '</b></td><td>' + esc(a.nombre) + '</td><td>' + esc(a.email) + '</td><td>' + esc(a.whatsapp) + '</td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado ' + esc(a.contratoFecha || '') + '</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td>' + esc(a.estado) + '</td><td>'
+    var cont = a.contrato === 'firmado' ? '<span class="chip ok">Firmado ' + esc(a.contratoFecha || '') + '</span>' : a.contrato === 'aceptado' ? '<span class="chip ok">Términos aceptados ' + esc(a.contratoFecha || '') + '</span>' : '<span class="chip no">Falta aceptar</span>';
+    var cobro = (a.cobro && (a.cobro.cbu || a.cobro.alias)) ? '<span class="chip ok">Cuenta cargada</span>' : '<span class="chip no">Sin cuenta</span>';
+    return '<tr><td><b>' + esc(a.codigo) + '</b>' + (a.origen === 'alta-propia' ? '<div class="muted small">Se registró solo</div>' : '') + '</td><td>' + esc(a.nombre) + (a.redes && a.redes.instagram ? '<div class="muted small">IG ' + esc(a.redes.instagram) + '</div>' : '') + '</td><td>' + esc(a.email) + '</td><td>' + esc(a.whatsapp) + '</td><td>' + cont + '<div style="margin-top:4px">' + cobro + '</div></td><td>' + esc(a.estado) + '</td><td>'
       + '<a class="b claro" target="_blank" rel="noopener" href="' + esc(avisoAprobado(a)) + '">Avisarle por WhatsApp</a> '
-      + (a.contrato === 'firmado' ? '' : '<button class="b claro" data-firmo="' + esc(a.id) + '">Contrato firmado</button>') + '</td></tr>';
+      + (contratoOk(a) ? '' : '<button class="b claro" data-firmo="' + esc(a.id) + '">Contrato firmado en papel</button>') + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay afiliados de Soluciones.</td></tr>';
 
   // Los que entraron por el link también se guardan como interesados para que el afiliado los vea en su panel (2/12/2026):
@@ -336,7 +353,8 @@ function pintar(){
     var items = vtas.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; });
     if (!items.length) return '';
     var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
-    return '<tr><td><b>' + esc(a.codigo + ' · ' + a.nombre) + '</b></td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td class="n">' + items.length + '</td><td class="n"><b>' + pesos(tot) + '</b></td><td>' + (a.contrato === 'firmado' ? '<button class="b azul" data-liq="' + esc(a.id) + '">Liquidar</button>' : '<span class="muted small">Sin contrato no se liquida</span>') + '</td></tr>';
+    var llega = tot >= MINIMO;
+    return '<tr><td><b>' + esc(a.codigo + ' · ' + a.nombre) + '</b></td><td>' + (contratoOk(a) ? '<span class="chip ok">' + (a.contrato === 'firmado' ? 'Firmado' : 'Términos aceptados') + '</span>' : '<span class="chip no">Falta aceptar</span>') + '</td><td class="n">' + items.length + '</td><td class="n"><b>' + pesos(tot) + '</b>' + (llega ? '' : '<div class="muted small">No llega a ' + pesos(MINIMO) + ': se acumula</div>') + '</td><td>' + (!contratoOk(a) ? '<span class="muted small">Sin términos aceptados no se liquida</span>' : !llega ? '<span class="muted small">Se acumula</span>' : '<button class="b azul" data-liq="' + esc(a.id) + '">Liquidar</button>') + '</td></tr>';
   }).join('') || '<tr><td colspan="5" class="muted">No hay comisiones confirmadas para liquidar.</td></tr>';
   $('tLiqH').innerHTML = S.liquidaciones.filter(function(l){ return deSol(afi(l.afiliadoId)); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); }).map(function(l){
     return '<tr><td>' + fecha(l.fecha) + '</td><td>' + esc(afi(l.afiliadoId).codigo || '') + ' ' + esc(afi(l.afiliadoId).nombre || '') + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura) + '</td><td>' + esc(l.medio) + '</td></tr>';
