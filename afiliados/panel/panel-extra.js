@@ -174,11 +174,11 @@
     yo = { nombre: primero, codigo: f.codigo || '' };
     ['vAvatar', 'vAvatar2', 'vAvatar3'].forEach(function (id) { $(id).textContent = inicial; });
     $('vNombre').textContent = nombre;
-    var link = linkDe(), firmado = f.contrato === 'firmado';
+    var link = linkDe(), firmado = f.contrato === 'firmado' || f.contrato === 'aceptado'; // aceptado: términos aceptados desde el panel (2/12)
     // bienvenida y estado de la cuenta
     if (firmado) $('avisoContrato').innerHTML = '<b>¡Bienvenido a bordo, ' + esc(primero) + '! Tu cuenta está activa.</b> Acá abajo está tu link de afiliado, listo para compartir. Para volver a entrar: mymsoluciones.online/afiliados/panel, con tu mail.';
     var chip = $('chipCuenta'); chip.classList.toggle('falta', !firmado);
-    chip.lastChild.textContent = firmado ? 'Tu cuenta está activa' : 'Falta firmar tu contrato';
+    chip.lastChild.textContent = firmado ? 'Tu cuenta está activa' : 'Falta aceptar los términos';
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Te paso lo que hace MyM Soluciones para negocios: atienden el WhatsApp, arman webs y manejan las redes. Miralo acá: ' + link);
     // primeros pasos: contrato, compartir (hecho cuando ya hay un interesado o una venta) y primera venta
     var vivas = ventas.filter(function (v) { return v.estado !== 'anulada'; });
@@ -191,7 +191,7 @@
     // perfil
     $('pNombre').textContent = nombre; $('pMail').textContent = f.email || ''; $('pLink').textContent = link;
     $('pCuenta').innerHTML = f.estado === 'baja' ? '<span class="estado no">De baja</span>' : '<span class="estado ok">Activa</span>';
-    $('pContrato').innerHTML = firmado ? '<span class="estado ok">Firmado' + (f.contratoFecha ? ' el ' + new Date(f.contratoFecha + 'T12:00:00').toLocaleDateString('es-AR') : '') + '</span>' : '<span class="estado no">Falta firmar</span>';
+    $('pContrato').innerHTML = firmado ? '<span class="estado ok">' + (f.contrato === 'aceptado' ? 'Términos aceptados' : 'Firmado') + (f.contratoFecha ? ' el ' + new Date(f.contratoFecha + 'T12:00:00').toLocaleDateString('es-AR') : '') + '</span>' : '<span class="estado no">Falta aceptar los términos</span>';
     var alta = f.alta ? new Date(String(f.alta).slice(0, 10) + 'T12:00:00') : null;
     $('pDesde').textContent = alta && !isNaN(alta) ? alta.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) : '—';
     if ($('pWa')) $('pWa').textContent = f.whatsapp || 'Sin cargar';
@@ -301,7 +301,7 @@
     if (previo) previo(f, ventas, ints, liqs, ayudas);
     if (/[?&]bienvenida=1/.test(location.search)) {
       var c = $('avisoContrato'); c.className = 'bienvenida';
-      c.innerHTML = '<b>¡Bienvenido a bordo, ' + esc(String(f.nombre || '').split(' ')[0]) + '! Tu cuenta está activa.</b> Ya podés compartir tu link. Antes de tu primer cobro, aceptá los términos acá abajo.';
+      c.innerHTML = '<b>¡Bienvenido a bordo, ' + esc(String(f.nombre || '').split(' ')[0]) + '! Tu cuenta está activa.</b> Ya podés compartir tu link.' + (f.contrato === 'aceptado' || f.contrato === 'firmado' ? ' Ya aceptaste los términos: cargá tu cuenta en Cobros para cobrar.' : ' Antes de tu primer cobro, aceptá los términos acá abajo.');
     }
     pintarCuenta(); pintarCobro(ventas); pintarPerfil();
     cargarVisitas().then(function () { if (window.PANEL_NUMEROS) window.PANEL_NUMEROS(); });
