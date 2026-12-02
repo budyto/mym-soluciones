@@ -91,6 +91,7 @@
       <div class="cobrar"><b id="rConf">$ 0</b><span>Confirmadas: se liquidan el día 10</span></div>
       <div><b id="rPag">$ 0</b><span>Ya cobradas</span></div>
     </div>
+    <p class="aviso" id="proxLiq" hidden></p>
     <div class="tabla-scroll"><table class="lista" style="margin-top:18px"><thead><tr><th>Fecha</th><th>Cliente</th><th>Qué pagó</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody id="ventas"></tbody></table></div>
     <p class="vacio" id="ventasVacio" hidden>Todavía no hay ventas a tu nombre. Cuando un cliente tuyo pague, aparece acá.</p>
 
@@ -157,9 +158,18 @@
     $('ventasVacio').hidden = ventas.length > 0;
     var pag = liqs.reduce(function (s, l) { return s + (Number(l.monto) || 0); }, 0);
     $('rPend').textContent = pesos(pend); $('rConf').textContent = pesos(conf); $('rPag').textContent = pesos(pag);
+    // Próxima liquidación (2/12/2026): el día 10 que viene. Entran las confirmadas y las pendientes que cumplen sus 10 días antes.
+    var ahora = new Date(), dia10 = new Date(ahora.getFullYear(), ahora.getMonth() + (ahora.getDate() > 10 ? 1 : 0), 10);
+    var entra = conf + ventas.filter(function (v) { return v.estado === 'pendiente' && !v.liquidacionId && v.fecha && new Date(String(v.fecha).slice(0, 10) + 'T12:00:00').getTime() + 10 * 864e5 <= dia10.getTime(); })
+      .reduce(function (s, v) { return s + comision(v); }, 0);
+    var pl = $('proxLiq'), cuando = dia10.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    pl.hidden = false; pl.className = 'aviso' + (entra ? ' ok' : '');
+    pl.textContent = entra ? 'Próxima liquidación: ' + cuando + '. Entran ' + pesos(entra) + (f.contrato === 'firmado' ? '. Mandanos tu factura por ese monto y te lo pagamos dentro de los 5 días hábiles.' : ', pero antes tenés que firmar tu contrato.')
+      : 'Próxima liquidación: ' + cuando + '. Por ahora no tenés comisiones que entren en esa fecha.';
     ints.sort(function (a, b) { return (b.creado && b.creado.seconds || 0) - (a.creado && a.creado.seconds || 0); });
-    var ESTADOS = { nuevo: 'Lo vamos a contactar', contactado: 'Contactado', cliente: 'Es cliente', descartado: 'No avanzó' };
-    $('interesados').innerHTML = ints.map(function (i) { return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.negocio) + '</td><td>' + esc(i.necesita) + '</td><td><span class="estado' + (i.estado === 'cliente' ? ' ok' : i.estado === 'descartado' ? ' no' : '') + '">' + esc(ESTADOS[i.estado] || i.estado) + '</span></td></tr>'; }).join('');
+    var ESTADOS = { nuevo: 'Lo vamos a contactar', contactado: 'Contactado', cliente: 'Es cliente', descartado: 'No avanzó',
+      yaEstaba: 'Ya hablaba con nosotros: no cuenta', autocompra: 'Es tu número: no genera comisión' }; // los dos últimos, 2/12/2026
+    $('interesados').innerHTML = ints.map(function (i) { return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.negocio) + '</td><td>' + esc(i.necesita) + '</td><td><span class="estado' + (i.estado === 'cliente' ? ' ok' : /^(descartado|yaEstaba|autocompra)$/.test(i.estado) ? ' no' : '') + '">' + esc(ESTADOS[i.estado] || i.estado) + '</span></td></tr>'; }).join('');
     $('intVacio').hidden = ints.length > 0;
     liqs.sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
     $('liqs').innerHTML = liqs.map(function (l) { return '<tr><td>' + fecha(l.fecha) + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura || '—') + '</td></tr>'; }).join('');
