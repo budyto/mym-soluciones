@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612022340">
-<link rel="stylesheet" href="panel.css?v=202612030130">
+<link rel="stylesheet" href="panel.css?v=202612030210">
 <script src="../precios.js?v=202612021500"></script>
 </head>
 <body class="oscuro">
@@ -253,13 +253,33 @@
           </div>
         </div>
         <div class="tarjeta">
-          <div class="tit-fila"><div><h2>Tu calendario de cobro</h2><p class="sub" id="cMes">Así funciona cada mes</p></div><span class="etiqueta" id="cHoy">Hoy</span></div>
+          <div class="tit-fila"><div><h2>Tu calendario de cobro</h2><p class="sub" id="cMes">Así funciona cada mes</p></div><span class="etiqueta hoy-pill" id="cHoy">Hoy</span></div>
           <div class="dias" id="cDias" aria-hidden="true"></div>
+          <div class="dias dias-num" id="cNums" aria-hidden="true"></div>
           <div class="fases">
-            <div class="f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><small>Del 1 al 9</small><b>Confirmamos</b><span>Las ventas que cumplen sus 10 días de arrepentimiento pasan a confirmadas.</span></div>
-            <div class="f2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><small>Día 10</small><b>Liquidamos y facturás</b><span>Te mandamos el detalle de lo confirmado del mes anterior y nos hacés la factura.</span></div>
-            <div class="f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg><small>Dentro de los 5 días hábiles</small><b>Cobrás</b><span>Te transferimos a la cuenta a tu nombre, la del mismo CUIT que factura.</span></div>
+            <div class="f1" data-fase="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><small>Del 1 al 9</small><b>Confirmamos</b><span>Las ventas que cumplen sus 10 días de arrepentimiento pasan a confirmadas.</span></div>
+            <div class="f2" data-fase="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><small>Día 10</small><b>Liquidamos y facturás</b><span>Te mandamos el detalle de lo confirmado del mes anterior y nos hacés la factura.</span></div>
+            <div class="f3" data-fase="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg><small>Dentro de los 5 días hábiles</small><b>Cobrás</b><span>Te transferimos a la cuenta a tu nombre, la del mismo CUIT que factura.</span></div>
           </div>
+          <!-- Como el «Qué factura emitir y a quién» de Hidrolit (Budy, 2/12/2026). Datos de Electro MyM: CUIT y domicilio del estatuto
+               (los mismos de los contratos de Motos MyM); Responsable Inscripto porque presenta IVA todos los meses. -->
+          <details class="que-factura">
+            <summary>Qué factura emitir y a quién</summary>
+            <div class="qf-cuerpo">
+              <div class="qf-texto">
+                <p>El <b>día 10 de cada mes</b> te mandamos el detalle de las comisiones confirmadas del mes anterior: las ventas que pasaron sus 10 días de arrepentimiento, descontando las bajas. Tu comisión es el <b>10 % del precio final que pagó el cliente, con IVA incluido</b>.</p>
+                <p>Para cobrar, <b>emitís la factura a Electro MyM S.R.L.</b> por el total del detalle. Si sos <b>monotributista</b>, es una Factura C por el total. Si sos <b>Responsable Inscripto</b>, escribinos antes de emitirla y te decimos cómo hacerla.</p>
+                <p>Te transferimos dentro de los 5 días hábiles de recibida la factura, a la cuenta a tu nombre. Si todavía no facturás, consultá con tu contador la adhesión al Monotributo: hace falta para cobrar, no para recomendar.</p>
+              </div>
+              <dl class="qf-datos">
+                <div><dt>Facturar a</dt><dd>ELECTRO MYM S.R.L.</dd></div>
+                <div><dt>CUIT</dt><dd>30-71918694-3</dd></div>
+                <div><dt>Condición IVA</dt><dd>Responsable Inscripto</dd></div>
+                <div><dt>Domicilio</dt><dd>Cañada de Gómez 1411, PB, Of. 2, Ciudad Autónoma de Buenos Aires</dd></div>
+                <div><dt>Concepto sugerido</dt><dd id="qfConcepto">«Comisiones por recomendación de clientes, programa de afiliados de MyM Soluciones»</dd></div>
+              </dl>
+            </div>
+          </details>
         </div>
         <div class="datos-cobro">
           <form class="tarjeta" id="formBanco">
@@ -377,7 +397,7 @@
   <div class="df-pie"><button id="dfLink" class="btn" type="button" data-copia-texto=""><span>Copiar mi link</span></button><a class="df-otra" href="../productos/" target="_blank" rel="noopener">Ver todas las fichas</a></div>
 </dialog>
 <script src="../mensajes.js?v=202612022300"></script>
-<script src="panel-extra.js?v=202612030130"></script>
+<script src="panel-extra.js?v=202612030200"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>

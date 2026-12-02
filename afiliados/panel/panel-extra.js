@@ -277,7 +277,15 @@
     for (var d = 1; d <= dias; d++) html += '<i class="' + (d < 10 ? 'f1' : d === 10 ? 'f2' : d <= fin ? 'f3' : '') + (d === hoy.getDate() ? ' hoy' : '') + '" title="' + d + '"></i>';
     $('cDias').style.gridTemplateColumns = 'repeat(' + dias + ',1fr)';
     $('cDias').innerHTML = html;
-    $('cDias').insertAdjacentHTML('afterend', '');
+    // los números abajo, como en Hidrolit: 1, 5, 10, el último día de cobro y el último del mes
+    var marcas = [1, 5, 10, fin, dias], nums = '';
+    for (var n = 1; n <= dias; n++) nums += '<span>' + (marcas.indexOf(n) >= 0 ? n : '') + '</span>';
+    if ($('cNums')) { $('cNums').style.gridTemplateColumns = 'repeat(' + dias + ',1fr)'; $('cNums').innerHTML = nums; }
+    // la etapa de hoy, marcada «Ahora»
+    var dh = hoy.getDate(), fase = dh < 10 ? '1' : dh === 10 ? '2' : dh <= fin ? '3' : '';
+    document.querySelectorAll('.fases [data-fase]').forEach(function (f) { f.classList.toggle('ahora', f.getAttribute('data-fase') === fase); });
+    var ant = new Date(y, m - 1, 1);
+    if ($('qfConcepto')) $('qfConcepto').textContent = '«Comisiones por recomendación de clientes, programa de afiliados de MyM Soluciones. Período ' + String(ant.getMonth() + 1).padStart(2, '0') + '/' + ant.getFullYear() + '»';
     var mes = hoy.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
     $('cMes').textContent = 'Así funciona cada mes · ' + mes.charAt(0).toUpperCase() + mes.slice(1);
     $('cHoy').textContent = hoy.getDate() < 10 ? 'Hoy confirmamos ventas' : hoy.getDate() === 10 ? 'Hoy liquidamos' : hoy.getDate() <= fin ? 'Hoy facturás y cobrás' : 'Hoy sumás ventas';
@@ -427,6 +435,41 @@
     return u.reload().then(function () { return h.auth.currentUser.emailVerified ? h.auth.currentUser.getIdToken(true).then(function () { return true; }) : false; });
   }
 
+  // ---------- CUIT y CBU de verdad (Budy, 2/12/2026: «que no acepte cuit de fantasía») ----------
+  // CUIT: 11 números, un prefijo que existe y el dígito verificador de ARCA (módulo 11). CBU o CVU: los dos dígitos
+  // verificadores del BCRA. No dice si el CUIT está activo (eso lo va a decir el padrón de ARCA), pero frena los inventados.
+  var PREFIJOS = ['20', '23', '24', '25', '26', '27', '30', '33', '34'];
+  function cuitValido(c) {
+    c = String(c || '').replace(/\D/g, '');
+    if (c.length !== 11 || PREFIJOS.indexOf(c.slice(0, 2)) < 0 || /^\d\d(\d)\1{7}/.test(c)) return false;
+    var p = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2], s = 0;
+    for (var i = 0; i < 10; i++) s += +c[i] * p[i];
+    var dv = 11 - (s % 11); dv = dv === 11 ? 0 : dv;
+    return dv !== 10 && dv === +c[10];
+  }
+  function cbuValido(c) {
+    c = String(c || '').replace(/\D/g, '');
+    if (c.length !== 22 || /^0+$/.test(c)) return false;
+    var dv = function (txt, pesos) { var s = 0; for (var i = 0; i < txt.length; i++) s += +txt[i] * pesos[i % pesos.length]; return (10 - s % 10) % 10; };
+    return dv(c.slice(0, 7), [7, 1, 3, 9]) === +c[7] && dv(c.slice(8, 21), [3, 9, 7, 1]) === +c[21];
+  }
+  function formatoCuit(c) { c = String(c || '').replace(/\D/g, '').slice(0, 11); return c.length > 10 ? c.slice(0, 2) + '-' + c.slice(2, 10) + '-' + c.slice(10) : c; }
+  function revisarCuit(input) { // mientras escribe: formato 20-12345678-9 y aviso si no es un CUIT posible
+    var c = input.value.replace(/\D/g, ''), ok = cuitValido(c), lleno = c.length === 11;
+    if (lleno) input.value = formatoCuit(c);
+    input.classList.toggle('dato-mal', lleno && !ok); input.classList.toggle('dato-bien', ok);
+    var n = input.parentNode.querySelector('.dato-nota') || input.parentNode.appendChild(document.createElement('small'));
+    n.className = 'dato-nota' + (lleno && !ok ? ' mal' : ok ? ' bien' : '');
+    n.textContent = !lleno ? '' : ok ? 'CUIT válido' : 'Ese CUIT no existe: revisá los números (el último es un dígito de control)';
+  }
+  function revisarCbu(input) {
+    var c = input.value.replace(/\D/g, ''), ok = cbuValido(c), lleno = c.length === 22;
+    input.classList.toggle('dato-mal', lleno && !ok); input.classList.toggle('dato-bien', ok);
+    var n = input.parentNode.querySelector('.dato-nota') || input.parentNode.appendChild(document.createElement('small'));
+    n.className = 'dato-nota' + (lleno && !ok ? ' mal' : ok ? ' bien' : '');
+    n.textContent = !lleno ? '' : ok ? 'CBU o CVU válido' : 'Ese CBU o CVU no es válido: revisá los 22 números';
+  }
+
   // ---------- cobros: mínimo y datos ----------
   function chip(id, ok) { var c = $(id); c.textContent = ok ? 'Cargado' : 'Falta cargar'; c.classList.toggle('falta', !ok); }
   function pintarCobro(ventas) {
@@ -434,8 +477,8 @@
     $('mBarra').style.width = Math.min(100, Math.round(100 * conf / MINIMO)) + '%';
     $('mFalta').textContent = conf >= MINIMO ? 'Llegaste al mínimo: entra en la próxima liquidación' : 'Te faltan ' + h.pesos(MINIMO - conf) + ' para cobrar';
     var c = ficha.cobro || {}, f = ficha.factura || {};
-    $('bTitular').value = c.titular || ficha.nombre || ''; $('bCuit').value = c.cuit || ''; $('bBanco').value = c.banco || ''; $('bAlias').value = c.alias || ''; $('bCbu').value = c.cbu || '';
-    $('fRazon').value = f.razonSocial || ''; $('fCuit').value = f.cuit || ''; $('fIva').value = f.condicionIva || ''; $('fDomicilio').value = f.domicilio || '';
+    $('bTitular').value = c.titular || ficha.nombre || ''; $('bCuit').value = formatoCuit(c.cuit); $('bBanco').value = c.banco || ''; $('bAlias').value = c.alias || ''; $('bCbu').value = c.cbu || '';
+    $('fRazon').value = f.razonSocial || ''; $('fCuit').value = formatoCuit(f.cuit); $('fIva').value = f.condicionIva || ''; $('fDomicilio').value = f.domicilio || '';
     chip('chipBanco', c.cbu || c.alias); chip('chipFactura', f.cuit && f.condicionIva);
   }
 
@@ -497,16 +540,20 @@
       e.preventDefault();
       var c = { titular: $('bTitular').value.trim().slice(0, 100), cuit: digitos($('bCuit').value), banco: $('bBanco').value.trim().slice(0, 60), alias: $('bAlias').value.trim().slice(0, 40), cbu: digitos($('bCbu').value) };
       if (c.titular.length < 3) return aviso('bAviso', 'Escribí el titular de la cuenta.', 'error');
-      if (c.cuit.length !== 11) return aviso('bAviso', 'El CUIT o CUIL tiene que tener 11 números.', 'error');
+      if (!cuitValido(c.cuit)) return aviso('bAviso', 'El CUIT o CUIL del titular no es válido: revisá los 11 números.', 'error');
       if (!c.cbu && !c.alias) return aviso('bAviso', 'Cargá el CBU o CVU, o el alias.', 'error');
-      if (c.cbu && c.cbu.length !== 22) return aviso('bAviso', 'El CBU o CVU tiene que tener 22 números.', 'error');
+      if (c.cbu && !cbuValido(c.cbu)) return aviso('bAviso', 'El CBU o CVU no es válido: revisá los 22 números.', 'error');
+      if (ficha.factura && ficha.factura.cuit && ficha.factura.cuit !== c.cuit) return aviso('bAviso', 'La cuenta tiene que estar a nombre del mismo CUIT que factura (' + formatoCuit(ficha.factura.cuit) + ').', 'error');
       guardar({ cobro: c }).then(function () { ficha.cobro = c; chip('chipBanco', true); aviso('bAviso', 'Guardado. Te transferimos a esta cuenta.', 'ok'); }, function () { aviso('bAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
     });
+    ['bCuit', 'fCuit'].forEach(function (id) { $(id).addEventListener('input', function () { revisarCuit(this); }); });
+    $('bCbu').addEventListener('input', function () { revisarCbu(this); });
     $('formFactura').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = { razonSocial: $('fRazon').value.trim().slice(0, 120), cuit: digitos($('fCuit').value), condicionIva: $('fIva').value, domicilio: $('fDomicilio').value.trim().slice(0, 160) };
       if (f.razonSocial.length < 3) return aviso('fAviso', 'Escribí tu razón social o tu nombre.', 'error');
-      if (f.cuit.length !== 11) return aviso('fAviso', 'El CUIT tiene que tener 11 números.', 'error');
+      if (!cuitValido(f.cuit)) return aviso('fAviso', 'Ese CUIT no existe: revisá los 11 números.', 'error');
+      if (ficha.cobro && ficha.cobro.cuit && ficha.cobro.cuit !== f.cuit) return aviso('fAviso', 'Tiene que ser el mismo CUIT de la cuenta bancaria (' + formatoCuit(ficha.cobro.cuit) + '): te transferimos a quien factura.', 'error');
       if (!f.condicionIva) return aviso('fAviso', 'Elegí tu condición frente al IVA.', 'error');
       guardar({ factura: f }).then(function () { ficha.factura = f; chip('chipFactura', true); aviso('fAviso', 'Guardado.', 'ok'); }, function () { aviso('fAviso', 'No se pudo guardar. Revisá los datos y probá de nuevo.', 'error'); });
     });

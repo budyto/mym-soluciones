@@ -496,3 +496,33 @@ body:has(.dlg-ficha[open]){overflow:hidden}
 .etq-link small{display:block;color:var(--t3);font-size:12px;font-weight:700}
 .etq-link code{display:block;color:var(--agua-c);font:600 14px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
 .etq-link.sin-etq code{color:var(--t2)}
+
+/* ---------- calendario de cobro como el de Hidrolit (2/12/2026) ---------- */
+.dias-num{margin:6px 0 0}
+.dias-num span{height:auto;font:600 12px "Archivo",sans-serif;color:var(--t3);text-align:center;background:none}
+.hoy-pill{display:inline-flex;align-items:center;gap:7px}
+.hoy-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--agua-c);box-shadow:0 0 0 3px rgba(94,230,212,.25)}
+.fases>div{position:relative}
+.fases>div.ahora{background:linear-gradient(180deg,rgba(40,90,190,.45),rgba(12,32,78,.55));border-color:var(--luz2);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.fases>div.ahora::after{content:"AHORA";position:absolute;top:14px;right:14px;font:800 11px "Archivo",sans-serif;letter-spacing:.06em;background:var(--brillo);color:#061633;border-radius:7px;padding:3px 7px}
+.que-factura{margin-top:16px}
+.que-factura summary{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--cel);border-radius:999px;color:var(--cel);font:700 14.5px "Archivo",sans-serif;cursor:pointer;list-style:none}
+.que-factura summary::-webkit-details-marker{display:none}
+.que-factura summary::after{content:"";flex:none;margin:0 2px 0 4px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.que-factura[open] summary::after{transform:rotate(225deg) translateY(-1px)}
+.que-factura summary:focus-visible{outline:2px solid var(--cel);outline-offset:2px}
+.qf-cuerpo{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:14px;align-items:start}
+.qf-texto p{margin:0 0 10px;color:var(--t2);font-size:14.5px;line-height:1.55}
+.qf-texto b{color:var(--t1)}
+.qf-datos{margin:0;padding:6px 18px;border:1px solid var(--luz);border-radius:18px;background:rgba(4,12,32,.5)}
+.qf-datos div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--luz)}
+.qf-datos div:last-child{border-bottom:0}
+.qf-datos dt{color:var(--t2);font-size:14px;flex:none}
+.qf-datos dd{margin:0;text-align:right;font:700 14.5px "Archivo",sans-serif;color:var(--t1)}
+@media (max-width:860px){.qf-cuerpo{grid-template-columns:1fr}}
+/* CUIT y CBU revisados mientras se escriben */
+.dato-mal{border-color:#ff8a8a!important;box-shadow:0 0 0 1px #ff8a8a inset}
+.dato-bien{border-color:var(--agua-c)!important}
+.dato-nota{display:block;margin-top:5px;font:600 12.5px "Archivo",sans-serif;color:var(--t3)}
+.dato-nota.mal{color:#ffb0b0}
+.dato-nota.bien{color:var(--agua-c)}
