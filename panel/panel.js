@@ -92,10 +92,12 @@
     const t = $('#tostada'); t.textContent = txt; t.classList.toggle('mal', !!mal);
     clearTimeout(relojTostada); relojTostada = setTimeout(() => { t.textContent = ''; }, mal ? 7000 : 4500);
   }
-  function confirmar(titulo, texto, boton) {
+  // peligro: el botón del sí va en rojo (para lo que no se puede deshacer, como eliminar una charla).
+  function confirmar(titulo, texto, boton, peligro) {
     const d = $('#confirmar');
     if (!d.showModal) return Promise.resolve(window.confirm(`${titulo}\n\n${texto}`));
     $('#confirmar-titulo').textContent = titulo; $('#confirmar-texto').textContent = texto; $('#confirmar-si').textContent = boton;
+    $('#confirmar-si').classList.toggle('peligro', !!peligro);
     return new Promise((ok) => {
       const cerrar = (v) => { $('#confirmar-si').onclick = null; $('#confirmar-no').onclick = null; d.onclose = null; if (d.open) d.close(); ok(v); };
       $('#confirmar-si').onclick = () => cerrar(true);
@@ -673,10 +675,17 @@
     pidiendoLista = true;
     try {
       const r = await api('/api/panel/charlas', { cliente: cli });
-      if (cli === cliente()) { charlas = Array.isArray(r.charlas) ? r.charlas : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(charlas.filter((c) => c.esperaPersona).length); }
+      if (cli === cliente()) { charlas = Array.isArray(r.charlas) ? r.charlas : []; accionesCharla = Array.isArray(r.acciones) ? r.acciones : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(charlas.filter((c) => c.esperaPersona).length); }
     } catch (e) { if (S) $('#lista-error').textContent = charlas.length ? 'No pudimos actualizar las charlas. Seguimos probando…' : e.message; }
     pidiendoLista = false;
   }
+  // Archivar, marcar como no leída y eliminar (2/12/2026, pedido de Matías). El servidor dice cuáles sabe hacer en
+  // «acciones»; si no manda nada (servidor viejo), no aparecen ni el menú ni el filtro «Archivadas».
+  // Una charla archivada vuelve sola a la lista si la persona escribe de nuevo, para que nunca se pierda un cliente
+  // (lo mismo hace el servidor; acá se mira por si todavía no se actualizó). En «Te esperan» se ve igual.
+  let accionesCharla = [];
+  const puede = (accion) => accionesCharla.includes(accion);
+  const esArchivada = (c) => puede('archivar') && !!(c && c.archivada) && !(c.ultimoCliente && String(c.ultimoCliente) > String(c.archivada));
   const nombreDe = (c) => c.nombre || c.numero || 'Sin nombre';
   const inicialDe = (c) => (c.nombre || '').trim().charAt(0) || '#';
   const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -685,7 +694,12 @@
     const conFoco = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     const arriba = ul.scrollTop;
     const busca = normalizar($('#buscar').value); const buscaNum = busca.replace(/\D/g, '');
-    const ver = charlas.filter((c) => (filtro !== 'esperan' || c.esperaPersona) &&
+    const archivadas = charlas.filter(esArchivada).length;
+    if (filtro === 'archivadas' && !puede('archivar')) filtro = 'todas';
+    $('.lista-caja .filtro.archivadas').hidden = !(puede('archivar') && (archivadas || filtro === 'archivadas'));
+    $('#f-archivadas').textContent = archivadas ? String(archivadas) : '';
+    document.querySelectorAll('.lista-caja .filtro').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtro === filtro)));
+    const ver = charlas.filter((c) => (filtro === 'archivadas' ? esArchivada(c) : filtro === 'esperan' ? c.esperaPersona : !esArchivada(c)) &&
       (!busca || normalizar(c.nombre).includes(busca) || (buscaNum.length > 2 && String(c.numero || '').replace(/\D/g, '').includes(buscaNum))));
     vaciar(ul);
     for (const c of ver) {
@@ -702,7 +716,7 @@
         c.noLeidos > 0 ? el('span', { class: 'noleidos', 'aria-hidden': 'true' }, c.noLeidos > 99 ? '99+' : String(c.noLeidos)) : null)));
     }
     const vacia = $('#lista-vacia'); vacia.hidden = ver.length > 0;
-    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
+    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'archivadas' ? 'No tenés charlas archivadas. Para archivar una, abrila y tocá los tres puntos de arriba.' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
     ul.scrollTop = arriba;
     if (conFoco) { const b = [...ul.querySelectorAll('.item')].find((x) => x.dataset.id === conFoco); if (b) b.focus({ preventScroll: true }); }
   }
@@ -731,10 +745,11 @@
     if (hashCharla() !== id) { if (hashCharla()) history.replaceState({ panel: 1 }, '', destino); else history.pushState({ panel: 1 }, '', destino); }
     abrirCharla(id);
   }
-  $('#volver').addEventListener('click', () => {
+  function volverALista() {
     if (history.state && history.state.panel) history.back();
     else { quitarHashCharla(); cerrarCharla(); }
-  });
+  }
+  $('#volver').addEventListener('click', volverALista);
   function alCambiarDireccion() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get('t')) return canjear(h.get('t'));
@@ -754,6 +769,7 @@
     $('#c-error').textContent = ''; $('#c-acc-error').textContent = '';
     $('#charla-abierta').hidden = true; $('#charla-vacia').hidden = false; $('#charla-vacia-texto').textContent = 'Elegí una charla de la lista para verla acá.';
     verDatos(false); $('#c-sugiere').hidden = true; $('#c-datos-punto').hidden = true;
+    verMenu(false); $('#c-mas-caja').hidden = true;
     document.body.classList.remove('en-charla');
     document.querySelectorAll('.item.abierta').forEach((x) => x.classList.remove('abierta'));
   }
@@ -808,11 +824,13 @@
     // La respuesta que sugiere el Boti está en «Datos»: abajo de los mensajes queda un aviso que la abre.
     $('#c-sugiere').hidden = !d.sugerencia; $('#c-datos-punto').hidden = !d.sugerencia;
     // Marcas y botones: solo se rearman si cambió algo (así no se pierde el foco con cada actualización).
-    const firma = [d.esperaPersona, d.esperaPersona && haceCuanto(d.esperaDesde), d.botCorridoHasta, d.ventanaAbierta].join('|');
+    const archivada = esArchivada(d);
+    const firma = [d.esperaPersona, d.esperaPersona && haceCuanto(d.esperaDesde), d.botCorridoHasta, d.ventanaAbierta, archivada, accionesCharla.join()].join('|');
     if (firma !== abierta.firma) {
       abierta.firma = firma;
       const m = $('#c-marcas'); vaciar(m);
       if (d.esperaPersona) m.append(el('span', { class: 'marca roja' }, 'Te espera' + (d.esperaDesde ? ' · ' + haceCuanto(d.esperaDesde) : '')));
+      if (archivada) m.append(el('span', { class: 'marca' }, 'Archivada'));
       if (d.botCorridoHasta) m.append(el('span', { class: 'marca ambar', title: 'El bot no contesta en esta charla hasta ' + hastaCuando(d.botCorridoHasta) }, 'Bot pausado hasta ' + hastaCuando(d.botCorridoHasta).replace(/^(el )?/, '').replace(' a las ', ' ')));
       const b = $('#c-botones'); vaciar(b);
       if (d.esperaPersona) b.append(el('button', { type: 'button', class: 'btn listo', onclick: () => accionCharla('listo') }, 'Ya lo atendí'));
@@ -822,6 +840,7 @@
       $('#c-cerrada').hidden = abiertaV;
       for (const x of [$('#texto'), $('#clip'), $('#enviar')]) x.disabled = !abiertaV;
       $('#texto').placeholder = abiertaV ? 'Escribí tu respuesta' : 'No se le puede escribir todavía';
+      armarMenu(archivada);
     }
     pintarMensajes(Array.isArray(d.historial) ? d.historial : [], primera);
     // Ventas y equipo (1/12/2026) vive en ventas.js: se entera por este evento.
@@ -860,10 +879,57 @@
     botones.forEach((b) => { b.disabled = true; }); $('#c-acc-error').textContent = '';
     try {
       await api('/api/panel/bot-charla', con({ contacto: id, accion }));
-      tostada({ listo: 'Listo: la charla quedó como atendida.', tomar: 'Listo: el bot no contesta en esta charla.', devolver: 'Listo: el bot vuelve a contestar en esta charla.' }[accion]);
+      tostada({ listo: 'Listo: la charla quedó como atendida.', tomar: 'Listo: el bot no contesta en esta charla.', devolver: 'Listo: el bot vuelve a contestar en esta charla.', archivar: 'Listo: la charla se archivó. La encontrás en «Archivadas».', desarchivar: 'Listo: la charla volvió a la lista.', 'no-leida': 'Listo: la charla quedó como no leída.' }[accion]);
+      // Archivar o dejarla sin leer la saca de la vista, como en WhatsApp (si quedara abierta, se daría por leída de nuevo).
+      const enLista = charlas.find((c) => c.id === id);
+      if (accion === 'archivar' || accion === 'no-leida') {
+        if (enLista) { if (accion === 'archivar') enLista.archivada = new Date().toISOString(); else enLista.noLeidos = Math.max(1, enLista.noLeidos || 0); }
+        botones.forEach((b) => { b.disabled = false; });
+        volverALista(); pintarLista(); refrescarLista(); return;
+      }
+      if (accion === 'desarchivar' && enLista) enLista.archivada = null;
     } catch (e) { if (S) $('#c-acc-error').textContent = e.message; }
     botones.forEach((b) => { b.disabled = false; });
     await refrescarCharla(); refrescarLista();
+  }
+
+  // ---------- Más opciones: archivar, marcar como no leída y eliminar (2/12/2026) ----------
+  function armarMenu(archivada) {
+    const menu = $('#c-menu'); vaciar(menu);
+    const item = (txt, fn, clase) => el('button', { type: 'button', role: 'menuitem', class: clase || null, tabindex: '-1', onclick: () => { verMenu(false); fn(); } }, txt);
+    if (puede('archivar')) menu.append(archivada ? item('Desarchivar', () => accionCharla('desarchivar')) : item('Archivar', () => accionCharla('archivar')));
+    if (puede('no-leida')) menu.append(item('Marcar como no leída', () => accionCharla('no-leida')));
+    if (puede('eliminar')) menu.append(item('Eliminar charla', eliminarCharla, 'peligro'));
+    $('#c-mas-caja').hidden = !menu.children.length;
+  }
+  function verMenu(si) {
+    const m = $('#c-menu'); if (m.hidden === !si) return;
+    m.hidden = !si; $('#c-mas').setAttribute('aria-expanded', String(si));
+    if (si) { const p = m.querySelector('[role=menuitem]'); if (p) p.focus(); }
+  }
+  $('#c-mas').addEventListener('click', () => verMenu($('#c-menu').hidden));
+  $('#c-menu').addEventListener('keydown', (e) => {
+    const items = [...$('#c-menu').querySelectorAll('[role=menuitem]')]; const i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab') { verMenu(false); if (e.key === 'Escape') $('#c-mas').focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+  });
+  document.addEventListener('click', (e) => { if (!$('#c-menu').hidden && !$('#c-mas-caja').contains(e.target)) verMenu(false); });
+
+  async function eliminarCharla() {
+    if (!abierta) return;
+    const id = abierta.id; const quien = nombreDe(abierta.datos || charlas.find((c) => c.id === id) || {});
+    const si = await confirmar(`¿Eliminar la charla con ${quien}?`,
+      'Se borran de este panel todos sus mensajes y su seguimiento, y el bot se olvida de lo que hablaron. No se puede deshacer. En el WhatsApp de tu celular no se borra nada. Si esta persona vuelve a escribir, aparece como una charla nueva.',
+      'Sí, eliminar la charla', true);
+    if (!si || !abierta || abierta.id !== id) return;
+    $('#c-acc-error').textContent = '';
+    try {
+      await api('/api/panel/charla/eliminar', con({ contacto: id }));
+      charlas = charlas.filter((c) => c.id !== id);
+      volverALista(); pintarLista(); pintarEspera(charlas.filter((c) => c.esperaPersona).length);
+      tostada('Listo: la charla se eliminó del panel.');
+    } catch (e) { if (S) $('#c-acc-error').textContent = e.message; }
+    refrescarLista();
   }
 
   // ---------- Mensajes ----------
