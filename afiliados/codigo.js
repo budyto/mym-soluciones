@@ -2,7 +2,7 @@
    El afiliado comparte mymsoluciones.online/?a=JUPE-0001 (o /alta/?a=..., /diagnostico-redes/?a=...).
    - Guarda el código 60 días en este navegador. Si ya hay uno vigente, se queda el primero.
    - Suma «(Vengo de parte de JUPE-0001)» a los mensajes de WhatsApp que abre la web.
-   - AFI_CODIGO.registrar({tipo, negocio, clienteId}) deja constancia en la base del grupo
+   - AFI_CODIGO.registrar({tipo, negocio, clienteId, contacto, celular}) deja constancia en la base del grupo
      (empresas/red-afiliados/referidos), para que Budy lo vea en el admin de afiliados.
    En localhost no guarda nada en la base: lo muestra en la consola. */
 (function () {
@@ -53,6 +53,9 @@
     if (!c) return Promise.resolve(false);
     var doc = { codigo: c, tipo: String(d.tipo || 'otro').slice(0, 20), negocio: String(d.negocio || '').slice(0, 100),
       clienteId: String(d.clienteId || '').slice(0, 80), origen: location.pathname.slice(0, 80) };
+    // Contacto y celular (2/12/2026): el prospecto entra solo a Ventas y hace falta saber a quién escribirle.
+    if (d.contacto) doc.contacto = String(d.contacto).slice(0, 80);
+    if (d.celular) doc.celular = String(d.celular).slice(0, 30);
     if (LOCAL) { console.log('[afiliado] referido (no se guarda en local)', doc); return Promise.resolve(false); }
     return cargarFirebase().then(function () {
       var app = firebase.apps.filter(function (x) { return x.name === 'afiliados-codigo'; })[0] || firebase.initializeApp(CONFIG, 'afiliados-codigo');

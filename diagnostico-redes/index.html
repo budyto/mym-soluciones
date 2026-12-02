@@ -172,7 +172,7 @@ footer{ border-top:1px solid var(--linea); padding-block:24px 36px; color:var(--
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../afiliados/codigo.js?v=202612011500"></script>
+<script src="../afiliados/codigo.js?v=202612021300"></script>
 <script>window.FIREBASE_GRUPO={apiKey:"AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I",authDomain:"grupo-mym-73b8d.firebaseapp.com",projectId:"grupo-mym-73b8d",appId:"1:966952304229:web:99501761762dfd290cd08c"}; /* Base del Grupo MyM (proyecto grupo-mym-73b8d): config pública, no es secreta. Ahí viven los pedidos, devoluciones y demos. */</script>
 <script>
 (function(){
@@ -212,7 +212,7 @@ $('f').addEventListener('submit', function(ev){
       estado:'pedido', origen:'mymsoluciones.online/diagnostico-redes', creado:firebase.firestore.FieldValue.serverTimestamp() }));
   }
   guardar.then(function(){
-    if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'diagnostico', negocio: d.negocio });
+    if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'diagnostico', negocio: d.negocio, contacto: d.nombre, celular: d.whatsapp });
     $('caja').innerHTML = '<div class="gracias"><h2>¡Listo, ' + d.nombre.replace(/[<>&"]/g, '') + '!</h2><p>Recibimos tu pedido. En 48 horas hábiles te mandamos el diagnóstico de <b>' + d.negocio.replace(/[<>&"]/g, '') + '</b> por WhatsApp.</p><p><a class="btn agua" href="../devolucion/?ejemplo" target="_blank" rel="noopener">Mientras tanto, mirá un ejemplo</a></p></div>';
     try { if (window.fbq) window.fbq('track', 'Lead'); } catch (e) {}
   }).catch(function(){
