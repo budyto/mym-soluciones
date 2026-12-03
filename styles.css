@@ -859,21 +859,11 @@ h2 .em, h3 .em { font-family: inherit; font-style: normal; font-weight: inherit;
 .prueba-gratis h3 { font-size: 22px; font-weight: 900; margin: 0; }
 .prueba-gratis p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; max-width: 72ch; }
 /* Bot de llamadas de WhatsApp: tarjeta ancha con los requisitos al costado, para que nadie lo confunda con una línea común. */
-.paq-llamadas { margin-top: 24px; padding: 32px 34px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px 40px; align-items: start; }
-.paq-llamadas h3 { font-size: 26px; font-weight: 900; margin: 0; }
-.llam-precio { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: var(--azul-t); }
-.llam-cuerpo > p:not(.llam-precio) { margin: 10px 0 20px; color: var(--ink-2); font-size: 15px; }
-.llam-req { background: var(--fondo); border-radius: var(--r-s); padding: 20px 22px; }
-.llam-req h4 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
-.llam-req ul { margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 14.5px; color: var(--ink-2); }
-.llam-req b { color: var(--ink); }
-@media (max-width: 860px) { .paq-llamadas { grid-template-columns: 1fr; padding: 26px; } }
 @media (max-width: 640px) {
   .prueba-gratis { padding: 18px; gap: 16px; }
   .prueba-dias { min-width: 56px; }
   .prueba-dias b { font-size: 50px; }
   .prueba-gratis h3 { font-size: 19px; }
-  .paq-llamadas .btn { width: 100%; justify-content: center; }
 }
 
 /* ---------- Programa de afiliados: banda oscura que lleva a /afiliados (2/12/2026) ---------- */
@@ -899,3 +889,73 @@ h2 .em, h3 .em { font-family: inherit; font-style: normal; font-weight: inherit;
 .afi-cifras dd { margin: 0; color: #b3c3e4; font-size: 15px; line-height: 1.45; }
 .afi-banda a:focus-visible { outline: 2px solid #9ec4ff; outline-offset: 3px; }
 @media (max-width: 860px) { .afi-banda { grid-template-columns: 1fr; } .afi-cifras div { grid-template-columns: 6em 1fr; } }
+
+/* ---------- Bot de llamadas: los tres planes a la vista (3/12/2026) ---------- */
+.paq-llamadas { margin-top: 24px; padding: clamp(24px, 3.2vw, 38px); display: grid; gap: 26px; }
+.llam-cab { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; }
+.paq-llamadas h3 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 900; margin: 0 0 8px; }
+.llam-cab p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; max-width: 520px; }
+.llam-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: paso; }
+.llam-pasos li { counter-increment: paso; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--fondo); font-size: 14.5px; color: var(--ink-2); }
+.llam-pasos li::before { content: counter(paso); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--deg-fuerte); color: #fff; font: 800 13px var(--sans); }
+.llam-pasos b { color: var(--ink); }
+.llam-planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.llam-plan { position: relative; display: flex; flex-direction: column; padding: 22px 20px 20px; border: 1px solid var(--line); border-radius: var(--r-s); background: #fff; }
+.llam-plan-medio { border: 2px solid var(--azul); box-shadow: var(--sombra-s); }
+.llam-nota { position: absolute; top: -12px; left: 18px; right: 18px; width: fit-content; max-width: calc(100% - 36px); padding: 4px 10px; border-radius: 999px; background: var(--deg-fuerte); color: #fff; font: 700 12px/1.3 var(--sans); }
+.llam-plan h4 { margin: 4px 0 6px; font: 800 18px var(--sans); color: var(--ink); }
+.llam-min { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.llam-min b { font: 900 34px/1 var(--sans); letter-spacing: -.03em; color: var(--ink); margin-right: 4px; }
+.llam-pesos { margin: 14px 0 4px; font: 900 26px/1.1 var(--sans); letter-spacing: -.02em; background: var(--deg-fuerte); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.llam-pesos small { margin-left: 5px; font: 600 14px var(--sans); color: var(--ink-2); -webkit-text-fill-color: var(--ink-2); }
+.llam-cuenta { margin: 0 0 16px; color: var(--ink-3); font-size: 13.5px; line-height: 1.45; }
+.llam-btn { margin-top: auto; justify-content: center; }
+.llam-plan-medio .llam-btn { background: var(--deg-fuerte); color: #fff; border-color: transparent; }
+.llam-pie { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+.llam-inst { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fondo); color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.llam-inst b { color: var(--ink); }
+.llam-combo { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1.5px dashed var(--azul); color: var(--ink-2); text-decoration: none; font-size: 14px; }
+.llam-combo b { color: var(--azul-t); font-size: 15px; }
+.llam-combo b::after { content: " →"; }
+.llam-combo:hover { background: var(--fondo); }
+.llam-req { padding: 18px 20px; border-radius: var(--r-s); background: var(--fondo); }
+.llam-req h4 { margin: 0 0 12px; font: 800 16px var(--sans); }
+.llam-req ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; font-size: 14.5px; color: var(--ink-2); line-height: 1.45; }
+.llam-req li, .promo-lista li { display: flex; gap: 10px; align-items: flex-start; }
+.llam-req svg, .promo-lista svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--agua); }
+.llam-req b { color: var(--ink); }
+@media (max-width: 860px) {
+  .llam-cab, .llam-pie, .llam-req ul { grid-template-columns: 1fr; }
+  .llam-planes { grid-template-columns: 1fr; gap: 20px; }
+  .paq-llamadas .btn { width: 100%; }
+}
+
+/* ---------- Promo Redes + WhatsApp: números grandes y la cuenta en barras (3/12/2026) ---------- */
+.promo-todo { align-items: stretch; gap: clamp(22px, 3vw, 36px); padding: clamp(22px, 3vw, 36px); }
+.promo-pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--deg-fuerte); color: #fff; font: 700 12.5px var(--sans); }
+.promo-todo h3 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; margin: 14px 0 12px; }
+.promo-txt > p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; max-width: 560px; }
+.promo-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 16px; max-width: 460px; }
+.promo-nums div { padding: 12px 14px; border-radius: 14px; background: var(--fondo); }
+.promo-nums b { display: block; font: 900 34px/1 var(--sans); letter-spacing: -.03em; background: var(--deg-fuerte); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.promo-nums span { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.promo-lista { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; color: var(--ink-2); font-size: 15px; }
+.promo-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.promo-acc p { margin: 0; color: var(--ink-3); font-size: 13.5px; max-width: 280px; }
+.promo-cuenta { display: flex; flex-direction: column; gap: 18px; justify-content: center; background: #0f1a3a; color: #fff; border-radius: var(--r-s); padding: clamp(20px, 2.6vw, 28px); }
+.promo-cuenta h4 { margin: 0; font: 800 17px var(--sans); color: #9fd8ff; }
+.pc-txt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pc-txt span { font-weight: 700; font-size: 15px; }
+.pc-txt b { font: 900 24px var(--sans); white-space: nowrap; }
+.pc-riel { height: 12px; margin: 8px 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.pc-riel i { display: block; height: 100%; border-radius: 999px; background: #ff8a7a; }
+.pc-mym .pc-riel i { background: linear-gradient(90deg, #5b8cff, #2fd8c0); min-width: 14px; }
+.pc-mym .pc-txt b { background: linear-gradient(100deg, #7aa6ff, #3fe3cc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pc-barra small { display: block; font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, .65); }
+.pc-ahorro { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .08); font-size: 14px; color: rgba(255, 255, 255, .8); }
+.pc-ahorro b { font: 900 20px/1.2 var(--sans); color: #fff; }
+@media (max-width: 760px) { .promo-todo { grid-template-columns: 1fr; } .promo-nums b { font-size: 28px; } .pc-txt span { white-space: nowrap; } .pc-txt b { font-size: 20px; } }
+
+/* ---------- Redes: aire entre la vitrina de reels y los planes (3/12/2026) ---------- */
+.planes-redes-tit { margin: clamp(36px, 5vw, 56px) 0 18px; font: 800 clamp(20px, 2.2vw, 26px) var(--sans); color: var(--ink); }
+.planes-redes-tit span { display: block; margin-top: 4px; font: 500 15px var(--sans); color: var(--ink-2); }

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202612030500">
+<link rel="stylesheet" href="styles.css?v=202612031430">
 <link rel="stylesheet" href="secciones.css?v=202611261630">
 <script>document.documentElement.classList.remove('no-js')</script>
 <!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
@@ -520,21 +520,58 @@
       </div>
       <!-- Bot de llamadas de WhatsApp (Budy, 24/11/2026). Precios aprobados por Budy el 1/12/2026: tres planes de minutos,
            finales con IVA (costo en grupo-mym docs/costos/2026-11-Bot-de-llamadas-costo-y-precio.md). -->
+      <!-- Bot de llamadas rediseñado (Budy, 3/12/2026: «hay que mejorar esto»): los tres planes a la vista para comparar,
+           cuánto sale el minuto en cada uno, cómo funciona en tres pasos y el combo Atención total como alternativa.
+           Precios finales con IVA, los mismos de plataforma-bots/servidor/paquete.js y del robot de ventas. -->
       <article class="paq-llamadas card rv" id="llamadas">
-        <div class="llam-cuerpo">
-          <h3>Bot de llamadas de WhatsApp</h3>
-          <p class="llam-precio">Desde $&nbsp;69.900 por mes, con 100 minutos incluidos.</p>
-          <p>Atiende con voz las llamadas que te hacen por WhatsApp, a cualquier hora: contesta con tu información, toma los datos y te deja el resumen. Si hace falta, le pasa la llamada a una persona de tu equipo.</p>
-          <ul class="llam-planes"><li><b>Inicial:</b> 100 minutos por mes, $&nbsp;69.900 por mes</li><li><b>Estándar:</b> 300 minutos por mes, $&nbsp;119.900 por mes</li><li><b>Pro:</b> 1.000 minutos por mes, $&nbsp;249.900 por mes</li></ul><p class="llam-nota">Instalación $&nbsp;99.900 ($&nbsp;49.900 si ya tenés el Bot de WhatsApp). Minuto extra $&nbsp;180 ($&nbsp;150 en el plan Pro). Precios finales con IVA incluido, sin permanencia.</p>
-          <a href="#contacto" class="btn btn-primary" data-wa data-wa-text="Hola! Quiero saber más del Bot de llamadas de WhatsApp de MyM Soluciones.">Quiero el Bot de llamadas</a>
+        <div class="llam-cab">
+          <div>
+            <h3>Bot de llamadas de WhatsApp</h3>
+            <p>Atiende con voz las llamadas que te hacen por WhatsApp, a cualquier hora. Si hace falta, le pasa la llamada a una persona de tu equipo.</p>
+          </div>
+          <ol class="llam-pasos" aria-label="Cómo funciona">
+            <li><span><b>Te llaman</b> por WhatsApp</span></li>
+            <li><span><b>Atiende</b> con tu información y toma los datos</span></li>
+            <li><span><b>Te deja el resumen</b> o te pasa la llamada</span></li>
+          </ol>
+        </div>
+        <div class="llam-planes" role="list">
+            <div class="llam-plan">
+              
+              <h4>Inicial</h4>
+              <p class="llam-min"><b>100</b> minutos por mes</p>
+              <p class="llam-pesos">$&nbsp;69.900<small> por mes</small></p>
+              <p class="llam-cuenta">El minuto te sale $&nbsp;699. Minuto extra: $&nbsp;180.</p>
+              <a href="#contacto" class="btn llam-btn" data-wa data-wa-text="Hola! Quiero el Bot de llamadas de WhatsApp, plan Inicial (100 minutos), de MyM Soluciones.">Quiero el Inicial</a>
+            </div>
+            <div class="llam-plan llam-plan-medio">
+              <span class="llam-nota">Para el que recibe llamadas todos los días</span>
+              <h4>Estándar</h4>
+              <p class="llam-min"><b>300</b> minutos por mes</p>
+              <p class="llam-pesos">$&nbsp;119.900<small> por mes</small></p>
+              <p class="llam-cuenta">El minuto te sale $&nbsp;400. Minuto extra: $&nbsp;180.</p>
+              <a href="#contacto" class="btn llam-btn" data-wa data-wa-text="Hola! Quiero el Bot de llamadas de WhatsApp, plan Estándar (300 minutos), de MyM Soluciones.">Quiero el Estándar</a>
+            </div>
+            <div class="llam-plan">
+              
+              <h4>Pro</h4>
+              <p class="llam-min"><b>1.000</b> minutos por mes</p>
+              <p class="llam-pesos">$&nbsp;249.900<small> por mes</small></p>
+              <p class="llam-cuenta">El minuto te sale $&nbsp;250. Minuto extra: $&nbsp;150.</p>
+              <a href="#contacto" class="btn llam-btn" data-wa data-wa-text="Hola! Quiero el Bot de llamadas de WhatsApp, plan Pro (1.000 minutos), de MyM Soluciones.">Quiero el Pro</a>
+            </div>
+        </div>
+        <div class="llam-pie">
+          <p class="llam-inst"><b>Instalación $&nbsp;99.900</b>, o $&nbsp;49.900 si ya tenés el Bot de WhatsApp. Precios finales con IVA incluido, sin permanencia.</p>
+          <a class="llam-combo" href="#atencion-total"><span>¿Querés también el Bot de WhatsApp y el Seguimiento?</span><b>Combo Atención total: $&nbsp;179.900 + $&nbsp;109.900 por mes, con 14 días gratis</b></a>
         </div>
         <div class="llam-req">
           <h4>Antes de contratarlo</h4>
           <ul>
-            <li><b>Son llamadas de WhatsApp,</b> no de una línea de teléfono común.</li>
-            <li><b>WhatsApp Business con la API oficial,</b> y el número conectado entero a la API: no puede estar compartido con la app WhatsApp Business.</li>
-            <li><b>Para pasarte la llamada,</b> tu cliente tiene que darle a tu negocio el permiso de llamadas en WhatsApp.</li>
-            <li><b>La llamada puede quedar grabada:</b> el asistente lo avisa al saludar, como pide la ley de datos personales.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Son llamadas de WhatsApp,</b> no de una línea de teléfono común.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>WhatsApp Business con la API oficial,</b> con el número conectado entero a la API: no puede estar compartido con la app WhatsApp Business.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Para pasarte la llamada,</b> tu cliente tiene que darle a tu negocio el permiso de llamadas en WhatsApp.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>La llamada puede quedar grabada:</b> el asistente lo avisa al saludar, como pide la ley de datos personales.</span></li>
           </ul>
         </div>
       </article>
@@ -569,37 +606,48 @@
       <!-- Pago anual para todo lo que tiene abono (Budy, 24/11/2026). Antes, sólo Orquestador y Empresa en automático. -->
       <article class="paq-anual card rv" id="pago-anual"><div><span class="eyebrow">Pago anual</span><h3>Pagás 10 meses de abono y usás 12</h3><p>Vale para todo lo que tiene abono por mes: bot, seguimiento, landing, página web, Paquete completo, Orquestador, Empresa en automático y Redes en automático. Por ejemplo, el Paquete completo sale $&nbsp;699.000 por el año en lugar de $&nbsp;838.800, y el Orquestador, desde $&nbsp;699.000. Se paga por adelantado, más la instalación. Si das de baja antes, te devolvemos los meses que no usaste. La IA del bot se sigue pagando por mes, según lo que se usa.</p></div><a href="alta/" class="btn">Elegí el pago anual</a></article>
       <!-- Promo Redes Premium + Bot (Budy y Matías, 25/11/2026): la misma del reel «Hacé la cuenta» que va en pauta. -->
+      <!-- Promo rediseñada (Budy, 3/12/2026: «y este también»): los números del contenido grandes y la cuenta contra
+           4 empleados en barras, para que el ahorro se vea. Mismos datos que antes. -->
       <article class="promo-todo card rv" id="promo">
         <div class="promo-txt">
-          <span class="eyebrow">Promo · Redes + WhatsApp</span>
-          <h3>Todo por $&nbsp;650.000<small class="mas-iva">&nbsp;final</small> <span class="em">por mes.</span></h3>
-          <p>Redes en automático Premium y el Bot de WhatsApp, juntos: armamos y publicamos tu contenido, manejamos tu publicidad en Meta y un asistente contesta tu WhatsApp al instante. Precio final con IVA incluido, sin permanencia; la inversión en publicidad va aparte.</p>
-          <ul class="promo-lista"><li>12 reels, 14 carruseles y 40 historias por mes</li><li>Vos aprobás cada pieza antes de que salga</li><li>Gestión de tu publicidad en Meta</li><li>Bot de WhatsApp que contesta al instante y te pasa la charla cuando hace falta</li><li>Respuesta automática al «Comentá PALABRA» y reporte mensual</li></ul>
-          <a href="#contacto" class="btn btn-primary" data-wa data-wa-text="Hola! Quiero la promo Redes Premium + Bot de WhatsApp de MyM Soluciones.">Quiero la promo</a>
+          <span class="promo-pill">La más elegida</span>
+          <h3>Redes + WhatsApp,<br><span class="em">todo por $&nbsp;650.000 por mes.</span></h3>
+          <p>Redes en automático Premium y el Bot de WhatsApp, juntos: armamos y publicamos tu contenido, manejamos tu publicidad en Meta y un asistente contesta tu WhatsApp al instante.</p>
+          <div class="promo-nums" aria-label="Contenido por mes">
+            <div><b>12</b><span>reels</span></div>
+            <div><b>14</b><span>carruseles</span></div>
+            <div><b>40</b><span>historias</span></div>
+          </div>
+          <ul class="promo-lista">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Vos aprobás cada pieza antes de que salga</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Gestión de tu publicidad en Meta</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Bot de WhatsApp que contesta al instante y te pasa la charla cuando hace falta</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Respuesta automática al «Comentá PALABRA» y reporte mensual</span></li>
+          </ul>
+          <div class="promo-acc">
+            <a href="#contacto" class="btn btn-primary" data-wa data-wa-text="Hola! Quiero la promo Redes Premium + Bot de WhatsApp de MyM Soluciones.">Quiero la promo</a>
+            <p>Precio final con IVA, sin permanencia. La inversión en publicidad va aparte.</p>
+          </div>
         </div>
         <div class="promo-cuenta" aria-label="Hacé la cuenta">
-          <span class="eyebrow">Hacé la cuenta</span>
-          <div class="pc-fila"><span>4 empleados<small>redes, video, diseño y WhatsApp, con el sueldo más bajo de Comercio</small></span><b>$&nbsp;5,5&nbsp;millones</b></div>
-          <p class="pc-extra">Sólo sueldos: sin cargas sociales, aguinaldo ni vacaciones.</p>
-          <div class="pc-fila pc-mym"><span>MyM Soluciones</span><b>$&nbsp;650.000</b></div>
-          <div class="pc-ahorro">Te ahorrás más de <b>$&nbsp;4,8 millones por mes</b></div>
+          <h4>Hacé la cuenta</h4>
+          <div class="pc-barra">
+            <div class="pc-txt"><span>4 empleados</span><b>$&nbsp;5,5 millones</b></div>
+            <div class="pc-riel"><i style="width:100%"></i></div>
+            <small>Redes, video, diseño y WhatsApp, con el sueldo más bajo de Comercio. Sólo sueldos: sin cargas sociales, aguinaldo ni vacaciones.</small>
+          </div>
+          <div class="pc-barra pc-mym">
+            <div class="pc-txt"><span>MyM Soluciones</span><b>$&nbsp;650.000</b></div>
+            <div class="pc-riel"><i style="width:11.8%"></i></div>
+            <small>Todo lo de la izquierda, por mes.</small>
+          </div>
+          <div class="pc-ahorro"><span>Te ahorrás</span><b>más de $&nbsp;4,8 millones por mes</b></div>
         </div>
       </article>
       <style>
         .promo-todo{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;margin:26px 0 8px;padding:28px;border:2px solid transparent;background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,var(--deg) border-box}
-        .promo-todo h3{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:8px 0 10px}
-        .promo-todo h3 small{font-size:.45em;font-weight:600;color:var(--gris)}
-        .promo-lista{margin:12px 0 18px;padding-left:20px;display:grid;gap:4px}
-        .promo-cuenta{background:#0f1a3a;color:#fff;border-radius:18px;padding:22px}
-        .promo-cuenta .eyebrow{color:#9fd8ff}
-        .pc-fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px}
-        .pc-fila small{display:block;font-size:12.5px;opacity:.7;font-weight:400;margin-top:2px}
-        .pc-fila b{font-size:24px;white-space:nowrap}
-        .pc-extra{font-size:13px;opacity:.75;margin:6px 0 0}
-        .pc-mym{border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
-        .pc-mym b{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
-        .pc-ahorro{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px}
-        @media (max-width:760px){.promo-todo{grid-template-columns:1fr;padding:20px}}
+        @media (max-width:760px){.promo-todo{grid-template-columns:1fr}}
+        /* el resto de la Promo está en styles.css (3/12/2026) */
       </style>
       <!-- Redes en automático: 3 planes por mes, sin permanencia. -->
       <div class="paq-orq-head" id="redes"><span class="eyebrow">Redes en automático</span><h3>Contenido que frena el scroll <span class="em">y termina en tu WhatsApp.</span></h3>
@@ -646,6 +694,7 @@
           </figure>
         </div>
       </div>
+      <h3 class="planes-redes-tit">Elegí tu plan de Redes en automático<span>Tres planes por mes, sin instalación y sin permanencia.</span></h3>
       <div class="paqs paqs-orq">
         <article class="paq card rv">
           <h3>Esencial</h3>
