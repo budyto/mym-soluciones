@@ -117,7 +117,7 @@ input,select,textarea{font-size:17px}
 .charla-vacia p{margin:0;font-size:16.5px}
 .charla-abierta{display:flex;flex-direction:column;flex:1;min-height:0}
 /* Cabecera en una fila: quién es (con sus marcas), los botones de la charla y «Datos». */
-.charla-cab{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"volver avatar quien botones datos mas";align-items:center;gap:8px 12px;padding:8px 14px;background:#f7f9fd;border-bottom:1px solid var(--borde);min-height:64px}
+.charla-cab{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"volver avatar quien botones datos";align-items:center;gap:8px 12px;padding:8px 14px;background:#f7f9fd;border-bottom:1px solid var(--borde);min-height:64px}
 .charla-cab .volver{grid-area:volver}
 .charla-cab .avatar{grid-area:avatar}
 .charla-quien{grid-area:quien;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:2px}
@@ -127,7 +127,7 @@ input,select,textarea{font-size:17px}
 /* Si la charla queda angosta (por ejemplo, con «Datos» abierto), los botones bajan a una segunda fila. */
 .charla{container-type:inline-size}
 @container (max-width:720px){
-  .charla-cab{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"volver avatar quien datos mas" "botones botones botones botones botones"}
+  .charla-cab{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"volver avatar quien datos" "botones botones botones botones"}
   .charla-botones{justify-content:flex-start}
 }
 .charla-sub #c-numero:empty{display:none}
@@ -325,7 +325,7 @@ dialog .btns .btn{flex:1 1 180px}
   body.en-charla .charla{display:flex;position:fixed;inset:0;z-index:40;height:100dvh}
   .datos{position:fixed;inset:0;z-index:45;height:100dvh;border-left:0}
   .volver{display:grid}
-  .charla-cab{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"volver avatar quien datos mas" "botones botones botones botones botones";padding:6px 10px 8px 4px;gap:6px 8px;padding-top:calc(6px + env(safe-area-inset-top))}
+  .charla-cab{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"volver avatar quien datos" "botones botones botones botones";padding:6px 10px 8px 4px;gap:6px 8px;padding-top:calc(6px + env(safe-area-inset-top))}
   .charla-cab .avatar{margin-left:-4px}
   .charla-sub:has(.marcas:not(:empty)) #c-numero{display:none}
   .charla-botones{justify-content:stretch;padding-left:6px}
@@ -551,18 +551,16 @@ button.pieza-fila:hover .ver-pieza{color:var(--azul);transform:translateX(2px)}
   .pestanas button span{white-space:nowrap}
 }
 
-/* ---------- Más opciones de la charla: archivar, no leída y eliminar (2/12/2026) ---------- */
-.mas{grid-area:mas;position:relative}
-.mas-boton{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--gris);cursor:pointer}
-.mas-boton svg{width:22px;height:22px}
-.mas-boton:hover,.mas-boton[aria-expanded=true]{background:var(--suave);color:var(--ink)}
-.mas-boton:focus-visible,.mas-menu button:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
-.mas-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:224px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:6px;box-shadow:0 18px 40px -14px rgba(14,26,51,.35);display:grid}
-.mas-menu[hidden]{display:none}
-.mas-menu button{border:0;background:transparent;text-align:left;font:600 16px Archivo,sans-serif;color:var(--ink);padding:11px 14px;border-radius:10px;cursor:pointer;min-height:44px}
-.mas-menu button:hover{background:#f4f7fd}
-.mas-menu button.peligro{color:var(--rojo)}
-.mas-menu button.peligro:hover{background:var(--rojo-suave)}
+/* ---------- Menú de una charla: clic derecho o dejarla apretada (2/12/2026) ---------- */
+.menu-charla{position:fixed;z-index:60;min-width:224px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:6px;box-shadow:0 18px 40px -14px rgba(14,26,51,.35);display:grid}
+.menu-charla button{border:0;background:transparent;text-align:left;font:600 16px Archivo,sans-serif;color:var(--ink);padding:11px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.menu-charla button:hover{background:#f4f7fd}
+.menu-charla button:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+.menu-charla button.peligro{color:var(--rojo)}
+.menu-charla button.peligro:hover{background:var(--rojo-suave)}
+.item.con-menu{background:var(--suave)}
+/* Dejar apretada una charla en el celular abre el menú, no la lupa ni la selección de texto. */
+.item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lista-caja .filtros{flex-wrap:wrap}
 .lista-caja .filtro{white-space:nowrap;flex:none;padding:6px 12px}
 .lista-caja .filtro i{font-style:normal;color:var(--gris);margin-left:2px}
