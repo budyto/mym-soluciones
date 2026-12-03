@@ -51,6 +51,7 @@
     } catch (e) { if (!raiz.hidden) { vaciar(raiz); raiz.append(el('div', { class: 'tarjeta' }, el('p', { class: 'error', role: 'alert' }, e.message))); } }
   }
   window.addEventListener('panel-seccion', (e) => { if (e.detail === 'campanas' || deCliente !== (P() && P().cliente())) cargar(); });
+  window.addEventListener('panel-negocio', () => { if (deCliente !== (P() && P().cliente())) cargar(); }); // cambió el negocio elegido (3/12/2026)
   // Al entrar al panel se pregunta una vez, para saber si se muestra la pestaña.
   const espera = setInterval(() => { if (P() && P().cliente()) { clearInterval(espera); cargar(); } }, 400);
 

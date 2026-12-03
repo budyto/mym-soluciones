@@ -25,6 +25,9 @@ header.top h1{font:900 24px 'Archivo',sans-serif;letter-spacing:-.02em;margin:0}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:700 14px 'Archivo',sans-serif;cursor:pointer;color:var(--muted)}
 .tabs button[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
 .tabs b{font-weight:800;margin-left:4px}
+.tabs.per{margin:10px 0 12px}.tabs.per button{padding:6px 12px;font-size:13px}
+table.chica{min-width:0}table.chica td,table.chica th{padding-right:10px}table.chica td:first-child b{white-space:nowrap}table.chica th.n{white-space:normal;vertical-align:bottom}table.chica td:last-child,table.chica th:last-child{padding-right:0}
+tr.total td{font-weight:800;border-bottom:0}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
 .panel h2{font:800 18px 'Archivo',sans-serif;margin:0 0 4px}
 .muted{color:var(--muted)}.small{font-size:13.5px}
@@ -38,6 +41,31 @@ td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 button.b{border:0;border-radius:999px;background:var(--fg);color:#fff;font:700 13.5px 'Archivo',sans-serif;padding:7px 13px;cursor:pointer;white-space:nowrap}
 button.b.claro{background:#fff;color:var(--fg);border:1px solid var(--line)}
 button.b.azul{background:var(--azul)}
+/* ✓ y ✕ con cartelito al pasar el mouse (Budy, 2/12/2026) */
+button.ico{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;font:800 16px/1 'Archivo',sans-serif;cursor:pointer;vertical-align:middle;margin:2px}
+button.ico.si{background:#e6f7ef;color:#0a7a45;border:1px solid #b6e6cd}
+button.ico.no{background:#fdecec;color:#c0392b;border:1px solid #f3c1bd}
+button.ico.si:hover{background:#0a7a45;color:#fff}
+button.ico.no:hover{background:#c0392b;color:#fff}
+button.ico.vuelve{background:#eef3ff;color:#2f6bff;border:1px solid #cddcff}
+button.ico.vuelve:hover{background:#2f6bff;color:#fff}
+/* el nombre abre la ficha en un modal (2/12/2026) */
+button.nom{all:unset;cursor:pointer;font-weight:800;color:var(--fg);border-bottom:1px dashed #9fb3d9}
+button.nom:hover,button.nom:focus-visible{color:var(--azul);border-bottom-color:var(--azul)}
+#toast button{margin-left:10px;border:0;border-radius:8px;padding:4px 10px;background:#fff;color:#0e1a33;font:800 13px 'Archivo',sans-serif;cursor:pointer}
+dialog.ficha{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;box-shadow:0 30px 80px rgba(14,26,51,.35);overflow:auto}
+dialog.ficha::backdrop{background:rgba(14,26,51,.45)}
+.fi-cab{position:sticky;top:0;display:flex;align-items:flex-start;gap:12px;padding:18px 20px;background:#fff;border-bottom:1px solid var(--line);z-index:2}
+.fi-cab div{flex:1}.fi-cab h3{margin:0;font-size:20px}.fi-cab p{margin:4px 0 0}
+.fi-cuerpo{padding:6px 20px 20px}
+.fi-cuerpo h4{margin:18px 0 6px;font:800 12px 'Archivo',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--azul)}
+.fi-dl{display:grid;grid-template-columns:160px 1fr;gap:6px 14px;margin:0}
+.fi-dl dt{color:#5b6b8c;font-size:14px}.fi-dl dd{margin:0;font-weight:600;font-size:14.5px;word-break:break-word}
+.fi-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fi-nums div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fi-nums b{display:block;font-size:20px}.fi-nums span{font-size:12.5px;color:#5b6b8c}
+.fi-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:560px){.fi-dl{grid-template-columns:1fr}.fi-nums{grid-template-columns:1fr 1fr}}
+#tip{position:fixed;z-index:1000;max-width:260px;padding:8px 10px;border-radius:9px;background:#0e1a33;color:#fff;font:500 12.5px/1.4 'Archivo',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;display:none}
 form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
 form.f label{font:700 13.5px 'Archivo',sans-serif;display:block}
 form.f input,form.f select{display:block;width:100%;margin-top:4px;font:500 15px 'Archivo',sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg)}
@@ -75,11 +103,12 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
     <button type="button" data-tab="afi" aria-pressed="false">Afiliados <b id="nAfi"></b></button>
     <button type="button" data-tab="int" aria-pressed="false">Interesados y referidos <b id="nInt"></b></button>
     <button type="button" data-tab="com" aria-pressed="false">Comisiones y liquidaciones</button>
+    <button type="button" data-tab="lan" aria-pressed="false">Lanzamiento</button>
   </nav>
 
-  <section data-sec="post" class="panel"><h2>Postulaciones</h2><p class="muted small">Las que llegan de mymsoluciones.online/afiliados/sumate. Al aprobar se crea la ficha con su código; pedile el mail con el que va a entrar a su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Zona</th><th>Cómo vende</th><th>Estado</th><th></th></tr></thead><tbody id="tPost"></tbody></table></div></section>
+  <section data-sec="post" class="panel"><h2>Postulaciones</h2><p class="muted small">Las del formulario de antes (desde el 2/12 se registran solos). ✓ aprueba y crea la ficha con su código, ✕ la elimina; pedile el mail con el que va a entrar a su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Zona</th><th>Cómo vende</th><th>Estado</th><th></th></tr></thead><tbody id="tPost"></tbody></table></div></section>
 
-  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Hasta que el contrato esté firmado, sus ventas no se liquidan.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
+  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Desde el 2/12 se registran solos en mymsoluciones.online/afiliados y aceptan los términos desde su panel; hasta entonces, sus ventas no se liquidan. Se liquida desde $ 100.000.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
 
   <section data-sec="int" hidden>
     <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel. «Pasar a Ventas» lo carga en el tablero a nombre del afiliado, después de revisar que el negocio no estuviera ya.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th><th>Ventas</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
@@ -104,10 +133,19 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
     <div class="panel"><h2>Para liquidar</h2><p class="muted small">Contra la factura del afiliado. Al liquidar, las comisiones pasan a «cobrada» en su panel.</p><div class="tw"><table><thead><tr><th>Afiliado</th><th>Contrato</th><th class="n">Comisiones</th><th class="n">A liquidar</th><th></th></tr></thead><tbody id="tLiq"></tbody></table></div>
       <h3 style="margin:18px 0 6px;font:800 15px 'Archivo',sans-serif">Liquidaciones hechas</h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th class="n">Monto</th><th>Factura</th><th>Medio</th></tr></thead><tbody id="tLiqH"></tbody></table></div></div>
   </section>
+
+  <section data-sec="lan" class="panel" hidden><h2>Lanzamiento: visitas y altas por pieza</h2>
+    <p class="muted small">Cada pieza lleva su etiqueta en el link (mymsoluciones.online/afiliados/?s=reel1-ig). Se cuentan las visitas que entran con etiqueta (una por persona cada 30 minutos, sin datos de quién es) y las altas, por la primera pieza que trajo a cada uno en los últimos 30 días. «Cada 100 visitas»: cuántas altas trae cada 100 visitas. «Vendieron»: afiliados de esa pieza con al menos una comisión. Para leer cada lunes.</p>
+    <div class="tabs per" id="lanPer" role="group" aria-label="Período"><button type="button" data-per="7" aria-pressed="true">Últimos 7 días</button><button type="button" data-per="30" aria-pressed="false">Últimos 30 días</button><button type="button" data-per="0" aria-pressed="false">Todo</button></div>
+    <div class="tw"><table class="chica"><thead><tr><th>Pieza</th><th class="n">Visitas</th><th class="n">Altas</th><th class="n">Cada 100 visitas</th><th class="n">Vendieron</th></tr></thead><tbody id="tLan"></tbody></table></div>
+    <p class="muted small" id="lanNota"></p>
+  </section>
 </div>
 
 <dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgT"></h3><p class="muted small" id="dlgP"></p><div id="dlgCampos"></div><div class="acc"><button class="b claro" value="no" type="submit" formnovalidate>Cancelar</button><button class="b azul" value="si" type="submit" id="dlgOk">Guardar</button></div></form></dialog>
 <div id="toast" role="status"></div>
+<div id="tip" role="tooltip"></div>
+<dialog id="dlgFicha" class="ficha" aria-labelledby="fiT"><div class="fi-cab"><div><h3 id="fiT"></h3><p class="muted small" id="fiSub"></p></div><button class="ico no" type="button" id="fiCerrar" aria-label="Cerrar" data-tip="Cerrar la ficha">✕</button></div><div class="fi-cuerpo" id="fiCuerpo"></div></dialog>
 
 <script src="../config.js?v=202611260020"></script>
 <script>window.FIREBASE_GRUPO={apiKey:"AIzaSyDTLcVzYxFdz5AOzq40zaMDHhvaKC0SW-I",authDomain:"grupo-mym-73b8d.firebaseapp.com",projectId:"grupo-mym-73b8d",appId:"1:966952304229:web:99501761762dfd290cd08c"}; /* Base del Grupo MyM: config pública. */</script>
@@ -127,9 +165,10 @@ var seg = function(x){ return x && x.creado && x.creado.seconds || 0; };
 var comision = function(v){ var pct = v.comisionPct === '' || v.comisionPct == null ? 10 : Number(v.comisionPct); return Math.round((Number(v.monto) || 0) * pct / 100); };
 var EMPRESA = 'Soluciones MyM', COMISION_PCT = 10;
 var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), PRUEBA = LOCAL && /[?&]prueba=1\b/.test(location.search);
-var S = { postulaciones:[], afiliados:[], interesados:[], referidos:[], ventasAfi:[], liquidaciones:[], tablero:[] };
+var S = { postulaciones:[], afiliados:[], interesados:[], referidos:[], ventasAfi:[], liquidaciones:[], tablero:[], visitasPrograma:null };
+var EMU = LOCAL && !PRUEBA && /[?&]emulador=1\b/.test(location.search);
 var fs, auth, FV, raiz, googleOk = false, escuchando = false;
-function toast(t){ var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.display = 'none'; }, 2600); }
+function toast(t){ var e = $('toast'); e.innerHTML = ''; e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.display = 'none'; }, 2600); }
 var afi = function(id){ return S.afiliados.filter(function(a){ return a.id === id; })[0] || {}; };
 var porCodigo = function(c){ return S.afiliados.filter(function(a){ return a.codigo === c; })[0] || {}; };
 var deSol = function(a){ return !a.empresa || a.empresa === EMPRESA || a.origenSoluciones; };
@@ -139,12 +178,33 @@ function guardar(col, id, data){
   if (PRUEBA){ var arr = S[col], i = arr.findIndex(function(x){ return x.id === id; }); var r = Object.assign({ id:id }, i >= 0 ? arr[i] : {}, data); if (i >= 0) arr[i] = r; else arr.push(r); pintar(); return Promise.resolve(); }
   return raiz.collection(col).doc(id).set(data, { merge:true }).catch(function(){ toast('No se pudo guardar. Probá de nuevo.'); throw new Error('no'); });
 }
+// Después de eliminar, unos segundos para volver atrás (Budy, 2/12/2026: «si aprieto sin querer queda así fijo»)
+function toastDeshacer(t, fn){
+  var e = $('toast'); e.innerHTML = ''; e.appendChild(document.createTextNode(t));
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Deshacer';
+  b.onclick = function(){ clearTimeout(toast.t); e.style.display = 'none'; fn(); };
+  e.appendChild(b); e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.display = 'none'; }, 9000);
+}
+function reponer(col, x){
+  var datos = Object.assign({}, x); delete datos.id;
+  if (PRUEBA){ S[col].push(x); pintar(); return Promise.resolve(); }
+  return raiz.collection(col).doc(x.id).set(datos).catch(function(){ toast('No se pudo volver atrás.'); throw new Error('no'); });
+}
+function borrar(col, id){
+  if (PRUEBA){ S[col] = S[col].filter(function(x){ return x.id !== id; }); pintar(); return Promise.resolve(); }
+  return raiz.collection(col).doc(id).delete().catch(function(){ toast('No se pudo eliminar. Probá de nuevo.'); throw new Error('no'); });
+}
 function nuevoId(){ return (PRUEBA ? 'p' : '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function escuchar(){
   raiz = fs.collection('empresas').doc('red-afiliados');
   ['postulaciones','afiliados','interesados','referidos','ventasAfi','liquidaciones'].forEach(function(col){
     raiz.collection(col).onSnapshot(function(q){ S[col] = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){ toast('No se pudo leer ' + col + '.'); });
   });
+  raiz.collection('porMail').get().then(function(q){
+    var hay = {}; q.docs.forEach(function(d){ hay[d.id] = 1; });
+    raiz.collection('afiliados').get().then(function(a){ a.docs.forEach(function(d){ var x = d.data(), m = String(x.email || '').toLowerCase();
+      if (m && x.codigo && !hay[m]) raiz.collection('porMail').doc(m).set({ codigo:x.codigo, afiliadoId:d.id }).catch(function(){}); }); });
+  }).catch(function(){});
   fs.collection('empresas').doc('ventas').collection('embudo').where('canal', '==', 'Afiliado').onSnapshot(function(q){ S.tablero = q.docs.map(function(d){ return Object.assign({ id:d.id }, d.data()); }); pintar(); }, function(){});
 }
 /* Código del afiliado (Budy, 1/12/2026): «cada código tiene que ser entendible»: dos letras del nombre, dos del
@@ -170,6 +230,7 @@ var ETAPA_V = { 1:'Nuevo', 2:'Contactado', 3:'Respondió', 4:'Propuesta o demo',
 var PROD_VENTAS = { 'Promo Redes + WhatsApp':'Redes en automático', 'Bot de WhatsApp y Seguimiento':'Bot de WhatsApp', 'Landing de ventas':'Landing', 'Página web':'Página web', 'Sistema de automatizaciones':'Orquestador', 'Redes en automático':'Redes en automático' };
 function enVentas(tipo, x){
   if (x.yaEstaba) return '<span class="chip no">Ya estaba: no cuenta</span>';
+  if (x.autocompra) return '<span class="chip no">Autocompra: no cuenta</span>';
   if (x.ventaId) return '<span class="chip ok">En Ventas</span>';
   return '<button class="b claro" data-av="' + tipo + '|' + esc(x.id) + '">Pasar a Ventas</button>';
 }
@@ -182,7 +243,7 @@ function pasarAVentas(tipo, id){
   var x = S[col].filter(function(z){ return z.id === id; })[0]; if (!x) return Promise.resolve();
   var a = tipo === 'i' ? afi(x.afiliadoId) : porCodigo(x.codigo);
   if (!a.id){ toast('Ese código no es de ningún afiliado: no se puede pasar a su nombre.'); return Promise.resolve(); }
-  var tel = tipo === 'i' ? x.whatsapp || '' : '';
+  var tel = tipo === 'i' ? x.whatsapp || '' : x.celular || '';
   if (digitos(tel) && digitos(tel) === digitos(a.whatsapp)){ toast('Es el WhatsApp del mismo afiliado: las autocompras no generan comisión.'); return Promise.resolve(); }
   return embudoTodo().then(function(todo){
     var dT = digitos(tel), dN = nombreN(x.negocio);
@@ -195,13 +256,18 @@ function pasarAVentas(tipo, id){
       return pedir('Este negocio ya estaba en Ventas', txt + ' Si igual corresponde, cambiá el canal a mano en el tablero.', [], 'Anotar que no cuenta').then(function(r){ if (r) return guardar(col, x.id, { ventaId:ya.id, yaEstaba:true }); });
     }
     var quien = (auth && auth.currentUser && auth.currentUser.email) || '';
-    var d = { negocio:x.negocio || 'Sin nombre', contacto:x.nombre || '', tel:tel, rubro:'', canal:'Afiliado', vendedor:a.codigo + ' · ' + a.nombre,
-      producto:PROD_VENTAS[x.necesita] || 'Otro', alta:hoy(), ultimo:'', proximoManual:'', motivo:'', notas:x.nota || '', etapa:1, paso:'',
+    var d = { negocio:x.negocio || 'Sin nombre', contacto:x.nombre || x.contacto || '', tel:tel, afiOrigen:'interesados/' + (tipo === 'i' ? x.id : 'ref-' + x.id), proximoManual:hoy(), rubro:'', canal:'Afiliado', vendedor:a.codigo + ' · ' + a.nombre,
+      producto:PROD_VENTAS[x.necesita] || 'Otro', alta:hoy(), ultimo:'', motivo:'', notas:x.nota || '', etapa:1, paso:'',
       instalacion:null, abono:null, cobrado:null, intentos:0, afiliadoId:a.id, afiliadoCodigo:a.codigo || '', afiliadoEmail:String(a.email || '').toLowerCase(),
       historial:[{ fecha:hoy(), texto:'Lo trajo ' + a.codigo + (tipo === 'i' ? ': lo cargó en su panel' : ': entró por su link (' + (x.tipo || 'link') + ')') + (x.necesita ? '. Necesita: ' + x.necesita : ''), quien:quien }] };
     if (PRUEBA){ var nid = 't' + Date.now(); S.tablero.push(Object.assign({ id:nid }, d)); toast('Pasado a Ventas a nombre de ' + a.codigo + ' (prueba).'); return guardar(col, x.id, { ventaId:nid }); }
     d.creado = FV.serverTimestamp(); d.cambiado = FV.serverTimestamp(); d.cambiadoPor = quien;
-    return fs.collection('empresas').doc('ventas').collection('embudo').add(d).then(function(ref){ toast('Pasado a Ventas a nombre de ' + a.codigo + '.'); return guardar(col, x.id, { ventaId:ref.id }); });
+    return fs.collection('empresas').doc('ventas').collection('embudo').add(d).then(function(ref){
+      toast('Pasado a Ventas a nombre de ' + a.codigo + '.');
+      if (tipo === 'r') guardar('interesados', 'ref-' + x.id, { afiliadoId:a.id, afiliadoCodigo:a.codigo || '', afiliadoEmail:String(a.email || '').toLowerCase(), nombre:x.contacto || '', negocio:x.negocio || 'Sin nombre', whatsapp:'',
+        necesita:x.tipo === 'diagnostico' ? 'Pidió el diagnóstico' : 'Se dio de alta en la web', estado:'nuevo', origen:'link', ventaId:ref.id, creado:FV.serverTimestamp() });
+      return guardar(col, x.id, { ventaId:ref.id });
+    });
   });
 }
 
@@ -243,14 +309,35 @@ function aprobar(p){
       .then(function(){ toast('Listo: ' + codigo + '. Mandale el contrato para firmar.'); });
   });
 }
+// Aviso al afiliado aprobado (2/12/2026): abre el WhatsApp de quien aprueba con el mensaje listo; no sale nada solo.
+function avisoAprobado(a){
+  var wa = String(a.whatsapp || '').replace(/\D/g, ''); if (wa && wa.length <= 10) wa = '549' + wa;
+  var t = 'Hola ' + String(a.nombre || '').split(' ')[0] + ', ya sos afiliado de MyM Soluciones. Tu código es ' + a.codigo + '.\n\n'
+    + 'Tu link para compartir: https://mymsoluciones.online/?a=' + a.codigo + '\n'
+    + 'Tu panel: https://mymsoluciones.online/afiliados/panel/ (entrás con ' + (a.email || 'tu mail') + ')\n'
+    + 'Qué vender y los mensajes listos: https://mymsoluciones.online/afiliados/productos/\n\n'
+    + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: las comisiones se liquidan el día 10 de cada mes, contra tu factura.' : 'Te mandamos el contrato para firmar. Hasta que lo firmes, tus ventas quedan registradas pero no se liquidan.');
+  return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(t);
+}
+var vtaTablero = ''; // el prospecto de Ventas de la comisión precargada: así Ventas no la vuelve a sumar sola
 function vtaGuardar(d){
   var a = afi(d.afiliadoId);
   return guardar('ventasAfi', nuevoId(), { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), afiliadoCodigo:a.codigo || '', empresa:EMPRESA,
     fecha:d.fecha, cliente:d.cliente, detalle:d.detalle, monto:Math.round(Number(d.monto)), moneda:'ARS', comisionPct:COMISION_PCT, estado:'pendiente', origen:'admin-soluciones', tableroId:d.tableroId || '' });
 }
+var MINIMO = 100000; // Budy, 2/12/2026: se cobra desde $ 100.000; si no llega, se acumula
+var contratoOk = function(a){ return a.contrato === 'firmado' || a.contrato === 'aceptado'; };
+function datosCobro(a){
+  var c = a.cobro || {}, f = a.factura || {};
+  if (!c.cbu && !c.alias) return '';
+  return 'Transferir a ' + (c.titular || a.nombre) + ' (CUIT ' + (c.cuit || '¿?') + '), ' + (c.banco || '') + (c.cbu ? ', CBU ' + c.cbu : '') + (c.alias ? ', alias ' + c.alias : '') + '. '
+    + (f.cuit ? 'Factura de ' + (f.razonSocial || a.nombre) + ', CUIT ' + f.cuit + ', ' + (f.condicionIva || 'condición sin cargar') + '.' : 'Faltan sus datos de facturación.');
+}
 function liquidar(a, items){
   var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
-  pedir('Liquidar a ' + a.nombre, 'Total ' + pesos(tot) + ' por ' + items.length + ' comisiones confirmadas. Cargá los datos de su factura.',
+  if (tot < MINIMO) return toast('Todavía no llega al mínimo de ' + pesos(MINIMO) + ': se acumula para el mes siguiente.');
+  if (!datosCobro(a)) return toast('Le falta cargar su cuenta bancaria en el panel: sin eso no se le puede transferir.');
+  pedir('Liquidar a ' + a.nombre, 'Total ' + pesos(tot) + ' por ' + items.length + (items.length === 1 ? ' comisión confirmada' : ' comisiones confirmadas') + '. ' + datosCobro(a) + ' Cargá los datos de su factura.',
     [{ k:'factura', label:'Número de factura', req:true }, { k:'fecha', label:'Fecha del pago', type:'date', v:hoy(), req:true }, { k:'medio', label:'Medio', v:'Transferencia' }], 'Liquidar').then(function(r){
     if (!r) return;
     if (!r.factura) return toast('Sin factura no se liquida.');
@@ -261,6 +348,63 @@ function liquidar(a, items){
   });
 }
 
+/* ---------- cartelito de cada botón: qué es y qué hace. Flotante, así no lo corta la tabla (Budy, 2/12/2026) ---------- */
+(function(){
+  var tip = function(){ return document.getElementById('tip'); };
+  function mostrar(el){
+    var t = tip(); if (!t || !el) return;
+    t.textContent = el.getAttribute('data-tip'); t.style.display = 'block';
+    // dentro de un modal abierto, el cartelito va adentro del modal (si no, queda tapado por la capa del modal)
+    var dlg = el.closest('dialog'); if (dlg && t.parentNode !== dlg) dlg.appendChild(t); else if (!dlg && t.parentNode !== document.body) document.body.appendChild(t);
+    var r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    var x = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8), y = r.top - h - 8;
+    if (y < 8) y = r.bottom + 8;
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+  }
+  function ocultar(){ var t = tip(); if (t) t.style.display = 'none'; }
+  document.addEventListener('mouseover', function(e){ var el = e.target.closest && e.target.closest('[data-tip]'); if (el) mostrar(el); else ocultar(); });
+  document.addEventListener('focusin', function(e){ var el = e.target.closest && e.target.closest('[data-tip]'); if (el && el.matches(':focus-visible')) mostrar(el); else ocultar(); });
+  document.addEventListener('scroll', ocultar, true);
+  document.addEventListener('click', ocultar);
+})();
+
+/* ---------- ficha en un modal: tocar el nombre (Budy, 2/12/2026) ---------- */
+function fila(k, v){ return v ? '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>' : ''; }
+function waLink(n){ var w = String(n || '').replace(/\D/g, ''); return w ? '<a href="https://wa.me/' + (w.length <= 10 ? '549' + w : w) + '" target="_blank" rel="noopener">' + esc(n) + '</a>' : ''; }
+function abrirFicha(t, sub, html){ $('fiT').textContent = t; $('fiSub').textContent = sub; $('fiCuerpo').innerHTML = html; var d = $('dlgFicha'); if (!d.open) d.showModal(); d.scrollTop = 0; }
+function verPost(id){
+  var p = S.postulaciones.filter(function(x){ return x.id === id; })[0]; if (!p) return;
+  var est = p.estado === 'aprobada' ? 'Aprobada' : p.estado === 'descartada' ? 'Descartada' : 'Nueva';
+  var h = '<h4>Postulación</h4><dl class="fi-dl">' + fila('Estado', esc(est)) + fila('Fecha', esc(fecha(p.creado))) + fila('WhatsApp', waLink(p.whatsapp))
+    + fila('Mail', p.email ? '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '') + fila('Zona', esc(p.zona)) + fila('Cómo vende', esc(p.perfil)) + fila('Desde', esc(p.origen)) + '</dl>';
+  h += '<div class="fi-acc">'
+    + (p.estado ? '' : '<button class="ico si" data-ap="' + esc(p.id) + '" aria-label="Aprobar" data-tip="Aprobar: crea su ficha de afiliado con su código y su link para compartir.">✓</button>')
+    + (p.estado === 'descartada' ? '<button class="ico vuelve" data-volver="' + esc(p.id) + '" aria-label="Volver a pendiente" data-tip="Volver a pendiente: deshace el descarte y la postulación vuelve a «Nueva».">↺</button>' : '')
+    + '<button class="ico no" data-borrar-post="' + esc(p.id) + '" aria-label="Eliminar" data-tip="Eliminar la postulación: se borra de la lista. Tenés unos segundos para deshacerlo.">✕</button>'
+    + (p.afiliadoId ? ' <button class="b claro" data-ficha-afi="' + esc(p.afiliadoId) + '">Ver su ficha de afiliado</button>' : '') + '</div>';
+  abrirFicha(p.nombre || 'Postulación', 'Postulación del ' + fecha(p.creado), h);
+}
+function verAfi(id){
+  var a = afi(id); if (!a.id) return;
+  var vtas = S.ventasAfi.filter(function(v){ return v.afiliadoId === a.id && v.estado !== 'anulada'; });
+  var suma = function(f){ return vtas.filter(f).reduce(function(s, v){ return s + comision(v); }, 0); };
+  var ints = S.interesados.filter(function(i){ return i.afiliadoId === a.id; }).length;
+  var refs = S.referidos.filter(function(r){ return String(r.codigo || '').toUpperCase() === String(a.codigo || '').toUpperCase(); }).length;
+  var r = a.redes || {}, c = a.cobro || {}, f = a.factura || {}, t = a.terminos || {};
+  var redes = ['instagram', 'tiktok', 'facebook', 'youtube', 'linkedin'].filter(function(k){ return r[k]; }).map(function(k){ return k.charAt(0).toUpperCase() + k.slice(1) + ': ' + esc(r[k]); }).join('<br>');
+  var h = '<div class="fi-nums"><div><b>' + ints + '</b><span>interesados</span></div><div><b>' + refs + '</b><span>referidos por link</span></div><div><b>' + vtas.length + '</b><span>ventas</span></div><div><b>' + pesos(suma(function(v){ return !v.liquidacionId; })) + '</b><span>comisión sin liquidar</span></div></div>';
+  h += '<h4>Contacto</h4><dl class="fi-dl">' + fila('WhatsApp', waLink(a.whatsapp)) + fila('Mail', a.email ? '<a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : '') + fila('Zona', esc(a.zona)) + fila('Cómo vende', esc(a.perfil)) + fila('Redes', redes) + '</dl>';
+  h += '<h4>Programa</h4><dl class="fi-dl">' + fila('Código', '<b>' + esc(a.codigo) + '</b>') + fila('Link', '<a href="https://mymsoluciones.online/?a=' + esc(a.codigo) + '" target="_blank" rel="noopener">mymsoluciones.online/?a=' + esc(a.codigo) + '</a>')
+    + fila('Alta', esc(a.alta || '') + (a.origen === 'alta-propia' ? ' · se registró solo' : '')) + fila('Estado', esc(a.estado))
+    + fila('Términos', a.contrato === 'aceptado' ? 'Aceptados el ' + esc(a.contratoFecha || '') + (t.version ? ' (versión ' + esc(t.version) + ')' : '') : a.contrato === 'firmado' ? 'Contrato en papel firmado el ' + esc(a.contratoFecha || '') : 'Falta aceptar')
+    + fila('Comisiones', pesos(suma(function(){ return true; })) + ' en total · ' + pesos(suma(function(v){ return !!v.liquidacionId; })) + ' ya liquidado') + '</dl>';
+  h += '<h4>Cobro</h4><dl class="fi-dl">' + (c.cbu || c.alias ? fila('Titular', esc(c.titular)) + fila('CUIT', esc(c.cuit)) + fila('Banco', esc(c.banco)) + fila('Alias', esc(c.alias)) + fila('CBU o CVU', esc(c.cbu)) : fila('Cuenta', 'Todavía no la cargó')) + '</dl>';
+  h += '<h4>Factura</h4><dl class="fi-dl">' + (f.cuit ? fila('Razón social', esc(f.razonSocial)) + fila('CUIT', esc(f.cuit)) + fila('Condición IVA', esc(f.condicionIva)) + fila('Domicilio', esc(f.domicilio)) : fila('Datos', 'Todavía no los cargó')) + '</dl>';
+  h += '<div class="fi-acc"><a class="b claro" target="_blank" rel="noopener" href="' + esc(avisoAprobado(a)) + '">Escribirle por WhatsApp</a>'
+    + '<button class="ico no" data-borrar-afi="' + esc(a.id) + '" aria-label="Eliminar afiliado" data-tip="Eliminar al afiliado: borra su ficha y su acceso al panel. Tenés unos segundos para deshacerlo; sus ventas quedan en el historial.">✕</button></div>';
+  abrirFicha(a.nombre || a.codigo, (a.codigo || '') + ' · afiliado de Soluciones', h);
+}
+
 /* ---------- pintar ---------- */
 function pintar(){
   var post = S.postulaciones.slice().sort(function(a, b){ return seg(b) - seg(a); });
@@ -268,26 +412,34 @@ function pintar(){
   $('tPost').innerHTML = post.map(function(p){
     var est = p.estado === 'aprobada' ? '<span class="chip ok">Aprobada</span>' : p.estado === 'descartada' ? '<span class="chip no">Descartada</span>' : '<span class="chip">Nueva</span>';
     var wa = String(p.whatsapp || '').replace(/\D/g, '');
-    return '<tr><td>' + fecha(p.creado) + '</td><td><b>' + esc(p.nombre) + '</b><div class="muted small">' + esc(p.origen) + '</div></td><td>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(p.whatsapp) + '</a>' : '') + (p.email ? '<div class="small"><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></div>' : '') + '</td><td>' + esc(p.zona) + '</td><td class="small">' + esc(p.perfil) + '</td><td>' + est + '</td><td>'
-      + (p.estado ? '' : '<button class="b azul" data-ap="' + esc(p.id) + '">Aprobar</button> <button class="b claro" data-de="' + esc(p.id) + '">Descartar</button>') + '</td></tr>';
+    return '<tr><td>' + fecha(p.creado) + '</td><td><button class="nom" type="button" data-ficha-post="' + esc(p.id) + '" data-tip="Ver la ficha completa">' + esc(p.nombre) + '</button><div class="muted small">' + esc(p.origen) + '</div></td><td>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(p.whatsapp) + '</a>' : '') + (p.email ? '<div class="small"><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></div>' : '') + '</td><td>' + esc(p.zona) + '</td><td class="small">' + esc(p.perfil) + '</td><td>' + est + '</td><td>'
+      + (p.estado ? '' : '<button class="ico si" data-ap="' + esc(p.id) + '" aria-label="Aprobar" data-tip="Aprobar: crea su ficha de afiliado con su código y su link para compartir.">✓</button>')
+      + (p.estado === 'descartada' ? '<button class="ico vuelve" data-volver="' + esc(p.id) + '" aria-label="Volver a pendiente" data-tip="Volver a pendiente: deshace el descarte y la postulación vuelve a «Nueva», con ✓ para aprobarla.">↺</button>' : '')
+      + '<button class="ico no" data-borrar-post="' + esc(p.id) + '" aria-label="Eliminar" data-tip="Eliminar la postulación: se borra de esta lista para siempre. No le avisa nada a la persona.">✕</button></td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay postulaciones.</td></tr>';
 
   var afis = S.afiliados.filter(deSol).sort(function(a, b){ return String(a.codigo).localeCompare(String(b.codigo)); });
   $('nAfi').textContent = afis.length || '';
   $('tAfi').innerHTML = afis.map(function(a){
-    return '<tr><td><b>' + esc(a.codigo) + '</b></td><td>' + esc(a.nombre) + '</td><td>' + esc(a.email) + '</td><td>' + esc(a.whatsapp) + '</td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado ' + esc(a.contratoFecha || '') + '</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td>' + esc(a.estado) + '</td><td>'
-      + (a.contrato === 'firmado' ? '' : '<button class="b claro" data-firmo="' + esc(a.id) + '">Contrato firmado</button>') + '</td></tr>';
+    var cont = a.contrato === 'firmado' ? '<span class="chip ok">Firmado ' + esc(a.contratoFecha || '') + '</span>' : a.contrato === 'aceptado' ? '<span class="chip ok">Términos aceptados ' + esc(a.contratoFecha || '') + '</span>' : '<span class="chip no">Falta aceptar</span>';
+    var cobro = (a.cobro && (a.cobro.cbu || a.cobro.alias)) ? '<span class="chip ok">Cuenta cargada</span>' : '<span class="chip no">Sin cuenta</span>';
+    return '<tr><td><b>' + esc(a.codigo) + '</b>' + (a.origen === 'alta-propia' ? '<div class="muted small">Se registró solo</div>' : '') + '</td><td><button class="nom" type="button" data-ficha-afi="' + esc(a.id) + '" data-tip="Ver la ficha completa">' + esc(a.nombre) + '</button>' + (a.redes && a.redes.instagram ? '<div class="muted small">IG ' + esc(a.redes.instagram) + '</div>' : '') + '</td><td>' + esc(a.email) + '</td><td>' + esc(a.whatsapp) + '</td><td>' + cont + '<div style="margin-top:4px">' + cobro + '</div></td><td>' + esc(a.estado) + '</td><td>'
+      + '<a class="b claro" target="_blank" rel="noopener" href="' + esc(avisoAprobado(a)) + '">Avisarle por WhatsApp</a> '
+      + (contratoOk(a) ? '' : '<button class="b claro" data-firmo="' + esc(a.id) + '">Contrato firmado en papel</button>')
+      + ' <button class="ico no" data-borrar-afi="' + esc(a.id) + '" aria-label="Eliminar afiliado" data-tip="Eliminar al afiliado: borra su ficha y su acceso al panel, y su link deja de sumarle. Sus ventas y comisiones quedan en el historial.">✕</button></td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay afiliados de Soluciones.</td></tr>';
 
-  var ints = S.interesados.slice().sort(function(a, b){ return seg(b) - seg(a); });
+  // Los que entraron por el link también se guardan como interesados para que el afiliado los vea en su panel (2/12/2026):
+  // acá ya están en «Referidos por link», así que no se repiten.
+  var ints = S.interesados.filter(function(i){ return i.origen !== 'link'; }).sort(function(a, b){ return seg(b) - seg(a); });
   $('nInt').textContent = ints.filter(function(i){ return i.estado === 'nuevo'; }).length || '';
-  var EST = [['nuevo','Nuevo'],['contactado','Contactado'],['cliente','Es cliente'],['descartado','No avanzó']];
+  var EST = [['nuevo','Nuevo'],['contactado','Contactado'],['cliente','Es cliente'],['descartado','No avanzó'],['yaEstaba','Ya estaba: no cuenta'],['autocompra','Autocompra: no cuenta']];
   $('tInt').innerHTML = ints.map(function(i){
     var wa = String(i.whatsapp || '').replace(/\D/g, '');
     return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.afiliadoCodigo) + '<div class="muted small">' + esc(afi(i.afiliadoId).nombre || '') + '</div></td><td><b>' + esc(i.negocio) + '</b><div class="muted small">' + esc(i.nota) + '</div></td><td>' + esc(i.nombre) + '<br>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(i.whatsapp) + '</a>' : '') + '</td><td>' + esc(i.necesita) + '</td><td><select data-est="' + esc(i.id) + '">' + EST.map(function(e){ return '<option value="' + e[0] + '"' + (e[0] === i.estado ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></td><td>' + enVentas('i', i) + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay interesados.</td></tr>';
   $('tRef').innerHTML = S.referidos.slice().sort(function(a, b){ return seg(b) - seg(a); }).map(function(r){
-    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + '</td><td class="small">' + esc(r.clienteId) + '</td><td>' + enVentas('r', r) + '</td></tr>';
+    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + (r.contacto || r.celular ? '<div class="muted small">' + esc([r.contacto, r.celular].filter(Boolean).join(' · ')) + '</div>' : '') + (r.autocompra ? '<div><span class="chip no">Autocompra: no cuenta</span></div>' : '') + '</td><td class="small">' + esc(r.clienteId) + '</td><td>' + enVentas('r', r) + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay referidos por link.</td></tr>';
 
   var activos = afis.filter(function(a){ return a.estado !== 'baja'; });
@@ -296,7 +448,8 @@ function pintar(){
   $('tTab').innerHTML = S.tablero.map(function(t){
     var a = afi(t.afiliadoId), fin = function(n){ return Math.round((Number(n) || 0) * 1.21); };
     return '<tr><td><b>' + esc(t.negocio) + '</b></td><td>' + esc(a.codigo || t.afiliadoCodigo || t.vendedor || '—') + '</td><td>' + esc(t.producto) + '</td><td>' + (Number(t.etapa) === 6 ? '<span class="chip ok">Ganado</span>' : esc(ETAPA_V[t.etapa] || t.etapa)) + '</td><td class="n">' + (t.instalacion ? pesos(fin(t.instalacion)) : '—') + '</td><td class="n">' + (t.abono ? pesos(fin(t.abono)) : '—') + '</td><td>'
-      + (a.id ? '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button> <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
+      + (a.id && Number(t.etapa) !== 6 ? '<span class="muted small">Todavía no es cliente</span>'
+        : a.id ? (S.ventasAfi.some(function(v){ return v.tableroId === t.id && /instalación/.test(v.detalle || ''); }) ? '<span class="chip ok">Instalación sumada</span>' : '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button>') + ' <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">No hay clientes con canal «Afiliado» en el tablero de Ventas.</td></tr>';
 
   var vtas = S.ventasAfi.filter(function(v){ return deSol(afi(v.afiliadoId)) && (!v.empresa || v.empresa === EMPRESA); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); });
@@ -315,19 +468,81 @@ function pintar(){
     var items = vtas.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; });
     if (!items.length) return '';
     var tot = items.reduce(function(s, x){ return s + comision(x); }, 0);
-    return '<tr><td><b>' + esc(a.codigo + ' · ' + a.nombre) + '</b></td><td>' + (a.contrato === 'firmado' ? '<span class="chip ok">Firmado</span>' : '<span class="chip no">Falta firmar</span>') + '</td><td class="n">' + items.length + '</td><td class="n"><b>' + pesos(tot) + '</b></td><td>' + (a.contrato === 'firmado' ? '<button class="b azul" data-liq="' + esc(a.id) + '">Liquidar</button>' : '<span class="muted small">Sin contrato no se liquida</span>') + '</td></tr>';
+    var llega = tot >= MINIMO;
+    return '<tr><td><b>' + esc(a.codigo + ' · ' + a.nombre) + '</b></td><td>' + (contratoOk(a) ? '<span class="chip ok">' + (a.contrato === 'firmado' ? 'Firmado' : 'Términos aceptados') + '</span>' : '<span class="chip no">Falta aceptar</span>') + '</td><td class="n">' + items.length + '</td><td class="n"><b>' + pesos(tot) + '</b>' + (llega ? '' : '<div class="muted small">No llega a ' + pesos(MINIMO) + ': se acumula</div>') + '</td><td>' + (!contratoOk(a) ? '<span class="muted small">Sin términos aceptados no se liquida</span>' : !llega ? '<span class="muted small">Se acumula</span>' : '<button class="b azul" data-liq="' + esc(a.id) + '">Liquidar</button>') + '</td></tr>';
   }).join('') || '<tr><td colspan="5" class="muted">No hay comisiones confirmadas para liquidar.</td></tr>';
   $('tLiqH').innerHTML = S.liquidaciones.filter(function(l){ return deSol(afi(l.afiliadoId)); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); }).map(function(l){
     return '<tr><td>' + fecha(l.fecha) + '</td><td>' + esc(afi(l.afiliadoId).codigo || '') + ' ' + esc(afi(l.afiliadoId).nombre || '') + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura) + '</td><td>' + esc(l.medio) + '</td></tr>';
   }).join('') || '<tr><td colspan="5" class="muted">Todavía no hubo liquidaciones.</td></tr>';
+  pintarLanz();
+}
+
+/* ---------- lanzamiento del programa (2/12/2026, plan de lanzamiento de afiliados) ----------
+   Visitas: empresas/red-afiliados/visitasPrograma (las anota codigo.js en /afiliados cuando el link trae ?s=).
+   Altas: la ficha del afiliado guarda llegada: {etiqueta, red, dia}, la primera pieza que lo trajo. */
+var PIEZAS = ['bio-ig','reel1-ig','reel2-ig','reel3-ig','reel4-ig','reel5-ig','carrusel-ig','historia-lun','estado-lun','lista-1','comenta-link','meta-lab-r1','meta-rmk','folleto-a5','banner-web'];
+var lanPer = 7, lanCargando = false;
+function diaAca(ms){ return new Date(ms - 3 * 3600e3).toISOString().slice(0, 10); }
+function cargarLanz(){
+  if (PRUEBA || lanCargando) return pintarLanz();
+  lanCargando = true; $('lanNota').textContent = 'Leyendo las visitas…';
+  var col = raiz.collection('visitasPrograma');
+  var q = lanPer ? col.where('creado', '>=', firebase.firestore.Timestamp.fromMillis(Date.now() - lanPer * 864e5)) : col;
+  q.get().then(function(r){ S.visitasPrograma = r.docs.map(function(d){ return d.data(); }); }, function(){ S.visitasPrograma = []; toast('No se pudieron leer las visitas.'); })
+    .then(function(){ lanCargando = false; pintarLanz(); });
+}
+function pintarLanz(){
+  if (!S.visitasPrograma) return;
+  var desde = lanPer ? Date.now() - lanPer * 864e5 : 0, desdeDia = lanPer ? diaAca(desde) : '';
+  var F = {}, fila = function(e){ return F[e] || (F[e] = { e:e, vis:0, alt:0, vend:0, redes:{} }); };
+  PIEZAS.forEach(fila);
+  S.visitasPrograma.forEach(function(v){
+    if (desde && (!v.creado || !v.creado.seconds || v.creado.seconds * 1000 < desde)) return;
+    var f = fila(v.etiqueta || ''), r = v.red || 'otro'; f.vis++; f.redes[r] = (f.redes[r] || 0) + 1;
+  });
+  var vendio = {}; S.ventasAfi.forEach(function(v){ if (v.estado !== 'anulada') vendio[v.afiliadoId] = 1; });
+  S.afiliados.filter(function(a){ return a.origen === 'alta-propia' && String(a.alta || '') >= desdeDia; }).forEach(function(a){
+    var f = fila(a.llegada && a.llegada.etiqueta || ''); f.alt++; if (vendio[a.id]) f.vend++;
+  });
+  var filas = Object.keys(F).map(function(k){ return F[k]; }).sort(function(a, b){ return (b.alt - a.alt) || (b.vis - a.vis) || (PIEZAS.indexOf(a.e) - PIEZAS.indexOf(b.e)); });
+  var T = { vis:0, alt:0, vend:0 }, cada = function(f){ return f.vis ? Math.round(f.alt * 100 / f.vis) : '—'; };
+  $('tLan').innerHTML = filas.map(function(f){
+    T.vis += f.vis; T.alt += f.alt; T.vend += f.vend;
+    var redes = Object.keys(f.redes).sort(function(a, b){ return f.redes[b] - f.redes[a]; }).map(function(r){ return esc(r) + ' ' + f.redes[r]; }).join(' · ');
+    return '<tr><td><b>' + (f.e ? esc(f.e) : 'Sin etiqueta') + '</b>' + (redes ? '<div class="muted small">' + redes + '</div>' : !f.e ? '<div class="muted small">Altas que no llegaron por una pieza</div>' : '') + '</td><td class="n">' + (f.e ? f.vis : '—') + '</td><td class="n">' + f.alt + '</td><td class="n">' + (f.e ? cada(f) : '—') + '</td><td class="n">' + f.vend + '</td></tr>';
+  }).join('') + '<tr class="total"><td>Total</td><td class="n">' + T.vis + '</td><td class="n">' + T.alt + '</td><td class="n"></td><td class="n">' + T.vend + '</td></tr>';
+  $('lanNota').textContent = lanPer ? 'Desde el ' + new Date(desde).toLocaleDateString('es-AR') + '.' : 'Desde que se empezó a medir (2/12/2026).';
 }
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', function(e){
+  if (e.target === $('dlgFicha')) return $('dlgFicha').close(); // tocar afuera cierra
   var b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab){ document.querySelectorAll('#tabs button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); document.querySelectorAll('[data-sec]').forEach(function(s){ s.hidden = s.dataset.sec !== b.dataset.tab; }); return; }
+  if (b.dataset.tab){ document.querySelectorAll('#tabs button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); document.querySelectorAll('[data-sec]').forEach(function(s){ s.hidden = s.dataset.sec !== b.dataset.tab; }); if (b.dataset.tab === 'lan') cargarLanz(); return; }
+  if (b.dataset.per){ document.querySelectorAll('#lanPer button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); lanPer = Number(b.dataset.per); return cargarLanz(); }
   if (b.dataset.ap) return aprobar(S.postulaciones.filter(function(p){ return p.id === b.dataset.ap; })[0]);
   if (b.dataset.de) return guardar('postulaciones', b.dataset.de, { estado:'descartada' });
+  if (b.dataset.borrarPost){ var po = S.postulaciones.filter(function(p){ return p.id === b.dataset.borrarPost; })[0] || {};
+    return pedir('Eliminar la postulación', 'Se borra la postulación de ' + (po.nombre || 'esta persona') + '. No se le avisa nada. Después tenés unos segundos para deshacerlo.', [], 'Eliminar').then(function(r){
+      if (!r) return; var copia = Object.assign({}, po);
+      borrar('postulaciones', po.id).then(function(){ if ($('dlgFicha').open) $('dlgFicha').close(); toastDeshacer('Postulación eliminada.', function(){ reponer('postulaciones', copia).then(function(){ toast('Volvió a la lista.'); }); }); }); }); }
+  if (b.dataset.volver) return guardar('postulaciones', b.dataset.volver, { estado: PRUEBA ? '' : firebase.firestore.FieldValue.delete() }).then(function(){ toast('Volvió a «Nueva».'); if ($('dlgFicha').open) verPost(b.dataset.volver); });
+  if (b.dataset.fichaPost) return verPost(b.dataset.fichaPost);
+  if (b.dataset.fichaAfi) return verAfi(b.dataset.fichaAfi);
+  if (b.id === 'fiCerrar') return $('dlgFicha').close();
+  if (b.dataset.borrarAfi){ var af = afi(b.dataset.borrarAfi) || {};
+    var pend = S.ventasAfi.filter(function(v){ return v.afiliadoId === af.id && v.estado !== 'anulada' && !v.liquidacionId; }).length;
+    return pedir('Eliminar a ' + (af.nombre || 'este afiliado'), 'Se borra su ficha (' + (af.codigo || '') + ') y su acceso al panel; su link deja de sumarle. Sus ventas y comisiones quedan en el historial.' + (pend ? ' Ojo: tiene ' + pend + (pend === 1 ? ' comisión sin liquidar.' : ' comisiones sin liquidar.') : ''), [], 'Eliminar').then(function(r){
+      if (!r) return;
+      var m = String(af.email || '').toLowerCase();
+      var copia = Object.assign({}, af);
+      borrar('afiliados', af.id).then(function(){ return m && !PRUEBA ? raiz.collection('porMail').doc(m).delete().catch(function(){}) : null; }).then(function(){
+        if ($('dlgFicha').open) $('dlgFicha').close();
+        toastDeshacer('Afiliado eliminado.', function(){
+          reponer('afiliados', copia).then(function(){ return m && !PRUEBA ? raiz.collection('porMail').doc(m).set({ codigo:copia.codigo, afiliadoId:copia.id }) : null; }).then(function(){ toast('El afiliado volvió.'); });
+        });
+      });
+    }); }
   if (b.dataset.firmo) return pedir('Contrato firmado', '', [{ k:'fecha', label:'Fecha de firma', type:'date', v:hoy(), req:true }]).then(function(r){ if (r) guardar('afiliados', b.dataset.firmo, { contrato:'firmado', contratoFecha:r.fecha }); });
   if (b.dataset.conf) return guardar('ventasAfi', b.dataset.conf, { estado:'confirmada', confirmadaEn:hoy() }).then(function(){ toast('Comisión confirmada.'); });
   if (b.dataset.anu) return pedir('Anular la comisión', 'Por arrepentimiento, falta de pago o devolución. No se borra: queda anulada.', [{ k:'motivo', label:'Motivo', req:true }], 'Anular').then(function(r){ if (r) guardar('ventasAfi', b.dataset.anu, { estado:'anulada', motivo:r.motivo }); });
@@ -336,7 +551,7 @@ document.addEventListener('click', function(e){
   if (b.dataset.pre){
     var p = b.dataset.pre.split('|'), t = S.tablero.filter(function(x){ return x.id === p[0]; })[0]; if (!t) return;
     var mes = new Date().toLocaleDateString('es-AR', { month:'long', year:'numeric' });
-    $('vAfi').value = t.afiliadoId; $('vCli').value = t.negocio || ''; $('vFecha').value = hoy();
+    $('vAfi').value = t.afiliadoId; $('vCli').value = t.negocio || ''; $('vFecha').value = hoy(); vtaTablero = t.id; // de qué prospecto es (2/12/2026)
     $('vDet').value = (t.producto || '') + (p[1] === 'i' ? ', instalación' : ', ' + mes);
     $('vMonto').value = Math.round((Number(p[1] === 'i' ? t.instalacion : t.abono) || 0) * 1.21) || '';
     $('vMonto').focus(); toast('Revisá el monto: tiene que ser lo que el cliente pagó de verdad.');
@@ -345,16 +560,17 @@ document.addEventListener('click', function(e){
 document.addEventListener('change', function(e){ var s = e.target; if (s.dataset && s.dataset.est) guardar('interesados', s.dataset.est, { estado:s.value }); });
 $('formVta').addEventListener('submit', function(e){
   e.preventDefault();
-  var d = { afiliadoId:$('vAfi').value, cliente:$('vCli').value.trim(), detalle:$('vDet').value.trim(), fecha:$('vFecha').value, monto:$('vMonto').value };
+  var d = { afiliadoId:$('vAfi').value, cliente:$('vCli').value.trim(), detalle:$('vDet').value.trim(), fecha:$('vFecha').value, monto:$('vMonto').value, tableroId:vtaTablero };
+  if (vtaTablero && /instalación/.test(d.detalle) && S.ventasAfi.some(function(v){ return v.tableroId === vtaTablero && /instalación/.test(v.detalle || ''); })) return toast('La instalación de este cliente ya está sumada.');
   if (!d.afiliadoId || !d.cliente || !d.detalle || !d.fecha || !(Number(d.monto) > 0)) return toast('Completá todos los datos.');
-  vtaGuardar(d).then(function(){ $('formVta').reset(); toast('Comisión sumada: queda pendiente 10 días.'); });
+  vtaGuardar(d).then(function(){ $('formVta').reset(); vtaTablero = ''; toast('Comisión sumada: queda pendiente 10 días.'); });
 });
 
 /* ---------- entrada ---------- */
 function mostrarApp(){ $('entrada').hidden = true; $('app').hidden = false; }
 if (PRUEBA){
   var ayer = function(n){ var d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
-  S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', email:'persona@ejemplo.com', zona:'Lanús, Buenos Aires, Argentina', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }];
+  S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', email:'persona@ejemplo.com', zona:'Lanús, Buenos Aires, Argentina', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }, { id:'p2', nombre:'Postulante Descartado', whatsapp:'11 7624-0000', zona:'General San Martín, Buenos Aires, Argentina', perfil:'Ya vendo servicios a empresas', origen:'mymsoluciones.online/afiliados', estado:'descartada', creado:'2026-12-01' }];
   S.afiliados = [{ id:'a1', nombre:'Juan Pérez (ejemplo)', email:'ejemplo@correo.com', codigo:'JUPE-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
   S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
   S.referidos = [{ id:'r1', codigo:'JUPE-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
@@ -364,6 +580,10 @@ if (PRUEBA){
   S.ventasAfi = [{ id:'v1', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(15), cliente:'Negocio de ejemplo 2', detalle:'Promo Redes + WhatsApp, noviembre', monto:650000, comisionPct:10, estado:'pendiente' },
     { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' }];
   S.tablero = [{ id:'t1', negocio:'Negocio de ejemplo 2', afiliadoId:'a1', producto:'Redes en automático', etapa:6, instalacion:0, abono:537190 }];
+  var hace = function(h){ return { seconds:Date.now() / 1000 - h * 3600 }; };
+  S.visitasPrograma = [['reel1-ig','instagram',2],['reel1-ig','instagram',30],['reel1-ig','facebook',50],['estado-lun','whatsapp',5],['folleto-a5','papel',70],['meta-rmk','facebook',400]].map(function(v){ return { etiqueta:v[0], red:v[1], pagina:'/afiliados/', creado:hace(v[2]) }; });
+  S.afiliados.push({ id:'ANPR-1234', nombre:'Ana Prueba (ejemplo)', email:'ana@ejemplo.test', codigo:'ANPR-1234', estado:'activo', empresa:EMPRESA, origen:'alta-propia', contrato:'', alta:ayer(1), llegada:{ etiqueta:'reel1-ig', red:'instagram', dia:ayer(1) } },
+    { id:'BEPR-5678', nombre:'Beto Prueba (ejemplo)', email:'beto@ejemplo.test', codigo:'BEPR-5678', estado:'activo', empresa:EMPRESA, origen:'alta-propia', contrato:'', alta:ayer(2) });
   mostrarApp(); $('quien').textContent = 'Prueba local: no se guarda nada'; pintar();
   return;
 }
@@ -379,6 +599,8 @@ if (LOCAL) setTimeout(function(){ googleOk = true; seguir(); }, 0);
 else ACCESO.iniciar({ alEntrar:function(){ googleOk = true; seguir(); }, alSalir:function(m){ googleOk = false; $('app').hidden = true; $('entrada').hidden = false; $('entradaMsg').textContent = m || ''; seguir(); } });
 var grupo = firebase.initializeApp(window.FIREBASE_GRUPO, 'grupo');
 auth = grupo.auth(); fs = grupo.firestore(); FV = firebase.firestore.FieldValue; auth.languageCode = 'es';
+// ?emulador=1 en localhost: emuladores de Firebase (Auth 9099, Firestore 8085), para probar sin tocar la base real.
+if (EMU){ auth.useEmulator('http://127.0.0.1:9099'); fs.useEmulator('127.0.0.1', 8085); $('quien').textContent = 'Emulador local: no es la base real'; }
 auth.onAuthStateChanged(seguir);
 $('google').addEventListener('click', function(){ ACCESO.entrar(); });
 $('formGrupo').addEventListener('submit', function(ev){

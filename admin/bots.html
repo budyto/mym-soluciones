@@ -440,7 +440,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
             <p class="error chica" id="error-mail" style="margin:4px 0 0"></p></dd>
           <dt>Plan</dt><dd>${esc(precio.nombre || c.plan)}${precio.instalacion ? ` · instalación ${pesos(Math.round(precio.instalacion * 121) / 100)}${precio.promo ? ' (promo)' : ''} · abono ${pesos(Math.round(precio.abono * 121) / 100)}, con IVA incluido` : ''}</dd>${precio.acordado ? `<dt>Precio acordado</dt><dd>${esc(`Instalación ${pesos(precio.acordado.cargado.instalacion)} y abono ${pesos(precio.acordado.cargado.abono)} por mes${precio.acordado.conIva ? ', con IVA incluido' : ' + IVA'}${precio.acordado.iaIncluida ? ' · IA incluida' : ''}${precio.acordado.deLista ? ` · de lista: ${pesos(precio.acordado.deLista.instalacion)} + ${pesos(precio.acordado.deLista.abono)} por mes + IVA` : ''}`)}</dd>` : ''}<dt>Servicios</dt><dd>${Array.isArray(precio.detalle) && precio.detalle.length ? precio.detalle.map((x) => esc(x.aCotizar ? `${x.nombre}: a cotizar` : `${x.nombre}: ${x.instalacion ? 'instalación ' + pesos(x.instalacion) + ' + IVA · ' : ''}abono ${pesos(x.abono)} + IVA`)).join('<br>') : esc((c.servicios || []).map((k) => SERVICIO[k] || k).join(' · ') || '—')}</dd>
           <dt>Quién lo arma</dt><dd>${c.armadoPor === 'mym' ? 'MyM Soluciones' : 'El cliente'}</dd>
-          <dt>WhatsApp</dt><dd>${esc(c.whatsapp ? (c.whatsapp.numero || 'conectado') + (c.whatsapp.conectado === false ? ' (desconectado)' : c.whatsapp.registrado === false ? ' (falta registrar el número)' : '') : 'sin conectar')}</dd>
+          <dt>WhatsApp</dt><dd>${esc(c.whatsapp ? (c.whatsapp.numero || 'conectado') + (c.whatsapp.conectado === false ? ' (desconectado)' : c.whatsapp.registrado === false ? ' (falta registrar el número)' : '') : 'sin conectar')}${vivo && conectado ? ' <button class="btn" type="button" id="b-desconectar-wa" style="padding:3px 10px;font-size:13px">Desconectar el WhatsApp</button>' : ''}</dd>
           <dt>IA</dt><dd>${esc(f.modelo === 'economico' ? 'Económica' : 'Recomendada')} · ${c.ia ? `${pesos(c.ia.gastado)} usados de un tope de ${pesos(c.ia.tope)} (${c.ia.tope ? Math.floor((c.ia.gastado || 0) / c.ia.tope * 100) : 0} %) · ${c.ia.mensajes || 0} mensajes${c.ia.pendientes && Object.keys(c.ia.pendientes).length ? ' · hay consumo sin valorizar (faltó la cotización del dólar)' : ''}` : '—'}
             ${vivo && c.ia ? `<form id="form-tope" class="grilla" style="margin:6px 0 0;max-width:420px"><input name="tope" inputmode="decimal" placeholder="Tope nuevo en $ (costo, sin IVA)" aria-label="Tope de IA nuevo" required><button class="btn" type="submit">Cambiar el tope</button></form>` : ''}</dd>
           <dt>Audios sin transcribir</dt><dd>${c.audiosPendientes ? `${c.audiosPendientes} (llegaron con el bot cortado: se transcriben solos cuando vuelve a contestar)` : 'Ninguno'}</dd>
@@ -777,6 +777,18 @@ Con ese mail va a entrar a su panel y ahí le van a llegar los mails.`)) return;
           }
           await cargar(); await verCliente(id); cargarTransferencias();
           $('#error-det').innerHTML = `<span class="ok">Cliente eliminado. WhatsApp: ${esc(r.meta)}.${r.esperasCanceladas ? ` Transferencias canceladas: ${r.esperasCanceladas}.` : ''} Pagos que quedan para la facturación: ${r.pagosConservados}.</span>`;
+        } catch (err) { $('#error-det').textContent = err.message; btn.disabled = false; }
+      };
+      // Desconectar el WhatsApp sin eliminar al cliente (Budy, 2/12/2026): para cuando conectó un número equivocado
+      // (por ejemplo, el de prueba de Meta). El link del alta le vuelve a ofrecer «Conectar WhatsApp».
+      if ($('#b-desconectar-wa')) $('#b-desconectar-wa').onclick = async (e) => {
+        const btn = e.target;
+        if (!confirm(`¿Desconectar el WhatsApp ${c.whatsapp.numero || ''} de ${c.negocio}?\n\nEl bot deja de contestar en ese número. La ficha, la prueba gratis, los pagos y las charlas quedan igual.\n\nDespués el cliente entra a su link del alta y conecta el número correcto; el bot se prende solo.`)) return;
+        btn.disabled = true; $('#error-det').textContent = '';
+        try {
+          const r = await api('/api/admin/desconectar-wa', { id, confirmar: true });
+          await cargar(); await verCliente(id);
+          $('#error-det').innerHTML = `<span class="ok">WhatsApp ${esc(r.numero)} desconectado (${esc(r.meta)}). Pasale al cliente el link de su alta («Abrir su alta») para que conecte el número correcto.</span>`;
         } catch (err) { $('#error-det').textContent = err.message; btn.disabled = false; }
       };
       }

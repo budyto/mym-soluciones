@@ -92,10 +92,12 @@
     const t = $('#tostada'); t.textContent = txt; t.classList.toggle('mal', !!mal);
     clearTimeout(relojTostada); relojTostada = setTimeout(() => { t.textContent = ''; }, mal ? 7000 : 4500);
   }
-  function confirmar(titulo, texto, boton) {
+  // peligro: el botón del sí va en rojo (para lo que no se puede deshacer, como eliminar una charla).
+  function confirmar(titulo, texto, boton, peligro) {
     const d = $('#confirmar');
     if (!d.showModal) return Promise.resolve(window.confirm(`${titulo}\n\n${texto}`));
     $('#confirmar-titulo').textContent = titulo; $('#confirmar-texto').textContent = texto; $('#confirmar-si').textContent = boton;
+    $('#confirmar-si').classList.toggle('peligro', !!peligro);
     return new Promise((ok) => {
       const cerrar = (v) => { $('#confirmar-si').onclick = null; $('#confirmar-no').onclick = null; d.onclose = null; if (d.open) d.close(); ok(v); };
       $('#confirmar-si').onclick = () => cerrar(true);
@@ -186,6 +188,9 @@
     pintarLista(); pintarEspera(0);
     refrescarResumen(); refrescarLista(); refrescarCuenta(); refrescarExtras(true);
     if (seccion === 'bot') cargarFicha();
+    // Los agregados (aprendido.js, campanas.js, ventas.js, precios.js) borran lo del negocio anterior en el acto.
+    // Sin este aviso, «Tu Boti» seguía mostrando lo que había para revisar del otro negocio (Budy, 3/12/2026).
+    window.dispatchEvent(new CustomEvent('panel-negocio', { detail: id }));
   }
 
   const ESTADOS = { activo: ['Contestando', ''], pausado: ['En pausa', 'pausa'], revision: ['En revisión', 'revision'], aprobar: ['En revisión', 'revision'] };
@@ -242,7 +247,7 @@
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'contenido', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (cual === 'bot' && fichaDe !== cliente()) cargarFicha();
     if (cual === 'charlas') refrescarLista();
@@ -251,6 +256,7 @@
     window.dispatchEvent(new CustomEvent('panel-seccion', { detail: cual }));
     if (cual === 'inicio' || cual === 'pagos') refrescarCuenta();
     if (cual === 'inicio' && S) refrescarExtras();
+    if (cual === 'contenido' && S) refrescarContenido();
   }
 
   // =====================================================================================
@@ -428,7 +434,7 @@
         $(caja).hidden = !pintar(d);
       } catch (e) { if (S && vuelta === vueltaExtras) $(caja).hidden = true; }
     };
-    if (forzar) for (const c of ['#caja-consumo', '#caja-calendario', '#caja-material']) $(c).hidden = true;
+    if (forzar) { for (const c of ['#caja-consumo', '#caja-calendario', '#caja-material']) $(c).hidden = true; $('#tab-contenido').hidden = true; }
     pedir('/api/panel/consumo', '#caja-consumo', pintarConsumo);
     pedir('/api/panel/calendario', '#caja-calendario', pintarCalendario);
     pedir('/api/panel/material', '#caja-material', pintarMaterial);
@@ -505,11 +511,45 @@
     m.addEventListener('error', () => m.replaceWith(hueco()));
     return m;
   }
+  // Contenido (3/12/2026): el calendario completo va en su pestaña; en Inicio queda un resumen que lleva ahí.
+  let vueltaContenido = 0;
+  async function refrescarContenido() {
+    const cli = cliente(); if (!cli) return;
+    const vuelta = ++vueltaContenido;
+    try {
+      const d = await api('/api/panel/calendario', { cliente: cli });
+      if (vuelta !== vueltaContenido || cli !== cliente()) return;
+      $('#caja-calendario').hidden = !pintarCalendario(d);
+    } catch (e) {
+      if (S && vuelta === vueltaContenido) { vaciar($('#calendario')); $('#calendario').append(el('p', { class: 'error' }, e.message)); }
+    }
+  }
+  function pintarResumenContenido(d, piezas, esperan) {
+    const caja = $('#contenido-resumen'); vaciar(caja);
+    const ir = el('button', { class: esperan.length ? 'btn' : 'btn sec', type: 'button', onclick: () => { verSeccion('contenido'); window.scrollTo({ top: 0 }); } }, esperan.length ? 'Revisar y aprobar' : 'Ver tu contenido');
+    if (!d.disponible) {
+      caja.append(el('p', { class: 'paso' }, 'Lo que se publica en tus redes está en la pestaña Contenido.'), el('div', { class: 'fila-btns' }, ir));
+      return;
+    }
+    const prox = piezas.find((x) => x.estado !== 'publicado');
+    const cuantas = piezas.length === 1 ? '1 publicación' : `${piezas.length} publicaciones`;
+    caja.append(el('p', { class: 'paso' }, piezas.length ? `En los próximos 14 días salen ${cuantas}.` : 'Todavía no hay publicaciones cargadas para los próximos 14 días.'));
+    if (prox) caja.append(el('p', { class: 'chica' }, `La próxima: «${prox.titulo || 'Publicación'}», el ${diaMes(prox.fecha)}${prox.hora ? ` a las ${prox.hora}` : ''}.`));
+    if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? '1 publicación espera tu OK para salir.' : `${esperan.length} publicaciones esperan tu OK para salir.`));
+    caja.append(el('div', { class: 'fila-btns' }, ir));
+  }
   function pintarCalendario(d) {
-    if (!d || !d.conectado) return false;
+    const tab = $('#tab-contenido');
+    if (!d || !d.conectado) {
+      tab.hidden = true;
+      if (seccion === 'contenido') verSeccion('inicio');
+      return false;
+    }
+    tab.hidden = false;
     const caja = $('#calendario'); vaciar(caja);
     const abrir = (txt, clase) => el('a', { class: clase, href: d.link, target: '_blank', rel: 'noopener' }, txt);
     if (!d.disponible) {
+      pintarResumenContenido(d, [], []);
       caja.append(el('p', { class: 'paso' }, 'Tu calendario de publicaciones está en el tablero de redes de MyM. Entrás con tu cuenta de Google.'),
         el('div', { class: 'fila-btns' }, abrir('Abrir mi calendario', 'btn sec')));
       return true;
@@ -519,7 +559,9 @@
     const visor = window.PiezaMyM;
     const ver = (x) => visor.abrir(x, piezas);
     const esperan = piezas.filter((x) => x.estado === 'esperando_ok' && !x.vencida);
-    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que te vamos a publicar en los próximos 14 días. Tocá una publicación para verla entera.' : 'Lo que te vamos a publicar en los próximos 14 días.'));
+    const globo = $('#globo-contenido'); globo.hidden = !esperan.length; globo.textContent = esperan.length || '';
+    pintarResumenContenido(d, piezas, esperan);
+    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que vamos a publicar en tus redes en los próximos 14 días. Tocá una publicación para verla entera y aprobarla.' : 'Lo que vamos a publicar en tus redes en los próximos 14 días.'));
     if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? 'Hay 1 publicación que espera tu OK para salir.' : `Hay ${esperan.length} publicaciones que esperan tu OK para salir.`, el('br'),
       visor ? el('button', { class: 'btn', type: 'button', onclick: () => ver(esperan[0]) }, 'Revisar y aprobar') : abrir('Revisar y aprobar', 'btn')));
     if (!piezas.length) caja.append(el('p', { class: 'chica' }, 'Todavía no hay publicaciones cargadas para estos días. Cuando las armemos, aparecen acá.'));
@@ -532,7 +574,7 @@
         const adentro = [
           el('span', { class: 'dia-caja' }, el('small', null, f.toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'short' }).replace('.', '')), el('b', null, String(f.toLocaleDateString('es-AR', { timeZone: TZ, day: 'numeric' })))),
           miniPieza(x),
-          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
+          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', { class: 'linea-red' }, visor && visor.logoRed ? visor.logoRed(x.red, 18) : null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
         const flecha = el('span', { class: 'ver-pieza', 'aria-hidden': 'true' }); flecha.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
         ul.append(el('li', { class: x.fecha === previa ? 'mismo-dia' : null },
           visor ? el('button', { class: 'pieza-fila', type: 'button', 'aria-haspopup': 'dialog', onclick: () => ver(x) }, adentro, flecha)
@@ -673,10 +715,19 @@
     pidiendoLista = true;
     try {
       const r = await api('/api/panel/charlas', { cliente: cli });
-      if (cli === cliente()) { charlas = Array.isArray(r.charlas) ? r.charlas : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(charlas.filter((c) => c.esperaPersona).length); }
+      if (cli === cliente()) { charlas = Array.isArray(r.charlas) ? r.charlas : []; accionesCharla = Array.isArray(r.acciones) ? r.acciones : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(esperanAhora()); }
     } catch (e) { if (S) $('#lista-error').textContent = charlas.length ? 'No pudimos actualizar las charlas. Seguimos probando…' : e.message; }
     pidiendoLista = false;
   }
+  // Archivar, marcar como no leída y eliminar (2/12/2026, pedido de Matías). El servidor dice cuáles sabe hacer en
+  // «acciones»; si no manda nada (servidor viejo), no aparecen ni el menú ni el filtro «Archivadas».
+  // Una charla archivada vuelve sola a la lista si la persona escribe de nuevo, para que nunca se pierda un cliente
+  // (lo mismo hace el servidor; acá se mira por si todavía no se actualizó).
+  let accionesCharla = [];
+  const puede = (accion) => accionesCharla.includes(accion);
+  const esArchivada = (c) => puede('archivar') && !!(c && c.archivada) && !(c.ultimoCliente && String(c.ultimoCliente) > String(c.archivada));
+  // Una charla archivada no cuenta como «te espera» (Matías, 2/12/2026): por algo se archivó. Si escribe de nuevo, sí.
+  const esperanAhora = () => charlas.filter((c) => c.esperaPersona && !esArchivada(c)).length;
   const nombreDe = (c) => c.nombre || c.numero || 'Sin nombre';
   const inicialDe = (c) => (c.nombre || '').trim().charAt(0) || '#';
   const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -685,7 +736,12 @@
     const conFoco = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     const arriba = ul.scrollTop;
     const busca = normalizar($('#buscar').value); const buscaNum = busca.replace(/\D/g, '');
-    const ver = charlas.filter((c) => (filtro !== 'esperan' || c.esperaPersona) &&
+    const archivadas = charlas.filter(esArchivada).length;
+    if (filtro === 'archivadas' && !puede('archivar')) filtro = 'todas';
+    $('.lista-caja .filtro.archivadas').hidden = !(puede('archivar') && (archivadas || filtro === 'archivadas'));
+    $('#f-archivadas').textContent = archivadas ? String(archivadas) : '';
+    document.querySelectorAll('.lista-caja .filtro').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtro === filtro)));
+    const ver = charlas.filter((c) => (filtro === 'archivadas' ? esArchivada(c) : filtro === 'esperan' ? c.esperaPersona && !esArchivada(c) : !esArchivada(c)) &&
       (!busca || normalizar(c.nombre).includes(busca) || (buscaNum.length > 2 && String(c.numero || '').replace(/\D/g, '').includes(buscaNum))));
     vaciar(ul);
     for (const c of ver) {
@@ -702,7 +758,7 @@
         c.noLeidos > 0 ? el('span', { class: 'noleidos', 'aria-hidden': 'true' }, c.noLeidos > 99 ? '99+' : String(c.noLeidos)) : null)));
     }
     const vacia = $('#lista-vacia'); vacia.hidden = ver.length > 0;
-    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
+    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'archivadas' ? 'No tenés charlas archivadas. Para archivar una, hacé clic derecho sobre ella (en el celular, dejala apretada).' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
     ul.scrollTop = arriba;
     if (conFoco) { const b = [...ul.querySelectorAll('.item')].find((x) => x.dataset.id === conFoco); if (b) b.focus({ preventScroll: true }); }
   }
@@ -731,10 +787,11 @@
     if (hashCharla() !== id) { if (hashCharla()) history.replaceState({ panel: 1 }, '', destino); else history.pushState({ panel: 1 }, '', destino); }
     abrirCharla(id);
   }
-  $('#volver').addEventListener('click', () => {
+  function volverALista() {
     if (history.state && history.state.panel) history.back();
     else { quitarHashCharla(); cerrarCharla(); }
-  });
+  }
+  $('#volver').addEventListener('click', volverALista);
   function alCambiarDireccion() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get('t')) return canjear(h.get('t'));
@@ -754,6 +811,7 @@
     $('#c-error').textContent = ''; $('#c-acc-error').textContent = '';
     $('#charla-abierta').hidden = true; $('#charla-vacia').hidden = false; $('#charla-vacia-texto').textContent = 'Elegí una charla de la lista para verla acá.';
     verDatos(false); $('#c-sugiere').hidden = true; $('#c-datos-punto').hidden = true;
+    cerrarMenu(false);
     document.body.classList.remove('en-charla');
     document.querySelectorAll('.item.abierta').forEach((x) => x.classList.remove('abierta'));
   }
@@ -808,11 +866,13 @@
     // La respuesta que sugiere el Boti está en «Datos»: abajo de los mensajes queda un aviso que la abre.
     $('#c-sugiere').hidden = !d.sugerencia; $('#c-datos-punto').hidden = !d.sugerencia;
     // Marcas y botones: solo se rearman si cambió algo (así no se pierde el foco con cada actualización).
-    const firma = [d.esperaPersona, d.esperaPersona && haceCuanto(d.esperaDesde), d.botCorridoHasta, d.ventanaAbierta].join('|');
+    const archivada = esArchivada(d);
+    const firma = [d.esperaPersona, d.esperaPersona && haceCuanto(d.esperaDesde), d.botCorridoHasta, d.ventanaAbierta, archivada].join('|');
     if (firma !== abierta.firma) {
       abierta.firma = firma;
       const m = $('#c-marcas'); vaciar(m);
       if (d.esperaPersona) m.append(el('span', { class: 'marca roja' }, 'Te espera' + (d.esperaDesde ? ' · ' + haceCuanto(d.esperaDesde) : '')));
+      if (archivada) m.append(el('span', { class: 'marca' }, 'Archivada'));
       if (d.botCorridoHasta) m.append(el('span', { class: 'marca ambar', title: 'El bot no contesta en esta charla hasta ' + hastaCuando(d.botCorridoHasta) }, 'Bot pausado hasta ' + hastaCuando(d.botCorridoHasta).replace(/^(el )?/, '').replace(' a las ', ' ')));
       const b = $('#c-botones'); vaciar(b);
       if (d.esperaPersona) b.append(el('button', { type: 'button', class: 'btn listo', onclick: () => accionCharla('listo') }, 'Ya lo atendí'));
@@ -864,6 +924,102 @@
     } catch (e) { if (S) $('#c-acc-error').textContent = e.message; }
     botones.forEach((b) => { b.disabled = false; });
     await refrescarCharla(); refrescarLista();
+  }
+
+  // ---------- Menú de una charla: archivar, marcar como no leída y eliminar (2/12/2026, pedido de Matías) ----------
+  // Sale con clic derecho sobre una charla de la lista o sobre la cabecera de la abierta; en el celular, dejándola
+  // apretada. Con el teclado, la tecla de menú o Mayúscula + F10. Sólo trae lo que el servidor sabe hacer («acciones»):
+  // con un servidor viejo no sale nada y queda el menú del navegador de siempre.
+  let menuVolver = null; // a dónde vuelve el foco al cerrar el menú
+  function abrirMenu(id, x, y, origen) {
+    const c = charlas.find((k) => k.id === id) || (abierta && abierta.id === id ? abierta.datos : null);
+    if (!c) return false;
+    const menu = $('#c-menu'); vaciar(menu);
+    const item = (txt, fn, clase) => el('button', { type: 'button', role: 'menuitem', class: clase || null, tabindex: '-1', onclick: () => { cerrarMenu(false); fn(); } }, txt);
+    if (puede('archivar')) menu.append(esArchivada(c) ? item('Desarchivar', () => accionMenu(id, 'desarchivar')) : item('Archivar', () => accionMenu(id, 'archivar')));
+    if (puede('no-leida') && !(c.noLeidos > 0)) menu.append(item('Marcar como no leída', () => accionMenu(id, 'no-leida')));
+    if (puede('eliminar')) menu.append(item('Eliminar charla', () => eliminarCharla(id), 'peligro'));
+    if (!menu.children.length) return false;
+    cerrarMenu(false);
+    menuVolver = origen || null;
+    if (origen) origen.classList.add('con-menu');
+    menu.hidden = false;
+    const w = menu.offsetWidth; const h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+    menu.querySelector('[role=menuitem]').focus({ preventScroll: true });
+    return true;
+  }
+  function cerrarMenu(devolverFoco) {
+    const m = $('#c-menu'); if (m.hidden) return;
+    m.hidden = true;
+    document.querySelectorAll('.con-menu').forEach((x) => x.classList.remove('con-menu'));
+    if (devolverFoco && menuVolver && menuVolver.isConnected) menuVolver.focus({ preventScroll: true });
+    menuVolver = null;
+  }
+  $('#c-menu').addEventListener('keydown', (e) => {
+    const items = [...$('#c-menu').querySelectorAll('[role=menuitem]')]; const i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); cerrarMenu(true); }
+    else if (e.key === 'Tab') cerrarMenu(true);
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (!$('#c-menu').hidden && !$('#c-menu').contains(e.target)) cerrarMenu(false); });
+  window.addEventListener('resize', () => cerrarMenu(false));
+  $('#lista').addEventListener('scroll', () => cerrarMenu(false));
+
+  // Clic derecho (y la tecla de menú, que llega con la posición en 0) sobre una charla de la lista o la cabecera.
+  const charlaDelMenu = (t) => { const b = t.closest && t.closest('#lista .item'); if (b) return [b.dataset.id, b]; if (abierta && t.closest && t.closest('.charla-cab')) return [abierta.id, null]; return [null, null]; };
+  function alMenu(e) {
+    const [id, b] = charlaDelMenu(e.target); if (!id) return;
+    if (!$('#c-menu').hidden && b && b.classList.contains('con-menu')) { e.preventDefault(); return; } // ya lo abrió el toque largo
+    let x = e.clientX; let y = e.clientY;
+    if (!x && !y) { const r = (b || e.target).getBoundingClientRect(); x = r.left + 24; y = r.top + r.height / 2; }
+    if (abrirMenu(id, x, y, b)) e.preventDefault();
+  }
+  $('#lista').addEventListener('contextmenu', alMenu);
+  $('#charla-abierta').addEventListener('contextmenu', (e) => { if (e.target.closest('.charla-cab') && !e.target.closest('button')) alMenu(e); });
+  // Dejar apretada una charla en el celular (el iPhone no manda «contextmenu»): a los 0,5 s abre el menú y ese toque ya
+  // no abre la charla.
+  let toque = null; let sinClick = false;
+  $('#lista').addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const b = e.target.closest('.item'); if (!b) return;
+    toque = { x: e.clientX, y: e.clientY, reloj: setTimeout(() => { if (abrirMenu(b.dataset.id, toque.x, toque.y, b)) sinClick = true; toque = null; }, 500) };
+  });
+  const soltar = () => { if (toque) { clearTimeout(toque.reloj); toque = null; } };
+  $('#lista').addEventListener('pointermove', (e) => { if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 10) soltar(); });
+  for (const ev of ['pointerup', 'pointercancel']) $('#lista').addEventListener(ev, soltar);
+  $('#lista').addEventListener('click', (e) => { if (sinClick) { sinClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+  async function accionMenu(id, accion) {
+    try { await api('/api/panel/bot-charla', con({ contacto: id, accion })); }
+    catch (e) { if (S) tostada(e.message, true); return; }
+    tostada({ archivar: 'Listo: la charla se archivó. La encontrás en «Archivadas».', desarchivar: 'Listo: la charla volvió a la lista.', 'no-leida': 'Listo: la charla quedó como no leída.' }[accion]);
+    const c = charlas.find((k) => k.id === id);
+    if (c) {
+      if (accion === 'archivar') c.archivada = new Date().toISOString();
+      else if (accion === 'desarchivar') c.archivada = null;
+      else c.noLeidos = Math.max(1, c.noLeidos || 0);
+    }
+    // Si era la charla abierta: archivarla o dejarla sin leer la cierra, como en WhatsApp (abierta se daría por leída).
+    if (abierta && abierta.id === id) { if (accion === 'desarchivar') refrescarCharla(); else volverALista(); }
+    pintarLista(); pintarEspera(esperanAhora()); refrescarLista();
+  }
+
+  async function eliminarCharla(id) {
+    const quien = nombreDe(charlas.find((c) => c.id === id) || (abierta && abierta.id === id && abierta.datos) || {});
+    const si = await confirmar(`¿Eliminar la charla con ${quien}?`,
+      'Se borran de este panel todos sus mensajes y su seguimiento, y el bot se olvida de lo que hablaron. No se puede deshacer. En el WhatsApp de tu celular no se borra nada. Si esta persona vuelve a escribir, aparece como una charla nueva.',
+      'Sí, eliminar la charla', true);
+    if (!si) return;
+    try {
+      await api('/api/panel/charla/eliminar', con({ contacto: id }));
+      charlas = charlas.filter((c) => c.id !== id);
+      if (abierta && abierta.id === id) volverALista();
+      pintarLista(); pintarEspera(esperanAhora());
+      tostada('Listo: la charla se eliminó del panel.');
+    } catch (e) { if (S) tostada(e.message, true); }
+    refrescarLista();
   }
 
   // ---------- Mensajes ----------

@@ -17,6 +17,7 @@ de la animación el tiempo que necesita la voz y deja la pista en `voz/<plan>.m4
 - **Sin promesas:** nada de cantidades de seguidores, ventas, alcance, consultas ni ahorro.
 - **Sin ofertas con fecha (Budy, 19/11/2026):** se sacaron de los ocho videos la prueba gratis de 15 días y la instalación a mitad de precio, las dos «hasta el 30/11/2026». Cada video cierra con «Escribinos por WhatsApp».
 - **Cortina de fondo (Budy, 19/11/2026):** todos llevan música suave debajo de la voz, para que no queden silencios. La pista es `voz/cortina.m4a` (la arma `hacer-cortina.py`, sin derechos de nadie) y la mezcla `hacer-voz.py`. Si se pone otra pista con ese nombre, se usa esa.
+- **Bot sin el abono en la voz (Budy, 2/12/2026):** la voz decía «treinta y nueve mil novecientos por mes» (precio viejo, + IVA). No se genera voz nueva: se cortó el MP3 del tramo 6 después de «pesos» y el abono vigente ($ 29.900, final) lo muestra la placa. El MP3 viejo quedó en `grupo-mym/docs/archivo-precios-viejos/`.
 - Formato de cada tramo: `N. **Qué se ve.** Lo que dice la voz.` (una sola línea por tramo).
 
 ## bot-de-whatsapp · Bot de WhatsApp
@@ -26,7 +27,7 @@ de la animación el tiempo que necesita la voz y deja la pista en `voz/<plan>.m4
 3. **Chat: califica y agenda.** Califica al cliente y agenda turnos o visitas.
 4. **Chat: pasa a una persona.** Y pasa la charla a una persona cuando hace falta.
 5. **Qué incluye.** Todo, con la conexión oficial de WhatsApp Business.
-6. **Precio.** La instalación sale noventa y nueve mil novecientos pesos. Después, veintinueve mil novecientos por mes, sin permanencia.
+6. **Precio.** La instalación sale noventa y nueve mil novecientos pesos.
 7. **Contacto.** Escribinos por WhatsApp.
 
 ## seguimiento-de-clientes · Seguimiento de clientes

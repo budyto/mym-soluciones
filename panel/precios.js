@@ -172,4 +172,5 @@
     if (otro) { cambios.clear(); cargar(); return; }
     if (e.detail === 'precios' && !cambios.size) cargar(); // relee la planilla al entrar
   });
+  window.addEventListener('panel-negocio', () => { if (deCliente !== (P() && P().cliente())) { cambios.clear(); cargar(); } }); // cambió el negocio elegido (3/12/2026)
 })();

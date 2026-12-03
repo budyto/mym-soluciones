@@ -17,7 +17,8 @@ img{max-width:100%}
 /* cabecera */
 header{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:inline-flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 22px "Archivo",sans-serif;letter-spacing:-.02em}
+.logo b{font:900 24px "Archivo",sans-serif;letter-spacing:-.06em}
+.logo b small,.lado-logo b small,.pie-marca b small{font-size:.72em;letter-spacing:-.03em} /* el logo real de la web: M y M con la y chica (2/12) */
 .logo span{font:400 14px Michroma,sans-serif;letter-spacing:.2em}
 .menu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font:600 15px "Archivo",sans-serif}
 .menu a{color:var(--gris);text-decoration:none}
@@ -110,7 +111,7 @@ details p{margin:8px 0 0;color:var(--gris);font-size:16px}
 .precio-tabla{width:100%;border-collapse:collapse;font-size:16px}
 .precio-tabla th{font:600 13.5px "Archivo",sans-serif;color:var(--gris2);text-align:right;padding:0 0 6px;border-bottom:1.5px solid var(--ink)}
 .precio-tabla th:first-child{text-align:left}
-.precio-tabla td{padding:9px 0;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap}
+.precio-tabla td{padding:9px 0;border-bottom:1px solid var(--borde);text-align:right;white-space:normal} /* «desde» baja de renglón si no entra (2/12) */
 .precio-tabla td:first-child{text-align:left;white-space:normal;padding-right:10px}
 .precio-tabla td+td,.precio-tabla th+th{padding-left:16px}
 .precio-tabla tr.gana td,.precio-tabla td.gana-celda{color:var(--agua-t);font-weight:700}
@@ -188,3 +189,16 @@ footer a{color:var(--gris2)}
   .msj{break-inside:avoid}
   footer{padding:6mm 0 0}
 }
+
+/* Formulario de postulación (2/12/2026: estaba dentro de sumate/index.html; ahora lo usa también la portada) */
+form.post{align-items:end}
+form.post label[hidden]{display:none}
+.trampa{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Sugerencias de localidad: lista propia, pegada al campo (la del navegador aparecía lejos en algunos equipos) */
+.sug-caja{position:relative;display:block}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:0 12px 32px rgba(14,26,51,.14);max-height:280px;overflow-y:auto}
+.sug li{padding:10px 12px;border-radius:10px;font-weight:500;font-size:16px;cursor:pointer}
+.sug li[aria-selected="true"],.sug li:hover{background:var(--suave)}
+.sug li b{font-weight:800}
+.sug .nada{color:var(--gris2);cursor:default;font-size:14.5px}
+.sug .nada:hover{background:none}
