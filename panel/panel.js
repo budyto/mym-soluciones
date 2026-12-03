@@ -247,7 +247,7 @@
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'contenido', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (cual === 'bot' && fichaDe !== cliente()) cargarFicha();
     if (cual === 'charlas') refrescarLista();
@@ -256,6 +256,7 @@
     window.dispatchEvent(new CustomEvent('panel-seccion', { detail: cual }));
     if (cual === 'inicio' || cual === 'pagos') refrescarCuenta();
     if (cual === 'inicio' && S) refrescarExtras();
+    if (cual === 'contenido' && S) refrescarContenido();
   }
 
   // =====================================================================================
@@ -433,7 +434,7 @@
         $(caja).hidden = !pintar(d);
       } catch (e) { if (S && vuelta === vueltaExtras) $(caja).hidden = true; }
     };
-    if (forzar) for (const c of ['#caja-consumo', '#caja-calendario', '#caja-material']) $(c).hidden = true;
+    if (forzar) { for (const c of ['#caja-consumo', '#caja-calendario', '#caja-material']) $(c).hidden = true; $('#tab-contenido').hidden = true; }
     pedir('/api/panel/consumo', '#caja-consumo', pintarConsumo);
     pedir('/api/panel/calendario', '#caja-calendario', pintarCalendario);
     pedir('/api/panel/material', '#caja-material', pintarMaterial);
@@ -510,11 +511,45 @@
     m.addEventListener('error', () => m.replaceWith(hueco()));
     return m;
   }
+  // Contenido (3/12/2026): el calendario completo va en su pestaña; en Inicio queda un resumen que lleva ahí.
+  let vueltaContenido = 0;
+  async function refrescarContenido() {
+    const cli = cliente(); if (!cli) return;
+    const vuelta = ++vueltaContenido;
+    try {
+      const d = await api('/api/panel/calendario', { cliente: cli });
+      if (vuelta !== vueltaContenido || cli !== cliente()) return;
+      $('#caja-calendario').hidden = !pintarCalendario(d);
+    } catch (e) {
+      if (S && vuelta === vueltaContenido) { vaciar($('#calendario')); $('#calendario').append(el('p', { class: 'error' }, e.message)); }
+    }
+  }
+  function pintarResumenContenido(d, piezas, esperan) {
+    const caja = $('#contenido-resumen'); vaciar(caja);
+    const ir = el('button', { class: esperan.length ? 'btn' : 'btn sec', type: 'button', onclick: () => { verSeccion('contenido'); window.scrollTo({ top: 0 }); } }, esperan.length ? 'Revisar y aprobar' : 'Ver tu contenido');
+    if (!d.disponible) {
+      caja.append(el('p', { class: 'paso' }, 'Lo que se publica en tus redes está en la pestaña Contenido.'), el('div', { class: 'fila-btns' }, ir));
+      return;
+    }
+    const prox = piezas.find((x) => x.estado !== 'publicado');
+    const cuantas = piezas.length === 1 ? '1 publicación' : `${piezas.length} publicaciones`;
+    caja.append(el('p', { class: 'paso' }, piezas.length ? `En los próximos 14 días salen ${cuantas}.` : 'Todavía no hay publicaciones cargadas para los próximos 14 días.'));
+    if (prox) caja.append(el('p', { class: 'chica' }, `La próxima: «${prox.titulo || 'Publicación'}», el ${diaMes(prox.fecha)}${prox.hora ? ` a las ${prox.hora}` : ''}.`));
+    if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? '1 publicación espera tu OK para salir.' : `${esperan.length} publicaciones esperan tu OK para salir.`));
+    caja.append(el('div', { class: 'fila-btns' }, ir));
+  }
   function pintarCalendario(d) {
-    if (!d || !d.conectado) return false;
+    const tab = $('#tab-contenido');
+    if (!d || !d.conectado) {
+      tab.hidden = true;
+      if (seccion === 'contenido') verSeccion('inicio');
+      return false;
+    }
+    tab.hidden = false;
     const caja = $('#calendario'); vaciar(caja);
     const abrir = (txt, clase) => el('a', { class: clase, href: d.link, target: '_blank', rel: 'noopener' }, txt);
     if (!d.disponible) {
+      pintarResumenContenido(d, [], []);
       caja.append(el('p', { class: 'paso' }, 'Tu calendario de publicaciones está en el tablero de redes de MyM. Entrás con tu cuenta de Google.'),
         el('div', { class: 'fila-btns' }, abrir('Abrir mi calendario', 'btn sec')));
       return true;
@@ -524,7 +559,9 @@
     const visor = window.PiezaMyM;
     const ver = (x) => visor.abrir(x, piezas);
     const esperan = piezas.filter((x) => x.estado === 'esperando_ok' && !x.vencida);
-    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que te vamos a publicar en los próximos 14 días. Tocá una publicación para verla entera.' : 'Lo que te vamos a publicar en los próximos 14 días.'));
+    const globo = $('#globo-contenido'); globo.hidden = !esperan.length; globo.textContent = esperan.length || '';
+    pintarResumenContenido(d, piezas, esperan);
+    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que vamos a publicar en tus redes en los próximos 14 días. Tocá una publicación para verla entera y aprobarla.' : 'Lo que vamos a publicar en tus redes en los próximos 14 días.'));
     if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? 'Hay 1 publicación que espera tu OK para salir.' : `Hay ${esperan.length} publicaciones que esperan tu OK para salir.`, el('br'),
       visor ? el('button', { class: 'btn', type: 'button', onclick: () => ver(esperan[0]) }, 'Revisar y aprobar') : abrir('Revisar y aprobar', 'btn')));
     if (!piezas.length) caja.append(el('p', { class: 'chica' }, 'Todavía no hay publicaciones cargadas para estos días. Cuando las armemos, aparecen acá.'));
@@ -537,7 +574,7 @@
         const adentro = [
           el('span', { class: 'dia-caja' }, el('small', null, f.toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'short' }).replace('.', '')), el('b', null, String(f.toLocaleDateString('es-AR', { timeZone: TZ, day: 'numeric' })))),
           miniPieza(x),
-          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
+          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', { class: 'linea-red' }, visor && visor.logoRed ? visor.logoRed(x.red, 18) : null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
         const flecha = el('span', { class: 'ver-pieza', 'aria-hidden': 'true' }); flecha.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
         ul.append(el('li', { class: x.fecha === previa ? 'mismo-dia' : null },
           visor ? el('button', { class: 'pieza-fila', type: 'button', 'aria-haspopup': 'dialog', onclick: () => ver(x) }, adentro, flecha)

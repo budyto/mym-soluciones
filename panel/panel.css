@@ -455,6 +455,9 @@ button.pieza-fila:hover .ver-pieza{color:var(--azul);transform:translateX(2px)}
 .piezas .tx{min-width:0;display:grid;gap:3px;justify-items:start}
 .piezas .tx b{font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .piezas .tx small{color:var(--gris);font-size:14px}
+/* El logo de la red delante de la hora (3/12/2026): Facebook e Instagram se distinguen de un vistazo. */
+.piezas .tx small.linea-red{display:inline-flex;align-items:center;gap:6px}
+.piezas .tx small.linea-red .pz-logo{display:inline-flex;flex:none}
 .piezas .estado{font-size:13.5px;padding:3px 11px 3px 9px}
 .piezas a{color:var(--azul-t);font-size:14px;font-weight:600}
 .archivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0 4px;padding:0;list-style:none}
