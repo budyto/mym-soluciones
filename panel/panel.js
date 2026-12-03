@@ -574,7 +574,7 @@
         const adentro = [
           el('span', { class: 'dia-caja' }, el('small', null, f.toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'short' }).replace('.', '')), el('b', null, String(f.toLocaleDateString('es-AR', { timeZone: TZ, day: 'numeric' })))),
           miniPieza(x),
-          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
+          el('span', { class: 'tx' }, el('b', null, x.titulo || 'Publicación'), datos ? el('small', { class: 'linea-red' }, visor && visor.logoRed ? visor.logoRed(x.red, 18) : null, datos) : null, el('span', { class: 'estado ' + est[1] }, est[0]))];
         const flecha = el('span', { class: 'ver-pieza', 'aria-hidden': 'true' }); flecha.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
         ul.append(el('li', { class: x.fecha === previa ? 'mismo-dia' : null },
           visor ? el('button', { class: 'pieza-fila', type: 'button', 'aria-haspopup': 'dialog', onclick: () => ver(x) }, adentro, flecha)

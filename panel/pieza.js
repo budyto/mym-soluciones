@@ -314,5 +314,5 @@
     acciones.append(el('div', { class: 'pz-btns' }, x.puedePedirCambio ? pedir('Pedir un cambio', 'btn sec') : null));
   }
 
-  window.PiezaMyM = { abrir };
+  window.PiezaMyM = { abrir, logoRed };
 })();
