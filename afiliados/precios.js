@@ -3,7 +3,8 @@
    Son los publicados en index.html (precios finales con IVA incluido). Si cambia un precio en la web,
    se cambia acá el mismo día (Ley 24.240: el mismo precio en todos lados).
    1/12/2026: abonos de landing y web a $ 35.000 y $ 45.000 (PR #46) y planes del Bot de llamadas (Budy).
-   el combo Bot + Seguimiento ($ 150.000 + $ 44.900) y la landing de regalo de la promo no están publicados.
+   2/12/2026 (Budy): queda un solo combo, Atención total; el combo Bot + Seguimiento no va.
+   La landing de regalo de la promo no está publicada.
    Comisión del afiliado: 10 % del precio final con IVA, de la instalación y de cada mes, mientras el cliente siga
    (Matías, 28/11/2026). */
 (function () {
@@ -15,6 +16,9 @@
     bot:          { nombre: 'Bot de WhatsApp', instalacion: 99900, mes: 29900 },
     seguimiento:  { nombre: 'Seguimiento de clientes', instalacion: 49900, mes: 24900 },
     paquete:      { nombre: 'Paquete completo', instalacion: 259900, mes: 69900 },
+    // Combo Atención total (Budy, 2/12/2026: el único combo): Bot de WhatsApp + Bot de llamadas Inicial + Seguimiento,
+    // con 14 días de prueba gratis. Se publica el mismo día en la web, el robot de ventas y la plataforma (Ley 24.240).
+    atencion:     { nombre: 'Combo Atención total', instalacion: 179900, mes: 109900 },
     // Bot de llamadas (Budy, 1/12/2026): planes de 100, 300 y 1.000 minutos a $ 69.900, $ 119.900 y $ 249.900 por mes.
     llamadas:     { nombre: 'Bot de llamadas de WhatsApp', instalacion: 99900, mes: 69900, desde: true },
     // Los tres planes por separado (1/12/2026). Si ya tiene el Bot de WhatsApp, la instalación es $ 49.900.

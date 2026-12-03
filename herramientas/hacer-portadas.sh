@@ -17,6 +17,7 @@ promo~Promo Redes|+ WhatsApp~Contenido, publicidad en Meta y un bot que atiende.
 bot~Bot de|WhatsApp~Responde al instante, a cualquier hora, y agenda.~WhatsApp que atiende solo
 seguimiento~Seguimiento|de clientes~Le vuelve a escribir al que preguntó y no compró.~WhatsApp que atiende solo
 paquete~Paquete|completo~Landing, Bot de WhatsApp y Seguimiento, conectados.~WhatsApp que atiende solo
+atencion~Atención|total~Bot de WhatsApp, Bot de llamadas y Seguimiento.~El único combo
 llamadas~Bot de|llamadas~Atiende con voz las llamadas de WhatsApp.~WhatsApp que atiende solo
 landing~Landing|de ventas~Una página para vender, con botón a WhatsApp.~Que te encuentren
 web~Página|web~Tu empresa en internet, conectada a tu WhatsApp.~Que te encuentren

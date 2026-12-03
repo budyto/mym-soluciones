@@ -38,6 +38,7 @@
     { k: 'bot', ficha: 'bot', n: 'Bot de WhatsApp', d: 'Contesta al instante con sus precios y horarios, y agenda.' },
     { k: 'seguimiento', ficha: 'bot', n: 'Seguimiento de clientes', d: 'Le vuelve a escribir al que preguntó y no compró.' },
     { k: 'paquete', ficha: 'bot', n: 'Paquete completo', d: 'Landing, Bot de WhatsApp y Seguimiento, conectados.' },
+    { k: 'atencion', ficha: 'atencion', n: 'Combo Atención total', d: 'Bot de WhatsApp, Bot de llamadas y Seguimiento: atiende mensajes y llamadas, y le escribe al que no compró. 14 días de prueba.' },
     { k: 'llamadas', ficha: 'llamadas', n: 'Bot de llamadas de WhatsApp', d: 'Atiende con voz las llamadas de WhatsApp y deja el resumen.' },
     { k: 'landing', ficha: 'landing', n: 'Landing de ventas', d: 'Una página para un producto o una campaña, con botón a WhatsApp.' },
     { k: 'web', ficha: 'web', n: 'Página web institucional', d: 'La empresa en internet, conectada a su WhatsApp.' },

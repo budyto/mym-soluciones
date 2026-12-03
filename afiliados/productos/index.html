@@ -8,14 +8,15 @@
 <meta name="theme-color" content="#071533">
 <link rel="icon" href="../../img/favicon-2.png" type="image/png">
 <!-- Fichas por producto para afiliados (30/11/2026). Textos de la web (index.html) y precios de afiliados/precios.js.
-     El combo Bot + Seguimiento y la landing de regalo de la promo NO están: no están publicados en la web. -->
+     Un solo combo: Atención total (Budy, 2/12/2026). El combo Bot + Seguimiento no va.
+     La landing de regalo de la promo NO está: no está publicada en la web. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612030400">
 <link rel="stylesheet" href="../landing.css?v=202612022340" media="screen">
 <link rel="stylesheet" href="../oscuro.css?v=202612022100" media="screen">
-<script src="../precios.js?v=202612011500"></script>
+<script src="../precios.js?v=202612031000"></script>
 </head>
 <body class="oscuro">
 <div class="wrap">
@@ -25,7 +26,7 @@
 
   <h1>Qué podés vender, <em class="deg">ficha por ficha.</em></h1>
   <p class="bajada">Cada ficha dice qué resuelve, para quién es, qué incluye, cuánto paga el cliente, qué paga aparte y cuánto ganás vos. Con un mensaje listo para mandar a alguien que conocés.</p>
-  <nav class="indice-fichas" aria-label="Fichas"><a href="#promo">Promo Redes + WhatsApp</a><a href="#bot">Bot de WhatsApp y Seguimiento</a><a href="#llamadas">Bot de llamadas</a><a href="#landing">Landing de ventas</a><a href="#web">Página web</a><a href="#automatizaciones">Sistema de automatizaciones</a><a href="#redes">Redes en automático</a></nav>
+  <nav class="indice-fichas" aria-label="Fichas"><a href="#promo">Promo Redes + WhatsApp</a><a href="#bot">Bot de WhatsApp y Seguimiento</a><a href="#atencion">Combo Atención total</a><a href="#llamadas">Bot de llamadas</a><a href="#landing">Landing de ventas</a><a href="#web">Página web</a><a href="#automatizaciones">Sistema de automatizaciones</a><a href="#redes">Redes en automático</a></nav>
   <p class="chico" style="margin-top:18px">Precios finales con IVA incluido, iguales a los de mymsoluciones.online. Lo que ganás es el 10&nbsp;% de cada pago, mientras el cliente siga con nosotros.</p>
 
   <!-- 1. Promo -->
@@ -100,6 +101,39 @@
     <div class="objeciones"><h3 class="mini">Lo que suelen preguntar</h3>
       <p><b>«Mis clientes quieren hablar con una persona.»</b>El bot contesta lo de siempre (precios, horarios, turnos) y le pasa la charla a una persona cuando hace falta.</p>
       <p><b>«¿Y si no funciona para mi negocio?»</b>Tiene 14 días de prueba gratis y no hay permanencia.</p>
+    </div>
+  </section>
+
+  <!-- Combo Atención total (1/12/2026) -->
+  <section class="ficha" id="atencion">
+    <h2>Combo Atención total</h2>
+    <p class="para">Para el negocio que vive del teléfono y del WhatsApp: talleres, plomeros, consultorios, inmobiliarias. Atiende todo lo que entra, a cualquier hora.</p>
+    <div class="ficha-grid">
+      <div>
+        <h3 class="mini">Qué incluye</h3>
+        <ul class="incluye">
+          <li>Bot de WhatsApp: contesta al instante con sus precios y horarios, agenda y pasa la charla a una persona.</li>
+          <li>Bot de llamadas, plan Inicial: atiende con voz las llamadas de WhatsApp, 100 minutos por mes.</li>
+          <li>Seguimiento de clientes: le vuelve a escribir al que preguntó y no compró.</li>
+          <li>14 días de prueba gratis y sin permanencia.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="precio-tabla">
+          <thead><tr><th></th><th>Instalación</th><th>Por mes</th></tr></thead>
+          <tbody>
+            <tr><td>Precio para el cliente</td><td data-p="atencion.instalacion"></td><td data-p="atencion.mes"></td></tr>
+            <tr class="gana"><td>Lo que ganás vos</td><td data-g="atencion.instalacion"></td><td data-g="atencion.mes"></td></tr>
+          </tbody>
+        </table>
+        <p class="aparte">Por separado sale <span data-p="bot.instalacion"></span> + <span data-p="llamadasConBot.instalacion"></span> + <span data-p="seguimiento.instalacion"></span> de instalación. Aparte, el negocio paga los mensajes de Meta y la inteligencia artificial según lo que use, y el minuto extra de llamadas.</p>
+      </div>
+    </div>
+    <div class="msj"><div class="tipo"><b>Mensaje para alguien que conocés</b><button class="copiar" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿cuántas consultas y llamadas se te pierden cuando estás trabajando? MyM Soluciones tiene un combo que contesta el WhatsApp, atiende las llamadas con voz y le vuelve a escribir al que no compró. ¿Te paso cómo funciona? Si lo contratás, yo cobro una comisión.</div></div>
+      <div class="objeciones"><h3 class="mini">Lo que suelen preguntar</h3>
+      <p><b>«¿Y si no funciona para mi negocio?»</b>Tiene 14 días de prueba gratis y no hay permanencia.</p>
+      <p><b>«¿Las llamadas de línea también?»</b>No: el Bot de llamadas atiende las llamadas de WhatsApp. El plan del combo trae 100 minutos por mes; el minuto extra se paga aparte.</p>
+      <p><b>«¿Y si quiero hablar con una persona?»</b>El bot pasa la charla o la llamada a una persona del negocio cuando hace falta.</p>
     </div>
   </section>
 
