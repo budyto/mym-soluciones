@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prueba: el panel no mezcla negocios</title>
+</head>
+<body>
+<p id="resultado">Corriendo…</p>
+<script>
+// Prueba de aislamiento entre negocios del panel (Budy, 3/12/2026: en el panel de Cerrajería Puán aparecían «36 cosas
+// para revisar» de Hierros Walter). Arma el panel real con dos negocios falsos y un servidor falso:
+//   - «Negocio A» tiene 6 preguntas, 30 datos para aprobar y 25 datos en uso;
+//   - «Negocio B» no tiene nada.
+// Pasa si, al cambiar de A a B, el contador de A desaparece en el acto y después muestra lo de B, y si ningún pedido
+// del panel sale con el negocio equivocado.
+// Correr: levantar un servidor en la raíz de la web (python -m http.server) y abrir /pruebas/panel-por-negocio.html.
+(async () => {
+  const A = 'negocio-a'; const B = 'negocio-b';
+  localStorage.setItem('panel-mym', JSON.stringify({ sesion: 'sesion-de-prueba', email: 'prueba@ejemplo.com', clientes: [{ id: A, negocio: 'Negocio A' }, { id: B, negocio: 'Negocio B' }], actual: A }));
+  const pedidos = [];
+  const lista = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const aprendidoDe = (cli) => cli === A
+    ? { preguntas: lista(6, (i) => ({ id: 'p' + i, pregunta: 'Pregunta ' + i, veces: 1 })), pendientes: lista(30, (i) => ({ id: 'd' + i, pregunta: 'Dato ' + i, respuesta: 'R', cuando: '2026-12-01' })), aprendido: lista(25, (i) => ({ id: 'u' + i, pregunta: 'Usa ' + i, respuesta: 'R', cuando: '2026-12-01' })), anteriores: [] }
+    : { preguntas: [], pendientes: [], aprendido: [], anteriores: [] };
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, op = {}) => {
+    const u = String(url);
+    if (!/\/api\//.test(u)) return realFetch(url, op);
+    let cuerpo = {}; try { cuerpo = JSON.parse(op.body || '{}'); } catch (e) { /* sin cuerpo */ }
+    const ruta = u.replace(/^https?:\/\/[^/]+/, '');
+    pedidos.push({ ruta, cliente: cuerpo.cliente });
+    await new Promise((ok) => setTimeout(ok, 30));
+    const datos = ruta === '/api/panel/aprendido' ? aprendidoDe(cuerpo.cliente)
+      : ruta === '/api/panel/resumen' ? { negocio: cuerpo.cliente === A ? 'Negocio A' : 'Negocio B', estado: 'activo', whatsapp: { conectado: true, numero: '+54 9 11 0000-0000' }, servicios: ['bot'], conBot: true }
+      : ruta === '/api/panel/cuenta' ? { servicios: [{ clave: 'bot', nombre: 'Bot de WhatsApp', estado: 'activo' }] }
+      : {};
+    return new Response(JSON.stringify(datos), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  // El panel de verdad: su HTML y sus scripts, en el mismo orden que panel/index.html.
+  const html = await (await realFetch('../panel/index.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('link[rel=stylesheet]').forEach((l) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = new URL(l.getAttribute('href'), new URL('../panel/', location.href)).href; document.head.append(n); });
+  const scripts = [...doc.querySelectorAll('script[src]')].map((s) => new URL(s.getAttribute('src'), new URL('../panel/', location.href)).href);
+  doc.querySelectorAll('script').forEach((s) => s.remove());
+  const resultado = document.getElementById('resultado');
+  document.body.innerHTML = doc.body.innerHTML; document.body.prepend(resultado);
+  for (const src of scripts) await new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ok; document.body.append(s); });
+
+  const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const cuenta = () => (document.querySelector('.apr-cuenta') || {}).textContent || '';
+  const globo = () => { const g = document.querySelector('.apr-globo'); return g && !g.hidden ? g.textContent : ''; };
+  const fallas = [];
+  for (let i = 0; i < 40 && !/36/.test(cuenta()); i++) await esperar(100);
+  if (!/36 cosas para revisar/.test(cuenta())) fallas.push(`en A tendría que decir «36 cosas para revisar» y dice «${cuenta()}»`);
+  if (globo() !== '36') fallas.push(`el globo de A tendría que decir 36 y dice «${globo()}»`);
+
+  pedidos.length = 0;
+  const sel = document.getElementById('negocios'); sel.value = B; sel.dispatchEvent(new Event('change'));
+  if (/36/.test(cuenta()) || globo()) fallas.push(`apenas se cambia a B, todavía se ve lo de A: «${cuenta()}», globo «${globo()}»`);
+  for (let i = 0; i < 20 && !/Nada para revisar/.test(cuenta()); i++) await esperar(100);
+  if (!/Nada para revisar/.test(cuenta())) fallas.push(`en B tendría que decir «Nada para revisar» y dice «${cuenta()}»`);
+  if (globo()) fallas.push(`en B no tendría que verse el globo y dice «${globo()}»`);
+  const mal = pedidos.filter((p) => /\/api\/panel\//.test(p.ruta) && p.cliente !== B);
+  if (mal.length) fallas.push('después de cambiar a B salieron pedidos con otro negocio: ' + mal.map((p) => `${p.ruta} (${p.cliente})`).join(', '));
+  if (!pedidos.some((p) => p.ruta === '/api/panel/aprendido' && p.cliente === B)) fallas.push('al cambiar a B no se pidió lo aprendido de B');
+
+  resultado.textContent = fallas.length ? 'FALLA: ' + fallas.join(' · ') : 'PASA: al cambiar de negocio no queda nada del anterior.';
+  resultado.dataset.estado = fallas.length ? 'falla' : 'pasa';
+  resultado.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px;font:16px sans-serif;color:#fff;background:' + (fallas.length ? '#b3261e' : '#1c7c3c');
+})();
+</script>
+</body>
+</html>

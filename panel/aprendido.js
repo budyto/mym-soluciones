@@ -123,16 +123,30 @@
   // =====================================================================================
   // Datos y contadores
   // =====================================================================================
+  // Lo que se ve es siempre del negocio elegido: al cambiar de negocio (o si no se pudo leer el del negocio actual)
+  // se borran los contadores del anterior. Antes, quien tenía dos negocios en el panel veía en uno las «cosas para
+  // revisar» del otro hasta el minuto siguiente, o para siempre si la lectura fallaba (Budy, 3/12/2026).
+  function olvidar() {
+    datos = null; datosDe = null;
+    vaciar(cuentaInicio); vaciar(detalleInicio); cuentaInicio.append('Cargando…');
+    entradaInicio.classList.remove('al-dia'); botonInicio.hidden = true; globo.hidden = true; globo.textContent = '';
+    linkBot.textContent = 'Ver lo que aprendió solo';
+    if (!seccion.hidden) pintar();
+  }
   async function refrescar() {
     const cli = cliente(); if (!cli || document.body.classList.contains('sin-bot')) return;
     try {
-      const d = await api('/api/panel/aprendido');
+      const d = await api('/api/panel/aprendido', { cliente: cli });
       if (cli !== cliente()) return;
       datos = d; datosDe = cli; pintarContadores();
       // No se redibuja encima de lo que el dueño está escribiendo.
       const escribiendo = [...seccion.querySelectorAll('textarea')].some((t) => t.value.trim());
       if (!seccion.hidden && !escribiendo) { pintar(); irAlFoco(); }
-    } catch (e) { if (!seccion.hidden && !datos) { vaciar(seccion); seccion.append(cabecera(), el('p', { class: 'aviso mal' }, e.message)); } }
+    } catch (e) {
+      if (cli !== cliente()) return;
+      if (datosDe !== cli) { olvidar(); vaciar(cuentaInicio); cuentaInicio.append('No pudimos cargar lo que aprendió tu Boti.'); }
+      if (!seccion.hidden && !datos) { vaciar(seccion); seccion.append(cabecera(), el('p', { class: 'aviso mal' }, e.message)); }
+    }
   }
   const paraAprobar = () => datos.pendientes;
   function pintarContadores() {
@@ -401,6 +415,8 @@
     const ir = destinoInicial(); if (ir) abrir('inicio', ir === 'aprendido' ? null : ir);
   }
   new MutationObserver(alMostrarse).observe($('#v-panel'), { attributes: true, attributeFilter: ['hidden'] });
+  // Cambió el negocio elegido (panel.js): se borra lo del anterior y se pide lo del nuevo en el acto.
+  window.addEventListener('panel-negocio', () => { if (!armado) return; olvidar(); refrescar(); });
   alMostrarse();
   setInterval(() => { if (armado && !$('#v-panel').hidden && document.visibilityState === 'visible' && !seccion.querySelector('textarea:focus')) refrescar(); }, 60000);
 })();

@@ -188,6 +188,9 @@
     pintarLista(); pintarEspera(0);
     refrescarResumen(); refrescarLista(); refrescarCuenta(); refrescarExtras(true);
     if (seccion === 'bot') cargarFicha();
+    // Los agregados (aprendido.js, campanas.js, ventas.js, precios.js) borran lo del negocio anterior en el acto.
+    // Sin este aviso, «Tu Boti» seguía mostrando lo que había para revisar del otro negocio (Budy, 3/12/2026).
+    window.dispatchEvent(new CustomEvent('panel-negocio', { detail: id }));
   }
 
   const ESTADOS = { activo: ['Contestando', ''], pausado: ['En pausa', 'pausa'], revision: ['En revisión', 'revision'], aprobar: ['En revisión', 'revision'] };

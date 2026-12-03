@@ -48,6 +48,7 @@
   }
   const espera = setInterval(() => { if (P() && P().cliente()) { clearInterval(espera); cargarRol(); } }, 400);
   window.addEventListener('panel-seccion', (e) => { if (P() && deCliente !== P().cliente()) cargarRol(); if (e.detail === 'ventas') pintarSeccion(); });
+  window.addEventListener('panel-negocio', () => { if (P() && deCliente !== P().cliente()) cargarRol(); }); // cambió el negocio elegido (3/12/2026)
 
   // =====================================================================================
   // En cada charla
