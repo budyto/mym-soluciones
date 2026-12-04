@@ -356,6 +356,12 @@
   .arch-cab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
   .arch-cab b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px Archivo, system-ui, sans-serif; }
   .arch-cab button { border: 0; background: rgba(255,255,255,.12); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+  /* Editar la imagen antes de mandarla (4/12/2026, Budy): abre el editor de comun/editor-imagen.js. */
+  .arch-cab .arch-editar { width: auto; border-radius: 999px; padding: 0 14px 0 11px; display: inline-flex; align-items: center; gap: 6px; font: 700 13.5px Archivo, system-ui, sans-serif; background: rgba(0,194,168,.2); box-shadow: inset 0 0 0 1.5px rgba(0,194,168,.7); }
+  .arch-cab .arch-editar svg { width: 17px; height: 17px; }
+  .arch-cab .arch-editar:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
+  .arch-tira .mini .ed { position: absolute; left: 3px; bottom: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--agua); color: #06231f; display: grid; place-items: center; }
+  .arch-tira .mini .ed svg { width: 11px; height: 11px; }
   #archVista { flex: 1; min-height: 160px; display: grid; place-items: center; padding: 8px 14px; overflow: auto; }
   #archVista img, #archVista video { max-width: 100%; max-height: min(58vh, 520px); border-radius: 10px; display: block; }
   #archVista audio { width: min(360px, 100%); }
@@ -677,7 +683,8 @@
      primera hoja del PDF, el texto que lo acompaña y «Enviar». Desde la tanda 2, varias a la vez: una tira de
      miniaturas abajo (cada una con su texto, ✕ para sacarla y ＋ para sumar más). -->
 <dialog id="dlgArch" aria-labelledby="archNombre">
-  <div class="arch-cab"><button type="button" id="archCerrar" aria-label="Cancelar">✕</button><b id="archNombre">Archivo</b></div>
+  <div class="arch-cab"><button type="button" id="archCerrar" aria-label="Cancelar">✕</button><b id="archNombre">Archivo</b>
+    <button type="button" class="arch-editar" id="archEditar" hidden title="Recortar, girar, dibujar o escribir sobre la imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar</button></div>
   <div id="archVista"></div>
   <div class="arch-tira" id="archTira" role="listbox" aria-label="Archivos para mandar"></div>
   <p id="archEstado" aria-live="polite"></p>
@@ -740,6 +747,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
 <script src="acceso.js?v=202612010000"></script>
+<script src="../comun/editor-imagen.js?v=202612041200"></script>
 <script>
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -1291,7 +1299,11 @@
   }
 
   // ---------- Mandar un archivo (📎) o un audio grabado (🎤) ----------
-  function leerArchivo(file) {
+  // Una foto pesada se achica antes de mandarla (4/12/2026, Budy): más de 1,5 MB sale como JPG de hasta 2048 px.
+  const ACHICABLE = (f) => !!window.EditorImagen && EditorImagen.puedeEditar(f);
+  const TOPE_ACHICABLE = 40 * 1048576;
+  async function leerArchivo(file) {
+    if (file && ACHICABLE(file)) file = await EditorImagen.achicar(file);
     return new Promise((ok, mal) => {
       if (!file) return mal(new Error('Elegí el archivo.'));
       if (file.size > TOPE(file.type)) return mal(new Error('Pesa más de ' + Math.round(TOPE(file.type) / 1048576) + ' MB: achicalo antes de mandarlo.'));
@@ -1327,7 +1339,9 @@
   // Desde la tanda 2 (25/11/2026, Budy) son VARIAS: hasta 10, cada una con su texto, como en WhatsApp. Abajo va la
   // tira de miniaturas (tocar una la muestra, ✕ la saca, ＋ suma más) y «Enviar» las manda en orden.
   const MAX_ARCH = 10;
-  let previa = null;   // { items: [{ file, url, texto }], i, tel, desdeElCuadro, nueva }
+  let previa = null;   // { items: [{ file, original, ed, url, texto }], i, tel, desdeElCuadro, nueva }
+  // file es lo que sale: el original o la versión editada. original nunca se toca, y ed guarda lo que se hizo
+  // (recorte, giro, dibujos, textos) para volver a editar desde el original sin perder calidad.
   // nueva = true: la abre el 📎 de «Nueva charla» (todavía no hay charla). Es un solo archivo, y «Enviar» no lo manda:
   // lo deja listo en el diálogo (con su texto) para que salga después del mensaje.
   function abrirVistaPrevia(archivos, textoInicial, desdeElCuadro, nueva) {
@@ -1336,9 +1350,10 @@
     if (!files.length) return;
     const avisar = nueva ? avisoNueva : msg;
     if (!nueva && !abierta.ventana_abierta) { msg('La ventana de 24 h está cerrada: WhatsApp no deja mandarle archivos hasta que vuelva a escribir.'); return; }
-    const grandes = files.filter((f) => f.size > TOPE(f.type));
-    if (grandes.length) avisar('«' + grandes[0].name + '» pesa más de ' + Math.round(TOPE(grandes[0].type) / 1048576) + ' MB: achicalo antes de mandarlo.' + (grandes.length > 1 ? ' (y ' + (grandes.length - 1) + ' más)' : ''));
-    files = files.filter((f) => f.size <= TOPE(f.type));
+    const topeDe = (f) => (ACHICABLE(f) ? Math.max(TOPE_ACHICABLE, TOPE(f.type)) : TOPE(f.type));
+    const grandes = files.filter((f) => f.size > topeDe(f));
+    if (grandes.length) avisar('«' + grandes[0].name + '» pesa más de ' + Math.round(topeDe(grandes[0]) / 1048576) + ' MB: achicalo antes de mandarlo.' + (grandes.length > 1 ? ' (y ' + (grandes.length - 1) + ' más)' : ''));
+    files = files.filter((f) => f.size <= topeDe(f));
     if (!files.length) return;
     const tope = nueva ? 1 : MAX_ARCH;
     const sumar = !nueva && !!(previa && !previa.nueva && previa.tel === abierta.telefono && $('#dlgArch').open);
@@ -1347,7 +1362,7 @@
     const lugar = tope - previa.items.length;
     if (files.length > lugar) avisar(nueva ? 'En «Nueva charla» va un archivo; los demás mandalos desde la charla.' : 'Van hasta ' + MAX_ARCH + ' archivos por vez: quedaron ' + MAX_ARCH + '.');
     const desde = previa.items.length;
-    files.slice(0, Math.max(0, lugar)).forEach((f) => previa.items.push({ file: f, url: URL.createObjectURL(f), texto: '' }));
+    files.slice(0, Math.max(0, lugar)).forEach((f) => previa.items.push({ file: f, original: f, ed: null, url: URL.createObjectURL(f), texto: '' }));
     if (!sumar && textoInicial && previa.items[0]) previa.items[0].texto = textoInicial;
     mostrarPrevia(sumar ? desde : 0);
     $('#archMandar').disabled = false; $('#archEstado').textContent = '';
@@ -1376,6 +1391,7 @@
     $('#archTexto').hidden = sinTexto; $('#archTexto').value = sinTexto ? '' : (texto || '');
     $('#archTexto').placeholder = n > 1 ? 'Texto para esta (cada una lleva el suyo)…' : 'Agregá un texto…';
     $('#archMandar').setAttribute('aria-label', previa.nueva ? 'Listo, adjuntar' : n > 1 ? 'Enviar los ' + n : 'Enviar');
+    $('#archEditar').hidden = !ACHICABLE(previa.items[previa.i].original);
     pintarTira();
   }
   function pintarTira() {
@@ -1383,7 +1399,8 @@
     t.innerHTML = (previa ? previa.items.map((it, i) => {
       const tipo = it.file.type || '';
       const dentro = /^image\//.test(tipo) ? '<img alt="" src="' + esc(it.url) + '">' : '<span aria-hidden="true">' + (/^video\//.test(tipo) ? '🎬' : /^audio\//.test(tipo) ? '🎧' : '📄') + '</span>';
-      return '<div class="mini' + (i === previa.i ? ' on' : '') + '" role="option" tabindex="0" aria-selected="' + (i === previa.i) + '" data-ver="' + i + '" title="' + esc(it.file.name || 'archivo') + '">' + dentro
+      const ed = it.file !== it.original ? '<span class="ed" title="Editada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span>' : '';
+      return '<div class="mini' + (i === previa.i ? ' on' : '') + '" role="option" tabindex="0" aria-selected="' + (i === previa.i) + '" data-ver="' + i + '" title="' + esc(it.file.name || 'archivo') + (ed ? ' (editada)' : '') + '">' + dentro + ed
         + '<button type="button" class="x" data-quitar="' + i + '" aria-label="Sacar ' + esc(it.file.name || 'este archivo') + '">✕</button></div>';
     }).join('') : '')
       + (n < (previa && previa.nueva ? 1 : MAX_ARCH) ? '<label class="mas" title="Sumar más archivos" aria-label="Sumar más archivos">＋<input type="file" id="archMas" multiple accept="' + ACEPTA + '"></label>' : '');
@@ -1443,6 +1460,18 @@
     if (abierta && abierta.telefono === tel) { await abrir(tel); cargar(); }
   });
   $('#archCerrar').addEventListener('click', () => $('#dlgArch').close());
+  // Editar la imagen que se está viendo (4/12/2026, Budy). El editor se abre encima de esta ventana; al tocar
+  // «Listo» la imagen editada reemplaza a la de la tira (el archivo original no se toca).
+  $('#archEditar').addEventListener('click', async () => {
+    const p = previa, it = p && p.items[p.i];
+    if (!it || !window.EditorImagen) return;
+    guardarTextoPrevia();
+    const r = await EditorImagen.abrir(it.original, it.ed);
+    if (!r || previa !== p || !p.items.includes(it)) return;
+    URL.revokeObjectURL(it.url);
+    it.file = r.file; it.ed = r.estado; it.url = URL.createObjectURL(r.file);
+    mostrarPrevia(p.items.indexOf(it));
+  });
   $('#dlgArch').addEventListener('close', () => { $('#archVista').innerHTML = ''; $('#archTira').innerHTML = ''; if (previa) previa.items.forEach((it) => URL.revokeObjectURL(it.url)); previa = null; });
 
   // ---------- Grabar un audio como en WhatsApp (25/11/2026, Budy: «en mobile no me deja mandar audios») ----------
