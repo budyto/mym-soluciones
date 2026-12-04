@@ -209,7 +209,7 @@
             <span>El Boti te sugiere una respuesta</span><b>Verla</b></button>
           <p class="cerrada" id="c-cerrada" hidden>Pasaron más de 24 h desde su último mensaje: WhatsApp no deja escribirle hasta que vuelva a escribir.</p>
           <form class="redactar" id="redactar" novalidate>
-            <div class="adjunto" id="adjunto" hidden><span class="adjunto-nombre" id="adjunto-nombre"></span><button type="button" class="btn-chico" id="adjunto-quitar">Quitar</button></div>
+            <div class="adjunto" id="adjunto" hidden><img class="adjunto-foto" id="adjunto-foto" alt="" hidden><span class="adjunto-nombre" id="adjunto-nombre"></span><button type="button" class="btn-chico" id="adjunto-editar" hidden title="Recortar, girar, dibujar o escribir sobre la foto">Editar</button><button type="button" class="btn-chico" id="adjunto-quitar">Quitar</button></div>
             <p class="error" id="c-error" role="alert"></p>
             <div class="redactar-fila">
               <input type="file" id="archivo" class="oculto" tabindex="-1" aria-hidden="true">
@@ -391,7 +391,8 @@
 <script>try{var h=new URLSearchParams(location.hash.slice(1)),ir=h.get('ir');if(ir==='preguntas'||ir==='revisar')sessionStorage.setItem('panel-ir',ir)}catch(e){}</script>
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202612031900"></script>
-<script src="panel.js?v=202612031930"></script>
+<script src="../comun/editor-imagen.js?v=202612041200"></script>
+<script src="panel.js?v=202612041200"></script>
 <script src="campanas.js?v=202612031200"></script>
 <script src="ventas.js?v=202612031200"></script>
 <script src="precios.js?v=202612031200"></script>
