@@ -82,6 +82,19 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos p{margin:6px 2px 0}
 .btn.ancho{width:100%;padding:12px 14px;font-size:15px}
 .aparte-cobro{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--borde)}.aparte-cobro h4{margin:0 0 2px;font:800 16px Archivo}
+/* Revisión de los bots (Budy, 2/12/2026): lo que encontró la revisión de las 9, cliente por cliente. Cada cosa lleva
+   a la izquierda una marca del color de su gravedad: roja urgente, ámbar para mirar, gris para saber. */
+.rev-cab{display:flex;gap:10px 14px;align-items:baseline;flex-wrap:wrap}.rev-cab h2{font:900 20px Archivo;margin:0}
+.rev-cab .btn{margin-left:auto}
+.rev-resumen{margin:4px 0 0;font-size:15px}
+.rev-cli{margin-top:14px}.rev-cli h3{margin:0 0 4px;font:800 16px Archivo;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rev-cli h3 button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--borde);text-underline-offset:3px}
+.rev-cli h3 button:hover,.rev-cli h3 button:focus-visible{text-decoration-color:var(--azul)}
+.rev-cli ul{list-style:none;margin:0;padding:0}
+.rev-cli li{position:relative;padding:5px 0 5px 16px;font-size:14.5px;line-height:1.45}
+.rev-cli li::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:2px;background:#c9d2e6}
+.rev-cli li.urgente::before{background:var(--mal)}.rev-cli li.mirar::before{background:#e0a419}
+.rev-bien{margin:14px 0 0;padding-top:10px;border-top:1px solid #edf1fb}
 @media(max-width:700px){dl{grid-template-columns:minmax(0,1fr)}.ocultar-cel{display:none}.campos,.dos{grid-template-columns:1fr}.caja{padding:14px 12px}}
 </style>
 </head>
@@ -96,6 +109,12 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
 
   <div id="panel" hidden>
     <header><a href="./">← Inicio del panel</a><h1>Bots de clientes</h1><div class="der"><span id="quien"></span><button class="btn" id="salir">Salir</button></div></header>
+    <section class="tarjeta" id="revision" aria-labelledby="rev-tit" hidden>
+      <div class="rev-cab"><h2 id="rev-tit">Revisión de los bots</h2><span class="gris chica" id="rev-cuando"></span><button class="btn" type="button" id="rev-ahora">Revisar ahora</button></div>
+      <p class="rev-resumen" id="rev-resumen"></p>
+      <div id="rev-lista" aria-live="polite"></div>
+      <p class="error chica" id="rev-error"></p>
+    </section>
     <details class="tarjeta" id="caja-nuevo"><summary style="font-weight:800;cursor:pointer">+ Cliente nuevo (lo armamos nosotros)</summary>
       <p class="gris chica">Para quien no quiere configurar nada. Se crea el cliente y te da el link de su alta: lo abrís vos, completás la ficha y, en la llamada con el cliente, conectan el WhatsApp.</p>
       <form id="form-nuevo" class="grilla">
@@ -370,6 +389,33 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
         return `<p class="gris chica" style="margin:0 0 8px">Para un negocio que ya tiene su lista en Google Sheets con las pestañas <b>Precios</b> (Codigo, Descripcion, PrecioConIVA…) y <b>Stock</b> (Codigo, Stock…). Antes, compartila como editor con la cuenta del servidor: <b id="lista-cuenta">…</b></p><form id="form-lista" style="display:flex;gap:8px;flex-wrap:wrap"><input id="lista-link" placeholder="Link de la planilla" style="flex:1 1 260px" required><button class="btn" type="submit">Vincular</button></form>`; })()}
       <p class="error chica" id="error-lista"></p></section>`;
   }
+  // ---------- Revisión de los bots (revision-bots.js en la plataforma; corre sola todos los días a las 9) ----------
+  const TEMA = { bucle: 'Charla en bucle', callado: 'No contesta', error: 'Errores', whatsapp: 'WhatsApp', espera: 'Esperando una persona', plantilla: 'Plantillas', redes: 'Redes', pausado: 'Pausado' };
+  function dibujarRevision(r) {
+    const caja = $('#revision'); caja.hidden = false;
+    if (!r) { $('#rev-cuando').textContent = ''; $('#rev-resumen').textContent = 'Todavía no corrió ninguna revisión. Corre sola todos los días a las 9; para verla ahora, tocá «Revisar ahora».'; $('#rev-lista').innerHTML = ''; return; }
+    const con = r.clientes.filter((c) => c.items.length);
+    const bien = r.clientes.filter((c) => !c.items.length);
+    const urg = (c) => c.items.some((i) => i.gravedad === 'urgente');
+    con.sort((a, b) => (urg(b) - urg(a)) || a.negocio.localeCompare(b.negocio));
+    $('#rev-cuando').textContent = 'del ' + fecha(r.cuando) + ', mira desde el ' + r.desdeTexto;
+    const mirar = r.totales.paraMirar;
+    $('#rev-resumen').textContent = !mirar ? `Todo en orden en los ${r.clientes.length} clientes: ningún bucle, ningún error y nadie esperando de más.`
+      : `${mirar === 1 ? '1 cliente tiene' : mirar + ' clientes tienen'} algo para mirar${r.totales.urgentes ? ` (${r.totales.urgentes} con algo urgente)` : ''}.`;
+    $('#rev-lista').innerHTML = con.map((c) => `<div class="rev-cli"><h3><button type="button" data-rev="${esc(c.id)}">${esc(c.negocio)}</button>${urg(c) ? '<span class="estado e-pausado">Urgente</span>' : ''}</h3>
+        <ul>${c.items.map((i) => `<li class="${esc(i.gravedad)}"><b>${esc(TEMA[i.tema] || i.tema)}.</b> ${esc(i.texto)}</li>`).join('')}</ul></div>`).join('')
+      + (bien.length && con.length ? `<p class="rev-bien gris chica">Sin nada para mirar: ${bien.map((c) => esc(c.negocio)).join(', ')}.</p>` : '')
+      + (r.notas || []).map((n) => `<p class="gris chica">${esc(n)}</p>`).join('');
+    $('#rev-lista').querySelectorAll('[data-rev]').forEach((b) => (b.onclick = () => verCliente(b.dataset.rev)));
+  }
+  async function cargarRevision(correr) {
+    const b = $('#rev-ahora'); $('#rev-error').textContent = '';
+    if (correr) { b.disabled = true; b.textContent = 'Revisando…'; }
+    try { dibujarRevision((await api('/api/admin/revision-bots', correr ? { correr: true } : {})).revision); }
+    catch (e) { $('#revision').hidden = false; $('#rev-error').textContent = /No existe/.test(e.message) ? 'La revisión aparece cuando se publique la plataforma nueva.' : e.message; }
+    finally { b.disabled = false; b.textContent = 'Revisar ahora'; }
+  }
+  $('#rev-ahora').onclick = () => cargarRevision(true);
   async function cargarPromos() {
     const caja = $('#promos-revisar');
     let d; try { d = await api('/api/admin/campanas', {}); } catch (e) { caja.hidden = true; return; }
@@ -868,7 +914,7 @@ Con ese mail va a entrar a su panel y ahí le van a llegar los mails.`)) return;
   $('#entrar').onclick = () => ACCESO.entrar();
   $('#salir').onclick = () => ACCESO.salir('');
   ACCESO.iniciar({
-    alEntrar(u) { $('#puerta').hidden = true; $('#panel').hidden = false; $('#quien').textContent = u.email; cargar(); cargarTransferencias(); },
+    alEntrar(u) { $('#puerta').hidden = true; $('#panel').hidden = false; $('#quien').textContent = u.email; cargar(); cargarTransferencias(); cargarRevision(false); },
     alSalir(m) { $('#panel').hidden = true; $('#puerta').hidden = false; $('#msj-puerta').textContent = m || ''; }
   });
 })();
