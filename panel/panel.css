@@ -185,6 +185,9 @@ input,select,textarea{font-size:17px}
 .redondo.enviar{background:var(--deg);color:#fff;box-shadow:0 8px 18px -8px rgba(47,107,255,.7)}
 .adjunto{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--suave);border-radius:12px;padding:8px 8px 8px 14px}
 .adjunto-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15.5px}
+/* La foto adjunta se ve chiquita y se puede editar antes de mandarla (4/12/2026, Budy). */
+.adjunto-foto{flex:0 0 auto;width:44px;height:44px;border-radius:8px;object-fit:cover;display:block}
+.adjunto .adjunto-nombre{flex:1}
 
 /* ---------- Datos de la charla (panel que se abre con «Datos») ---------- */
 .datos{display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;border-left:1px solid var(--borde)}
