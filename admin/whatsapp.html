@@ -752,7 +752,9 @@
   // Los nombres de etapas los manda el server; éstos son sólo por si todavía no llegaron.
   let ETAPAS = { nuevo: 'Nuevo', diagnostico: 'Diagnóstico', propuesta: 'Propuesta', cliente: 'Cliente', perdido: 'Perdido' };
   // Los textos de los motivos son de la pantalla (Budy: "no se entendía qué quería decir cada uno").
-  const MOTIVOS = { diagnostico: 'Quiere el diagnóstico', precio: 'Pide precio especial', contratar: 'Quiere contratar', persona: 'Pidió hablar con una persona', consulta: 'Consulta sin respuesta', llamada: 'Pidió que lo llamemos' };
+  const MOTIVOS = { diagnostico: 'Quiere el diagnóstico', precio: 'Pide precio especial', contratar: 'Quiere contratar', persona: 'Pidió hablar con una persona', consulta: 'Consulta sin respuesta', llamada: 'Pidió que lo llamemos',
+    // El programa de afiliados del robot (3/12/2026, budyto/AppMyM#11).
+    afiliado: 'Afiliado con un pedido fuera de las reglas', referido: 'Afiliado con un interesado' };
   let campos = Object.keys(CAMPOS), respuestas = [], resumen = {}, pausado = false;
   let charlas = [], abierta = null, filtro = 'todas', etapa = '', vistos = null, nuevos = 0, fichaSucia = '', fichaAbierta = false;
   // La Bandeja (17/11/2026): filtro por etiqueta, el mensaje que se está citando y la firma de las burbujas
