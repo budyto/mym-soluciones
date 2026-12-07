@@ -353,6 +353,9 @@
   #dlgArch { border: 0; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(var(--alto, 100dvh) - 24px); border-radius: 16px; background: #0f1d36; color: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: hidden; }
   #dlgArch[open] { display: flex; flex-direction: column; }
   #dlgArch::backdrop { background: rgba(6,12,24,.75); }
+  /* Arrastrar fotos encima de la ventana (7/12/2026, Budy): se marca dónde soltarlas. */
+  #dlgArch.soltando { box-shadow: 0 0 0 3px var(--agua), 0 24px 60px rgba(0,0,0,.4); }
+  #dlgArch.soltando::after { content: "Soltalas para sumarlas"; position: absolute; inset: 8px; border: 2.5px dashed var(--agua); border-radius: 12px; background: rgba(15,29,54,.88); display: grid; place-items: center; font: 800 16px Archivo, system-ui, sans-serif; color: #fff; z-index: 5; pointer-events: none; }
   .arch-cab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
   .arch-cab b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px Archivo, system-ui, sans-serif; }
   .arch-cab button { border: 0; background: rgba(255,255,255,.12); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; }
@@ -1460,6 +1463,41 @@
     if (abierta && abierta.telefono === tel) { await abrir(tel); cargar(); }
   });
   $('#archCerrar').addEventListener('click', () => $('#dlgArch').close());
+  // Con la ventana abierta, Ctrl+V pega otra foto y arrastrar fotos encima las suma (7/12/2026, Budy: «cuando
+  // apreto control + v, me tiene que pegar otra foto», «o arrastrando también»). Se suman como con el «＋», sin
+  // pisar las que ya están. Si el foco está en el texto y lo copiado es texto, se pega como texto (Word y Excel
+  // copian también una imagen del texto: ahí manda el texto).
+  const archivosDe = (dt) => {
+    if (!dt) return [];
+    const fs = [...(dt.files || [])];
+    if (fs.length) return fs;
+    return [...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+  };
+  // Los avisos van adentro de la ventana (los de la charla quedarían tapados atrás).
+  function sumarALaPrevia(fs) {
+    if (!previa || !fs.length) return;
+    if (previa.nueva) { $('#archEstado').textContent = 'En «Nueva charla» va un archivo; los demás mandalos desde la charla.'; return; }
+    const lugar = MAX_ARCH - previa.items.length;
+    if (lugar <= 0) { $('#archEstado').textContent = 'Ya hay ' + MAX_ARCH + ' archivos: es el máximo por vez.'; return; }
+    const antes = previa.items.length;
+    abrirVistaPrevia(fs, '', false, false);
+    const sumadas = previa ? previa.items.length - antes : 0;
+    if (sumadas < fs.length) $('#archEstado').textContent = sumadas ? 'Se sumaron ' + sumadas + ' de ' + fs.length + ': van hasta ' + MAX_ARCH + ' por vez, y los de más de su tope no entran.' : 'No se sumó: es muy pesado o ya hay ' + MAX_ARCH + '.';
+  }
+  $('#dlgArch').addEventListener('paste', (e) => {
+    const dt = e.clipboardData, fs = archivosDe(dt);
+    if (!fs.length) return;   // sólo texto: lo pega el campo como siempre
+    if (e.target.id === 'archTexto' && !$('#archTexto').hidden && dt && String(dt.getData('text/plain') || '').trim()) return;
+    e.preventDefault(); sumarALaPrevia(fs);
+  });
+  const conArchivos = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+  $('#dlgArch').addEventListener('dragover', (e) => { if (!previa || !conArchivos(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; $('#dlgArch').classList.add('soltando'); });
+  $('#dlgArch').addEventListener('dragleave', (e) => { if (!e.relatedTarget || !$('#dlgArch').contains(e.relatedTarget)) $('#dlgArch').classList.remove('soltando'); });
+  $('#dlgArch').addEventListener('drop', (e) => {
+    $('#dlgArch').classList.remove('soltando');
+    const fs = archivosDe(e.dataTransfer); if (!fs.length) return;
+    e.preventDefault(); sumarALaPrevia(fs);
+  });
   // Editar la imagen que se está viendo (4/12/2026, Budy). El editor se abre encima de esta ventana; al tocar
   // «Listo» la imagen editada reemplaza a la de la tira (el archivo original no se toca).
   $('#archEditar').addEventListener('click', async () => {
@@ -1472,7 +1510,7 @@
     it.file = r.file; it.ed = r.estado; it.url = URL.createObjectURL(r.file);
     mostrarPrevia(p.items.indexOf(it));
   });
-  $('#dlgArch').addEventListener('close', () => { $('#archVista').innerHTML = ''; $('#archTira').innerHTML = ''; if (previa) previa.items.forEach((it) => URL.revokeObjectURL(it.url)); previa = null; });
+  $('#dlgArch').addEventListener('close', () => { $('#dlgArch').classList.remove('soltando'); $('#archVista').innerHTML = ''; $('#archTira').innerHTML = ''; if (previa) previa.items.forEach((it) => URL.revokeObjectURL(it.url)); previa = null; });
 
   // ---------- Grabar un audio como en WhatsApp (25/11/2026, Budy: «en mobile no me deja mandar audios») ----------
   // Tocar 🎤: graba con el tiempo a la vista, 🗑 descarta, ⏹ para escucharlo antes y ➤ lo manda. Mantener apretado:
