@@ -1169,35 +1169,76 @@
   }
 
   // ---------- Contestar ----------
-  // adjunto es lo que sale; si es una foto, se puede editar antes (4/12/2026, Budy): adjuntoOriginal nunca se toca y
-  // adjuntoEd guarda lo que se hizo, para volver a editar desde el original. Una foto pesada se achica al mandarla.
-  let adjunto = null, adjuntoOriginal = null, adjuntoEd = null, adjuntoUrl = '';
+  // Adjuntos (7/12/2026, Budy): pueden ir varios. Se suman con el clip, pegando con Ctrl+V o arrastrándolos a la
+  // charla, sin pisar los que ya están; cada uno sale como un mensaje aparte, en orden, y el texto va con el primero.
+  // Cada foto se puede editar antes (4/12/2026): «original» nunca se toca y «ed» guarda lo que se hizo, para volver a
+  // editar desde el original. Una foto pesada se achica al mandarla.
+  const MAX_ADJUNTOS = 10;
+  let adjuntos = [];   // [{ file, original, ed, url }]
   const pesoLindo = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   const editable = (f) => !!(f && window.EditorImagen && EditorImagen.puedeEditar(f));
+  function soltarUrl(a) { if (a && a.url) { URL.revokeObjectURL(a.url); a.url = ''; } }
   function pintarAdjunto() {
-    if (adjuntoUrl) { URL.revokeObjectURL(adjuntoUrl); adjuntoUrl = ''; }
-    const f = adjunto, foto = $('#adjunto-foto');
-    $('#adjunto').hidden = !f; $('#adjunto-editar').hidden = !editable(adjuntoOriginal);
-    if (f && /^image\//.test(f.type || '')) { adjuntoUrl = URL.createObjectURL(f); foto.src = adjuntoUrl; foto.hidden = false; } else { foto.hidden = true; foto.removeAttribute('src'); }
-    $('#adjunto-nombre').textContent = f ? `${foto.hidden ? '📎 ' : ''}${f.name} (${pesoLindo(f.size)})${f !== adjuntoOriginal ? ' · editada' : ''}` : '';
+    const caja = $('#adjunto'); vaciar(caja); caja.hidden = !adjuntos.length;
+    adjuntos.forEach((a, i) => {
+      const f = a.file, esFoto = /^image\//.test(f.type || '');
+      soltarUrl(a); if (esFoto) a.url = URL.createObjectURL(f);
+      caja.append(el('div', { class: 'adjunto' },
+        esFoto ? el('img', { class: 'adjunto-foto', alt: '', src: a.url }) : null,
+        el('span', { class: 'adjunto-nombre' }, `${esFoto ? '' : '📎 '}${f.name} (${pesoLindo(f.size)})${f !== a.original ? ' · editada' : ''}`),
+        editable(a.original) ? el('button', { type: 'button', class: 'btn-chico', 'data-editar': String(i), title: 'Recortar, girar, dibujar o escribir sobre la foto' }, 'Editar') : null,
+        el('button', { type: 'button', class: 'btn-chico', 'data-quitar': String(i), 'aria-label': 'Quitar ' + f.name }, 'Quitar')));
+    });
   }
-  function quitarAdjunto() { adjunto = adjuntoOriginal = adjuntoEd = null; $('#archivo').value = ''; pintarAdjunto(); }
-  $('#adjunto-editar').addEventListener('click', async () => {
-    const orig = adjuntoOriginal; if (!editable(orig)) return;
-    const r = await EditorImagen.abrir(orig, adjuntoEd);
-    if (!r || adjuntoOriginal !== orig) return;
-    adjunto = r.file; adjuntoEd = r.estado; pintarAdjunto();
+  function quitarAdjunto() { adjuntos.forEach(soltarUrl); adjuntos = []; $('#archivo').value = ''; pintarAdjunto(); }
+  function sumarAdjuntos(lista) {
+    const fs = [...(lista || [])].filter(Boolean); if (!fs.length) return;
+    $('#c-error').textContent = '';
+    const malos = [];
+    for (const f of fs) {
+      if (adjuntos.length >= MAX_ADJUNTOS) { malos.push(`van hasta ${MAX_ADJUNTOS} por vez`); break; }
+      if (!f.size) { malos.push(`«${f.name}» está vacío`); continue; }
+      const tope = editable(f) ? 40 * 1048576 : MAX_ARCHIVO;
+      if (f.size > tope) { malos.push(`«${f.name}» pesa ${pesoLindo(f.size)} (el máximo es ${editable(f) ? 40 : 12} MB)`); continue; }
+      adjuntos.push({ file: f, original: f, ed: null, url: '' });
+    }
+    pintarAdjunto();
+    if (malos.length) $('#c-error').textContent = 'No se sumó todo: ' + malos.join('; ') + '.';
+  }
+  $('#adjunto').addEventListener('click', async (e) => {
+    const q = e.target.closest('[data-quitar]');
+    if (q) { const a = adjuntos[+q.dataset.quitar]; soltarUrl(a); adjuntos.splice(+q.dataset.quitar, 1); pintarAdjunto(); $('#texto').focus(); return; }
+    const ed = e.target.closest('[data-editar]'); if (!ed) return;
+    const a = adjuntos[+ed.dataset.editar]; if (!a || !editable(a.original)) return;
+    const r = await EditorImagen.abrir(a.original, a.ed);
+    if (!r || !adjuntos.includes(a)) return;
+    a.file = r.file; a.ed = r.estado; pintarAdjunto();
+  });
+  // Pegar (Ctrl+V) y arrastrar a la charla. Si el foco está en el texto y lo copiado es texto, se pega como texto
+  // (Word y Excel copian también una imagen del texto: ahí manda el texto).
+  const archivosDe = (dt) => {
+    if (!dt) return [];
+    const fs = [...(dt.files || [])];
+    return fs.length ? fs : [...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+  };
+  const sePuedeAdjuntar = () => !!abierta && !$('#clip').disabled && !enviando;
+  $('#charla').addEventListener('paste', (e) => {
+    const dt = e.clipboardData, fs = archivosDe(dt);
+    if (!fs.length || !sePuedeAdjuntar()) return;
+    if (e.target.id === 'texto' && dt && String(dt.getData('text/plain') || '').trim()) return;
+    e.preventDefault(); sumarAdjuntos(fs);
+  });
+  const conArchivos = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+  $('#charla').addEventListener('dragover', (e) => { if (!conArchivos(e) || !sePuedeAdjuntar()) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; $('#charla').classList.add('soltando'); });
+  $('#charla').addEventListener('dragleave', (e) => { if (!e.relatedTarget || !$('#charla').contains(e.relatedTarget)) $('#charla').classList.remove('soltando'); });
+  $('#charla').addEventListener('drop', (e) => {
+    $('#charla').classList.remove('soltando');
+    const fs = archivosDe(e.dataTransfer); if (!fs.length || !sePuedeAdjuntar()) return;
+    e.preventDefault(); sumarAdjuntos(fs); $('#texto').focus();
   });
   function ajustarAlto() { const t = $('#texto'); t.style.height = ''; if (t.value) t.style.height = Math.min(t.scrollHeight + 2, 140) + 'px'; }
   $('#clip').addEventListener('click', () => $('#archivo').click());
-  $('#adjunto-quitar').addEventListener('click', () => { quitarAdjunto(); $('#texto').focus(); });
-  $('#archivo').addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0]; $('#c-error').textContent = '';
-    if (!f) return;
-    if (f.size > (editable(f) ? 40 * 1048576 : MAX_ARCHIVO)) { quitarAdjunto(); $('#c-error').textContent = `Ese archivo pesa ${pesoLindo(f.size)}: el máximo es ${editable(f) ? 40 : 12} MB. Probá con uno más liviano.`; return; }
-    if (!f.size) { quitarAdjunto(); $('#c-error').textContent = 'Ese archivo está vacío.'; return; }
-    adjunto = adjuntoOriginal = f; adjuntoEd = null; pintarAdjunto();
-  });
+  $('#archivo').addEventListener('change', (e) => { const fs = [...(e.target.files || [])]; e.target.value = ''; sumarAdjuntos(fs); });
   $('#texto').addEventListener('input', ajustarAlto);
   // En la compu, Enter manda y Mayúsculas+Enter baja de renglón. En el celular, Enter baja de renglón.
   $('#texto').addEventListener('keydown', (e) => {
@@ -1215,16 +1256,22 @@
     e.preventDefault();
     if (!abierta || enviando) return;
     const txt = $('#texto').value.trim(); const err = $('#c-error'); const id = abierta.id;
-    if (!txt && !adjunto) { err.textContent = 'Escribí algo o adjuntá un archivo.'; $('#texto').focus(); return; }
+    if (!txt && !adjuntos.length) { err.textContent = 'Escribí algo o adjuntá un archivo.'; $('#texto').focus(); return; }
     enviando = true; err.textContent = ''; $('#enviar').disabled = true; $('#clip').disabled = true;
+    // Uno por uno y en orden: el texto va con el primero. Si uno falla, quedan adjuntos los que no salieron.
+    const cola = adjuntos.slice(); let texto = txt, salieron = 0;
     try {
-      const cuerpo = con({ contacto: id, texto: txt });
-      const sale = adjunto && editable(adjunto) ? await EditorImagen.achicar(adjunto) : adjunto;
-      if (sale && sale.size > MAX_ARCHIVO) throw new Error(`La foto pesa ${pesoLindo(sale.size)} aun achicada: el máximo es 12 MB.`);
-      if (sale) cuerpo.adjunto = { nombre: sale.name, mime: sale.type || MIME_POR_EXT[(sale.name.split('.').pop() || '').toLowerCase()] || 'application/octet-stream', datos: await aBase64(sale) };
-      await api('/api/panel/responder', cuerpo);
-      if (abierta && abierta.id === id) { $('#texto').value = ''; ajustarAlto(); quitarAdjunto(); }
-    } catch (e2) { if (S && abierta && abierta.id === id) err.textContent = e2.message; }
+      do {
+        const a = cola[0], cuerpo = con({ contacto: id, texto });
+        const sale = a && editable(a.file) ? await EditorImagen.achicar(a.file) : a && a.file;
+        if (sale && sale.size > MAX_ARCHIVO) throw new Error(`«${sale.name}» pesa ${pesoLindo(sale.size)} aun achicada: el máximo es 12 MB.`);
+        if (sale) cuerpo.adjunto = { nombre: sale.name, mime: sale.type || MIME_POR_EXT[(sale.name.split('.').pop() || '').toLowerCase()] || 'application/octet-stream', datos: await aBase64(sale) };
+        await api('/api/panel/responder', cuerpo);
+        if (texto && abierta && abierta.id === id) { $('#texto').value = ''; ajustarAlto(); }
+        texto = '';
+        if (a) { cola.shift(); salieron++; if (abierta && abierta.id === id) { soltarUrl(a); adjuntos = adjuntos.filter((x) => x !== a); pintarAdjunto(); } }
+      } while (cola.length && abierta && abierta.id === id);
+    } catch (e2) { if (S && abierta && abierta.id === id) err.textContent = (salieron ? `Salieron ${salieron}; el siguiente no: ` : '') + e2.message; }
     enviando = false;
     if (abierta && abierta.id === id) {
       abierta.firma = ''; // que se rearmen botones y caja con lo que diga el servidor
