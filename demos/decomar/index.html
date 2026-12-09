@@ -381,6 +381,9 @@ footer h4{font:900 20px/1 var(--tit);font-stretch:85%;color:#fff;margin-bottom:1
 footer ul{list-style:none;display:grid;gap:10px}
 footer a{text-decoration:none;color:#d8d8d8}
 footer a:hover{color:var(--verde)}
+.pie-resena{margin-top:18px;font-size:14px;color:#b4b4b4}
+.pie-resena a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.vacio .resena{display:block;margin-top:10px;font-size:14px}
 .contacto li{display:flex;gap:10px;align-items:flex-start}
 .contacto svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--verde)}
 .redes{display:flex;gap:10px;margin-top:20px}
@@ -701,7 +704,9 @@ body.con-pedido .flota{display:none}
         <ul class="contacto">
                     <li><svg aria-hidden="true"><use href="#i-wa"/></svg><span>Pedidos y presupuestos por WhatsApp</span></li>
           <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Envíos a CABA y alrededores</span></li>
+          <li><span>Lunes a viernes de 8 a 13 y de 15 a 19<br>Sábados de 8 a 13</span></li>
         </ul>
+        <p class="pie-resena">¿Ya nos compró? <a href="https://g.page/r/CZn2gG_r5WybEBM/review" target="_blank" rel="noopener">Cuéntenos su experiencia en Google</a></p>
       </div>
     </div>
     <div class="pie-baja">
@@ -1060,7 +1065,7 @@ $id('enviarPedido').onclick=()=>{
  window.open(link(txt),'_blank','noopener');
  if(usuario){const o={nro,fecha:new Date().toISOString(),items,total};c.pedidos.unshift(o);guardarCuenta(c);subirPedido(o);}
  Object.keys(cant).forEach(k=>delete cant[k]);sincronizarTarjetas();actualizar();
- $id('carritoLista').innerHTML=`<div class="vacio"><p><b>Pedido enviado.</b><br>Le respondemos por WhatsApp con el total y el envío.${usuario?'<br>Quedó guardado en «Mi cuenta».':''}</p><a class="btn verde" href="#catalogo" data-cerrar>Seguir mirando</a></div>`;
+ $id('carritoLista').innerHTML=`<div class="vacio"><p><b>Pedido enviado.</b><br>Le respondemos por WhatsApp con el total y el envío.${usuario?'<br>Quedó guardado en «Mi cuenta».':''}<a class="resena" href="https://g.page/r/CZn2gG_r5WybEBM/review" target="_blank" rel="noopener">Cuando reciba el material, cuéntenos su experiencia en Google</a></p><a class="btn verde" href="#catalogo" data-cerrar>Seguir mirando</a></div>`;
 };
 
 /* Ingreso con Google (Firebase Auth; los scripts se cargan recién cuando hacen falta) */
