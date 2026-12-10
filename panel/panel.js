@@ -1024,10 +1024,16 @@
 
   // ---------- Mensajes ----------
   // Convierte los links de un texto en links de verdad (solo http y https); el resto queda como texto.
+  // *así* se ve en negrita, como en WhatsApp (Budy, 10/12/2026: en la charla se veían los asteriscos).
+  // Sólo dentro de un renglón y sin espacio pegado a los asteriscos, igual que WhatsApp: «2 * 3 * 4» queda como está.
+  function conNegrita(texto) {
+    const partes = String(texto).split(/(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])/g);
+    return partes.map((p, i) => (i % 2 === 1 ? el('b', {}, p) : p)).filter((p) => p !== '');
+  }
   function conLinks(texto) {
     const partes = String(texto).split(/(https?:\/\/[^\s<>"'()]+)/g);
     return partes.map((p, i) => {
-      if (i % 2 === 0) return p;
+      if (i % 2 === 0) return conNegrita(p);
       const cola = (p.match(/[.,;:!?]+$/) || [''])[0]; const url = cola ? p.slice(0, -cola.length) : p;
       return [el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url), cola];
     }).flat();
