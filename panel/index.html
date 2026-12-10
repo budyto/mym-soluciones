@@ -91,6 +91,10 @@
     <button type="button" data-seccion="campanas" data-bot id="tab-campanas" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
       <span data-corto="Promos">Campañas</span></button>
+    <!-- Consultas de los anuncios (10/12/2026): también para negocios sin Boti. Aparece si entró alguna en 30 días. -->
+    <button type="button" data-seccion="consultas" id="tab-consultas" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7v4M12 13.5h.01"/></svg>
+      <span data-corto="Consultas">Consultas de anuncios</span><b class="globo" id="globo-consultas" hidden></b></button>
     <button type="button" data-seccion="pagos">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
       <span data-corto="Pagos">Pagos y facturas</span><b class="globo" id="globo-pago" hidden>!</b></button>
@@ -318,6 +322,10 @@
   <!-- ---- Precios y stock (1/12/2026): la planilla de Google del negocio, por código. Lo dibuja precios.js. ---- -->
   <section id="s-precios" class="seccion" hidden></section>
 
+  <section id="s-consultas" class="seccion" hidden>
+    <h2 class="titulo">Consultas de tus anuncios</h2>
+    <div class="cq-caja"></div>
+  </section>
   <section id="s-avisos" class="seccion" hidden>
     <!-- 1/12/2026: en la compu, el formulario a la izquierda y, al lado, cómo le llega el aviso, como una charla de WhatsApp. -->
     <form class="tarjeta avisos" id="form-avisos" novalidate>
@@ -395,6 +403,7 @@
 <script src="panel.js?v=202612101500"></script>
 <script src="campanas.js?v=202612031200"></script>
 <script src="ventas.js?v=202612031200"></script>
+<script src="consultas.js?v=202612102000"></script>
 <script src="precios.js?v=202612031200"></script>
 <!-- «Lo que aprendió tu Boti» (21/11/2026; aprobar desde el panel y preguntas sin respuesta, 25/11/2026): archivo aparte, se cuelga de lo que dibuja panel.js. -->
 <script src="aprendido.js?v=202612031200"></script>

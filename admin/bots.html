@@ -162,6 +162,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
 <script src="acceso.js?v=202612010000"></script>
+<script src="../panel/consultas.js?v=202612102000"></script>
 <script>
 (function () {
   const API = String((window.SITE || {}).plataformaApi || '').replace(/\/+$/, '');
@@ -351,6 +352,13 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
   // Calendario de redes en el panel del cliente (21/11/2026): qué espacio del CRM (crm.creditosmym.com) es el suyo.
   // La plataforma trae de ahí las próximas publicaciones; el cliente no elige ni ve el nombre del espacio.
   // Campañas del Boti (1/12/2026, OK de Budy): el agregado se prende a mano; el precio lo decide Budy.
+  // Consultas de los anuncios (10/12/2026): cuáles contestó el negocio y en cuánto tiempo. Sirve también sin Boti.
+  function cajaConsultas(c) {
+    if (!(c.whatsapp && c.whatsapp.conectado)) return '';
+    return `<section class="caja" aria-labelledby="tit-consultas"><div class="caja-tit"><h3 id="tit-consultas">Consultas de anuncios</h3></div>
+      <p class="gris chica" style="margin:6px 0 10px">Las charlas que llegaron de un anuncio, si las contestaron y en cuánto tiempo. Si una espera más de 2 horas (de 9 a 20), llega un mail de aviso.</p>
+      <button class="btn" type="button" id="b-consultas">Ver las consultas</button><div class="cq-caja" id="caja-consultas" style="margin-top:12px"></div></section>`;
+  }
   function cajaCampanas(c) {
     const on = !!(c.campanas && c.campanas.activo);
     return `<section class="caja" aria-labelledby="tit-campanas"><div class="caja-tit"><h3 id="tit-campanas">Campañas (promos por WhatsApp)</h3><span class="estado ${on ? 'e-activo' : 'e-otro'}">${on ? 'Prendidas' : 'Apagadas'}</span></div>
@@ -446,7 +454,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
           <dt>Audios sin transcribir</dt><dd>${c.audiosPendientes ? `${c.audiosPendientes} (llegaron con el bot cortado: se transcriben solos cuando vuelve a contestar)` : 'Ninguno'}</dd>
         </dl>
         ${vivo ? `<div class="acciones"><button class="btn" id="b-alta">Abrir su alta (link nuevo)</button><button class="btn" id="b-panel">Link para su panel</button></div>
-        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}${cajaCampanas(c)}` : ''}
+        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}${cajaConsultas(c)}${cajaCampanas(c)}` : ''}
         <section class="caja" id="caja-cobros" aria-labelledby="tit-cobros">
           <div class="caja-tit"><h3 id="tit-cobros">Cobros</h3>${estadoCobro(c)}</div>
           <p class="gris chica" style="margin:6px 0 0">${c.fiscal ? `Factura: sale sola con cada pago, a nombre de ${esc(c.fiscal.nombre)} (${esc(c.fiscal.doc_tipo)} ${esc(c.fiscal.doc_nro)}, ${esc(({ RI: 'Responsable Inscripto', MT: 'Monotributo', CF: 'Consumidor final', EX: 'Exento' })[c.fiscal.condicion_iva] || c.fiscal.condicion_iva)}).` : 'Factura: todavía no tiene sus datos fiscales. Los pagos quedan en <a href="facturacion.html">Facturación</a> para cargarlos una vez.'}</p>
@@ -684,6 +692,14 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
         btn.disabled = false;
       }));
       if (vivo) {
+      if ($('#b-consultas')) {
+        const cargarConsultas = async (dias) => {
+          const caja = $('#caja-consultas'); caja.textContent = 'Cargando…';
+          try { window.ConsultasMyM.pintar(caja, await api('/api/admin/consultas', { id, dias }), { esAdmin: true, alCambiarDias: cargarConsultas }); }
+          catch (e) { caja.textContent = e.message || 'No se pudieron cargar.'; }
+        };
+        $('#b-consultas').onclick = () => cargarConsultas(7);
+      }
       $('#b-alta').onclick = async () => { if (!confirm('Se genera un link nuevo del alta y el anterior (el del mail del cliente) deja de andar. ¿Seguimos?')) return; try { const r = await api('/api/admin/link-alta', { id }); mostrarLink('Link del alta', r.linkAlta, 'Con este link completás o corregís la ficha y conectás el WhatsApp con el cliente.'); } catch (e) { $('#error-det').textContent = e.message; } };
       // Cambiar el mail (19/11/2026, Budy): es con el que entra a su panel y al que le llegan los mails.
       const fm = $('#form-mail');

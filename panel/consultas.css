@@ -1,0 +1,53 @@
+/* Consultas de los anuncios (10/12/2026). Usa los colores de panel.css; el admin define los suyos al cargarlo. */
+.cq-caja{display:flex;flex-direction:column;gap:14px}
+.cq-cabeza{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cq-bajada{margin:0;color:var(--gris,#5b6478);font-size:15px;max-width:52ch}
+.cq-dias,.cq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cq-dias .filtro,.cq-chips .filtro{flex:0 1 auto;border-radius:99px;padding:6px 14px;min-height:38px;font-size:15px}
+.cq-caja .cq-chips .cq-roja[aria-pressed=true]{background:var(--rojo,#c2364e);border-color:var(--rojo,#c2364e)}
+.cq-datos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cq-dato{background:#fff;border:1.5px solid var(--borde,#dfe4ef);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cq-dato span{font-size:14px;color:var(--gris,#5b6478)}
+.cq-dato b{font:800 26px Archivo,sans-serif;color:var(--ink,#141a2b);line-height:1.15}
+.cq-dato small{font-size:13px;color:var(--gris,#5b6478)}
+.cq-dato.mal{border-color:var(--rojo,#c2364e);background:var(--rojo-suave,#fde9ed)}
+.cq-dato.mal b{color:var(--rojo,#c2364e)}
+.cq-dato.bien b{color:#0b7a55}
+.cq-lista{display:flex;flex-direction:column;border:1.5px solid var(--borde,#dfe4ef);border-radius:14px;overflow:hidden;background:#fff}
+.cq-fila{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border-top:1px solid var(--borde,#dfe4ef)}
+.cq-fila:first-child{border-top:0}
+.cq-fila.espera{background:var(--rojo-suave,#fde9ed);box-shadow:inset 4px 0 0 var(--rojo,#c2364e)}
+.cq-fila.abre{cursor:pointer}
+.cq-fila.abre:hover{background:#f6f8fe}
+.cq-fila.espera.abre:hover{background:#fbdde3}
+.cq-fila:focus-visible{outline:3px solid var(--azul,#2b5ce6);outline-offset:-3px}
+.cq-cuando{font-size:14px;color:var(--gris,#5b6478);font-variant-numeric:tabular-nums;padding-top:2px}
+.cq-que{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cq-que p{margin:0;font-size:15.5px;overflow-wrap:anywhere}
+.cq-que small{font-size:13px;color:var(--gris,#5b6478)}
+.cq-anuncio{font-weight:700;font-size:13.5px;color:var(--azul,#2b5ce6)}
+.cq-estado{display:inline-block;border-radius:99px;padding:4px 10px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.cq-estado.bien{background:#e2f6ee;color:#075c41}
+.cq-estado.tarde{background:var(--ambar-suave,#fff3d9);color:var(--ambar,#7a4b00)}
+.cq-estado.mal{background:var(--rojo,#c2364e);color:#fff}
+.cq-nada{margin:0;padding:14px;color:var(--gris,#5b6478)}
+.cq-vacio{border:1.5px dashed var(--borde,#dfe4ef);border-radius:14px;padding:18px}
+.cq-vacio p{margin:6px 0 0;color:var(--gris,#5b6478)}
+.cq-titulo{font:800 17px Archivo,sans-serif;margin:6px 0 0}
+.cq-scroll{overflow-x:auto}
+.cq-tabla{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+.cq-tabla th{text-align:left;font-size:13.5px;color:var(--gris,#5b6478);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--borde,#dfe4ef)}
+.cq-tabla td{padding:9px 10px;border-bottom:1px solid var(--borde,#dfe4ef);font-variant-numeric:tabular-nums}
+.cq-tabla td:first-child{font-weight:600}
+.cq-tabla td.mal{color:var(--rojo,#c2364e);font-weight:800}
+@media (max-width:640px){
+  .cq-datos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cq-fila{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cq-cuando{padding:0}
+  .cq-resp{justify-self:start}
+  .cq-estado{white-space:normal}
+}
+/* Los botones de filtro, para el admin (en el panel ya vienen de panel.css). */
+.cq-caja .filtro{border:1.5px solid var(--borde,#dfe4ef);background:#fff;font:700 15px Archivo,sans-serif;color:var(--gris,#5b6478);cursor:pointer}
+.cq-caja .filtro[aria-pressed=true]{background:var(--ink,#141a2b);border-color:var(--ink,#141a2b);color:#fff}
+.cq-caja .filtro:focus-visible{outline:3px solid var(--azul,#2b5ce6);outline-offset:2px}
