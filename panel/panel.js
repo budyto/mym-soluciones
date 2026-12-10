@@ -1068,6 +1068,9 @@
     else b.append(el('span', { class: 'oculto' }, 'Cliente: '));
     if (x.media && x.media.id) b.append(cajaArchivo(x));
     if (x.texto) b.append(el('p', { class: 'txt' }, conLinks(x.texto)));
+    // Seguimientos de 3 y 7 días mandados antes del 10/12/2026: se guardaron sólo con la etiqueta y el servidor
+    // arma el texto con la plantilla y el nombre del negocio (x.modelo). Se aclara que es el modelo.
+    if (x.modelo) b.append(el('p', { class: 'txt modelo' }, 'Texto armado con la plantilla del seguimiento: es el modelo que se mandó, con el nombre de tu negocio.'));
     // Audios que llegaron con el bot cortado (19/11/2026): quedan sin transcribir hasta que el bot vuelve a contestar;
     // si WhatsApp ya no los tiene (los guarda 7 días), quedan vencidos.
     const AUDIO = { 'sin transcribir': '🎤 Audio sin transcribir: llegó con el bot sin contestar. Se transcribe solo cuando el bot vuelve a andar; mientras tanto podés escucharlo.', vencido: '🎤 Audio vencido: WhatsApp ya no lo tenía y no se pudo transcribir.' };
