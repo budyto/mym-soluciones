@@ -729,6 +729,16 @@
   // Una charla archivada no cuenta como «te espera» (Matías, 2/12/2026): por algo se archivó. Si escribe de nuevo, sí.
   const esperanAhora = () => charlas.filter((c) => c.esperaPersona && !esArchivada(c)).length;
   const nombreDe = (c) => c.nombre || c.numero || 'Sin nombre';
+  // De qué anuncio o link entró la charla (Matías, 10/12/2026: «tengo que poder ver qué cliente entró de qué anuncio»).
+  // El servidor manda origen: { tipo: 'meta' | 'google' | 'tiktok' | 'otro', titulo, anuncio, codigo }.
+  const CANAL_ORIGEN = { meta: 'Anuncio de Meta', google: 'Google Ads', tiktok: 'TikTok Ads', otro: 'Link propio' };
+  const anuncioDe = (c) => {
+    const o = c && c.origen; if (!o) return '';
+    // Un anuncio de Meta sin título se nombra por su número (el que figura en el Administrador de anuncios).
+    if (o.tipo === 'meta') return o.titulo ? `Anuncio: ${o.titulo}` : o.anuncio ? `Anuncio n.º ${o.anuncio}` : 'Anuncio de Meta';
+    const canal = CANAL_ORIGEN[o.tipo] || 'Link';
+    return o.titulo || o.codigo ? `${canal}: ${o.titulo || o.codigo}` : canal;
+  };
   const inicialDe = (c) => (c.nombre || '').trim().charAt(0) || '#';
   const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   function pintarLista() {
@@ -737,18 +747,21 @@
     const arriba = ul.scrollTop;
     const busca = normalizar($('#buscar').value); const buscaNum = busca.replace(/\D/g, '');
     const archivadas = charlas.filter(esArchivada).length;
+    const deAnuncios = charlas.filter((c) => c.origen && !esArchivada(c)).length;
+    $('.lista-caja .filtro.anuncios').hidden = !(deAnuncios || filtro === 'anuncios');
+    $('#f-anuncios').textContent = deAnuncios ? String(deAnuncios) : '';
     if (filtro === 'archivadas' && !puede('archivar')) filtro = 'todas';
     $('.lista-caja .filtro.archivadas').hidden = !(puede('archivar') && (archivadas || filtro === 'archivadas'));
     $('#f-archivadas').textContent = archivadas ? String(archivadas) : '';
     document.querySelectorAll('.lista-caja .filtro').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtro === filtro)));
-    const ver = charlas.filter((c) => (filtro === 'archivadas' ? esArchivada(c) : filtro === 'esperan' ? c.esperaPersona && !esArchivada(c) : !esArchivada(c)) &&
-      (!busca || normalizar(c.nombre).includes(busca) || (buscaNum.length > 2 && String(c.numero || '').replace(/\D/g, '').includes(buscaNum))));
+    const ver = charlas.filter((c) => (filtro === 'archivadas' ? esArchivada(c) : filtro === 'esperan' ? c.esperaPersona && !esArchivada(c) : filtro === 'anuncios' ? !!c.origen && !esArchivada(c) : !esArchivada(c)) &&
+      (!busca || normalizar(c.nombre).includes(busca) || normalizar(anuncioDe(c)).includes(busca) || (buscaNum.length > 2 && String(c.numero || '').replace(/\D/g, '').includes(buscaNum))));
     vaciar(ul);
     for (const c of ver) {
       const nombre = nombreDe(c); const inicial = inicialDe(c);
-      const marcas = [c.esperaPersona && el('span', { class: 'marca roja' }, 'Te espera'), c.botCorridoHasta && el('span', { class: 'marca ambar' }, 'Bot pausado')].filter(Boolean);
+      const marcas = [c.esperaPersona && el('span', { class: 'marca roja' }, 'Te espera'), c.botCorridoHasta && el('span', { class: 'marca ambar' }, 'Bot pausado'), c.origen && el('span', { class: 'marca anuncio', title: anuncioDe(c) }, anuncioDe(c))].filter(Boolean);
       const clases = ['item', c.esperaPersona && 'espera', c.noLeidos > 0 && 'sin-leer', abierta && abierta.id === c.id && 'abierta'].filter(Boolean).join(' ');
-      const leyenda = `${nombre}${c.esperaPersona ? ', te espera' : ''}${c.noLeidos > 0 ? `, ${c.noLeidos} sin leer` : ''}`;
+      const leyenda = `${nombre}${c.esperaPersona ? ', te espera' : ''}${c.origen ? `, entró por ${anuncioDe(c)}` : ''}${c.noLeidos > 0 ? `, ${c.noLeidos} sin leer` : ''}`;
       ul.append(el('li', {}, el('button', { type: 'button', class: clases, 'data-id': c.id, 'aria-label': leyenda, onclick: () => irACharla(c.id) },
         el('span', { class: 'avatar', 'aria-hidden': 'true' }, inicial),
         el('span', { class: 'item-cuerpo' },
@@ -758,7 +771,7 @@
         c.noLeidos > 0 ? el('span', { class: 'noleidos', 'aria-hidden': 'true' }, c.noLeidos > 99 ? '99+' : String(c.noLeidos)) : null)));
     }
     const vacia = $('#lista-vacia'); vacia.hidden = ver.length > 0;
-    vacia.textContent = busca ? 'No hay charlas con ese nombre o número.' : filtro === 'archivadas' ? 'No tenés charlas archivadas. Para archivar una, hacé clic derecho sobre ella (en el celular, dejala apretada).' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
+    vacia.textContent = busca ? 'No hay charlas con ese nombre, número o anuncio.' : filtro === 'anuncios' ? 'Todavía no entró nadie desde un anuncio. Cuando alguien escriba tocando un anuncio de Meta o un link con código, aparece acá.' : filtro === 'archivadas' ? 'No tenés charlas archivadas. Para archivar una, hacé clic derecho sobre ella (en el celular, dejala apretada).' : filtro === 'esperan' ? 'Nadie te está esperando. ¡Todo al día!' : 'Todavía no te escribió nadie. Cuando alguien le escriba a tu WhatsApp, la charla aparece acá.';
     ul.scrollTop = arriba;
     if (conFoco) { const b = [...ul.querySelectorAll('.item')].find((x) => x.dataset.id === conFoco); if (b) b.focus({ preventScroll: true }); }
   }
