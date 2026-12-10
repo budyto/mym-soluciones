@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tramites/tramite.css?v=202611192000">
-<link rel="stylesheet" href="panel.css?v=202612071200">
+<link rel="stylesheet" href="panel.css?v=202612102300">
 </head>
 <body>
 
@@ -176,10 +176,11 @@
       <div class="lista-caja">
         <label class="buscar"><span class="oculto">Buscar una charla</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-          <input type="search" id="buscar" placeholder="Buscar por nombre o número" autocomplete="off" enterkeyhint="search"></label>
+          <input type="search" id="buscar" placeholder="Buscar por nombre, número o anuncio" autocomplete="off" enterkeyhint="search"></label>
         <div class="filtros" role="group" aria-label="Qué charlas ver">
           <button type="button" class="filtro" data-filtro="todas" aria-pressed="true">Todas</button>
           <button type="button" class="filtro" data-filtro="esperan" aria-pressed="false">Te esperan <b id="f-cuantas"></b></button>
+          <button type="button" class="filtro anuncios" data-filtro="anuncios" aria-pressed="false" hidden>De anuncios <i id="f-anuncios"></i></button>
           <button type="button" class="filtro archivadas" data-filtro="archivadas" aria-pressed="false" hidden>Archivadas <i id="f-archivadas"></i></button>
         </div>
         <p class="error" id="lista-error" role="alert"></p>
@@ -392,7 +393,7 @@
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202612031900"></script>
 <script src="../comun/editor-imagen.js?v=202612041200"></script>
-<script src="panel.js?v=202612071200"></script>
+<script src="panel.js?v=202612102300"></script>
 <script src="campanas.js?v=202612031200"></script>
 <script src="ventas.js?v=202612031200"></script>
 <script src="precios.js?v=202612031200"></script>
