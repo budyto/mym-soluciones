@@ -39,7 +39,7 @@
 @media (min-width:900px){.pestanas{flex-wrap:wrap}.pestanas button{padding:10px 14px}}
 /* Vendedor y encargado: sólo Charlas, Seguimiento y Ventas; no pausan el bot. El servidor lo rechaza igual. */
 body[data-rol=vendedor] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]):not([data-seccion=precios]),
-body[data-rol=encargado] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]):not([data-seccion=precios]),
+body[data-rol=encargado] .pestanas button:not([data-seccion=charlas]):not([data-seccion=seguimiento]):not([data-seccion=ventas]):not([data-seccion=precios]):not([data-seccion=consultas]),
 body[data-rol=vendedor] #r-pausar,body[data-rol=vendedor] #r-prender,body[data-rol=encargado] #r-pausar,body[data-rol=encargado] #r-prender{display:none!important}
 
 /* Conexiones (1/12/2026) */

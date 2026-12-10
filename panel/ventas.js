@@ -36,7 +36,7 @@
 
   // ---------- Rol: qué pestañas ve ----------
   let rol = null; let deCliente = null;
-  const PESTANAS = { vendedor: ['charlas', 'seguimiento', 'ventas', 'precios'], encargado: ['charlas', 'seguimiento', 'ventas', 'precios'] };
+  const PESTANAS = { vendedor: ['charlas', 'seguimiento', 'ventas', 'precios'], encargado: ['charlas', 'seguimiento', 'ventas', 'precios', 'consultas'] };
   async function cargarRol() {
     try {
       rol = (await api('/api/panel/yo', {})).rol; deCliente = P().cliente();
