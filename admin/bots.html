@@ -352,6 +352,20 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
   // Calendario de redes en el panel del cliente (21/11/2026): qué espacio del CRM (crm.creditosmym.com) es el suyo.
   // La plataforma trae de ahí las próximas publicaciones; el cliente no elige ni ve el nombre del espacio.
   // Campañas del Boti (1/12/2026, OK de Budy): el agregado se prende a mano; el precio lo decide Budy.
+  // Sumar el Boti a un cliente que se creó sin él (10/12/2026, Budy, Laino). El Boti no contesta hasta que el cliente
+  // lo arma y lo aprueba en su alta: sumarlo no prende nada.
+  function cajaSumarBot(c) {
+    if (c.estado !== 'servicios') return '';
+    const wa = !!(c.whatsapp && c.whatsapp.conectado);
+    return `<section class="caja" aria-labelledby="tit-sumar-bot"><div class="caja-tit"><h3 id="tit-sumar-bot">Sumar el Boti</h3><span class="estado e-otro">Sin Boti</span></div>
+      <p class="gris chica" style="margin:6px 0 10px">Para cuando quiera que el Boti le conteste. Se le suma al plan, el precio se rearma (de lista o el que pongas abajo) y sale un link de su alta ${wa ? 'para contarle al Boti de su negocio: el WhatsApp ya está conectado' : 'para conectar el WhatsApp y contarle al Boti de su negocio'}. El Boti no contesta nada hasta que el cliente lo aprueba.</p>
+      <form id="form-sumar-bot" class="grilla" style="margin:0;max-width:560px" novalidate>
+        <input name="acInstalacion" inputmode="decimal" placeholder="Instalación acordada en $ (opcional)" aria-label="Instalación acordada">
+        <input name="acAbono" inputmode="decimal" placeholder="Abono acordado por mes en $ (opcional)" aria-label="Abono acordado">
+        <label class="chica"><input type="checkbox" name="acConIva" checked> Los montos ya incluyen IVA</label>
+        <button class="btn principal" type="submit">Sumar el Boti</button>
+      </form><p class="error chica" id="error-sumar-bot" style="margin:6px 0 0"></p></section>`;
+  }
   // Consultas de los anuncios (10/12/2026): cuáles contestó el negocio y en cuánto tiempo. Sirve también sin Boti.
   function cajaConsultas(c) {
     if (!(c.whatsapp && c.whatsapp.conectado)) return '';
@@ -454,7 +468,7 @@ input,select{font:400 15px Archivo;padding:9px 11px;border:1.5px solid var(--bor
           <dt>Audios sin transcribir</dt><dd>${c.audiosPendientes ? `${c.audiosPendientes} (llegaron con el bot cortado: se transcriben solos cuando vuelve a contestar)` : 'Ninguno'}</dd>
         </dl>
         ${vivo ? `<div class="acciones"><button class="btn" id="b-alta">Abrir su alta (link nuevo)</button><button class="btn" id="b-panel">Link para su panel</button></div>
-        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}${cajaConsultas(c)}${cajaCampanas(c)}` : ''}
+        <div id="links"></div>${cajaPrueba(c)}${cajaAnual(c, proximo)}${cajaPanel(c)}${cajaCrm(c)}${cajaSumarBot(c)}${cajaConsultas(c)}${cajaCampanas(c)}` : ''}
         <section class="caja" id="caja-cobros" aria-labelledby="tit-cobros">
           <div class="caja-tit"><h3 id="tit-cobros">Cobros</h3>${estadoCobro(c)}</div>
           <p class="gris chica" style="margin:6px 0 0">${c.fiscal ? `Factura: sale sola con cada pago, a nombre de ${esc(c.fiscal.nombre)} (${esc(c.fiscal.doc_tipo)} ${esc(c.fiscal.doc_nro)}, ${esc(({ RI: 'Responsable Inscripto', MT: 'Monotributo', CF: 'Consumidor final', EX: 'Exento' })[c.fiscal.condicion_iva] || c.fiscal.condicion_iva)}).` : 'Factura: todavía no tiene sus datos fiscales. Los pagos quedan en <a href="facturacion.html">Facturación</a> para cargarlos una vez.'}</p>
@@ -692,6 +706,19 @@ ${ca.servicios.join(', ')}: ${pesos(ca.total)} con IVA (instalación y abono des
         btn.disabled = false;
       }));
       if (vivo) {
+      if ($('#form-sumar-bot')) $('#form-sumar-bot').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target); const num = (k) => { const v = String(fd.get(k) || '').replace(/\./g, '').replace(',', '.').trim(); return v === '' ? '' : Number(v); };
+        const d = { id };
+        if (num('acInstalacion') !== '' || num('acAbono') !== '') d.acordado = { instalacion: num('acInstalacion'), abono: num('acAbono'), conIva: fd.get('acConIva') === 'on' };
+        if (!confirm('Se le suma el Boti al plan y cambia lo que paga por mes. El Boti no contesta hasta que el cliente lo aprueba. ¿Seguimos?')) return;
+        try {
+          const r = await api('/api/admin/sumar-bot', d);
+          const conIva = (n) => pesos(Math.round(n * (1 + (r.precio.iva ?? 0.21)) * 100) / 100);
+          await verCliente(id);
+          mostrarLink('Boti sumado: link de su alta', r.linkAlta, `Plan nuevo: ${r.precio.nombre}, abono ${conIva(r.precio.abono)} por mes con IVA. Con este link el cliente le cuenta de su negocio al Boti y lo aprueba; recién ahí contesta.`);
+        } catch (err) { $('#error-sumar-bot').textContent = err.message; }
+      };
       if ($('#b-consultas')) {
         const cargarConsultas = async (dias) => {
           const caja = $('#caja-consultas'); caja.textContent = 'Cargando…';
