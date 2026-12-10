@@ -1037,10 +1037,16 @@
 
   // ---------- Mensajes ----------
   // Convierte los links de un texto en links de verdad (solo http y https); el resto queda como texto.
+  // *así* se ve en negrita, como en WhatsApp (Budy, 10/12/2026: en la charla se veían los asteriscos).
+  // Sólo dentro de un renglón y sin espacio pegado a los asteriscos, igual que WhatsApp: «2 * 3 * 4» queda como está.
+  function conNegrita(texto) {
+    const partes = String(texto).split(/(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])/g);
+    return partes.map((p, i) => (i % 2 === 1 ? el('b', {}, p) : p)).filter((p) => p !== '');
+  }
   function conLinks(texto) {
     const partes = String(texto).split(/(https?:\/\/[^\s<>"'()]+)/g);
     return partes.map((p, i) => {
-      if (i % 2 === 0) return p;
+      if (i % 2 === 0) return conNegrita(p);
       const cola = (p.match(/[.,;:!?]+$/) || [''])[0]; const url = cola ? p.slice(0, -cola.length) : p;
       return [el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url), cola];
     }).flat();
@@ -1081,6 +1087,9 @@
     else b.append(el('span', { class: 'oculto' }, 'Cliente: '));
     if (x.media && x.media.id) b.append(cajaArchivo(x));
     if (x.texto) b.append(el('p', { class: 'txt' }, conLinks(x.texto)));
+    // Seguimientos de 3 y 7 días mandados antes del 10/12/2026: se guardaron sólo con la etiqueta y el servidor
+    // arma el texto con la plantilla y el nombre del negocio (x.modelo). Se aclara que es el modelo.
+    if (x.modelo) b.append(el('p', { class: 'txt modelo' }, 'Texto armado con la plantilla del seguimiento: es el modelo que se mandó, con el nombre de tu negocio.'));
     // Audios que llegaron con el bot cortado (19/11/2026): quedan sin transcribir hasta que el bot vuelve a contestar;
     // si WhatsApp ya no los tiene (los guarda 7 días), quedan vencidos.
     const AUDIO = { 'sin transcribir': '🎤 Audio sin transcribir: llegó con el bot sin contestar. Se transcribe solo cuando el bot vuelve a andar; mientras tanto podés escucharlo.', vencido: '🎤 Audio vencido: WhatsApp ya no lo tenía y no se pudo transcribir.' };
