@@ -348,11 +348,18 @@ nav a:hover{color:var(--verde)}
 .paso:before{content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--verde);font:900 20px var(--tit);margin-bottom:14px}
 .paso h3{font:800 22px/1.1 var(--tit);font-stretch:88%}
 .paso p{color:var(--gris);font-size:15px;margin-top:6px}
-.zona{display:grid;gap:16px;margin-top:44px}
-@media(min-width:900px){.zona{grid-template-columns:1.15fr .85fr}}
-.mapa{border-radius:18px;overflow:hidden;min-height:380px;background:#ddd;border:1px solid var(--linea)}
-.mapa iframe{display:block;width:100%;height:100%;min-height:380px;border:0}
+/* Ubicación (Budy, 10/12: «así tiene que ser», con la referencia de corfudecodesign.com.ar):
+   el mapa de Google a todo el ancho, con la ficha del local que trae Google arriba a la izquierda. */
+#zona{padding-bottom:0}
+.ubica{position:relative;margin-top:56px;background:#e5e3df}
+.ubica iframe{display:block;width:100%;height:560px;border:0}
+.zona{display:grid;gap:12px;padding:16px 0 0}
 .zona-lado{display:grid;gap:12px;align-content:start}
+@media(min-width:900px){
+  .ubica iframe{height:620px}
+  .zona{position:absolute;right:max(24px,calc((100% - 1180px)/2));top:24px;width:380px;padding:0}
+}
+@media(max-width:899px){.zona{width:min(100% - 32px,1180px);margin:0 auto;padding:16px 0 40px}}
 .zona-card{background:var(--carbon);color:#fff;border-radius:18px;padding:24px}
 .zona-card h3{font:900 30px/1 var(--tit);font-stretch:80%;margin-bottom:10px}
 .zona-card p{color:#cfcfcf;font-size:15.5px}
@@ -643,12 +650,15 @@ body.con-pedido .flota{display:none}
       <div class="paso"><h3>Confirma</h3><p>Acordamos la forma de pago y el día de entrega.</p></div>
       <div class="paso"><h3>Lo recibe</h3><p>En CABA y alrededores. El envío se cotiza según la zona.</p></div>
     </div>
+  </div>
+  <div class="ubica">
+    <iframe title="Mapa de Decomar Revestimientos: Av. Escalada 2286, entre Hubac y Echeandía, Ciudad de Buenos Aires" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1640!2d-58.4773392!3d-34.658882!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcc94a60d1b193%3A0x9b6ce5eb6f80f699!2sDecomar%20Revestimientos!5e0!3m2!1ses-419!2sar!4v1765375200000!5m2!1ses-419!2sar"></iframe>
     <div class="zona">
-      <div class="mapa"><iframe title="Mapa del local de Decomar: Av. Escalada 2286, Ciudad de Buenos Aires" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Av.+Escalada+2286,+Ciudad+Aut%C3%B3noma+de+Buenos+Aires&z=16&output=embed"></iframe></div>
       <div class="zona-lado">
         <div class="zona-card">
           <h3>Av. Escalada 2286</h3>
-          <p>Visítenos en el local. Entregamos en toda la Ciudad de Buenos Aires y alrededores. El costo de envío a su zona se informa con la cotización.</p>
+          <p>Entre Hubac y Echeandía, Mataderos. Lunes a viernes de 8 a 13 y de 15 a 19; sábados de 8 a 13. Entregamos en toda la Ciudad de Buenos Aires y alrededores; el costo de envío a su zona se informa con la cotización.</p>
+          <a class="btn verde chico" href="https://www.google.com/maps/dir/?api=1&destination=Decomar+Revestimientos,+Av.+Escalada+2286,+CABA" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
           <a class="btn verde chico" data-wa="Hola Decomar, ¿cuánto sale el envío a mi zona?" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Consultar envío</a>
         </div>
         <details><summary>¿Cuánto material necesito?</summary><p>Envíenos las medidas del ambiente y le calculamos la cantidad exacta, con un pequeño margen para cortes.</p></details>
@@ -675,6 +685,7 @@ body.con-pedido .flota{display:none}
         <p>Pisos, revestimientos y materiales para su casa, en Mataderos y Parque Avellaneda.</p>
         <div class="redes">
           <a href="https://www.instagram.com/decomar_revestimientos/" target="_blank" rel="noopener" aria-label="Instagram de Decomar"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
+          <a href="https://www.facebook.com/decomar210/" target="_blank" rel="noopener" aria-label="Facebook de Decomar"><svg aria-hidden="true"><use href="#i-fb"/></svg></a>
           <a data-wa="Hola Decomar, quisiera hacer una consulta." href="#" aria-label="WhatsApp de Decomar"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
         </div>
       </div>
