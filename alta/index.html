@@ -157,6 +157,12 @@
       <div class="sello"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>¡Listo! Ya está tu pedido</h2></div>
       <p class="paso" id="resumen-servicios"></p>
       <p class="paso">Te escribimos por WhatsApp para arrancar y pasarte los datos para la transferencia.</p>
+      <!-- Sin Boti, con WhatsApp conectado (Budy, 10/12/2026, cliente Laino): nadie contesta por el dueño, pero las consultas
+           de sus anuncios quedan registradas (de qué anuncio vino cada una y si la contestó) para verlas desde el panel. -->
+      <div id="servicios-wa">
+        <p class="paso" id="servicios-wa-texto"><b>Conectá tu WhatsApp para recibir las consultas de tus anuncios.</b> Nadie contesta por vos: seguís atendiendo desde tu celular, como siempre. Así podemos ver de qué anuncio llega cada consulta.</p>
+        <button class="btn" id="servicios-conectar" type="button">Conectar mi WhatsApp</button>
+      </div>
     </section>
 
     <!-- «Que lo arme MyM» (17/11/2026, pedido de Matías): el cliente no configura nada; MyM lo llama y completa el alta. -->
@@ -170,17 +176,18 @@
     <!-- Paso 2: conectar WhatsApp con Meta -->
     <section class="tarjeta paso-alta" id="paso2">
       <h2 style="font:900 24px/1.15 Archivo,sans-serif;margin:0 0 10px">Conectá el WhatsApp de tu negocio</h2>
+      <p class="aviso" id="aviso-sin-boti" hidden>Conectás el WhatsApp que ya usás en el celular. <b>Nadie contesta por vos:</b> seguís atendiendo como siempre, y nosotros vemos de qué anuncio llega cada consulta.</p>
       <p class="aviso" id="aviso2" hidden><b>¡Ya aprobaste tu Boti!</b> Falta sólo esto: apenas conectes tu WhatsApp, empieza a contestar.</p>
-      <p class="leyenda" id="ley-num">¿Qué número vas a conectar?</p>
-      <div class="planes" role="radiogroup" aria-labelledby="ley-num" style="margin-bottom:16px">
+      <p class="leyenda" id="ley-num" data-con-boti>¿Qué número vas a conectar?</p>
+      <div class="planes" role="radiogroup" aria-labelledby="ley-num" style="margin-bottom:16px" data-con-boti>
         <label class="opcion"><input type="radio" name="tipoNumero" value="app" checked><b>El que ya uso en WhatsApp Business</b><span>Lo seguís usando en tu celular como siempre y el bot contesta a la par. Cuando vos respondés desde el celular, el bot deja de contestar en esa charla.</span></label>
-        <label class="opcion"><input type="radio" name="tipoNumero" value="nuevo"><b>Un número nuevo o sin WhatsApp</b><span>Un chip o una línea que hoy no esté en ninguna app de WhatsApp. Solo lo usa el bot (y vos desde el panel).</span></label>
+        <label class="opcion" id="opcion-nuevo"><input type="radio" name="tipoNumero" value="nuevo"><b>Un número nuevo o sin WhatsApp</b><span>Un chip o una línea que hoy no esté en ninguna app de WhatsApp. Solo lo usa el bot (y vos desde el panel).</span></label>
       </div>
       <details class="requisitos" open><summary>Antes de empezar, tené a mano</summary>
         <ul class="lista-conecta">
           <li><b>Tu Facebook</b> personal (con el que manejás la página de tu negocio, si tenés).</li>
           <li><b>El celular con ese número</b>, para recibir el código por SMS o llamada.</li>
-          <li id="req-app">Si usás WhatsApp Business: la app <b>actualizada</b> (versión 2.24.17 o más nueva). Meta te va a mostrar un código QR para escanear desde la app.</li>
+          <li id="req-app">Si usás WhatsApp Business: la app <b>actualizada</b> (versión 2.24.17 o más nueva). Meta te va a pedir que lo confirmes desde la app, con un código o un QR.</li>
           <li id="req-nuevo" hidden>Que el número <b>no esté en ninguna app de WhatsApp</b> (ni la común ni Business). Si lo está, primero borrá la cuenta de WhatsApp de ese número desde la app.</li>
           <li>El <b>nombre que va a ver la gente</b> (el de tu negocio, tal como figura en tu Instagram o tu local).</li>
         </ul>

@@ -47,12 +47,39 @@
     return;
   }
 
+  // ---------- Sin Boti, con WhatsApp conectado (Budy, 10/12/2026, cliente Laino) ----------
+  // El dueño sigue contestando desde la app (coexistencia) y la plataforma registra de qué anuncio llega cada consulta.
+  // Por eso sólo se ofrece el número que ya usa en WhatsApp Business: un número nuevo no lo atendería nadie.
+  let sinBoti = false;
+  function modoSinBoti(si) {
+    sinBoti = si;
+    $('#aviso-sin-boti').hidden = !si;
+    // Con estilo y no con «hidden»: .planes es grid y le gana al atributo.
+    document.querySelectorAll('[data-con-boti]').forEach((x) => { x.style.display = si ? 'none' : ''; });
+    if (si) { const app = document.querySelector('input[name=tipoNumero][value=app]'); app.checked = true; app.dispatchEvent(new Event('change')); }
+  }
+  function verServicios(v) {
+    const numero = v && v.whatsapp && v.whatsapp.conectado ? v.whatsapp.numero || '' : null;
+    if (v && !$('#resumen-servicios').textContent) $('#resumen-servicios').textContent = `Ya está el pedido de ${v.negocio || 'tu negocio'}.`;
+    $('#servicios-conectar').style.display = numero !== null ? 'none' : '';
+    $('#servicios-wa-texto').innerHTML = numero !== null
+      ? `<b>Tu WhatsApp ${esc(numero)} quedó conectado.</b> Seguís atendiendo desde tu celular, como siempre, y las consultas de tus anuncios quedan registradas.`
+      : '<b>Conectá tu WhatsApp para recibir las consultas de tus anuncios.</b> Nadie contesta por vos: seguís atendiendo desde tu celular, como siempre. Así podemos ver de qué anuncio llega cada consulta.';
+    verPaso('servicios');
+  }
+  $('#servicios-conectar').addEventListener('click', () => {
+    if (!sesion) { verPaso(1); return; }
+    modoSinBoti(true); verPaso(2);
+  });
+
   // ---------- Al entrar: si ya hay un alta empezada, se sigue donde quedó ----------
   async function retomar() {
     if (!sesion) return verPaso(1);
     try {
       const v = await api('/api/ficha/obtener', conLlave());
       conectado = !!(v.whatsapp && v.whatsapp.conectado);
+      // Sin Boti: no hay ficha ni pruebas; sólo conectar el WhatsApp (o ver que ya quedó conectado).
+      if (v.estado === 'servicios') { modoSinBoti(false); return verServicios(v); }
       // Lo arma MyM: se puede completar la ficha antes de conectar el número (el número se conecta en la llamada).
       if (!conectado && v.armadoPor !== 'mym' && !['aprobar', 'pruebas', 'revision', 'activo', 'pausado'].includes(v.estado)) return verPaso(2);
       // Aprobó sin conectar el WhatsApp (25/11/2026): el Boti se prende solo apenas lo conecta.
@@ -92,6 +119,8 @@
       // Afiliados (30/11/2026): si llegó por el link de un afiliado, queda la constancia para el admin.
       if (window.AFI_CODIGO) window.AFI_CODIGO.registrar({ tipo: 'alta', negocio: d.negocio, clienteId: r.cliente || '', contacto: d.contacto, celular: d.celular });
       if (r.sinBot) {
+        // Sin Boti también se guarda la sesión: con ella se conecta el WhatsApp para recibir las consultas de los anuncios.
+        if (r.cliente && r.llave) { sesion = { id: r.cliente, llave: r.llave }; guardarSesion(sesion); }
         // Sin bot no hay alta que seguir: se muestra lo pedido y MyM le escribe.
         const p = r.precio || {}; const $p = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR');
         // Pago anual (24/11/2026): el abono del año es 10 abonos y cubre 12 meses.
@@ -99,7 +128,7 @@
         const fin = (f, n) => (f != null ? f : Math.round((Number(n) || 0) * 121) / 100);
         const abonoTxt = p.pagoAnual ? `${$p(fin(p.abonoAnualFinal, p.abonoAnual))} por año (12 meses por el precio de 10)` : `${$p(fin(p.abonoFinal, p.abono))} por mes`;
         $('#resumen-servicios').textContent = `Pediste ${p.nombre}: ${p.instalacion ? 'instalación ' + $p(fin(p.instalacionFinal, p.instalacion)) + ' y ' : ''}${abonoTxt}${(p.aCotizar || []).length ? `. ${p.aCotizar.join(', ')}: te pasamos el precio después del diagnóstico` : ''}. Precios finales, con IVA incluido.`;
-        return verPaso('servicios');
+        return verServicios(null);
       }
       sesion = { id: r.cliente, llave: r.llave }; guardarSesion(sesion);
       verPaso(r.armadoPor === 'mym' ? 'mym' : 2);
