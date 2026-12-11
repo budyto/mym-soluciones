@@ -28,6 +28,8 @@
   const TZ = 'America/Argentina/Buenos_Aires';
   const fecha = (iso) => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('es-AR', { timeZone: TZ, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''; };
   const pesos = (n) => '$ ' + Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  // Una venta que anotó el Boti sin monto en la charla (11/12/2026): se muestra así hasta que el dueño la corrige.
+  const montoVenta = (n) => (n ? pesos(n) : 'Sin monto');
   const CAL = { caliente: 'Muy interesado', tibia: 'Interesado', fria: 'Poco interesado' };
   const ROL = { dueno: 'Dueño', encargado: 'Encargado', vendedor: 'Vendedor' };
   const CANAL = { meta: 'Anuncio de Meta', google: 'Google Ads', tiktok: 'TikTok Ads', otro: 'Link propio' };
@@ -111,10 +113,12 @@
     // Ventas a esta persona
     if (d.ventas.length) {
       const ventas = el('div', { class: 'vx-ventas' }, el('span', { class: 'vx-rot' }, 'Lo que te compró:'));
-      for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' }, el('b', null, pesos(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)} `,
+      for (const v of d.ventas) ventas.append(el('div', { class: 'vx-venta' + (v.auto ? ' vx-venta-boti' : '') }, el('b', null, montoVenta(v.monto)), ` ${v.producto || ''} · ${fecha(v.cuando)} `,
+        v.auto ? el('small', { class: 'vx-venta-por' }, `La anotó el Boti${v.senales && v.senales.length ? `: ${v.senales.join(', ')}` : ''}${v.corregida ? ' (corregida)' : ''}`) : null,
+        v.auto || !v.monto ? el('button', { type: 'button', class: 'btn-chico', onclick: (e) => corregirVenta(v, e.target) }, v.monto ? 'Corregir' : 'Poner el monto') : null,
         v.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: () => verFactura(v.factura.id) }, v.factura.prueba ? 'Ver factura de prueba' : `Ver factura ${v.factura.letra}`)
           : d.integraciones && d.integraciones.factura ? el('button', { type: 'button', class: 'btn-chico', onclick: (e) => formFactura(v, e.target) }, d.integraciones.factura === 'real' ? 'Hacer factura' : 'Hacer factura de prueba') : null,
-        el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Borrar esta venta?', `${pesos(v.monto)} del ${fecha(v.cuando)}. Deja de contar en tus ventas.`, 'Sí, borrar')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Borrada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Borrar')));
+        el('button', { type: 'button', class: 'btn-chico', onclick: async () => { if (!await P().confirmar('¿Borrar esta venta?', `${montoVenta(v.monto)} del ${fecha(v.cuando)}. Deja de contar en tus ventas.`, 'Sí, borrar')) return; try { await api('/api/panel/venta', { contacto: charlaId, accion: 'anular', venta: v.id }); aviso('Borrada.'); recargar(); } catch (x) { aviso(x.message, true); } } }, 'Borrar')));
       caja.append(ventas);
     }
     // Una referencia por formulario: un doble clic no carga dos ventas (el servidor la usa como id).
@@ -216,11 +220,24 @@
     caja.append(el('div', { class: 'vx-scroll' }, cols));
   }
 
+  // Corregir una venta (sobre todo las que anotó el Boti): monto y producto.
+  function corregirVenta(v, boton) {
+    const fila = boton.closest('.vx-venta');
+    const ya = fila.nextElementSibling;
+    if (ya && ya.classList.contains('vx-corregir')) { ya.remove(); return; }
+    const monto = el('input', { inputmode: 'decimal', placeholder: 'Ej.: 199.000', 'aria-label': 'Monto de la venta' }); if (v.monto) monto.value = String(v.monto).replace('.', ',');
+    const prod = el('input', { placeholder: 'Qué compró (opcional)', maxlength: 80, 'aria-label': 'Qué compró' }); prod.value = v.producto || '';
+    const f = el('form', { class: 'vx-form vx-corregir', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/panel/venta', { contacto: charlaId, accion: 'corregir', venta: v.id, monto: monto.value, producto: prod.value }); aviso('Venta corregida.'); recargar(); } catch (x) { aviso(x.message, true); } } },
+      monto, prod, el('button', { type: 'submit', class: 'btn' }, 'Guardar'));
+    fila.after(f); monto.focus();
+  }
+
   async function ventasYAnuncios(caja) {
     const [v, a] = await Promise.all([api('/api/panel/ventas', {}), api('/api/panel/anuncios', {})]);
     vaciar(caja);
     poner(caja, el('h2', { class: 'titulo' }, 'Ventas y anuncios'),
       el('div', { class: 'cmp-datos' }, el('div', null, el('small', null, 'Vendido este mes'), el('b', null, pesos(v.totalMes)), el('small', null, `${v.cantidadMes} ${v.cantidadMes === 1 ? 'venta' : 'ventas'} registradas`))),
+      v.sinMonto ? el('p', { class: 'chica' }, `${v.sinMonto === 1 ? 'Una venta que anotó el Boti no tiene' : `${v.sinMonto} ventas que anotó el Boti no tienen`} monto: abrí la charla y tocá «Poner el monto».`) : null,
       el('h3', { class: 'cmp-sub' }, '¿De dónde vienen las ventas?'),
       el('p', { class: 'chica' }, 'Las charlas que empiezan en un anuncio de clic a WhatsApp se marcan solas. Para Google, TikTok u otros, usá un link con código (abajo).' + (a.capi ? ' Cada venta de un anuncio de Meta se le avisa a Meta para que mejore tus anuncios.' : '')),
       el('div', { class: 'tabla-caja' }, el('table', { class: 'planilla' }, el('thead', null, el('tr', null, ...['Origen', 'Charlas', 'Ventas', 'Monto'].map((h) => el('th', null, h)))),
@@ -238,7 +255,7 @@
     }
     poner(caja, el('h3', { class: 'cmp-sub' }, 'Últimas ventas'),
       v.ventas.length ? el('div', { class: 'tabla-caja' }, el('table', { class: 'planilla' }, el('thead', null, el('tr', null, ...['Cliente', 'Monto', 'Producto', 'Origen', 'Fecha', 'Cargó'].map((h) => el('th', null, h)))),
-        el('tbody', null, ...v.ventas.map((x) => el('tr', null, el('td', null, el('button', { type: 'button', class: 'vx-nombre', onclick: () => P().abrirCharla(x.contacto) }, x.nombre || 'Sin nombre')), el('td', { class: 'num' }, pesos(x.monto)), el('td', null, x.producto || ''), el('td', null, x.origen ? x.origen.titulo || CANAL[x.origen.tipo] || '' : ''), el('td', null, fecha(x.cuando)), el('td', null, x.por || '')))))) : el('p', { class: 'chica' }, 'Todavía no registraste ventas. Se cargan desde cada charla con «Registrar venta».'));
+        el('tbody', null, ...v.ventas.map((x) => el('tr', null, el('td', null, el('button', { type: 'button', class: 'vx-nombre', onclick: () => P().abrirCharla(x.contacto) }, x.nombre || 'Sin nombre')), el('td', { class: 'num' }, montoVenta(x.monto)), el('td', null, x.producto || ''), el('td', null, x.origen ? x.origen.titulo || CANAL[x.origen.tipo] || '' : ''), el('td', null, fecha(x.cuando)), el('td', null, x.por || '')))))) : el('p', { class: 'chica' }, 'Todavía no hay ventas. El Boti las anota solo cuando la persona confirma la compra, y también las podés cargar desde cada charla con «Anotar una venta».'));
   }
 
   async function equipo(caja) {
