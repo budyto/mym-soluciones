@@ -575,3 +575,19 @@ button.pieza-fila:hover .ver-pieza{color:var(--azul);transform:translateX(2px)}
 .lista-caja .filtro i{font-style:normal;color:var(--gris);margin-left:2px}
 .lista-caja .filtro[aria-pressed=true] i{color:#fff}
 #confirmar-si.peligro{background:var(--rojo);box-shadow:none;color:#fff}
+
+/* ---------- Barra de abajo del celular con 10 pestañas (10/12/2026) ----------
+   Ya no entran todas a lo ancho y los nombres se pisaban («ContactosVentas»): cada botón tiene
+   un ancho fijo y la barra se desliza de costado; el botón cortado del borde avisa que hay más. La pestaña elegida se trae a la vista (panel.js). */
+@media (max-width:899px){
+  .pestanas{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .pestanas::-webkit-scrollbar{display:none}
+  /* Cinco botones y medio a la vista: el medio botón del borde avisa que hay más. */
+  .pestanas button{flex:0 0 min(96px,calc((100vw - 12px) / 5.5));min-width:0;padding:7px 2px;scroll-snap-align:start}
+  .pestanas button,.pestanas button span[data-corto]::after{font-size:12.5px;letter-spacing:0}
+  .pestanas button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+@media (max-width:389px){
+  .pestanas button{flex-basis:calc((100vw - 12px) / 4.5)}
+  .pestanas button,.pestanas button span[data-corto]::after{font-size:12px}
+}
