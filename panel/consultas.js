@@ -103,7 +103,7 @@
   window.ConsultasMyM = { pintar };
 
   // ---------- En el panel del cliente ----------
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = (document.currentScript && document.currentScript.src ? new URL('consultas.css?v=202612102000', document.currentScript.src).href : 'consultas.css'); document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = (document.currentScript && document.currentScript.src ? new URL('consultas.css?v=202612102000', document.currentScript.src).href : 'consultas.css?v=202612102000'); document.head.appendChild(css);
   const raiz = document.querySelector('#s-consultas'); const tab = document.querySelector('#tab-consultas');
   if (!raiz || !tab) return; // en el admin sólo se usa pintar
   const P = () => window.PanelMyM;
