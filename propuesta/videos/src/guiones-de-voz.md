@@ -69,7 +69,7 @@ de la animación el tiempo que necesita la voz y deja la pista en `voz/<plan>.m4
 4. **El orquestador coordina.** El orquestador coordina y te propone qué hacer.
 5. **Vos aprobás.** Y vos aprobás desde el celular.
 6. **Qué incluye.** Incluye el orquestador, la landing, el bot de WhatsApp y el seguimiento, con una sola puesta en marcha.
-7. **Precio.** La instalación sale desde trescientos veintinueve mil novecientos pesos. Después, noventa y nueve mil novecientos por mes, sin permanencia.
+7. **Precio.** La instalación sale desde cuatrocientos veintinueve mil novecientos pesos. Después, ciento diecinueve mil novecientos por mes, sin permanencia.
 8. **Contacto.** Escribinos por WhatsApp.
 
 ## redes-esencial · Redes en automático · Esencial
