@@ -18,7 +18,8 @@
      cada pedido. Se puede entrar directo con aprendido.html#idDelCliente/vista (vista: aprobar, usa, charlas, historial).
      Rutas (plataforma-bots/servidor/aprendizaje.js e historial.js): /api/admin/aprendido, …/pendientes, …/resolver,
      …/deshacer, /api/admin/corregir, /api/admin/charlas, /api/admin/charla, /api/admin/historial, …/pedir, …/aprender
-     y /api/admin/ficha (para cargar un precio).
+     y /api/admin/ficha (para cargar un precio). Los archivos de las charlas (fotos, audios, videos y documentos del
+     cliente y del dueño) se ven con /api/admin/media (11/12/2026, pedido de Budy).
      Regla de seguridad: todo lo que viene del servidor se pone como texto (nodos de texto), nunca como HTML. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,6 +161,34 @@ details.anteriores summary{cursor:pointer;font-weight:700;color:var(--gris);padd
   .cifras{gap:8px}.cifra{padding:10px}.cifra b{font-size:24px}
   .llegada{grid-template-columns:1fr}
 }
+/* Archivos de la charla (11/12/2026): foto en miniatura que se abre grande, audio y video con reproductor,
+   documento con nombre, peso y «Abrir». */
+.glo .arch{display:grid;gap:6px;margin:4px 0 2px;white-space:normal;min-width:0}
+.arch-btn{display:inline-flex;align-items:center;gap:8px;justify-self:start;border:1.5px solid rgba(14,26,51,.16);background:rgba(255,255,255,.75);border-radius:10px;padding:8px 12px;min-height:42px;font:700 14.5px Archivo;color:var(--ink);cursor:pointer;text-decoration:none}
+.arch-btn:hover{border-color:var(--azul)}
+.arch-btn:focus-visible,.arch-foto:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.arch-btn small{font-weight:400;color:var(--gris)}
+.arch-foto{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px;justify-self:start;max-width:100%}
+.arch-foto img{display:block;max-width:min(260px,100%);max-height:260px;border-radius:10px}
+.arch audio{width:270px;max-width:100%;height:44px}
+.arch video{display:block;max-width:100%;max-height:340px;border-radius:10px;background:#000}
+.arch-doc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(14,26,51,.055)}
+.arch-doc-tipo{display:grid;place-items:center;width:40px;height:46px;border-radius:6px;background:#fff;border:1.5px solid rgba(14,26,51,.14);font:800 11px Archivo;color:var(--mal)}
+.arch-doc b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glo .arch small{font:400 12.5px Archivo;color:var(--gris);margin:0;display:inline}
+.glo .arch-doc small{display:block}
+.arch-nota{margin:0;font-size:13.5px;color:var(--gris)}
+.arch-nota.mal{color:var(--mal)}
+.transc-a{margin:0;font-size:14.5px;background:rgba(14,26,51,.055);border-radius:8px;padding:6px 9px;white-space:pre-wrap}
+.visor{width:min(960px,calc(100vw - 24px));max-width:none;height:min(86vh,860px);padding:0;border:0;border-radius:18px;overflow:hidden;flex-direction:column}
+.visor[open]{display:flex}
+.visor::backdrop{background:rgba(14,26,51,.55)}
+.visor-cab{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--borde)}
+.visor-cab h2{flex:1;min-width:0;margin:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.visor-cuerpo{flex:1;min-height:0;display:grid;place-items:center;background:#eef2f9;overflow:auto}
+.visor-cuerpo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.visor-cuerpo iframe{width:100%;height:100%;border:0;background:#fff}
+.visor-cuerpo p{color:var(--gris);padding:24px;text-align:center;margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -188,6 +217,10 @@ details.anteriores summary{cursor:pointer;font-weight:700;color:var(--gris);padd
     </div>
   </div>
 </div>
+<dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+  <div class="visor-cab"><h2 id="visor-titulo"></h2><a class="btn chico" id="visor-bajar" download hidden>Descargar</a><button class="btn chico" type="button" id="visor-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="visor-cuerpo" id="visor-cuerpo"></div>
+</dialog>
 <script src="../config.js?v=202611260020"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
@@ -434,8 +467,91 @@ details.anteriores summary{cursor:pointer;font-weight:700;color:var(--gris);padd
     const inicial = charlas.find((k) => k.id === charlaAbierta);
     if (inicial) abrir(inicial); else { charlaAbierta = ''; vaciar(charla); charla.append(el('p', { class: 'vacio' }, 'Elegí una charla de la lista.')); }
   }
+  // ---------- Archivos de la charla (11/12/2026, pedido de Budy) ----------
+  // Se piden al servidor con la cuenta del admin. Los guardados (m.guardado) salen del depósito de la plataforma;
+  // los viejos, de WhatsApp, que los guarda solo 7 días. Fotos y audios guardados se cargan solos al aparecer.
+  const archivos = new Map(); let mirador = null;
+  function soltarArchivos() { for (const u of archivos.values()) URL.revokeObjectURL(u); archivos.clear(); if (mirador) { mirador.disconnect(); mirador = null; } }
+  async function traerArchivo(contacto, m) {
+    const clave = contacto + '|' + m.id; if (archivos.has(clave)) return archivos.get(clave);
+    let r;
+    try { r = await fetch(API + '/api/admin/media', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await ACCESO.token() }, body: JSON.stringify({ id: actual, contacto, media: m.id }) }); }
+    catch (e) { throw new Error('No se pudo conectar con la plataforma.'); }
+    if (r.status === 401) { ACCESO.salir('Tu sesión venció o esa cuenta no tiene acceso.'); throw new Error('sin acceso'); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error === 'No existe.' ? 'Esto se activa cuando se publique el servidor nuevo de la plataforma.' : d.error || 'No se pudo abrir el archivo.'); }
+    const u = URL.createObjectURL(await r.blob()); archivos.set(clave, u); return u;
+  }
+  const peso = (n) => (!n ? '' : n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  function abrirVisor(u, tipo, nombre, aviso) {
+    const v = $('#visor'); const cuerpo = $('#visor-cuerpo');
+    $('#visor-titulo').textContent = nombre;
+    const bajar = $('#visor-bajar'); bajar.hidden = !u; if (u) { bajar.href = u; bajar.download = nombre; }
+    vaciar(cuerpo);
+    if (tipo === 'image') cuerpo.append(el('img', { src: u, alt: nombre }));
+    else if (tipo === 'pdf') cuerpo.append(el('iframe', { src: u, title: nombre }));
+    else cuerpo.append(el('p', null, aviso || 'Este tipo de archivo no se puede ver acá. Descargalo para abrirlo.'));
+    if (!v.open) v.showModal();
+  }
+  $('#visor-cerrar').addEventListener('click', () => $('#visor').close());
+  $('#visor').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  function cajaArchivo(x, contacto, contenedor) {
+    const m = x.media; const caja = el('div', { class: 'arch' });
+    const nombre = m.nombre || { image: 'foto', audio: 'audio', video: 'video', sticker: 'sticker' }[x.tipo] || 'archivo';
+    const vence = m.guardado ? '' : ' WhatsApp guarda los archivos solo 7 días.';
+    const nota = (t, mal) => el('p', { class: 'arch-nota' + (mal ? ' mal' : '') }, t);
+    const fallo = (e, otraVez) => { vaciar(caja); caja.append(nota('No se pudo abrir: ' + e.message + vence, true), el('button', { type: 'button', class: 'arch-btn', onclick: otraVez }, 'Probar de nuevo')); };
+    const alVer = (nodo, fn) => {
+      if (!('IntersectionObserver' in window)) return;
+      if (!mirador) mirador = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { mirador.unobserve(e.target); if (e.target._cargar) e.target._cargar(); } }, { root: contenedor, rootMargin: '300px 0px' });
+      nodo._cargar = fn; mirador.observe(nodo);
+    };
+    const p = peso(m.tamano);
+    if (x.tipo === 'image' || x.tipo === 'sticker') {
+      const cargar = async () => {
+        vaciar(caja); caja.append(nota('Cargando la foto…'));
+        try {
+          const u = await traerArchivo(contacto, m); vaciar(caja);
+          const img = el('img', { src: u, alt: (x.tipo === 'sticker' ? 'Sticker' : 'Foto') + (x.texto ? ': ' + x.texto : '') });
+          caja.append(el('button', { type: 'button', class: 'arch-foto', 'aria-label': 'Ver la foto en grande', onclick: () => abrirVisor(u, 'image', nombre) }, img));
+        } catch (e) { fallo(e, cargar); }
+      };
+      const b = el('button', { type: 'button', class: 'arch-btn', onclick: cargar }, 'Ver foto', p ? el('small', null, p) : null);
+      caja.append(b); alVer(b, cargar);
+    } else if (x.tipo === 'audio') {
+      const cargar = async (sonar) => {
+        vaciar(caja); caja.append(nota('Cargando el audio…'));
+        try {
+          const u = await traerArchivo(contacto, m); vaciar(caja);
+          const a = el('audio', { controls: true, preload: 'metadata', src: u, 'aria-label': 'Audio' });
+          caja.append(a); if (sonar === true) a.play().catch(() => {});
+        } catch (e) { fallo(e, () => cargar(true)); }
+      };
+      const b = el('button', { type: 'button', class: 'arch-btn', onclick: () => cargar(true) }, '▶ Escuchar el audio', p ? el('small', null, p) : null);
+      caja.append(b); if (m.guardado) alVer(b, () => cargar(false));
+    } else if (x.tipo === 'video') {
+      const cargar = async () => {
+        vaciar(caja); caja.append(nota('Cargando el video…'));
+        try { const u = await traerArchivo(contacto, m); vaciar(caja); caja.append(el('video', { controls: true, playsinline: true, preload: 'metadata', src: u })); }
+        catch (e) { fallo(e, cargar); }
+      };
+      caja.append(el('button', { type: 'button', class: 'arch-btn', onclick: cargar }, '▶ Ver video', p ? el('small', null, p) : null));
+    } else {
+      const ext = ((String(nombre).match(/\.([a-z0-9]{1,5})$/i) || [])[1] || (/pdf/.test(m.mime || '') ? 'pdf' : '')).toUpperCase();
+      const esPdf = ext === 'PDF'; const esFoto = /^image\//.test(m.mime || '');
+      const b = el('button', { type: 'button', class: 'arch-btn' }, 'Abrir');
+      b.addEventListener('click', async () => {
+        b.disabled = true; abrirVisor('', 'otro', nombre, 'Cargando…');
+        try { const u = await traerArchivo(contacto, m); abrirVisor(u, esPdf ? 'pdf' : esFoto ? 'image' : 'otro', nombre); }
+        catch (e) { abrirVisor('', 'otro', nombre, 'No se pudo abrir: ' + e.message + vence); }
+        finally { b.disabled = false; }
+      });
+      caja.append(el('div', { class: 'arch-doc' }, el('span', { class: 'arch-doc-tipo', 'aria-hidden': 'true' }, (ext || 'DOC').slice(0, 4)), el('div', null, el('b', null, nombre), el('small', null, ['Documento' + (ext ? ' ' + ext : ''), p].filter(Boolean).join(', '))), b));
+    }
+    if (m.noGuardado) caja.append(nota('No quedó guardado en la plataforma: ' + m.noGuardado + '.'));
+    return caja;
+  }
   async function pintarCharla(caja, k, alVolver) {
-    vaciar(caja);
+    vaciar(caja); soltarArchivos();
     const mensajes = el('div', { class: 'mensajes', role: 'log', 'aria-label': 'Mensajes de la charla' }, el('p', { class: 'dia' }, 'Cargando la charla…'));
     caja.append(el('div', { class: 'charla-cab' }, el('button', { class: 'btn chico volver', type: 'button', onclick: alVolver }, '← Charlas'), el('div', null, el('b', null, k.nombre || k.numero || 'Sin nombre'), k.nombre && k.numero ? el('span', { class: 'num gris' }, '  ' + k.numero) : null)), mensajes);
     let d;
@@ -448,8 +564,11 @@ details.anteriores summary{cursor:pointer;font-weight:700;color:var(--gris);padd
       const dd = dia(x.cuando); if (dd && dd !== diaAnt) { diaAnt = dd; mensajes.append(el('p', { class: 'dia' }, dd)); }
       const clase = x.de === 'cliente' ? 'cli' : x.de === 'bot' ? 'bot' : 'dueno';
       const quien = x.de === 'cliente' ? 'Cliente' : x.de === 'bot' ? 'Bot' : x.por === 'celular' ? 'El dueño, desde el celular' : 'El dueño';
-      const texto = x.texto || (x.transcripcion ? '🎤 ' + x.transcripcion : x.media ? 'Archivo adjunto' : 'Mensaje sin texto');
-      const g = el('div', { class: 'glo ' + clase }, el('small', null, quien), texto, el('time', { datetime: x.cuando }, hora(x.cuando)));
+      // Con archivo: el archivo arriba, el pie de foto o el texto abajo y, si es audio, la transcripción.
+      const archivo = x.media && x.media.id ? cajaArchivo(x, k.id, mensajes) : null;
+      const texto = x.texto || (archivo ? '' : x.transcripcion ? '🎤 ' + x.transcripcion : 'Mensaje sin texto');
+      const transc = archivo && x.transcripcion ? el('p', { class: 'transc-a' }, '🎤 Transcripción: ' + x.transcripcion) : archivo && x.tipo === 'audio' ? el('p', { class: 'arch-nota' }, x.audio === 'sin transcribir' ? 'Audio sin transcribir todavía.' : x.audio === 'vencido' ? 'Audio vencido: no se pudo transcribir.' : 'Este audio no tiene transcripción.') : null;
+      const g = el('div', { class: 'glo ' + clase }, el('small', null, quien), archivo, texto || null, transc, el('time', { datetime: x.cuando }, hora(x.cuando)));
       mensajes.append(g);
       if (x.de !== 'bot' || !x.texto) return;
       const antes = h.slice(0, i).reverse().find((m) => m.de === 'cliente');
