@@ -1133,12 +1133,26 @@
   $('#visor').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $('#visor').addEventListener('close', () => vaciar($('#visor-cuerpo')));
 
+  // Archivos guardados (11/12/2026, pedido de Budy: «todo se tiene que poder ver desde el sistema»): la plataforma
+  // copia cada foto, audio, video y documento apenas llega, así se ven aunque WhatsApp ya los haya borrado
+  // (m.guardado). Los guardados se cargan solos al aparecer en pantalla (fotos y audios); los videos y documentos,
+  // al tocarlos. Los de antes de este cambio se siguen pidiendo a WhatsApp, que los guarda solo 7 días.
+  const pesoArchivo = (n) => (!n ? '' : n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  const TIPO_DOC = (nombre, mime) => {
+    const ext = (String(nombre).match(/\.([a-z0-9]{1,5})$/i) || [])[1];
+    if (ext) return ext.toUpperCase();
+    if (/pdf/.test(mime || '')) return 'PDF';
+    return 'Archivo';
+  };
   function cajaArchivo(x) {
-    const m = x.media; const caja = el('div', { class: 'media' });
+    const m = x.media; const caja = el('div', { class: 'media' + (x.tipo === 'document' ? ' media-doc-caja' : '') });
     const nombre = m.nombre || { image: 'foto', audio: 'audio', video: 'video', sticker: 'sticker' }[x.tipo] || 'archivo';
+    const vencible = m.guardado ? '' : ' WhatsApp guarda los archivos solo 7 días; si es más viejo, pedile a la persona que lo mande de nuevo.';
     const fallo = (e, reintentar) => { vaciar(caja); caja.append(el('p', { class: 'media-error' }, 'No se pudo abrir: ' + ((e && e.message) || 'probá de nuevo.')), el('button', { type: 'button', class: 'media-btn', onclick: reintentar }, 'Probar de nuevo')); };
     const cargando = (txt) => { vaciar(caja); caja.append(el('div', { class: x.tipo === 'image' ? 'media-hueco' : 'chica' }, txt)); };
     const enlaceBajar = (u, txt) => el('a', { class: 'media-btn', href: u, download: nombre }, txt);
+    const alVer = (nodo, cargar) => { if (mirador) { nodo._cargar = cargar; mirador.observe(nodo); } };
+    const peso = pesoArchivo(m.tamano);
 
     if (x.tipo === 'image' || x.tipo === 'sticker') {
       // Fotos y stickers: se cargan solos cuando entran en pantalla (o al tocar, si el navegador es viejo).
@@ -1151,45 +1165,57 @@
           img.addEventListener('error', () => fallo(new Error('este teléfono no puede mostrar esta imagen.'), cargar));
           vaciar(caja);
           caja.append(x.tipo === 'sticker' ? img : el('button', { type: 'button', class: 'media-ver', 'aria-label': 'Ver la foto en grande', onclick: () => abrirVisor(u, 'image', nombre) }, img));
-        } catch (e) { if (S) fallo(e, cargar); }
+        } catch (e) { if (S) fallo(new Error(((e && e.message) || 'probá de nuevo.') + vencible), cargar); }
       };
       const hueco = el('button', { type: 'button', class: 'media-btn', onclick: cargar }, x.tipo === 'sticker' ? '🖼 Ver sticker' : '🖼 Ver foto');
-      caja.append(hueco);
-      if (mirador) { hueco._cargar = cargar; mirador.observe(hueco); }
+      caja.append(hueco); alVer(hueco, cargar);
     } else if (x.tipo === 'audio') {
-      const cargar = async () => {
+      // Guardado: el reproductor aparece solo, listo para tocar play. Si no, se pide a WhatsApp al tocar «Escuchar».
+      const cargar = async (sonar) => {
         cargando('Cargando el audio…');
         try {
           const u = await traerArchivo(m);
-          const a = el('audio', { controls: true, preload: 'metadata', src: u });
+          const a = el('audio', { controls: true, preload: 'metadata', src: u, 'aria-label': m.voz ? 'Audio de voz' : 'Audio' });
           a.addEventListener('error', () => { vaciar(caja); caja.append(el('p', { class: 'media-error' }, 'Este teléfono no puede reproducir el audio. Podés leer la transcripción o descargarlo.'), enlaceBajar(u, '⬇ Descargar el audio')); });
-          vaciar(caja); caja.append(a); a.play().catch(() => { /* si el navegador no deja arrancar solo, toca play */ });
-        } catch (e) { if (S) fallo(e, cargar); }
+          vaciar(caja); caja.append(a);
+          if (sonar === true) a.play().catch(() => { /* si el navegador no deja arrancar solo, toca play */ });
+        } catch (e) { if (S) fallo(new Error(((e && e.message) || 'probá de nuevo.') + vencible), () => cargar(true)); }
       };
-      caja.append(el('button', { type: 'button', class: 'media-btn', onclick: cargar }, m.voz ? '▶ Escuchar el audio' : '▶ Escuchar'));
+      const boton = el('button', { type: 'button', class: 'media-btn', onclick: () => cargar(true) }, (m.voz ? '▶ Escuchar el audio' : '▶ Escuchar') + (peso ? ` (${peso})` : ''));
+      caja.append(boton);
+      if (m.guardado) alVer(boton, () => cargar(false));
     } else if (x.tipo === 'video') {
+      // Los videos pesan: se bajan recién al tocar. Se avisa cuánto pesan para no gastar datos sin querer.
       const cargar = async () => {
         cargando('Cargando el video… puede tardar un poco.');
         try {
           const u = await traerArchivo(m);
           const v = el('video', { controls: true, playsinline: true, preload: 'metadata', src: u });
           v.addEventListener('error', () => { vaciar(caja); caja.append(el('p', { class: 'media-error' }, 'Este teléfono no puede reproducir el video. Podés descargarlo.'), enlaceBajar(u, '⬇ Descargar el video')); });
-          vaciar(caja); caja.append(v);
-        } catch (e) { if (S) fallo(e, cargar); }
+          vaciar(caja); caja.append(v, enlaceBajar(u, '⬇ Descargar el video'));
+          v.play().catch(() => { /* toca play */ });
+        } catch (e) { if (S) fallo(new Error(((e && e.message) || 'probá de nuevo.') + vencible), cargar); }
       };
-      caja.append(el('button', { type: 'button', class: 'media-btn', onclick: cargar }, '▶ Ver video'));
+      caja.append(el('button', { type: 'button', class: 'media-btn media-video', onclick: cargar }, el('span', { class: 'media-play', 'aria-hidden': 'true' }, '▶'), el('span', null, 'Ver video', peso ? el('small', null, peso) : null)));
     } else {
-      const cargar = async () => {
-        cargando('Preparando el archivo…');
-        try {
-          const u = await traerArchivo(m);
-          vaciar(caja);
-          const esPdf = /.pdf$/i.test(nombre) || m.mime === 'application/pdf';
-          caja.append(el('button', { type: 'button', class: 'media-btn', onclick: () => abrirVisor(u, esPdf ? 'pdf' : 'otro', nombre) }, '📄 Abrir ' + nombre), enlaceBajar(u, '⬇ Descargar'));
-        } catch (e) { if (S) fallo(e, cargar); }
+      // Documentos: una ficha con el nombre, el tipo y el peso. «Abrir» lo muestra acá (PDF y fotos) o lo descarga.
+      const esPdf = /\.pdf$/i.test(nombre) || m.mime === 'application/pdf';
+      const esFoto = /^image\//.test(m.mime || '');
+      const abrir = async (boton) => {
+        boton.disabled = true; abrirVisorCargando(nombre);
+        try { const u = await traerArchivo(m); abrirVisor(u, esPdf ? 'pdf' : esFoto ? 'image' : 'otro', nombre); }
+        catch (e) { abrirVisor('', 'otro', nombre, 'No se pudo abrir: ' + ((e && e.message) || 'probá de nuevo.') + vencible); }
+        finally { boton.disabled = false; }
       };
-      caja.append(el('button', { type: 'button', class: 'media-btn', onclick: cargar }, '📄 Abrir o descargar: ' + nombre));
+      const boton = el('button', { type: 'button', class: 'media-btn media-doc-abrir' }, 'Abrir');
+      boton.addEventListener('click', () => abrir(boton));
+      caja.append(el('div', { class: 'media-doc' },
+        el('span', { class: 'media-doc-tipo', 'aria-hidden': 'true' }, TIPO_DOC(nombre, m.mime).slice(0, 4)),
+        el('span', { class: 'media-doc-datos' }, el('b', null, nombre), el('small', null, [TIPO_DOC(nombre, m.mime) === 'Archivo' ? 'Documento' : 'Documento ' + TIPO_DOC(nombre, m.mime), peso].filter(Boolean).join(', '))),
+        boton));
     }
+    // No se pudo guardar (muy pesado, o WhatsApp ya no lo tenía): se avisa, y se sigue pudiendo pedir a WhatsApp.
+    if (m.noGuardado) caja.append(el('p', { class: 'chica' }, 'No quedó guardado en tu panel (' + m.noGuardado + '). Si no abre, miralo en tu WhatsApp.'));
     return caja;
   }
 
