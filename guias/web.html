@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía: tu página web hecha con Claude, sin saber programar · MyM Soluciones</title>
+<meta name="description" content="Armá una página de una sola hoja con botón de WhatsApp usando Claude, sin saber programar. Con el pedido completo para copiar. Gratis.">
+<meta name="theme-color" content="#f4f7ff">
+<meta property="og:title" content="Tu página web hecha con Claude, sin saber programar">
+<meta property="og:description" content="La guía de MyM Soluciones: tu página con botón de WhatsApp, hecha con Claude, con el pedido listo para copiar.">
+<meta property="og:image" content="https://mymsoluciones.online/img/og-2.jpg">
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Guía de la serie WEB de los reels tutoriales (guion 5, «Tu página web hecha con Claude, sin saber programar»).
+     La entrega el mensaje privado de la palabra WEB en Instagram y Facebook (CRM → Respuestas automáticas). 12/12/2026. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&family=Martian+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#2f6bff;--azul-t:#1f57e6;--agua:#00c2a8;--deg:linear-gradient(120deg,#2458e6,#007a6a);--ink:#0e1a33;--gris:#4a5878;--borde:#dbe4f7;--suave:#eef3ff;--wa:#008069}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f4f7ff,#fff 520px) #fff;color:var(--ink);font:17px/1.6 "Archivo",ui-sans-serif,system-ui,sans-serif}
+a{color:var(--azul-t)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.deg{background:var(--deg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eti{font:500 12px "Martian Mono",monospace;letter-spacing:.14em;color:var(--azul-t);text-transform:uppercase}
+header{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.menu{display:flex;flex-wrap:wrap;gap:4px 16px;font:600 15px "Archivo",sans-serif}
+.menu a{color:var(--gris);text-decoration:none}
+.menu a:hover,.menu a[aria-current]{color:var(--ink)}
+.menu a.diag{color:var(--azul-t)}
+.logo{display:inline-flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 22px "Archivo",sans-serif;letter-spacing:-.02em}
+.logo span{font:400 14px Michroma,sans-serif;letter-spacing:.2em}
+h1{font:900 clamp(34px,7vw,54px)/1.04 "Archivo",sans-serif;letter-spacing:-.03em;margin:14px 0 6px}
+h1 em{display:block;font:italic 400 clamp(38px,8vw,62px)/1.04 "Instrument Serif",serif;letter-spacing:0}
+.bajada{color:var(--gris);font-size:19px;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.chip{background:#fff;border:1px solid var(--borde);border-radius:999px;padding:6px 14px;font:600 14px "Archivo",sans-serif}
+h2{font:900 30px/1.15 "Archivo",sans-serif;letter-spacing:-.02em;margin:56px 0 8px}
+.sub{color:var(--gris);margin:0 0 22px}
+ol.pasos{list-style:none;padding:0;margin:0;counter-reset:p}
+ol.pasos li{counter-increment:p;position:relative;background:#fff;border:1px solid var(--borde);border-radius:20px;padding:18px 20px 18px 74px;margin-bottom:12px}
+ol.pasos li::before{content:counter(p);position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:12px;background:var(--deg);color:#fff;display:grid;place-items:center;font:800 19px "Archivo",sans-serif}
+ol.pasos b{display:block;font-size:18px}
+ol.pasos span{color:var(--gris);font-size:16px}
+.ruta{font:500 14px "Martian Mono",monospace;background:var(--suave);border-radius:8px;padding:2px 8px;color:var(--ink);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ojo{background:#fff8e6;border:1px solid #f3dca0;border-radius:16px;padding:14px 18px;margin:16px 0 0;font-size:16px}
+.msj{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:18px 20px;margin-bottom:12px}
+.msj .tipo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.msj .tipo b{font-size:16px}
+.burbuja{background:#d9fdd3;border-radius:14px 4px 14px 14px;padding:14px 16px;font-size:16.5px;line-height:1.5;white-space:pre-line}
+.copiar{flex:none;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 14px "Archivo",sans-serif;padding:8px 16px;cursor:pointer}
+.copiar.ok{background:var(--wa)}
+.limite{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.limite{grid-template-columns:1fr}}
+.col{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:18px 20px}
+.col h3{margin:0 0 8px;font-size:17px}
+.col ul{margin:0;padding-left:20px;color:var(--gris);font-size:16px}
+.col.bot{background:var(--suave);border-color:#c9d8ff}
+.cta{margin:56px 0 0;background:var(--deg);color:#fff;border-radius:28px;padding:30px 26px;text-align:center}
+.cta h2{margin:0 0 8px;color:#fff}
+.cta p{margin:0 0 20px;opacity:.92}
+.btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:14px 26px;font:700 17px "Archivo",sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(14,26,51,.18)}
+footer{color:var(--gris);font-size:14px;text-align:center;padding:36px 0 44px}
+/* 19/11/2026: foco visible con teclado y «reducir movimiento» */
+:focus-visible{outline:2.5px solid var(--azul-t);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.pedido{background:#0e1a33;color:#eef3ff;border-radius:14px;padding:16px 18px;font:500 15px/1.55 "Martian Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8BTZ6ZQT9H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8BTZ6ZQT9H');
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="../"><b class="deg">MyM</b><span>SOLUCIONES</span></a><nav class="menu" aria-label="Secciones de MyM Soluciones"><a href="../">Inicio</a><a href="../#servicios">Servicios</a><a href="../#paquetes">Paquetes</a><a href="./">Guías</a><a class="diag" href="../#contacto">Diagnóstico gratis</a></nav></header>
+
+  <div class="eti">Guía gratis · Serie WEB</div>
+  <h1>Tu página web hecha con Claude, <em class="deg">sin saber programar.</em></h1>
+  <p class="bajada">Una página de una sola hoja, con tus fotos y un botón que abre tu WhatsApp. Le contás tu negocio a Claude, la corregís hablando y la compartís con un link. Abajo tenés el pedido completo para copiar.</p>
+  <div class="chips"><span class="chip">4 pasos</span><span class="chip">Plan gratis de Claude</span><span class="chip">Sin programar</span></div>
+
+  <h2>Los 4 pasos</h2>
+  <p class="sub">Necesitás una cuenta de Claude (claude.ai), tu logo y tres fotos reales de tu negocio.</p>
+  <ol class="pasos">
+    <li><b>Contale tu negocio a Claude.</b><span>Abrí <span class="ruta">claude.ai</span>, pegá el pedido de abajo y cambiá lo que está entre corchetes: qué vendés, dónde estás y tu WhatsApp.</span></li>
+    <li><b>Subile tu logo y tres fotos tuyas.</b><span>Usá el clip para adjuntarlas en el mismo mensaje. Con fotos propias la página se parece a tu negocio; con fotos de internet queda igual a todas.</span></li>
+    <li><b>Pedile los cambios hablando.</b><span>«Achicá el titular», «usá mis colores», «sacá la sección de precios». Cada pedido cambia la página en el momento. Abajo tenés cambios para copiar.</span></li>
+    <li><b>Compartila con un link y probala en tu celular.</b><span>Arriba de la página que armó Claude está el botón para compartirla o publicarla. Copiá el link, abrilo en el celular y tocá el botón de WhatsApp: tiene que abrir tu chat con el mensaje ya escrito.</span></li>
+  </ol>
+  <div class="ojo"><b>Ojo:</b> el número de WhatsApp va con el código del país y sin el 0 ni el 15. Para un celular de Buenos Aires: <span class="ruta">54911</span> y los 8 números. Si tu cuenta no te deja publicar la página, pedile a Claude «explicame cómo descargarla y subirla gratis a internet».</div>
+
+  <h2>El pedido para copiar</h2>
+  <p class="sub">Pegalo entero en Claude y cambiá lo que está entre corchetes.</p>
+  <div id="pedido"></div>
+
+  <h2>Cambios para copiar</h2>
+  <p class="sub">Mandalos de a uno, después de que Claude te muestre la primera versión.</p>
+  <div id="cambios"></div>
+
+  <h2>Hasta dónde llega</h2>
+  <p class="sub">Sirve para probar tu idea hoy. Para vender todos los días, hay que terminarla bien.</p>
+  <div class="limite">
+    <div class="col"><h3>La página hecha con Claude</h3><ul><li>Vive en un link de Claude, no en tu dominio</li><li>No aparece cuando te buscan en Google</li><li>Cada cambio lo hacés vos, a mano</li></ul></div>
+    <div class="col bot"><h3>Una página terminada</h3><ul><li>Con tu dominio (tunegocio.com.ar)</li><li>Preparada para aparecer en Google y cargar rápido en el celular</li><li>Conectada a tu WhatsApp y a tus redes</li></ul></div>
+  </div>
+
+  <section class="cta">
+    <h2>¿Querés tu página con tu dominio?</h2>
+    <p>Pedí tu diagnóstico gratis de 30 minutos: miramos cómo te encuentran hoy y te decimos qué conviene hacer.</p>
+    <a class="btn" id="diag" href="https://wa.me/5491133662080">Pedí tu diagnóstico gratis →</a>
+  </section>
+
+  <footer><a href="./">Todas las guías</a> · MyM Soluciones · <a href="https://www.instagram.com/mymsoluciones369/">@mymsoluciones369</a> · WhatsApp 11 3366-2080 · Parte del grupo MyM</footer>
+</div>
+
+<script>
+(function () {
+  const PEDIDO = [
+    ['Pedido completo', 'Armame una página web de una sola hoja para mi negocio. No sé programar: dame la página terminada y lista para ver.\n\nMi negocio:\n- Nombre: [nombre del negocio]\n- Qué vendo o qué servicio doy: [por ejemplo, plomería y destapaciones a domicilio]\n- Dónde estoy y a qué zonas llego: [barrio o localidad, y zonas]\n- Horarios: [días y horarios]\n- Mi WhatsApp: [54911 y los 8 números, sin 0 ni 15]\n- Por qué me eligen: [dos o tres razones reales]\n\nQuiero que tenga:\n1. Arriba, un titular corto con lo que hago y para quién, y un botón grande «Escribinos por WhatsApp».\n2. Una sección con mis servicios o productos, uno por tarjeta.\n3. Una sección con las fotos que te adjunto.\n4. Preguntas frecuentes: horarios, zonas y formas de pago.\n5. Abajo, otra vez el botón de WhatsApp, mi dirección y mis redes.\n\nEl botón tiene que abrir https://wa.me/[mi número]?text= con el mensaje «Hola, vi tu página y quiero consultar».\nUsá los colores de mi logo, letra grande y que se vea bien en el celular. Escribí en español de Argentina, con voseo. No inventes precios, opiniones de clientes ni datos que no te di.']
+  ];
+  const CAMBIOS = [
+    ['Titular', 'Achicá el titular a no más de 8 palabras y que diga qué hago y en qué zona.'],
+    ['Colores', 'Usá los colores de mi logo en los botones y en los títulos, y dejá el fondo claro.'],
+    ['Celular', 'Mostrame cómo se ve en un celular y agrandá los botones para tocarlos con el dedo.'],
+    ['Revisión final', 'Revisá que el botón de WhatsApp funcione en todas las secciones y que no haya ningún dato inventado. Si falta algo, preguntame.']
+  ];
+  const TEXTOS = { pedido: PEDIDO, cambios: CAMBIOS };
+  const pinta = (id, lista) => {
+    document.getElementById(id).innerHTML = lista.map(([tipo], i) =>
+      `<div class="msj"><div class="tipo"><b>${tipo}</b><button class="copiar" type="button" data-id="${id}" data-i="${i}">Copiar</button></div><div class="${id === 'pedido' ? 'pedido' : 'burbuja'}"></div></div>`).join('');
+    document.querySelectorAll(`#${id} .msj > div:last-child`).forEach((b, i) => { b.textContent = lista[i][1]; });
+  };
+  pinta('pedido', PEDIDO); pinta('cambios', CAMBIOS);
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('.copiar'); if (!b) return;
+    const txt = TEXTOS[b.dataset.id][+b.dataset.i][1];
+    try { await navigator.clipboard.writeText(txt); }
+    catch (_) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    b.textContent = '¡Copiado!'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800);
+  });
+  document.getElementById('diag').href = 'https://wa.me/5491133662080?text=' + encodeURIComponent('Hola! Vengo de la guía de la página web con Claude y quiero el diagnóstico gratis.');
+})();
+</script>
+</body>
+</html>

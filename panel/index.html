@@ -95,6 +95,10 @@
     <button type="button" data-seccion="consultas" id="tab-consultas" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7v4M12 13.5h.01"/></svg>
       <span data-corto="Consultas">Consultas de anuncios</span><b class="globo" id="globo-consultas" hidden></b></button>
+    <!-- Anuncios (12/12/2026, Budy): qué ventas trajo cada anuncio. Aparece si su cuenta publicitaria está conectada. -->
+    <button type="button" data-seccion="anuncios" id="tab-anuncios" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/><path d="M15 8h4v4"/></svg>
+      <span>Anuncios</span></button>
     <button type="button" data-seccion="pagos">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
       <span data-corto="Pagos">Pagos y facturas</span><b class="globo" id="globo-pago" hidden>!</b></button>
@@ -301,7 +305,7 @@
   <section id="s-seguimiento" class="seccion" hidden>
     <div class="tarjeta">
       <h2 class="titulo">Seguimiento</h2>
-      <p class="paso" id="seg-explica">A quien preguntó y no contestó más, le volvemos a escribir solos: al día siguiente (a las 20 horas), a los 3 días y a los 7 días. Si alguien quiere avanzar, te avisamos por mail. Si pide que no le escriban, no le escribimos más.</p>
+      <p class="paso" id="seg-explica">A quien preguntó y no contestó más, le volvemos a escribir solos: hasta tres veces dentro de las primeras 24 horas, siempre de 9 a 20 y con una propuesta concreta sobre lo que consultó, y después a los 3 días y a los 7 días. Si alguien quiere avanzar, te avisamos por mail. Si pide que no le escriban, no le escribimos más.</p>
       <p class="chica" id="seg-plantillas"></p>
       <div class="filtros" role="group" aria-label="Qué contactos ver" id="seg-filtros">
         <button type="button" class="filtro" data-seg="todos" aria-pressed="true">Todos</button>
@@ -322,6 +326,10 @@
   <section id="s-ventas" class="seccion" hidden></section>
   <!-- ---- Precios y stock (1/12/2026): la planilla de Google del negocio, por código. Lo dibuja precios.js. ---- -->
   <section id="s-precios" class="seccion" hidden></section>
+
+  <section id="s-anuncios" class="seccion" hidden>
+    <div class="tarjeta"><h2 class="titulo">Tus anuncios</h2><div class="pt-caja"><p class="chica">Cargando…</p></div></div>
+  </section>
 
   <section id="s-consultas" class="seccion" hidden>
     <h2 class="titulo">Consultas de tus anuncios</h2>
@@ -401,11 +409,12 @@
 <script src="../config.js?v=202611260020"></script>
 <script src="pieza.js?v=202612031900"></script>
 <script src="../comun/editor-imagen.js?v=202612041200"></script>
-<script src="panel.js?v=202612111700"></script>
+<script src="panel.js?v=202612121800"></script>
 <script src="campanas.js?v=202612031200"></script>
-<script src="ventas.js?v=202612121200"></script>
+<script src="ventas.js?v=202612121900"></script>
 <script src="consultas.js?v=202612111800"></script>
 <script src="precios.js?v=202612031200"></script>
+<script src="pautas.js?v=202612121800"></script>
 <!-- «Lo que aprendió tu Boti» (21/11/2026; aprobar desde el panel y preguntas sin respuesta, 25/11/2026): archivo aparte, se cuelga de lo que dibuja panel.js. -->
 <script src="aprendido.js?v=202612031200"></script>
 <script src="../whatsapp-link.js?v=202611211930" defer></script>
