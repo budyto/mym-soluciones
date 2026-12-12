@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const raiz = $('#s-ventas'); const extra = $('#c-extra');
   if (!raiz || !extra) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612121800'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'ventas.css?v=202612121900'; document.head.appendChild(css);
   const P = () => window.PanelMyM;
   function el(etiqueta, attrs, ...hijos) {
     const e = document.createElement(etiqueta);
@@ -203,21 +203,113 @@
     vaciar(caja);
     poner(caja, el('div', { class: 'vx-fila' }, el('h2', { class: 'titulo' }, 'Tablero'),
       el('label', { class: 'cmp-check vx-mini' }, el('input', { type: 'checkbox', checked: soloMias, onchange: (e) => { soloMias = e.target.checked; pintarSeccion(); } }), el('span', null, 'Sólo las asignadas a mí'))),
-    el('p', { class: 'chica' }, 'Cada charla en la etapa en que está. Movela con «Pasar a» y tocá el nombre para abrir la charla.'));
+    el('p', { class: 'chica' }, 'Cada charla en la etapa en que está. Arrastrá la tarjeta a otra columna para moverla (en el celular, mantenela apretada un momento y después arrastrala). Tocá el nombre para abrir la charla.'));
     const cols = el('div', { class: 'vx-tablero' });
+    // Mover una charla: el mismo guardado sirve para arrastrar y para «Pasar a…». Después se vuelve a pedir el
+    // tablero sin borrar la pantalla y sin perder hasta dónde estaba corrido de costado.
+    const mover = async (id, estado) => {
+      const destino = d.columnas.find((c) => c.estado === estado);
+      try { await api('/api/panel/seguimiento/estado', { contacto: id, estado }); aviso(destino ? `Movida a ${destino.nombre}.` : 'Movida.'); } catch (x) { aviso(x.message, true); }
+      const corrido = caja.querySelector('.vx-scroll'); const x = corrido ? corrido.scrollLeft : 0;
+      await tablero(caja).catch((e) => aviso(e.message, true));
+      const nuevo = caja.querySelector('.vx-scroll'); if (nuevo) nuevo.scrollLeft = x;
+    };
     for (const col of d.columnas) {
-      cols.append(el('div', { class: 'vx-col' }, el('h3', null, `${col.nombre} (${col.tarjetas.length})`),
-        ...col.tarjetas.map((t) => el('article', { class: 'vx-tarjeta' },
+      cols.append(el('div', { class: 'vx-col', 'data-estado': col.estado, 'data-nombre': col.nombre }, el('h3', null, `${col.nombre} (${col.tarjetas.length})`),
+        ...col.tarjetas.map((t) => el('article', { class: 'vx-tarjeta', 'data-id': t.id },
           el('button', { type: 'button', class: 'vx-nombre', onclick: () => P().abrirCharla(t.id) }, t.nombre || t.numero || 'Sin nombre'),
           el('div', { class: 'vx-fila' }, el('span', { class: 'vx-cal ' + t.calificacion }, CAL[t.calificacion]), t.esperaPersona ? el('span', { class: 'vx-chip roja' }, 'Te espera') : null, t.sugerencia ? el('span', { class: 'vx-chip' }, 'Sugerencia') : null),
           t.productos.length ? el('small', null, t.productos.join(', ')) : null,
           t.origen ? el('small', null, 'Vino de: ' + t.origen) : null,
           t.asignadoA ? el('small', null, 'Asignada a ' + t.asignadoA) : null,
           t.ventas && t.ventas.cantidad ? el('small', null, `Compró ${t.ventas.cantidad} ${t.ventas.cantidad === 1 ? 'vez' : 'veces'}: ${pesos(t.ventas.total)}`) : null,
-          el('select', { 'aria-label': 'Pasar a otra columna', onchange: async (e) => { try { await api('/api/panel/seguimiento/estado', { contacto: t.id, estado: e.target.value }); aviso('Movida.'); pintarSeccion(); } catch (x) { aviso(x.message, true); } } },
+          // «Pasar a…» queda chico, para quien usa el teclado o prefiere no arrastrar.
+          el('select', { class: 'vx-pasar', 'aria-label': `Pasar ${t.nombre || t.numero || 'la charla'} a otra columna`, onchange: (e) => { if (e.target.value) mover(t.id, e.target.value); } },
             el('option', { value: '' }, 'Pasar a…'), ...d.columnas.filter((c) => c.estado !== col.estado).map((c) => el('option', { value: c.estado }, c.nombre)))))));
     }
-    caja.append(el('div', { class: 'vx-scroll' }, cols));
+    const corrido = el('div', { class: 'vx-scroll' }, cols);
+    caja.append(corrido);
+    arrastrar(cols, corrido, (tarjeta, col) => {
+      // Se ve movida en el momento; si el servidor dice que no, al volver a pedir el tablero vuelve a su lugar.
+      col.append(tarjeta);
+      for (const c of cols.querySelectorAll('.vx-col')) c.querySelector('h3').textContent = `${c.dataset.nombre} (${c.querySelectorAll('.vx-tarjeta').length})`;
+      mover(tarjeta.dataset.id, col.dataset.estado);
+    });
+  }
+
+  // ---------- Arrastrar y soltar en el tablero (12/12/2026, pedido de Matías) ----------
+  // Con eventos de puntero, que sirven igual para el mouse y para el dedo. Con el mouse arranca al moverlo unos
+  // píxeles; con el dedo, al mantener apretada la tarjeta un momento, así deslizar sigue corriendo la pantalla.
+  // Mientras se arrastra, la columna de destino se marca, y cerca de los bordes la pantalla se corre sola.
+  let arr = null; // el arrastre en curso
+  function arrastrar(cols, corrido, alSoltar) {
+    const colBajo = (x, y) => { const e = document.elementFromPoint(x, y); const c = e && e.closest('.vx-col'); return c && cols.contains(c) ? c : null; };
+    function seguir(x, y) {
+      arr.x = x; arr.y = y;
+      arr.fantasma.style.transform = `translate(${x - arr.dx}px,${y - arr.dy}px) rotate(2deg)`;
+      const c = colBajo(x, y); const destino = c && c !== arr.origen ? c : null;
+      if (destino !== arr.destino) { if (arr.destino) arr.destino.classList.remove('vx-destino'); if (destino) destino.classList.add('vx-destino'); arr.destino = destino; }
+    }
+    function correr() { // cerca de un borde, la pantalla se corre sola
+      if (!arr || !arr.activo) return;
+      const r = corrido.getBoundingClientRect(); const borde = 48; const paso = 14;
+      let movio = false;
+      if (arr.x < r.left + borde && corrido.scrollLeft > 0) { corrido.scrollLeft -= paso; movio = true; } else if (arr.x > r.right - borde && corrido.scrollLeft < corrido.scrollWidth - corrido.clientWidth) { corrido.scrollLeft += paso; movio = true; }
+      if (arr.y < 70) { window.scrollBy(0, -paso); movio = true; } else if (arr.y > innerHeight - 70) { window.scrollBy(0, paso); movio = true; }
+      if (movio) seguir(arr.x, arr.y);
+      arr.bucle = requestAnimationFrame(correr);
+    }
+    function empezar() {
+      arr.activo = true;
+      const r = arr.tarjeta.getBoundingClientRect();
+      arr.dx = arr.x0 - r.left; arr.dy = arr.y0 - r.top;
+      arr.fantasma = arr.tarjeta.cloneNode(true);
+      arr.fantasma.classList.add('vx-fantasma'); arr.fantasma.setAttribute('aria-hidden', 'true'); arr.fantasma.style.width = r.width + 'px';
+      document.body.append(arr.fantasma);
+      arr.tarjeta.classList.add('vx-levantada'); cols.classList.add('vx-arrastrando');
+      if (arr.tactil && navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* sin vibración */ }
+      seguir(arr.x, arr.y);
+      arr.bucle = requestAnimationFrame(correr);
+    }
+    function terminar(soltar) {
+      const a = arr; arr = null;
+      if (!a) return;
+      clearTimeout(a.reloj); cancelAnimationFrame(a.bucle);
+      if (!a.activo) return;
+      a.fantasma.remove(); a.tarjeta.classList.remove('vx-levantada'); cols.classList.remove('vx-arrastrando');
+      if (a.destino) a.destino.classList.remove('vx-destino');
+      a.cols.dataset.recienArrastrada = '1'; // el clic que llega al soltar no abre la charla
+      setTimeout(() => { delete a.cols.dataset.recienArrastrada; }, 0);
+      if (soltar && a.destino) alSoltar(a.tarjeta, a.destino);
+    }
+    cols.addEventListener('pointerdown', (e) => {
+      if (arr || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const tarjeta = e.target.closest('.vx-tarjeta');
+      if (!tarjeta || e.target.closest('select,input,textarea')) return;
+      arr = { cols, tarjeta, origen: tarjeta.closest('.vx-col'), puntero: e.pointerId, tactil: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, activo: false, seguir, empezar, terminar };
+      if (arr.tactil) arr.reloj = setTimeout(() => { if (arr) empezar(); }, 300);
+    });
+    // Con el dedo: una vez levantada la tarjeta, deslizar la mueve a ella y no a la pantalla.
+    cols.addEventListener('touchmove', (e) => { if (arr && arr.activo) e.preventDefault(); }, { passive: false });
+    cols.addEventListener('contextmenu', (e) => { if (arr && arr.tactil) e.preventDefault(); });
+    cols.addEventListener('click', (e) => { if (cols.dataset.recienArrastrada) { e.preventDefault(); e.stopPropagation(); } }, true);
+    instalarArrastreGlobal();
+  }
+  // Lo que se escucha en toda la página se pone una sola vez, aunque el tablero se dibuje muchas veces.
+  let arrastreGlobal = false;
+  function instalarArrastreGlobal() {
+    if (arrastreGlobal) return; arrastreGlobal = true;
+    window.addEventListener('pointermove', (e) => {
+      if (!arr || e.pointerId !== arr.puntero) return;
+      if (arr.activo) { e.preventDefault(); arr.seguir(e.clientX, e.clientY); return; }
+      const lejos = Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0);
+      if (arr.tactil) { if (lejos > 10) arr.terminar(false); } // deslizó antes de tiempo: quiere correr la pantalla
+      else if (lejos > 5) { arr.x = e.clientX; arr.y = e.clientY; arr.empezar(); }
+    }, { passive: false });
+    window.addEventListener('pointerup', (e) => { if (arr && e.pointerId === arr.puntero) arr.terminar(true); });
+    window.addEventListener('pointercancel', (e) => { if (arr && e.pointerId === arr.puntero) arr.terminar(false); });
+    window.addEventListener('keydown', (e) => { if (arr && arr.activo && e.key === 'Escape') arr.terminar(false); });
+    window.addEventListener('blur', () => { if (arr) arr.terminar(false); });
   }
 
   // Corregir una venta (sobre todo las que anotó el Boti): monto y producto.
