@@ -82,7 +82,7 @@ header a{color:var(--gris);text-decoration:none;font-weight:600}
 <script src="../config.js?v=202611260020"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
-<script src="acceso.js?v=202612121800"></script>
+<script src="acceso.js?v=202612121900"></script>
 <script src="../panel/pautas.js?v=202612121800"></script>
 <script>
 (function () {
@@ -149,16 +149,18 @@ header a{color:var(--gris);text-decoration:none;font-weight:600}
   }
 
   function hoja(t) {
+    // Soluciones y los clientes sin Boti (Laino) se cargan en la plataforma, no desde este formulario.
+    const fija = t.cliente === 'soluciones' || String(t.cliente).startsWith('cuenta-');
     const caja = el('div');
     window.PautasMyM.pintar(caja, t, {
       modo: 'admin',
       alActualizar: () => cargar(true),
-      alAnotar: t.cliente === 'soluciones' ? null : async (a, nota) => (await api('/api/admin/pautas/nota', { cliente: t.cliente, anuncio: a.id, ...nota })).nota,
+      alAnotar: async (a, nota) => (await api('/api/admin/pautas/nota', { cliente: t.cliente, anuncio: a.id, ...nota })).nota,
     });
     const sec = el('section', { class: 'hoja', 'aria-label': t.negocio || t.cliente },
-      el('div', { class: 'hoja-tit' }, el('h2', null, t.negocio || t.cliente), el('span', { class: 'gris' }, [t.cuenta, t.tope != null ? `tope ${pesos(t.tope)}` : ''].filter(Boolean).join(' · '))),
+      el('div', { class: 'hoja-tit' }, el('h2', null, t.negocio || t.cliente), el('span', { class: 'gris' }, [t.cuenta, t.campanas ? `sólo campañas «${t.campanas}»` : '', t.tope != null ? `tope ${pesos(t.tope)}` : ''].filter(Boolean).join(' · '))),
       caja);
-    if (t.cliente !== 'soluciones') {
+    if (!fija) {
       const err = el('p', { class: 'error' });
       const f = el('form');
       formConfig(f, t, null, err);
