@@ -247,7 +247,7 @@
 
   function verSeccion(cual) {
     seccion = cual;
-    for (const s of ['inicio', 'contenido', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'consultas', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
+    for (const s of ['inicio', 'contenido', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'consultas', 'anuncios', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     // En el celular la barra de abajo se desliza: la pestaña elegida queda a la vista (10/12/2026).
     const elegida = document.querySelector('.pestanas button[aria-current]');
