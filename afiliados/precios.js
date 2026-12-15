@@ -8,9 +8,14 @@
    (docs/soluciones/2026-12-11-Orden-de-precios.md en budyto/grupo-mym).
    La landing de regalo de la promo no está publicada.
    Comisión del afiliado: 10 % del precio final con IVA, de la instalación y de cada mes, mientras el cliente siga
-   (Matías, 28/11/2026). */
+   (Matías, 28/11/2026).
+   15/12/2026 (Budy): Mis Créditos (miscreditos.app, sistema de gestión para financieras y prestamistas) se suma al
+   programa con la misma regla: 10 % de lo que el cliente paga, implementación y cada mes; si paga el anual, 10 % de lo
+   que paga, de una vez. Sus precios son los publicados en miscreditos.app, finales con IVA; los de Soluciones, los de
+   index.html. Cada producto dice de qué empresa es (empresa); herramientas/precios-afiliados.js controla los dos. */
 (function () {
   var COMISION = 0.10;
+  var SOL = 'Soluciones MyM', MC = 'Mis Créditos';
 
   // instalacion / mes: precio final en pesos. desde: el precio puede ser mayor. aCotizar: se define en el diagnóstico.
   var P = {
@@ -38,8 +43,17 @@
     aMedida:      { nombre: 'Software a medida', aCotizar: true },
     redesEsencial:    { nombre: 'Redes en automático Esencial', instalacion: 0, mes: 250000 },
     redesProfesional: { nombre: 'Redes en automático Profesional', instalacion: 0, mes: 400000 },
-    redesPremium:     { nombre: 'Redes en automático Premium', instalacion: 0, mes: 650000 }
+    redesPremium:     { nombre: 'Redes en automático Premium', instalacion: 0, mes: 650000 },
+
+    // Mis Créditos (Budy, 15/12/2026), publicados en miscreditos.app. mes: el abono; anual: el plan anual (paga 10 meses
+    // y usa 12). La implementación es un pago único: $ 749.000, o $ 369.000 si contrata el plan anual.
+    mcEsencial:       { nombre: 'Mis Créditos Esencial', empresa: MC, mes: 189000, anual: 1890000 },
+    mcProfesional:    { nombre: 'Mis Créditos Profesional', empresa: MC, mes: 379000, anual: 3790000 },
+    mcCorporativo:    { nombre: 'Mis Créditos Corporativo', empresa: MC, mes: 659000, anual: 6590000 },
+    mcImplementacion: { nombre: 'Implementación de Mis Créditos', empresa: MC, instalacion: 749000, instalacionAnual: 369000 }
   };
+  // Lo que no dice empresa es de Soluciones.
+  Object.keys(P).forEach(function (k) { if (!P[k].empresa) P[k].empresa = SOL; });
 
   function pesos(n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); }
   function gana(n) { return Math.round(n * COMISION); }
@@ -60,7 +74,7 @@
     });
   }
 
-  window.AFI = { COMISION: COMISION, P: P, pesos: pesos, gana: gana, pintar: pintar };
+  window.AFI = { COMISION: COMISION, EMPRESAS: [SOL, MC], P: P, pesos: pesos, gana: gana, pintar: pintar };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { pintar(); });
   else pintar();
 })();
