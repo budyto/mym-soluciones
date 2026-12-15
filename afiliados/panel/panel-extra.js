@@ -462,7 +462,14 @@
   function pintarCuenta() {
     var u = h.auth && h.auth.currentUser, sinConfirmar = !h.prueba && u && !u.emailVerified;
     $('avisoMail').hidden = !sinConfirmar; if (u) $('mailAConfirmar').textContent = u.email;
-    $('cardTerminos').hidden = ficha.contrato === 'firmado' || ficha.contrato === 'aceptado';
+    // 15/12/2026: los términos suman Mis Créditos. El que aceptó una versión anterior desde el panel los vuelve a aceptar
+    // (punto 15 de los términos: «si cambian, te avisamos y los volvés a aceptar para seguir cobrando»).
+    var viejos = ficha.contrato === 'aceptado' && !(ficha.terminos && ficha.terminos.version === VERSION_TERMINOS);
+    $('cardTerminos').hidden = !viejos && (ficha.contrato === 'firmado' || ficha.contrato === 'aceptado');
+    if (viejos) {
+      $('cardTerminos').querySelector('h2').textContent = 'Actualizamos los términos del programa';
+      $('cardTerminos').querySelector('.sub').textContent = 'Desde el 15/12/2026 también podés recomendar Mis Créditos, el sistema para financieras y prestamistas, con la misma comisión. Leelos y aceptalos de nuevo para seguir cobrando.';
+    }
     $('tAceptar').disabled = false;
   }
   function confirmarMail() {
@@ -598,7 +605,7 @@
       (h.prueba ? Promise.resolve(true) : confirmarMail()).then(function (ok) {
         if (!ok) { $('tAceptar').disabled = false; return aviso('tAviso', 'Primero confirmá tu mail: tocá el link que te mandamos y volvé a apretar «Aceptar».', 'error'); }
         return guardar({ terminos: { version: VERSION_TERMINOS, aceptado: h.prueba ? null : firebase.firestore.FieldValue.serverTimestamp() }, contrato: 'aceptado', contratoFecha: hoy }).then(function () {
-          ficha.contrato = 'aceptado'; aviso('tAviso', 'Listo: aceptaste los términos. Ya podés cobrar tus comisiones.', 'ok');
+          ficha.contrato = 'aceptado'; ficha.terminos = { version: VERSION_TERMINOS }; aviso('tAviso', 'Listo: aceptaste los términos. Ya podés cobrar tus comisiones.', 'ok');
           setTimeout(function () { if (h.recargar && !h.prueba) h.recargar(); else pintarCuenta(); }, 900);
         });
       }).catch(function () { $('tAceptar').disabled = false; aviso('tAviso', 'No se pudo guardar. Probá de nuevo en un rato.', 'error'); });
