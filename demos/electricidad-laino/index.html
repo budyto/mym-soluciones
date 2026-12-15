@@ -18,7 +18,7 @@
 "telephone":"+54 9 11 5028-9583",
 "address":{"@type":"PostalAddress","streetAddress":"Av. Coronel Esteban Bonorino 81","addressLocality":"Ciudad Autónoma de Buenos Aires","postalCode":"C1406DMA","addressCountry":"AR"},
 "geo":{"@type":"GeoCoordinates","latitude":-34.6288422,"longitude":-58.4595437},
-"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:30","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"09:00","closes":"17:00"}],
+"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:30","closes":"19:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"11:00","closes":"19:00"}],
 "aggregateRating":{"@type":"AggregateRating","ratingValue":"4.2","reviewCount":"31"},
 "image":"img/portada.jpg","sameAs":["https://www.instagram.com/electricidad.laino/"]}
 </script>
@@ -257,7 +257,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 </svg>
 
 <div class="cinta"><div class="envase">
-  <span id="cinta-estado"><b>Lunes a sábados 9:30 a 19</b> · domingos 9 a 17</span>
+  <span id="cinta-estado"><b>Lunes a sábados 9:30 a 19</b> · domingos 11 a 19</span>
   <span>Av. Bonorino 81 · <b>Flores</b></span>
   <span><b>+45 años</b> en el barrio</span>
   <span>Celulares: <b>módulos en 2 horas</b></span>
@@ -394,7 +394,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="visita-grilla">
         <div class="panel-horario">
           <div class="panel-cab" id="panel-cab">
-            <div><b><i></i><span id="estado-titulo">Horario</span></b><small id="estado-sub">Lunes a sábados 9:30 a 19 · domingos 9 a 17</small></div>
+            <div><b><i></i><span id="estado-titulo">Horario</span></b><small id="estado-sub">Lunes a sábados 9:30 a 19 · domingos 11 a 19</small></div>
             <div class="acciones"><a class="boton oscuro" href="tel:+5491150289583">Llamanos</a><a class="boton claro" data-wa="Hola, les escribo desde la web. Quería hacer una consulta." href="#">Escribinos</a></div>
           </div>
           <div class="panel-cuerpo">
@@ -405,7 +405,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
               <tr data-dia="4"><td>Jueves</td><td>9:30 a 19</td></tr>
               <tr data-dia="5"><td>Viernes</td><td>9:30 a 19</td></tr>
               <tr data-dia="6"><td>Sábado</td><td>9:30 a 19</td></tr>
-              <tr data-dia="0"><td>Domingo</td><td>9 a 17</td></tr>
+              <tr data-dia="0"><td>Domingo</td><td>11 a 19</td></tr>
             </tbody></table>
             <div class="datos">
               <div><b>Dirección</b>Av. Coronel Esteban Bonorino 81, Flores, CABA</div>
@@ -471,7 +471,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       </div>
       <div>
         <h3>Horario</h3>
-        <ul><li>Lunes a sábados<small>9:30 a 19</small></li><li>Domingos<small>9 a 17</small></li></ul>
+        <ul><li>Lunes a sábados<small>9:30 a 19</small></li><li>Domingos<small>11 a 19</small></li></ul>
       </div>
       <div>
         <h3>Contacto</h3>
@@ -502,7 +502,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   });
 
   // Abierto o cerrado según la hora de Buenos Aires.
-  var turnos = { 0: [540, 1020], 1: [570, 1140], 2: [570, 1140], 3: [570, 1140], 4: [570, 1140], 5: [570, 1140], 6: [570, 1140] };
+  var turnos = { 0: [660, 1140], 1: [570, 1140], 2: [570, 1140], 3: [570, 1140], 4: [570, 1140], 5: [570, 1140], 6: [570, 1140] };
   var nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   function hora(m) { var h = Math.floor(m / 60), mi = m % 60; return h + (mi ? ':' + String(mi).padStart(2, '0') : ''); }
   try {
