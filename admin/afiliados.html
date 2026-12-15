@@ -11,6 +11,9 @@
      postulaciones → afiliados (ficha con código JUPE-0001: iniciales y número y el mail con el que entra a su panel) → interesados y referidos →
      ventasAfi (una por cada pago del cliente: instalación o mes) → liquidaciones (el día 10, contra factura).
      Comisión: 10 % del precio final con IVA, de cada pago mientras el cliente siga (Matías, 28/11). Sin niveles.
+     15/12/2026 (Budy): el programa también vende Mis Créditos (miscreditos.app). Los afiliados son los mismos (empresa
+     'Soluciones MyM'); las ventas y comisiones de Mis Créditos se guardan con empresa:'Mis Créditos'. Las dos las factura
+     y las paga Electro MyM S.R.L.
      Se entra como diagnosticos.html: Google (acceso.js) y después el usuario del CRM del grupo. -->
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +40,7 @@ th{font:700 12.5px 'Archivo',sans-serif;color:var(--muted);text-align:left;paddi
 td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .n{text-align:right;white-space:nowrap}
 .chip{display:inline-block;border-radius:8px;padding:2px 8px;font:700 12px 'Archivo',sans-serif;background:var(--panel2);color:var(--azul)}
-.chip.ok{background:var(--okbg);color:var(--ok)}.chip.no{background:var(--badbg);color:var(--bad)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.no{background:var(--badbg);color:var(--bad)}.chip.mc{background:#efe9fd;color:#5a32b8}
 button.b{border:0;border-radius:999px;background:var(--fg);color:#fff;font:700 13.5px 'Archivo',sans-serif;padding:7px 13px;cursor:pointer;white-space:nowrap}
 button.b.claro{background:#fff;color:var(--fg);border:1px solid var(--line)}
 button.b.azul{background:var(--azul)}
@@ -108,7 +111,7 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
   <section data-sec="post" class="panel"><h2>Postulaciones</h2><p class="muted small">Las del formulario de antes (desde el 2/12 se registran solos). ✓ aprueba y crea la ficha con su código, ✕ la elimina; pedile el mail con el que va a entrar a su panel.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>WhatsApp</th><th>Zona</th><th>Cómo vende</th><th>Estado</th><th></th></tr></thead><tbody id="tPost"></tbody></table></div></section>
 
-  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Sus links: mymsoluciones.online/?a=CÓDIGO y /alta/?a=CÓDIGO. Desde el 2/12 se registran solos en mymsoluciones.online/afiliados y aceptan los términos desde su panel; hasta entonces, sus ventas no se liquidan. Se liquida desde $ 100.000.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
+  <section data-sec="afi" class="panel" hidden><h2>Afiliados de Soluciones</h2><p class="muted small">Venden Soluciones y Mis Créditos. Sus links: mymsoluciones.online/?a=CÓDIGO, /alta/?a=CÓDIGO y miscreditos.app/?a=CÓDIGO. Desde el 2/12 se registran solos en mymsoluciones.online/afiliados y aceptan los términos desde su panel; hasta entonces, sus ventas no se liquidan. Se liquida desde $ 100.000.</p><div class="tw"><table><thead><tr><th>Código</th><th>Nombre</th><th>Mail del panel</th><th>WhatsApp</th><th>Contrato</th><th>Estado</th><th></th></tr></thead><tbody id="tAfi"></tbody></table></div></section>
 
   <section data-sec="int" hidden>
     <div class="panel"><h2>Interesados que pasaron los afiliados</h2><p class="muted small">Los contactamos nosotros. Lo que pongas en el estado lo ve el afiliado en su panel. «Pasar a Ventas» lo carga en el tablero a nombre del afiliado, después de revisar que el negocio no estuviera ya.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Negocio</th><th>Contacto</th><th>Necesita</th><th>Estado</th><th>Ventas</th></tr></thead><tbody id="tInt"></tbody></table></div></div>
@@ -116,11 +119,12 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
   </section>
 
   <section data-sec="com" hidden>
-    <div class="panel"><h2>Sumar una comisión</h2><p class="muted small">Una por cada pago que hizo el cliente: la instalación y cada mes. El monto es lo que pagó, final con IVA; la comisión es el 10 %.</p>
+    <div class="panel"><h2>Sumar una comisión</h2><p class="muted small">Una por cada pago que hizo el cliente: la instalación (o implementación) y cada mes; si paga el plan anual de Mis Créditos, una sola por lo que pagó. El monto es lo que pagó, final con IVA; la comisión es el 10 %.</p>
       <form class="f" id="formVta">
         <label>Afiliado<select id="vAfi" required></select></label>
+        <label>Empresa<select id="vEmp" required><option value="Soluciones MyM">Soluciones MyM</option><option value="Mis Créditos">Mis Créditos</option></select></label>
         <label>Cliente<input id="vCli" maxlength="100" required></label>
-        <label>Qué pagó<input id="vDet" maxlength="120" placeholder="Ej.: Landing, instalación" required></label>
+        <label>Qué pagó<input id="vDet" maxlength="120" list="vDetLista" placeholder="Ej.: Landing, instalación" required><datalist id="vDetLista"></datalist></label>
         <label>Fecha del pago<input id="vFecha" type="date" required></label>
         <label>Monto pagado (con IVA)<input id="vMonto" type="number" min="1" step="1" required></label>
         <div><button class="b azul" type="submit">Sumar comisión</button></div>
@@ -129,7 +133,7 @@ dialog .acc{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
       <p class="muted small">Los que tienen canal «Afiliado» en grupomym.online/ventas. El tablero guarda los montos sin IVA; acá se pasan a final (× 1,21) para la comisión.</p>
       <div class="tw"><table><thead><tr><th>Negocio</th><th>Afiliado</th><th>Producto</th><th>Etapa</th><th class="n">Instalación</th><th class="n">Abono</th><th></th></tr></thead><tbody id="tTab"></tbody></table></div>
     </div>
-    <div class="panel"><h2>Comisiones</h2><p class="muted small">Pendiente hasta que pasan los 10 días de arrepentimiento; después se confirma. Las confirmadas se liquidan el día 10.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Cliente</th><th>Qué pagó</th><th class="n">Pagó</th><th class="n">Comisión</th><th>Estado</th><th></th></tr></thead><tbody id="tVta"></tbody></table></div></div>
+    <div class="panel"><h2>Comisiones</h2><p class="muted small">Pendiente hasta que pasan los 10 días de arrepentimiento; después se confirma. Las confirmadas se liquidan el día 10.</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th>Empresa</th><th>Cliente</th><th>Qué pagó</th><th class="n">Pagó</th><th class="n">Comisión</th><th>Estado</th><th></th></tr></thead><tbody id="tVta"></tbody></table></div></div>
     <div class="panel"><h2>Para liquidar</h2><p class="muted small">Contra la factura del afiliado. Al liquidar, las comisiones pasan a «cobrada» en su panel.</p><div class="tw"><table><thead><tr><th>Afiliado</th><th>Contrato</th><th class="n">Comisiones</th><th class="n">A liquidar</th><th></th></tr></thead><tbody id="tLiq"></tbody></table></div>
       <h3 style="margin:18px 0 6px;font:800 15px 'Archivo',sans-serif">Liquidaciones hechas</h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Afiliado</th><th class="n">Monto</th><th>Factura</th><th>Medio</th></tr></thead><tbody id="tLiqH"></tbody></table></div></div>
   </section>
@@ -163,7 +167,16 @@ var hoy = function(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTim
 var fecha = function(f){ if (!f) return ''; var d = f.toDate ? f.toDate() : f.seconds ? new Date(f.seconds * 1000) : new Date(String(f).length === 10 ? f + 'T12:00:00' : f); return isNaN(d) ? esc(f) : d.toLocaleDateString('es-AR'); };
 var seg = function(x){ return x && x.creado && x.creado.seconds || 0; };
 var comision = function(v){ var pct = v.comisionPct === '' || v.comisionPct == null ? 10 : Number(v.comisionPct); return Math.round((Number(v.monto) || 0) * pct / 100); };
-var EMPRESA = 'Soluciones MyM', COMISION_PCT = 10;
+var EMPRESA = 'Soluciones MyM', MIS_CREDITOS = 'Mis Créditos', COMISION_PCT = 10;
+// Los afiliados son del programa único (EMPRESA); las ventas pueden ser de Soluciones o de Mis Créditos (Budy, 15/12/2026).
+var EMPRESAS_VENTA = [EMPRESA, MIS_CREDITOS];
+var empresaDe = function(v){ return v.empresa || EMPRESA; };
+// Lo que se sugiere en «Qué pagó» según la empresa elegida.
+var QUE_PAGO = {
+  'Soluciones MyM': ['Bot de WhatsApp, instalación', 'Bot de WhatsApp, mes', 'Combo Atención total, instalación', 'Combo Atención total, mes', 'Landing de ventas, instalación', 'Landing de ventas, mes', 'Página web, instalación', 'Página web, mes', 'Redes en automático, mes', 'Orquestador, instalación', 'Orquestador, mes'],
+  'Mis Créditos': ['Mis Créditos, implementación', 'Mis Créditos, implementación con el plan anual', 'Mis Créditos Esencial, mes', 'Mis Créditos Profesional, mes', 'Mis Créditos Corporativo, mes', 'Mis Créditos Esencial, plan anual', 'Mis Créditos Profesional, plan anual', 'Mis Créditos Corporativo, plan anual']
+};
+function sugerirQuePago(){ $('vDetLista').innerHTML = (QUE_PAGO[$('vEmp').value] || []).map(function(t){ return '<option value="' + esc(t) + '">'; }).join(''); }
 var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), PRUEBA = LOCAL && /[?&]prueba=1\b/.test(location.search);
 var S = { postulaciones:[], afiliados:[], interesados:[], referidos:[], ventasAfi:[], liquidaciones:[], tablero:[], visitasPrograma:null };
 var EMU = LOCAL && !PRUEBA && /[?&]emulador=1\b/.test(location.search);
@@ -227,7 +240,7 @@ function siguienteCodigo(nombre){
 var digitos = function(t){ var d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-8) : ''; };
 var nombreN = function(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
 var ETAPA_V = { 1:'Nuevo', 2:'Contactado', 3:'Respondió', 4:'Propuesta o demo', 5:'Negociando', 6:'Ganado', 7:'Perdido' };
-var PROD_VENTAS = { 'Promo Redes + WhatsApp':'Redes en automático', 'Bot de WhatsApp y Seguimiento':'Bot de WhatsApp', 'Landing de ventas':'Landing', 'Página web':'Página web', 'Sistema de automatizaciones':'Orquestador', 'Redes en automático':'Redes en automático' };
+var PROD_VENTAS = { 'Mis Créditos (sistema para financieras)':'Mis Créditos', 'Mis Créditos':'Mis Créditos', 'Promo Redes + WhatsApp':'Redes en automático', 'Bot de WhatsApp y Seguimiento':'Bot de WhatsApp', 'Landing de ventas':'Landing', 'Página web':'Página web', 'Sistema de automatizaciones':'Orquestador', 'Redes en automático':'Redes en automático' };
 function enVentas(tipo, x){
   if (x.yaEstaba) return '<span class="chip no">Ya estaba: no cuenta</span>';
   if (x.autocompra) return '<span class="chip no">Autocompra: no cuenta</span>';
@@ -257,7 +270,7 @@ function pasarAVentas(tipo, id){
     }
     var quien = (auth && auth.currentUser && auth.currentUser.email) || '';
     var d = { negocio:x.negocio || 'Sin nombre', contacto:x.nombre || x.contacto || '', tel:tel, afiOrigen:'interesados/' + (tipo === 'i' ? x.id : 'ref-' + x.id), proximoManual:hoy(), rubro:'', canal:'Afiliado', vendedor:a.codigo + ' · ' + a.nombre,
-      producto:PROD_VENTAS[x.necesita] || 'Otro', alta:hoy(), ultimo:'', motivo:'', notas:x.nota || '', etapa:1, paso:'',
+      producto:PROD_VENTAS[x.necesita] || PROD_VENTAS[x.producto] || 'Otro', alta:hoy(), ultimo:'', motivo:'', notas:x.nota || '', etapa:1, paso:'',
       instalacion:null, abono:null, cobrado:null, intentos:0, afiliadoId:a.id, afiliadoCodigo:a.codigo || '', afiliadoEmail:String(a.email || '').toLowerCase(),
       historial:[{ fecha:hoy(), texto:'Lo trajo ' + a.codigo + (tipo === 'i' ? ': lo cargó en su panel' : ': entró por su link (' + (x.tipo || 'link') + ')') + (x.necesita ? '. Necesita: ' + x.necesita : ''), quien:quien }] };
     if (PRUEBA){ var nid = 't' + Date.now(); S.tablero.push(Object.assign({ id:nid }, d)); toast('Pasado a Ventas a nombre de ' + a.codigo + ' (prueba).'); return guardar(col, x.id, { ventaId:nid }); }
@@ -265,7 +278,7 @@ function pasarAVentas(tipo, id){
     return fs.collection('empresas').doc('ventas').collection('embudo').add(d).then(function(ref){
       toast('Pasado a Ventas a nombre de ' + a.codigo + '.');
       if (tipo === 'r') guardar('interesados', 'ref-' + x.id, { afiliadoId:a.id, afiliadoCodigo:a.codigo || '', afiliadoEmail:String(a.email || '').toLowerCase(), nombre:x.contacto || '', negocio:x.negocio || 'Sin nombre', whatsapp:'',
-        necesita:x.tipo === 'diagnostico' ? 'Pidió el diagnóstico' : 'Se dio de alta en la web', estado:'nuevo', origen:'link', ventaId:ref.id, creado:FV.serverTimestamp() });
+        necesita:x.tipo === 'demo' ? 'Pidió la demo de Mis Créditos' : x.tipo === 'diagnostico' ? 'Pidió el diagnóstico' : 'Se dio de alta en la web', estado:'nuevo', origen:'link', ventaId:ref.id, creado:FV.serverTimestamp() });
       return guardar(col, x.id, { ventaId:ref.id });
     });
   });
@@ -312,8 +325,9 @@ function aprobar(p){
 // Aviso al afiliado aprobado (2/12/2026): abre el WhatsApp de quien aprueba con el mensaje listo; no sale nada solo.
 function avisoAprobado(a){
   var wa = String(a.whatsapp || '').replace(/\D/g, ''); if (wa && wa.length <= 10) wa = '549' + wa;
-  var t = 'Hola ' + String(a.nombre || '').split(' ')[0] + ', ya sos afiliado de MyM Soluciones. Tu código es ' + a.codigo + '.\n\n'
+  var t = 'Hola ' + String(a.nombre || '').split(' ')[0] + ', ya sos afiliado de MyM Soluciones y Mis Créditos. Tu código es ' + a.codigo + '.\n\n'
     + 'Tu link para compartir: https://mymsoluciones.online/?a=' + a.codigo + '\n'
+    + 'Para financieras y prestamistas: https://miscreditos.app/?a=' + a.codigo + '\n'
     + 'Tu panel: https://mymsoluciones.online/afiliados/panel/ (entrás con ' + (a.email || 'tu mail') + ')\n'
     + 'Qué vender y los mensajes listos: https://mymsoluciones.online/afiliados/productos/\n\n'
     + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: las comisiones se liquidan el día 10 de cada mes, contra tu factura.' : 'Te mandamos el contrato para firmar. Hasta que lo firmes, tus ventas quedan registradas pero no se liquidan.');
@@ -321,9 +335,9 @@ function avisoAprobado(a){
 }
 var vtaTablero = ''; // el prospecto de Ventas de la comisión precargada: así Ventas no la vuelve a sumar sola
 function vtaGuardar(d){
-  var a = afi(d.afiliadoId);
-  return guardar('ventasAfi', nuevoId(), { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), afiliadoCodigo:a.codigo || '', empresa:EMPRESA,
-    fecha:d.fecha, cliente:d.cliente, detalle:d.detalle, monto:Math.round(Number(d.monto)), moneda:'ARS', comisionPct:COMISION_PCT, estado:'pendiente', origen:'admin-soluciones', tableroId:d.tableroId || '' });
+  var a = afi(d.afiliadoId), emp = EMPRESAS_VENTA.indexOf(d.empresa) > -1 ? d.empresa : EMPRESA;
+  return guardar('ventasAfi', nuevoId(), { afiliadoId:a.id, afiliadoEmail:(a.email || '').toLowerCase(), afiliadoCodigo:a.codigo || '', empresa:emp,
+    fecha:d.fecha, cliente:d.cliente, detalle:d.detalle, monto:Math.round(Number(d.monto)), moneda:'ARS', comisionPct:COMISION_PCT, estado:'pendiente', origen:emp === MIS_CREDITOS ? 'admin-mis-creditos' : 'admin-soluciones', tableroId:d.tableroId || '' });
 }
 var MINIMO = 100000; // Budy, 2/12/2026: se cobra desde $ 100.000; si no llega, se acumula
 var contratoOk = function(a){ return a.contrato === 'firmado' || a.contrato === 'aceptado'; };
@@ -439,7 +453,7 @@ function pintar(){
     return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.afiliadoCodigo) + '<div class="muted small">' + esc(afi(i.afiliadoId).nombre || '') + '</div></td><td><b>' + esc(i.negocio) + '</b><div class="muted small">' + esc(i.nota) + '</div></td><td>' + esc(i.nombre) + '<br>' + (wa ? '<a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank" rel="noopener">' + esc(i.whatsapp) + '</a>' : '') + '</td><td>' + esc(i.necesita) + '</td><td><select data-est="' + esc(i.id) + '">' + EST.map(function(e){ return '<option value="' + e[0] + '"' + (e[0] === i.estado ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></td><td>' + enVentas('i', i) + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay interesados.</td></tr>';
   $('tRef').innerHTML = S.referidos.slice().sort(function(a, b){ return seg(b) - seg(a); }).map(function(r){
-    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + esc(r.tipo) + '</td><td>' + esc(r.negocio) + (r.contacto || r.celular ? '<div class="muted small">' + esc([r.contacto, r.celular].filter(Boolean).join(' · ')) + '</div>' : '') + (r.autocompra ? '<div><span class="chip no">Autocompra: no cuenta</span></div>' : '') + '</td><td class="small">' + esc(r.clienteId) + '</td><td>' + enVentas('r', r) + '</td></tr>';
+    return '<tr><td>' + fecha(r.creado) + '</td><td><b>' + esc(r.codigo) + '</b></td><td>' + esc(porCodigo(r.codigo).nombre || 'Código sin afiliado') + '</td><td>' + (r.tipo === 'demo' ? 'Demo' : esc(r.tipo)) + (r.producto ? '<div><span class="chip' + (r.producto === MIS_CREDITOS ? ' mc' : '') + '">' + esc(r.producto) + '</span></div>' : '') + '</td><td>' + esc(r.negocio) + (r.contacto || r.celular ? '<div class="muted small">' + esc([r.contacto, r.celular].filter(Boolean).join(' · ')) + '</div>' : '') + (r.autocompra ? '<div><span class="chip no">Autocompra: no cuenta</span></div>' : '') + '</td><td class="small">' + esc(r.clienteId) + '</td><td>' + enVentas('r', r) + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">Todavía no hay referidos por link.</td></tr>';
 
   var activos = afis.filter(function(a){ return a.estado !== 'baja'; });
@@ -449,10 +463,10 @@ function pintar(){
     var a = afi(t.afiliadoId), fin = function(n){ return Math.round((Number(n) || 0) * 1.21); };
     return '<tr><td><b>' + esc(t.negocio) + '</b></td><td>' + esc(a.codigo || t.afiliadoCodigo || t.vendedor || '—') + '</td><td>' + esc(t.producto) + '</td><td>' + (Number(t.etapa) === 6 ? '<span class="chip ok">Ganado</span>' : esc(ETAPA_V[t.etapa] || t.etapa)) + '</td><td class="n">' + (t.instalacion ? pesos(fin(t.instalacion)) : '—') + '</td><td class="n">' + (t.abono ? pesos(fin(t.abono)) : '—') + '</td><td>'
       + (a.id && Number(t.etapa) !== 6 ? '<span class="muted small">Todavía no es cliente</span>'
-        : a.id ? (S.ventasAfi.some(function(v){ return v.tableroId === t.id && /instalación/.test(v.detalle || ''); }) ? '<span class="chip ok">Instalación sumada</span>' : '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button>') + ' <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
+        : a.id ? (S.ventasAfi.some(function(v){ return v.tableroId === t.id && /instalación|implementación/.test(v.detalle || ''); }) ? '<span class="chip ok">Instalación sumada</span>' : '<button class="b claro" data-pre="' + esc(t.id) + '|i">Comisión instalación</button>') + ' <button class="b claro" data-pre="' + esc(t.id) + '|m">Comisión del mes</button>' : '<span class="muted small">Elegí el afiliado en Ventas</span>') + '</td></tr>';
   }).join('') || '<tr><td colspan="7" class="muted">No hay clientes con canal «Afiliado» en el tablero de Ventas.</td></tr>';
 
-  var vtas = S.ventasAfi.filter(function(v){ return deSol(afi(v.afiliadoId)) && (!v.empresa || v.empresa === EMPRESA); }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); });
+  var vtas = S.ventasAfi.filter(function(v){ return deSol(afi(v.afiliadoId)) && EMPRESAS_VENTA.indexOf(empresaDe(v)) > -1; }).sort(function(a, b){ return String(b.fecha).localeCompare(String(a.fecha)); });
   var h = hoy();
   $('tVta').innerHTML = vtas.map(function(v){
     var a = afi(v.afiliadoId), dias = Math.floor((Date.parse(h) - Date.parse(v.fecha)) / 864e5), est, acc = '';
@@ -461,8 +475,8 @@ function pintar(){
     else if (v.estado === 'confirmada') est = '<span class="chip ok">Confirmada</span>';
     else { est = '<span class="chip">Pendiente' + (dias < 10 ? ' (faltan ' + (10 - dias) + ' días)' : '') + '</span>'; acc = '<button class="b azul" data-conf="' + esc(v.id) + '"' + (dias < 10 ? ' disabled title="Todavía corre el plazo de arrepentimiento"' : '') + '>Confirmar</button> '; }
     if (!v.liquidacionId && v.estado !== 'anulada') acc += '<button class="b claro" data-anu="' + esc(v.id) + '">Anular</button>';
-    return '<tr><td>' + fecha(v.fecha) + '</td><td>' + esc(a.codigo || '') + '</td><td>' + esc(v.cliente) + '</td><td>' + esc(v.detalle) + '</td><td class="n">' + pesos(v.monto) + '</td><td class="n"><b>' + pesos(comision(v)) + '</b></td><td>' + est + '</td><td>' + acc + '</td></tr>';
-  }).join('') || '<tr><td colspan="8" class="muted">Todavía no hay comisiones.</td></tr>';
+    return '<tr><td>' + fecha(v.fecha) + '</td><td>' + esc(a.codigo || '') + '</td><td>' + (empresaDe(v) === MIS_CREDITOS ? '<span class="chip mc">Mis Créditos</span>' : 'Soluciones') + '</td><td>' + esc(v.cliente) + '</td><td>' + esc(v.detalle) + '</td><td class="n">' + pesos(v.monto) + '</td><td class="n"><b>' + pesos(comision(v)) + '</b></td><td>' + est + '</td><td>' + acc + '</td></tr>';
+  }).join('') || '<tr><td colspan="9" class="muted">Todavía no hay comisiones.</td></tr>';
 
   $('tLiq').innerHTML = activos.map(function(a){
     var items = vtas.filter(function(v){ return v.afiliadoId === a.id && v.estado === 'confirmada' && !v.liquidacionId; });
@@ -551,19 +565,20 @@ document.addEventListener('click', function(e){
   if (b.dataset.pre){
     var p = b.dataset.pre.split('|'), t = S.tablero.filter(function(x){ return x.id === p[0]; })[0]; if (!t) return;
     var mes = new Date().toLocaleDateString('es-AR', { month:'long', year:'numeric' });
-    $('vAfi').value = t.afiliadoId; $('vCli').value = t.negocio || ''; $('vFecha').value = hoy(); vtaTablero = t.id; // de qué prospecto es (2/12/2026)
-    $('vDet').value = (t.producto || '') + (p[1] === 'i' ? ', instalación' : ', ' + mes);
+    $('vAfi').value = t.afiliadoId; $('vCli').value = t.negocio || ''; $('vEmp').value = /mis cr[eé]ditos/i.test(t.producto || '') ? MIS_CREDITOS : EMPRESA; sugerirQuePago(); $('vFecha').value = hoy(); vtaTablero = t.id; // de qué prospecto es (2/12/2026)
+    $('vDet').value = (t.producto || '') + (p[1] === 'i' ? ($('vEmp').value === MIS_CREDITOS ? ', implementación' : ', instalación') : ', ' + mes);
     $('vMonto').value = Math.round((Number(p[1] === 'i' ? t.instalacion : t.abono) || 0) * 1.21) || '';
     $('vMonto').focus(); toast('Revisá el monto: tiene que ser lo que el cliente pagó de verdad.');
   }
 });
+$('vEmp').addEventListener('change', sugerirQuePago); sugerirQuePago();
 document.addEventListener('change', function(e){ var s = e.target; if (s.dataset && s.dataset.est) guardar('interesados', s.dataset.est, { estado:s.value }); });
 $('formVta').addEventListener('submit', function(e){
   e.preventDefault();
-  var d = { afiliadoId:$('vAfi').value, cliente:$('vCli').value.trim(), detalle:$('vDet').value.trim(), fecha:$('vFecha').value, monto:$('vMonto').value, tableroId:vtaTablero };
-  if (vtaTablero && /instalación/.test(d.detalle) && S.ventasAfi.some(function(v){ return v.tableroId === vtaTablero && /instalación/.test(v.detalle || ''); })) return toast('La instalación de este cliente ya está sumada.');
+  var d = { afiliadoId:$('vAfi').value, empresa:$('vEmp').value, cliente:$('vCli').value.trim(), detalle:$('vDet').value.trim(), fecha:$('vFecha').value, monto:$('vMonto').value, tableroId:vtaTablero };
+  if (vtaTablero && /instalación|implementación/.test(d.detalle) && S.ventasAfi.some(function(v){ return v.tableroId === vtaTablero && /instalación|implementación/.test(v.detalle || ''); })) return toast('La instalación de este cliente ya está sumada.');
   if (!d.afiliadoId || !d.cliente || !d.detalle || !d.fecha || !(Number(d.monto) > 0)) return toast('Completá todos los datos.');
-  vtaGuardar(d).then(function(){ $('formVta').reset(); vtaTablero = ''; toast('Comisión sumada: queda pendiente 10 días.'); });
+  vtaGuardar(d).then(function(){ $('formVta').reset(); sugerirQuePago(); vtaTablero = ''; toast('Comisión sumada: queda pendiente 10 días.'); });
 });
 
 /* ---------- entrada ---------- */
@@ -573,12 +588,14 @@ if (PRUEBA){
   S.postulaciones = [{ id:'p1', nombre:'Persona de Prueba', whatsapp:'11 5555-0000', email:'persona@ejemplo.com', zona:'Lanús, Buenos Aires, Argentina', perfil:'Conozco dueños de negocios', origen:'mymsoluciones.online/afiliados', creado:{ seconds:Date.now() / 1000 } }, { id:'p2', nombre:'Postulante Descartado', whatsapp:'11 7624-0000', zona:'General San Martín, Buenos Aires, Argentina', perfil:'Ya vendo servicios a empresas', origen:'mymsoluciones.online/afiliados', estado:'descartada', creado:'2026-12-01' }];
   S.afiliados = [{ id:'a1', nombre:'Juan Pérez (ejemplo)', email:'ejemplo@correo.com', codigo:'JUPE-0001', whatsapp:'11 4444-0000', contrato:'firmado', contratoFecha:ayer(20), estado:'activo', empresa:EMPRESA }];
   S.interesados = [{ id:'i1', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueño de ejemplo', negocio:'Negocio de ejemplo', whatsapp:'11 3333-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 } }];
-  S.referidos = [{ id:'r1', codigo:'JUPE-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } }];
+  S.referidos = [{ id:'r1', codigo:'JUPE-0001', tipo:'alta', negocio:'Otro negocio de ejemplo', clienteId:'cli_ejemplo', creado:{ seconds:Date.now() / 1000 } },
+    { id:'r2', codigo:'JUPE-0001', tipo:'demo', producto:'Mis Créditos', negocio:'Financiera de ejemplo 2', contacto:'Dueño de ejemplo', celular:'11 6666-0000', creado:{ seconds:Date.now() / 1000 - 300 } }];
   S.interesados.push({ id:'i2', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'Dueña de ejemplo', negocio:'Negocio que ya estaba', whatsapp:'11 2222-0000', necesita:'Landing de ventas', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 60 } },
     { id:'i3', afiliadoId:'a1', afiliadoCodigo:'JUPE-0001', nombre:'El mismo afiliado', negocio:'Negocio del afiliado', whatsapp:'11 4444-0000', necesita:'Página web', estado:'nuevo', creado:{ seconds:Date.now() / 1000 - 120 } });
   S.embudoPrueba = [{ id:'t9', negocio:'Negocio que ya estaba', tel:'11 2222-0000', canal:'Calle (barrido)', alta:ayer(30) }];
   S.ventasAfi = [{ id:'v1', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(15), cliente:'Negocio de ejemplo 2', detalle:'Promo Redes + WhatsApp, noviembre', monto:650000, comisionPct:10, estado:'pendiente' },
-    { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' }];
+    { id:'v2', afiliadoId:'a1', empresa:EMPRESA, fecha:ayer(3), cliente:'Negocio de ejemplo 3', detalle:'Landing, instalación', monto:150000, comisionPct:10, estado:'pendiente' },
+    { id:'v3', afiliadoId:'a1', empresa:MIS_CREDITOS, fecha:ayer(12), cliente:'Financiera de ejemplo', detalle:'Mis Créditos Profesional, mes', monto:379000, comisionPct:10, estado:'pendiente' }];
   S.tablero = [{ id:'t1', negocio:'Negocio de ejemplo 2', afiliadoId:'a1', producto:'Redes en automático', etapa:6, instalacion:0, abono:537190 }];
   var hace = function(h){ return { seconds:Date.now() / 1000 - h * 3600 }; };
   S.visitasPrograma = [['reel1-ig','instagram',2],['reel1-ig','instagram',30],['reel1-ig','facebook',50],['estado-lun','whatsapp',5],['folleto-a5','papel',70],['meta-rmk','facebook',400]].map(function(v){ return { etiqueta:v[0], red:v[1], pagina:'/afiliados/', creado:hace(v[2]) }; });
