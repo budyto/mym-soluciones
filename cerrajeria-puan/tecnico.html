@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<title>Puán · Técnico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=1">
+<style>
+body{max-width:520px;margin:0 auto;background:var(--gris)}
+.hd{background:var(--negro);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.pad{padding:14px;display:flex;flex-direction:column;gap:14px}
+.big{width:100%;min-height:56px;font-size:17px}
+.oferta{border:2px solid var(--dorado);background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sw{min-height:40px;border-radius:999px;border:0;padding:0 14px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"><div class="pad">Cargando…</div></div>
+<script src="/cerrajeria-puan/static/config.js?v=1"></script>
+<script>
+'use strict';
+const TOKEN = (/\/t\/([a-f0-9]+)/.exec(location.pathname) || [])[1];
+const API = (window.PUAN && PUAN.api) || '';
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plata = (n) => (n < 0 ? '−$ ' : '$ ') + Math.round(Math.abs(n || 0)).toLocaleString('es-AR');
+const METODOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago', tarjeta: 'Tarjeta' };
+let D = null, ofertasVistas = new Set();
+const tipoN = (id) => ((D.config.tipos.find((t) => t.id === id)) || {}).nombre || id;
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(API + '/api/t/' + TOKEN + ruta, cuerpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { alert(d.error || 'No se pudo'); throw new Error(d.error); }
+  return d;
+}
+async function cargar() { D = await api(''); avisar(); pintar(); }
+async function acc(id, cuerpo) { D = await api('/u/' + id, cuerpo); pintar(); }
+function avisar() {
+  D.ofrecidas.forEach((u) => { if (!ofertasVistas.has(u.id)) { ofertasVistas.add(u.id); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => o.stop(), 600); } catch (_) {} } });
+}
+function restante(u) { return Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(u.ofrecida_en)) / 1000)); }
+
+function pintar() {
+  if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+  const t = D.tecnico;
+  let h = '<div class="hd"><div><div style="font-weight:700;font-size:17px">' + esc(t.nombre) + '</div><div style="font-size:12px;color:#c4c4c4">' + esc(t.zona) + ' · ' + esc(D.config.empresa) + '</div></div><button class="sw" id="disp" style="background:' + (t.disponible ? '#1e6b40' : '#555') + ';color:#fff">' + (t.disponible ? 'De guardia' : 'No disponible') + '</button></div><div class="pad">';
+  D.ofrecidas.forEach((u) => {
+    h += '<div class="oferta"><div style="font-size:12px;font-weight:700;color:var(--dorado-t)">NUEVA URGENCIA · ' + u.id + '</div><div style="font-family:Space Grotesk;font-size:24px;font-weight:700">' + esc(tipoN(u.tipo)) + '</div><div>' + esc(u.zona) + ' · ' + esc(u.direccion) + '</div><div class="muted">' + esc(u.detalle) + '</div>' +
+      '<button class="btn big" data-ac="aceptar" data-id="' + u.id + '">Aceptar · quedan <span class="seg" data-o="' + u.ofrecida_en + '">' + restante(u) + '</span> s</button><button class="btn b big" data-ac="rechazar" data-id="' + u.id + '">No puedo, pasala</button></div>';
+  });
+  D.activas.forEach((u) => {
+    h += '<div class="caja"><div class="fila entre"><b>' + u.id + ' · ' + esc(tipoN(u.tipo)) + '</b><span class="est e-' + u.estado + '">' + { asignada: 'Asignada', en_camino: 'En camino', en_lugar: 'En el lugar', presupuestada: 'Presupuestada' }[u.estado] + '</span></div>' +
+      '<div>' + esc(u.direccion) + ' · ' + esc(u.zona) + '</div><div class="muted">' + esc(u.cliente.nombre) + ' · ' + esc(u.detalle) + '</div>' +
+      '<a class="btn b big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(u.direccion) + '">Abrir en el mapa</a>';
+    if (u.estado === 'asignada') h += '<button class="btn n big" data-ac="en_camino" data-id="' + u.id + '">Salgo para allá</button>';
+    if (u.estado === 'en_camino') h += '<button class="btn n big" data-ac="llegue" data-id="' + u.id + '">Llegué</button>';
+    if (u.estado === 'en_lugar') h += '<form class="fp" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label class="fila" style="flex-direction:row;font-size:15px;color:#1a1a1a;min-height:44px"><input type="checkbox" name="titularidad" style="width:22px;height:22px" required> Vi el DNI con este domicilio (o la cédula del auto)</label><label>Foto del DNI o la cédula<input type="file" accept="image/*" capture="environment" class="foto" data-que="DNI"></label><label>Foto antes<input type="file" accept="image/*" capture="environment" class="foto" data-que="antes"></label><label>Presupuesto final (trabajo + material)<input name="monto" inputmode="numeric" required></label><button class="btn n big">Mandar presupuesto</button></form>';
+    if (u.estado === 'presupuestada') {
+      h += '<div>Presupuesto: <b>' + plata(u.presupuesto) + '</b>' + (u.fuera_de_rango && !u.precio_aprobado ? ' · <b class="neg">fuera de la lista: esperando el OK de la central</b>' : '') + '</div>' +
+        (u.cliente_aprobo ? '<div class="pos">El cliente lo aprobó</div>' : '<button class="btn b big" data-ac="cliente_aprueba" data-id="' + u.id + '">El cliente lo aprobó</button>') +
+        '<form class="fc" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label>Cobrado<input name="precio" inputmode="numeric" value="' + (u.presupuesto || '') + '" required></label><label>Material<input name="material" inputmode="numeric" value="0"></label><label>Cómo pagó<select name="metodo">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label><label class="fila" style="flex-direction:row;color:#1a1a1a;min-height:44px"><input type="checkbox" name="material_tecnico" style="width:22px;height:22px"> El material lo compré yo</label><label>Foto del trabajo terminado<input type="file" accept="image/*" capture="environment" class="foto" data-que="después"></label><button class="btn big"' + (u.fuera_de_rango && !u.precio_aprobado ? ' disabled style="opacity:.5"' : '') + '>Cerrar trabajo</button></form>';
+    }
+    h += '</div>';
+  });
+  if (!D.ofrecidas.length && !D.activas.length) h += '<div class="caja" style="text-align:center"><b>' + (t.disponible ? 'Estás de guardia.' : 'Estás como no disponible.') + '</b><div class="muted">' + (t.disponible ? 'Cuando entre una urgencia de tu zona te suena acá. Dejá esta página abierta.' : 'No te van a llegar urgencias hasta que te pongas de guardia.') + '</div></div>';
+  const parte = D.cerradas.reduce((s, u) => s + u.cuentas.parte_tecnico, 0), ef = D.cerradas.reduce((s, u) => s + u.cuentas.efectivo_en_mano, 0);
+  h += '<div class="caja"><b>Tus últimos 7 días</b><div class="fila entre"><span>Trabajos</span><b>' + D.cerradas.length + '</b></div><div class="fila entre"><span>Tu parte</span><b>' + plata(parte) + '</b></div><div class="fila entre"><span>Efectivo que cobraste</span><b>' + plata(ef) + '</b></div><div class="fila entre" style="border-top:1px solid var(--borde);padding-top:8px"><span>' + (D.pendiente >= 0 ? 'Te pagamos en la próxima liquidación' : 'Tenés que rendir') + '</span><b class="' + (D.pendiente >= 0 ? 'pos' : 'neg') + '">' + plata(Math.abs(D.pendiente)) + '</b></div>' +
+    D.cerradas.slice().reverse().map((u) => '<div class="muted">' + u.id + ' · ' + esc(tipoN(u.tipo)) + ' · ' + plata(u.precio) + ' (' + METODOS[u.metodo] + ') → tu parte ' + plata(u.cuentas.parte_tecnico) + '</div>').join('') + '</div></div>';
+  $('#app').innerHTML = h;
+  $('#disp').onclick = async () => { D = await api('/disponible', { si: !t.disponible }); pintar(); };
+  document.querySelectorAll('[data-ac]').forEach((b) => b.onclick = () => acc(b.dataset.id, { accion: b.dataset.ac }));
+  document.querySelectorAll('.foto').forEach((inp) => inp.onchange = () => subirFoto(inp.closest('form').dataset.id, inp));
+  document.querySelectorAll('.fp').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); acc(f.dataset.id, { accion: 'presupuesto', titularidad: f.titularidad.checked, monto: f.monto.value }); });
+  document.querySelectorAll('.fc').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); d.material_tecnico = !!d.material_tecnico; d.accion = 'cerrar'; acc(f.dataset.id, d); });
+}
+// Achica la foto en el celular antes de subirla
+function subirFoto(id, inp) {
+  const file = inp.files[0]; if (!file) return;
+  const img = new Image(); img.onload = async () => {
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    await fetch(API + '/api/t/' + TOKEN + '/u/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'foto', que: inp.dataset.que, dataUrl: c.toDataURL('image/jpeg', 0.8) }) });
+    inp.insertAdjacentHTML('afterend', '<div class="pos">Foto subida</div>');
+  };
+  img.src = URL.createObjectURL(file);
+}
+setInterval(() => document.querySelectorAll('.seg').forEach((s) => { s.textContent = Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(s.dataset.o)) / 1000)); }), 1000);
+setInterval(() => cargar().catch(() => {}), 8000);
+cargar().catch(() => { $('#app').innerHTML = '<div class="pad"><b>Este link no anda.</b><div class="muted">Pedile uno nuevo a la central.</div></div>'; });
+</script>
+</body>
+</html>
