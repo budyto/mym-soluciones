@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Electro Premium | Hogar, tecnología y más</title>
+<meta name="description" content="Productos para el hogar, tecnología, rodados infantiles, termos, perfumería y herramientas. Venta minorista y mayorista con envíos a todo el país. Pedidos por WhatsApp.">
+<meta property="og:title" content="Electro Premium | Hogar, tecnología y más">
+<meta property="og:description" content="Minorista y mayorista. Envíos a todo el país. Armá tu pedido y mandalo por WhatsApp.">
+<meta property="og:image" content="img/gokart.jpg">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="img/perfil.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Store","name":"Electro Premium","description":"Hogar, tecnología y más. Minorista y mayorista con envíos a todo el país.","telephone":"+54 9 11 6104-4548","image":"img/perfil.jpg","sameAs":["https://www.instagram.com/electropremium/"]}
+</script>
+<style>
+/* Base: estructura de Electro MyM (portada, sellos, destacados, rubros, catálogo con filtros, llamado final),
+   pasada a los colores de Electro Premium: negro grafito y amarillo rayo. */
+:root{
+  --negro:#0b0b0d; --negro-2:#141418; --panel:#1b1b21; --linea:#2a2a33;
+  --claro:#f4f4f6; --plata:#e6e6ea; --gris:#6b6b78; --gris-osc:#3a3a44;
+  --rayo:#ffc21a; --rayo-2:#ffd75e; --wa:#1fa855;
+  --display:"Space Grotesk",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif;
+  --radio:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--negro);color:var(--plata);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.02em;line-height:1.1}
+.envase{max-width:1220px;margin:0 auto;padding:0 22px}
+:focus-visible{outline:3px solid var(--rayo);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-rayo{background:var(--rayo);color:#111}
+.btn-rayo:hover{background:var(--rayo-2);box-shadow:0 10px 30px rgba(255,194,26,.25)}
+.btn-borde{border:1.5px solid rgba(255,255,255,.3);color:#fff}
+.btn-borde:hover{background:rgba(255,255,255,.08)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:#23bf61}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* Cinta */
+.cinta{background:var(--rayo);color:#111;font:600 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.cinta .envase{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 26px;padding:8px 22px}
+
+/* Navegación */
+nav.barra{position:sticky;top:0;z-index:50;background:rgba(11,11,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+nav.barra .envase{display:flex;align-items:center;justify-content:space-between;height:72px}
+.marca{display:flex;align-items:center;gap:12px}
+.marca img{width:44px;height:44px;border-radius:12px;border:1px solid var(--linea)}
+.marca span{font:700 22px var(--display);color:#fff;letter-spacing:-.03em}
+.marca b{color:var(--rayo)}
+.menu{display:flex;align-items:center;gap:28px}
+.menu a.link{font-size:14.5px;font-weight:500;color:#b9b9c4}
+.menu a.link:hover{color:#fff}
+.hamb{display:none;width:44px;height:44px;align-items:center;justify-content:center}
+.hamb svg{width:26px;height:26px}
+@media (max-width:860px){
+  .menu{position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--negro);border-bottom:1px solid var(--linea);padding:10px 22px 22px;display:none}
+  .menu.abierto{display:flex}
+  .menu a.link{padding:14px 0;font-size:17px;border-bottom:1px solid var(--linea)}
+  .menu .btn{margin-top:16px}
+  .hamb{display:inline-flex}
+}
+
+/* Portada */
+.portada{position:relative;overflow:hidden;padding:72px 0 88px}
+.portada::before{content:"";position:absolute;width:620px;height:620px;right:-160px;top:-180px;background:radial-gradient(circle,rgba(255,194,26,.18),transparent 65%)}
+.portada .envase{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.pildora{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rayo);margin-bottom:22px}
+.portada h1{font-size:clamp(40px,6vw,72px);color:#fff;margin-bottom:22px}
+.portada h1 em{font-style:normal;color:var(--rayo)}
+.portada p.bajada{font-size:clamp(17px,1.6vw,20px);color:#b9b9c4;max-width:560px;margin-bottom:34px}
+.acciones{display:flex;flex-wrap:wrap;gap:14px}
+.collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}
+.collage figure{border-radius:var(--radio);overflow:hidden;border:1px solid var(--linea);background:var(--panel)}
+.collage figure img{width:100%;height:100%;object-fit:cover}
+.collage .grande{grid-column:1/3;aspect-ratio:16/10}
+.collage .chica{aspect-ratio:1}
+@media (max-width:900px){.portada{padding:44px 0 60px}.portada .envase{grid-template-columns:1fr;gap:40px}}
+
+/* Sellos */
+.sellos{background:var(--negro-2);border-block:1px solid rgba(255,255,255,.07);padding:34px 0}
+.sellos .envase{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.sello{display:flex;gap:14px;align-items:center}
+.sello .ico{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(255,194,26,.1);border:1px solid rgba(255,194,26,.3);color:var(--rayo)}
+.sello .ico svg{width:24px;height:24px}
+.sello h4{color:#fff;font-size:16.5px;margin-bottom:2px}
+.sello p{font-size:13.5px;color:#9d9daa;line-height:1.4}
+@media (max-width:900px){.sellos .envase{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.sellos .envase{grid-template-columns:1fr}}
+
+/* Secciones */
+section.bloque{padding:96px 0}
+.claro{background:var(--claro);color:var(--gris-osc)}
+.claro h2,.claro h3{color:#111}
+.titulo-sec{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px;flex-wrap:wrap}
+.titulo-sec h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:10px}
+.titulo-sec p{max-width:560px;color:inherit;opacity:.8}
+.sobre{font:600 12.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#a07400;margin-bottom:12px;display:block}
+.oscuro .sobre{color:var(--rayo)}
+.oscuro h2{color:#fff}
+.ver-todo{font-weight:700;color:#111;display:inline-flex;gap:8px;align-items:center;border-bottom:2px solid var(--rayo);padding-bottom:2px}
+
+/* Tarjeta de producto */
+.grilla{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+@media (max-width:1100px){.grilla{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.grilla{grid-template-columns:repeat(2,1fr);gap:16px}}
+@media (max-width:520px){.grilla{grid-template-columns:1fr}}
+.prod{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.prod:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(0,0,0,.1)}
+.prod .foto{position:relative;aspect-ratio:1;background:#f0f0f3;overflow:hidden}
+.prod .foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.prod:hover .foto img{transform:scale(1.04)}
+.prod .rubro{position:absolute;top:12px;left:12px;background:#111;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.prod .ilus{position:absolute;bottom:10px;right:10px;background:rgba(17,17,17,.7);color:#fff;font-size:10.5px;padding:3px 9px;border-radius:999px}
+.prod .cuerpo{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
+.prod h3{font-size:18.5px;color:#111;margin-bottom:10px}
+.prod ul{list-style:none;margin-bottom:16px;flex:1}
+.prod li{display:flex;gap:8px;font-size:14px;color:#55555f;margin-bottom:4px;line-height:1.35}
+.prod li::before{content:"";width:7px;height:7px;margin-top:6px;flex:none;border-radius:2px;background:var(--rayo);transform:rotate(45deg)}
+.precio{background:#f6f6f8;border:1px solid #ebebef;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.precio .etq{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a07400}
+.precio .monto{font:700 24px var(--display);color:#111}
+.precio .monto small{font:500 13px var(--sans);color:#6b6b78}
+.precio .escala{font-size:12.5px;color:#6b6b78;margin-top:2px}
+.precio .consultar{font:600 16px var(--display);color:#111}
+.agregar{display:flex;gap:8px}
+.agregar .btn{flex:1;min-height:46px;padding:0 14px;font-size:14px}
+.cant{display:flex;align-items:center;border:1.5px solid #d9d9e0;border-radius:999px;overflow:hidden}
+.cant button{width:38px;height:44px;font-size:20px;color:#111}
+.cant span{min-width:22px;text-align:center;font-weight:700;color:#111}
+.agregar .btn-oscuro{background:#111;color:#fff}
+.agregar .btn-oscuro:hover{background:#2a2a33}
+.agregar .btn-oscuro.listo{background:var(--rayo);color:#111}
+
+/* Rubros */
+.rubros{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media (max-width:900px){.rubros{grid-template-columns:repeat(2,1fr)}}
+.rubro-t{position:relative;height:240px;border-radius:var(--radio);overflow:hidden;display:block;text-align:left}
+.rubro-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.rubro-t::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.2) 60%);transition:background .3s}
+.rubro-t:hover img{transform:scale(1.08)}
+.rubro-t .txt{position:absolute;left:20px;right:20px;bottom:18px;z-index:2}
+.rubro-t .h3{display:block;font-family:var(--display);font-weight:700;color:#fff;font-size:21px;margin-bottom:8px}
+.rubro-t .barrita{display:block;width:32px;height:4px;background:var(--rayo);border-radius:4px;transition:width .35s}
+.rubro-t:hover .barrita{width:100%}
+@media (max-width:520px){.rubro-t{height:180px}.rubro-t .h3{display:block;font-family:var(--display);font-weight:700;font-size:18px}}
+
+/* Catálogo */
+.cat-layout{display:grid;grid-template-columns:250px 1fr;gap:30px;align-items:start}
+.filtros{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);padding:20px;position:sticky;top:96px}
+.filtros h3{font-size:17px;margin-bottom:12px}
+.filtros button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:500;color:#55555f}
+.filtros button:hover{background:#f2f2f5}
+.filtros button[aria-pressed="true"]{background:#111;color:#fff}
+.buscador{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);padding:12px 14px 12px 18px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.buscador p{font-size:14px;color:#6b6b78}
+.buscador p b{color:#111}
+.buscador input{border:1.5px solid #e0e0e6;background:#f6f6f8;border-radius:999px;padding:11px 18px;font:15px var(--sans);min-width:260px;outline:none}
+.buscador input:focus{border-color:var(--rayo);background:#fff}
+.vacio{text-align:center;padding:60px 0;color:#6b6b78;display:none}
+@media (max-width:900px){
+  .cat-layout{grid-template-columns:1fr}
+  .filtros{position:static;display:flex;gap:8px;overflow-x:auto;padding:10px;scrollbar-width:none}
+  .filtros h3{display:none}
+  .filtros button{white-space:nowrap;width:auto;border:1px solid #e3e3e8}
+  .buscador input{min-width:0;width:100%}
+}
+.aviso-precios{margin-top:28px;font-size:13.5px;color:#6b6b78;max-width:760px}
+
+/* Mayoristas */
+.mayor{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+@media (max-width:900px){.mayor{grid-template-columns:1fr}}
+.mayor .txt p{color:#b9b9c4;margin-bottom:18px;font-size:17px}
+.mayor ul.ventajas{list-style:none;margin:24px 0 30px;display:grid;gap:12px}
+.mayor ul.ventajas li{display:flex;gap:12px;color:#e6e6ea}
+.mayor ul.ventajas li::before{content:"";width:9px;height:9px;margin-top:8px;flex:none;background:var(--rayo);transform:rotate(45deg);border-radius:2px}
+.tabla{background:var(--panel);border:1px solid var(--linea);border-radius:22px;overflow:hidden}
+.tabla .cab{display:flex;gap:16px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--linea)}
+.tabla .cab img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.tabla .cab h3{color:#fff;font-size:19px}
+.tabla .cab p{font-size:13.5px;color:#9d9daa}
+.tabla table{width:100%;border-collapse:collapse}
+.tabla th,.tabla td{padding:11px 22px;text-align:left;font-size:15px}
+.tabla th{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:#9d9daa;font-weight:600}
+.tabla tr+tr td{border-top:1px solid rgba(255,255,255,.05)}
+.tabla td:last-child,.tabla th:last-child{text-align:right}
+.tabla td b{color:var(--rayo);font-family:var(--display);font-size:17px}
+.tabla .pie-t{padding:14px 22px;font-size:12.5px;color:#9d9daa;border-top:1px solid var(--linea)}
+
+/* Pasos */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:p}
+@media (max-width:820px){.pasos{grid-template-columns:1fr}}
+.paso{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);padding:28px}
+.paso::before{counter-increment:p;content:"0" counter(p);display:block;font:700 40px var(--display);color:var(--rayo);-webkit-text-stroke:1px #a07400;margin-bottom:14px}
+.paso h3{font-size:20px;margin-bottom:8px}
+.paso p{font-size:15px;color:#55555f}
+.envios{margin-top:26px;display:grid;grid-template-columns:1fr 1.3fr;border-radius:var(--radio);overflow:hidden;background:#111;color:#e6e6ea}
+.envios img{width:100%;height:100%;object-fit:cover;min-height:220px}
+.envios .t{padding:34px}
+.envios h3{color:#fff;font-size:24px;margin-bottom:10px}
+.envios p{color:#b9b9c4;margin-bottom:20px}
+@media (max-width:820px){.envios{grid-template-columns:1fr}}
+
+/* Preguntas */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid #dcdce3;padding:20px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font:600 18px var(--display);color:#111}
+.faq summary::after{content:"+";font-size:26px;line-height:1;color:#a07400}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin-top:12px;color:#55555f}
+
+/* Llamado */
+.llamado{background:var(--negro);border-top:4px solid var(--rayo);padding:90px 0;text-align:center}
+.llamado h2{font-size:clamp(32px,4.4vw,54px);color:#fff;margin-bottom:16px}
+.llamado p{color:#b9b9c4;font-size:18px;max-width:620px;margin:0 auto 32px}
+.llamado .acciones{justify-content:center}
+
+/* Pie */
+footer{background:#070708;border-top:1px solid #1d1d22;padding:56px 0 30px;font-size:14px;color:#8d8d99}
+.pie-g{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:40px}
+@media (max-width:820px){.pie-g{grid-template-columns:1fr}}
+footer h4{color:#fff;font-size:15px;margin-bottom:14px}
+footer li{list-style:none;margin-bottom:9px}
+footer a:hover{color:var(--rayo)}
+.pie-b{border-top:1px solid #1d1d22;padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px}
+
+/* Pedido flotante */
+.pedido{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:60;width:min(640px,calc(100% - 24px));background:#111;color:#fff;border:1px solid #333;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.45);padding:12px 12px 12px 20px;display:flex;align-items:center;gap:14px;transition:transform .35s}
+.pedido.visible{transform:translate(-50%,0)}
+.pedido .info{flex:1;min-width:0}
+.pedido .info b{display:block;font:700 16px var(--display)}
+.pedido .info span{font-size:13px;color:#b9b9c4;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pedido .vaciar{font-size:13px;color:#9d9daa;padding:8px}
+.pedido .vaciar:hover{color:#fff}
+.wa-flot{position:fixed;right:18px;bottom:18px;z-index:55;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.wa-flot svg{width:30px;height:30px;color:#fff}
+body.con-pedido .wa-flot{display:none}
+.demo-marca{font-size:12px;color:#6b6b78}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.43-9.45 9.43m8.04-17.47A11.3 11.3 0 0 0 12.05.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.7l6.1-1.6a11.3 11.3 0 0 0 5.36 1.37h.01c6.26 0 11.36-5.1 11.37-11.37a11.3 11.3 0 0 0-3.33-8.07"/></symbol>
+  <symbol id="i-camion" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2m10 0H9m10 0h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></symbol>
+  <symbol id="i-caja" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 8 12 3 3 8m18 0v8l-9 5m9-13-9 5m0 8-9-5V8m9 13v-8M3 8l9 5"/></symbol>
+  <symbol id="i-grupo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm9 9.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37ZM17.5 6.5h.01"/></symbol>
+</svg>
+
+<div class="cinta"><div class="envase">
+  <span>Envíos a todo el país</span><span>Minorista y mayorista</span><span>Pedidos por WhatsApp</span>
+</div></div>
+
+<nav class="barra" aria-label="Principal">
+  <div class="envase">
+    <a href="#inicio" class="marca"><img src="img/perfil.jpg" alt="Logo de Electro Premium"><span>Electro<b>Premium</b></span></a>
+    <button class="hamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg><use href="#i-menu"/></svg></button>
+    <div class="menu" id="menu">
+      <a class="link" href="#catalogo">Catálogo</a>
+      <a class="link" href="#rubros">Rubros</a>
+      <a class="link" href="#mayoristas">Mayoristas</a>
+      <a class="link" href="#como-comprar">Cómo comprar</a>
+      <a class="btn btn-wa" data-wa="Hola Electro Premium, quiero hacer una consulta." href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Consultar</a>
+    </div>
+  </div>
+</nav>
+
+<main id="inicio">
+<section class="portada">
+  <div class="envase">
+    <div>
+      <span class="pildora"><svg width="14" height="14"><use href="#i-rayo"/></svg>Hogar, tecnología y más</span>
+      <h1>Todo lo que buscás, <em>en un solo lugar.</em></h1>
+      <p class="bajada">Rodados infantiles, bicicletas, termos y vasos térmicos, perfumería, herramientas, tecnología y artículos para el hogar. Comprás por unidad o por mayor y te lo enviamos a todo el país.</p>
+      <div class="acciones">
+        <a class="btn btn-rayo" href="#catalogo">Comprar por unidad <svg><use href="#i-flecha"/></svg></a>
+        <a class="btn btn-borde" href="#mayoristas">Soy revendedor</a>
+      </div>
+    </div>
+    <div class="collage">
+      <figure class="grande"><img src="img/gokart.jpg" alt="Go karts eléctricos infantiles de Electro Premium" fetchpriority="high"></figure>
+      <figure class="chica"><img src="img/vaso.jpg" alt="Vasos térmicos de 890 ml en seis colores"></figure>
+      <figure class="chica"><img src="img/bici.jpg" alt="Bicicletas de 21 velocidades en amarillo, negro y azul"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sellos" aria-label="Por qué comprar en Electro Premium">
+  <div class="envase">
+    <div class="sello"><div class="ico"><svg><use href="#i-camion"/></svg></div><div><h4>Envíos a todo el país</h4><p>Despachamos tu compra a cualquier provincia.</p></div></div>
+    <div class="sello"><div class="ico"><svg><use href="#i-caja"/></svg></div><div><h4>Minorista y mayorista</h4><p>Desde una unidad hasta bultos para tu negocio.</p></div></div>
+    <div class="sello"><div class="ico"><svg><use href="#i-wa"/></svg></div><div><h4>Atención por WhatsApp</h4><p>Te confirmamos stock, precio y envío antes de pagar.</p></div></div>
+    <div class="sello"><div class="ico"><svg><use href="#i-grupo"/></svg></div><div><h4>Comunidad mayorista</h4><p>Ingresos y precios por cantidad, primero en el grupo.</p></div></div>
+  </div>
+</section>
+
+<section class="bloque claro" id="destacados">
+  <div class="envase">
+    <div class="titulo-sec">
+      <div><span class="sobre">Lo más pedido</span><h2>Productos destacados</h2><p>Lo que más se consulta en nuestro Instagram, con el precio publicado cuando lo tenemos.</p></div>
+      <a class="ver-todo" href="#catalogo">Ver todo el catálogo <svg width="16" height="16"><use href="#i-flecha"/></svg></a>
+    </div>
+    <div class="grilla" id="grilla-destacados"></div>
+  </div>
+</section>
+
+<section class="bloque oscuro" id="rubros">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Rubros</span><h2>Un catálogo para toda la casa</h2></div></div>
+    <div class="rubros" id="grilla-rubros"></div>
+  </div>
+</section>
+
+<section class="bloque claro" id="catalogo">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Catálogo</span><h2>Armá tu pedido</h2><p>Sumá los productos que te interesan y mandanos el pedido completo por WhatsApp. Te respondemos con stock, precio final y costo de envío.</p></div></div>
+    <div class="cat-layout">
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por rubro"><h3>Rubros</h3></div>
+      <div>
+        <div class="buscador">
+          <p>Mostrando <b id="cuenta">0</b> productos en <b id="rubro-activo">Todos</b></p>
+          <input type="search" id="buscar" placeholder="Buscar un producto" aria-label="Buscar un producto">
+        </div>
+        <div class="grilla" id="grilla-catalogo" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+        <p class="vacio" id="vacio">No encontramos ese producto en el catálogo. Escribinos por WhatsApp: puede que lo tengamos.</p>
+        <p class="aviso-precios">Precios finales publicados en nuestro Instagram el 8/10/2026 y sujetos a stock. Antes de pagar te confirmamos por WhatsApp el precio vigente y el costo de envío. Los productos sin precio se cotizan por WhatsApp. Las fotos marcadas como ilustrativas muestran el tipo de producto y pueden no coincidir con el modelo en stock.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque oscuro" id="mayoristas" style="background:var(--negro-2)">
+  <div class="envase mayor">
+    <div class="txt">
+      <span class="sobre">Mayoristas y revendedores</span>
+      <h2 style="font-size:clamp(30px,3.6vw,44px);margin-bottom:18px">¿Comprás para revender?</h2>
+      <p>Vendemos por mayor a comercios, emprendedores y revendedores de todo el país. Cuanto más llevás, mejor es el precio por unidad.</p>
+      <ul class="ventajas">
+        <li>Precios escalonados por cantidad, publicados y sin vueltas.</li>
+        <li>Comunidad mayorista en WhatsApp: ingresos, preventas y ofertas por bulto antes que en Instagram.</li>
+        <li>Despacho a todo el país por el transporte que elijas.</li>
+      </ul>
+      <div class="acciones">
+        <a class="btn btn-rayo" href="https://chat.whatsapp.com/DuUct7noXIj0XwBzk3XcuE" target="_blank" rel="noopener"><svg><use href="#i-grupo"/></svg>Sumarme a la comunidad mayorista</a>
+        <a class="btn btn-borde" data-wa="Hola Electro Premium, tengo un comercio y quiero la lista de precios mayorista." href="https://wa.me/5491161044548" target="_blank" rel="noopener">Pedir lista mayorista</a>
+      </div>
+    </div>
+    <div class="tabla">
+      <div class="cab"><img src="img/splash2.jpg" alt="Body splash de 250 ml en distintas fragancias"><div><h3>Body splash 250 ml</h3><p>Más de 100 fragancias. Precio por unidad en dólares.</p></div></div>
+      <table>
+        <thead><tr><th>Cantidad</th><th>Precio por unidad</th></tr></thead>
+        <tbody>
+          <tr><td>1 unidad</td><td><b>USD 10</b></td></tr>
+          <tr><td>Desde 3 unidades</td><td><b>USD 8</b></td></tr>
+          <tr><td>Desde 10 unidades</td><td><b>USD 7</b></td></tr>
+          <tr><td>Desde 30 unidades</td><td><b>USD 6,5</b></td></tr>
+          <tr><td>Desde 50 unidades</td><td><b>USD 6</b></td></tr>
+          <tr><td>Desde 100 unidades</td><td><b>USD 5,8</b></td></tr>
+          <tr><td>Desde 300 unidades</td><td><b>USD 5,6</b></td></tr>
+          <tr><td>Desde 500 unidades</td><td><b>USD 5,4</b></td></tr>
+          <tr><td>Desde 1.000 unidades</td><td><b>USD 5,2</b></td></tr>
+        </tbody>
+      </table>
+      <p class="pie-t">Escala publicada en Instagram en septiembre de 2026. Consultá disponibilidad de fragancias y la cotización vigente.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bloque claro" id="como-comprar">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Cómo comprar</span><h2>Tu pedido en tres pasos</h2></div></div>
+    <div class="pasos">
+      <div class="paso"><h3>Armá tu pedido</h3><p>Elegí productos y cantidades en el catálogo. Si no encontrás algo, preguntanos: el stock cambia todas las semanas.</p></div>
+      <div class="paso"><h3>Lo confirmamos por WhatsApp</h3><p>Te respondemos con disponibilidad, precio final, medios de pago y el costo de envío a tu localidad.</p></div>
+      <div class="paso"><h3>Lo recibís en tu casa</h3><p>Con el pago acreditado despachamos tu compra a cualquier punto del país.</p></div>
+    </div>
+    <div class="envios">
+      <img src="img/stock/cajas.jpg" alt="Cajas de cartón listas para despachar" loading="lazy">
+      <div class="t">
+        <h3>Enviamos a todo el país</h3>
+        <p>Trabajamos con envíos a todas las provincias. Pasanos tu código postal y te cotizamos el envío junto con tu pedido.</p>
+        <a class="btn btn-wa" data-wa="Hola Electro Premium, quiero cotizar un envío. Mi código postal es: " href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Cotizar envío</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque claro" style="padding-top:0">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div></div>
+    <div class="faq">
+      <details><summary>¿Hacen envíos al interior?</summary><p>Sí, enviamos a todo el país. El costo depende del tamaño del pedido y de la localidad: te lo pasamos por WhatsApp antes de que pagues.</p></details>
+      <details><summary>¿Puedo comprar una sola unidad?</summary><p>Sí. Vendemos por unidad y por mayor. En algunos productos, como los vasos térmicos y las tazas, el precio por unidad baja si llevás dos o tres.</p></details>
+      <details><summary>¿Cómo compro por mayor?</summary><p>Sumate a la comunidad mayorista en WhatsApp o pedinos la lista mayorista. Ahí publicamos ingresos, preventas y precios por cantidad.</p></details>
+      <details><summary>¿Los precios de la web están actualizados?</summary><p>Son los precios publicados en nuestro Instagram. Antes de cerrar la compra te confirmamos el precio vigente y el stock.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="llamado">
+  <div class="envase">
+    <h2>¿Buscás algo que no está en la web?</h2>
+    <p>Escribinos por WhatsApp. Te pasamos el catálogo completo con lo que tenemos en stock esta semana.</p>
+    <div class="acciones">
+      <a class="btn btn-wa" data-wa="Hola Electro Premium, ¿me pasan el catálogo completo?" href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir el catálogo completo</a>
+      <a class="btn btn-borde" href="https://www.instagram.com/electropremium/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Ver Instagram</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="envase">
+    <div class="pie-g">
+      <div>
+        <a href="#inicio" class="marca" style="margin-bottom:14px"><img src="img/perfil.jpg" alt=""><span>Electro<b>Premium</b></span></a>
+        <p style="max-width:340px">Productos para el hogar, tecnología y mucho más. Minorista y mayorista con envíos a todo el país.</p>
+      </div>
+      <div>
+        <h4>Comprar</h4>
+        <ul><li><a href="#catalogo">Catálogo</a></li><li><a href="#mayoristas">Mayoristas</a></li><li><a href="#como-comprar">Cómo comprar y envíos</a></li></ul>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a data-wa="Hola Electro Premium, quiero hacer un pedido." href="https://wa.me/5491161044548" target="_blank" rel="noopener">WhatsApp pedidos minoristas: 11 6104-4548</a></li>
+          <li><a href="https://chat.whatsapp.com/DuUct7noXIj0XwBzk3XcuE" target="_blank" rel="noopener">Comunidad mayorista en WhatsApp</a></li>
+          <li><a href="https://www.instagram.com/electropremium/" target="_blank" rel="noopener">Instagram @electropremium</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-b">
+      <span>© 2026 Electro Premium</span>
+      <span class="demo-marca">Demo de <a href="https://mymsoluciones.online" target="_blank" rel="noopener">MyM Soluciones</a>. Fotos de producto del Instagram de Electro Premium; las marcadas como ilustrativas son de Unsplash.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="pedido" id="pedido" role="region" aria-label="Tu pedido" aria-live="polite">
+  <div class="info"><b id="pedido-total">Tu pedido</b><span id="pedido-detalle"></span></div>
+  <button class="vaciar" id="vaciar">Vaciar</button>
+  <a class="btn btn-wa" id="enviar" href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Enviar pedido</a>
+</div>
+<a class="wa-flot" data-wa="Hola Electro Premium, quiero hacer una consulta." href="https://wa.me/5491161044548" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+<script>
+var WA = '5491161044548';
+var RUBROS = [
+  {id:'rodados', nombre:'Rodados y vehículos', img:'img/gokart.jpg'},
+  {id:'termos', nombre:'Termos, vasos y mates', img:'img/quencher.jpg'},
+  {id:'perfumeria', nombre:'Perfumería', img:'img/splash2.jpg'},
+  {id:'herramientas', nombre:'Herramientas', img:'img/herramientas.jpg'},
+  {id:'tecno', nombre:'Tecnología y gaming', img:'img/stock/joystick.jpg'},
+  {id:'hogar', nombre:'Hogar y electro', img:'img/stock/licuadora.jpg'},
+  {id:'regalos', nombre:'Juguetes y regalos', img:'img/ninez.jpg'},
+  {id:'mates', nombre:'Mates y bombillas', img:'img/stock/mate.jpg', rubro:'termos'}
+];
+var P = [
+  {id:'moto', t:'Moto eléctrica infantil Foston X-200', r:'rodados', img:'img/moto.jpg', precio:570000, f:['Potencia de 250 W, hasta 25 km/h','Para chicos de 3 a 11 años','Luces, sonido y Bluetooth','Casco de bicicleta de regalo'], dest:1},
+  {id:'gokart', t:'Go kart eléctrico infantil', r:'rodados', img:'img/gokart.jpg', f:['2 motores de 350 W y 3 velocidades','Reversa y freno de mano','Música por Bluetooth y luces','Defensas de hierro, varios diseños'], dest:1},
+  {id:'bici', t:'Bicicleta Gravity 21 velocidades', r:'rodados', img:'img/bici.jpg', f:['Frenos a disco','Llantas de aluminio','Suspensión delantera','Amarilla, negra o azul'], may:1},
+  {id:'monopatin', t:'Monopatín eléctrico', r:'rodados', img:'img/stock/monopatin.jpg', ilus:1, f:['Consultá modelos y autonomía','Ideal para la ciudad']},
+  {id:'vaso', t:'Vaso térmico 890 ml', r:'termos', img:'img/vaso.jpg', precio:18000, tramos:[[2,16500],[3,15000]], escala:'2 x $16.500 c/u · 3 x $15.000 c/u', f:['Mantiene frío y calor','Acero inoxidable','Seis colores'], dest:1},
+  {id:'quencher', t:'Vaso Quencher 1,1 L', r:'termos', img:'img/quencher.jpg', f:['Con manija y sorbete','Varios colores']},
+  {id:'termo', t:'Termo clásico de acero', r:'termos', img:'img/stanley1.jpg', f:['Para el mate, el trabajo o el camping','Consultá capacidades y colores']},
+  {id:'taza', t:'Taza térmica café y té 480 ml', r:'termos', img:'img/taza.jpg', precio:13000, tramos:[[2,12500],[3,12000]], escala:'2 x $12.500 c/u · 3 x $12.000 c/u', f:['Tapa hermética','Conserva la temperatura','Cinco colores'], dest:1},
+  {id:'mate', t:'Mates y bombillas', r:'termos', img:'img/stock/mate.jpg', ilus:1, f:['Consultá modelos disponibles']},
+  {id:'splash', t:'Body splash 250 ml', r:'perfumeria', img:'img/splash1.jpg', usd:'USD 10', escala:'Desde 3 u. USD 8 c/u · ver escala mayorista', f:['Más de 100 fragancias','Por unidad y por mayor'], may:1},
+  {id:'kit', t:'Kit de herramientas 245 piezas', r:'herramientas', img:'img/herramientas.jpg', f:['Valija rígida con ruedas','Llaves, tubos y destornilladores']},
+  {id:'taladro', t:'Taladro atornillador inalámbrico', r:'herramientas', img:'img/stock/taladro.jpg', ilus:1, f:['Consultá marcas y voltajes']},
+  {id:'auris', t:'Auriculares inalámbricos', r:'tecno', img:'img/stock/auriculares.jpg', ilus:1, f:['Vincha y in-ear','Consultá modelos']},
+  {id:'consolas', t:'Consolas y joysticks', r:'tecno', img:'img/stock/joystick.jpg', ilus:1, f:['Consolas retro y joysticks','Consultá stock de la semana']},
+  {id:'silla', t:'Silla gamer', r:'tecno', img:'img/stock/silla-gamer.jpg', ilus:1, f:['Respaldo reclinable','Consultá colores']},
+  {id:'licuadora', t:'Licuadoras y procesadoras', r:'hogar', img:'img/stock/licuadora.jpg', ilus:1, f:['Pequeños electrodomésticos','Consultá marcas']},
+  {id:'tostadora', t:'Tostadoras', r:'hogar', img:'img/stock/tostadora.jpg', ilus:1, f:['Pequeños electrodomésticos','Consultá modelos']},
+  {id:'cafetera', t:'Cafeteras', r:'hogar', img:'img/stock/cafetera.jpg', ilus:1, f:['De filtro y express','Consultá modelos']},
+  {id:'juguetes', t:'Juguetes y regalos', r:'regalos', img:'img/ninez.jpg', f:['Triciclos, monopatines y pata pata','Peluches, juegos y más']}
+];
+var nombreRubro = {}; RUBROS.forEach(function(r){ if(!r.rubro) nombreRubro[r.id]=r.nombre; });
+var pesos = function(n){ return '$' + n.toLocaleString('es-AR'); };
+var pedido = {};
+function precioPara(p,q){ var v=p.precio; (p.tramos||[]).forEach(function(t){ if(q>=t[0]) v=t[1]; }); return v; }
+
+function tarjeta(p){
+  var precio = p.precio ? '<div class="etq">Precio final</div><div class="monto">'+pesos(p.precio)+'</div>'
+    : p.usd ? '<div class="etq">Precio por unidad</div><div class="monto">'+p.usd+'</div>'
+    : '<div class="etq">Precio</div><div class="consultar">Consultá por WhatsApp</div>';
+  if (p.escala) precio += '<div class="escala">'+p.escala+'</div>';
+  return '<article class="prod" data-id="'+p.id+'">'
+    + '<div class="foto"><span class="rubro">'+nombreRubro[p.r]+'</span>'
+    + '<img src="'+p.img+'" alt="'+p.t+'" loading="lazy">'
+    + (p.ilus ? '<span class="ilus">Foto ilustrativa</span>' : '') + '</div>'
+    + '<div class="cuerpo"><h3>'+p.t+'</h3><ul>'+p.f.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
+    + '<div class="precio">'+precio+'</div>'
+    + '<div class="agregar"><div class="cant"><button type="button" data-menos aria-label="Restar uno">−</button><span data-n>1</span><button type="button" data-mas aria-label="Sumar uno">+</button></div>'
+    + '<button type="button" class="btn btn-oscuro" data-agregar>Agregar al pedido</button></div></div></article>';
+}
+
+document.getElementById('grilla-destacados').innerHTML = P.filter(function(p){return p.dest;}).map(tarjeta).join('');
+document.getElementById('grilla-rubros').innerHTML = RUBROS.map(function(r){
+  return '<button type="button" class="rubro-t" data-ir="'+(r.rubro||r.id)+'"><img src="'+r.img+'" alt="" loading="lazy"><span class="txt"><span class="h3">'+r.nombre+'</span><span class="barrita"></span></span></button>';
+}).join('');
+
+var filtros = document.getElementById('filtros');
+[['todos','Todos']].concat(RUBROS.filter(function(r){return !r.rubro;}).map(function(r){return [r.id,r.nombre];})).forEach(function(x){
+  var b = document.createElement('button'); b.type='button'; b.dataset.r=x[0]; b.textContent=x[1]; b.setAttribute('aria-pressed', x[0]==='todos'); filtros.appendChild(b);
+});
+var activo = 'todos', texto = '';
+var normal = function(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); };
+function pintar(){
+  var lista = P.filter(function(p){
+    return (activo==='todos' || p.r===activo) && (!texto || normal(p.t + ' ' + p.f.join(' ') + ' ' + nombreRubro[p.r]).indexOf(texto) > -1);
+  });
+  document.getElementById('grilla-catalogo').innerHTML = lista.map(tarjeta).join('');
+  document.getElementById('cuenta').textContent = lista.length;
+  document.getElementById('rubro-activo').textContent = activo==='todos' ? 'Todos' : nombreRubro[activo];
+  document.getElementById('vacio').style.display = lista.length ? 'none' : 'block';
+  marcarAgregados();
+}
+function elegir(r){
+  activo = r; filtros.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.r===r); }); pintar();
+}
+filtros.addEventListener('click', function(e){ var b=e.target.closest('button'); if(b) elegir(b.dataset.r); });
+document.getElementById('buscar').addEventListener('input', function(e){ texto = normal(e.target.value.trim()); pintar(); });
+document.getElementById('grilla-rubros').addEventListener('click', function(e){
+  var b=e.target.closest('[data-ir]'); if(!b) return; elegir(b.dataset.ir); document.getElementById('catalogo').scrollIntoView();
+});
+
+document.addEventListener('click', function(e){
+  var card = e.target.closest('.prod'); if(!card) return;
+  var n = card.querySelector('[data-n]'), v = +n.textContent;
+  if (e.target.closest('[data-mas]')) n.textContent = Math.min(v+1, 999);
+  if (e.target.closest('[data-menos]')) n.textContent = Math.max(v-1, 1);
+  if (e.target.closest('[data-agregar]')) { pedido[card.dataset.id] = (pedido[card.dataset.id]||0) + v; n.textContent = 1; actualizarPedido(); }
+});
+function marcarAgregados(){
+  document.querySelectorAll('.prod').forEach(function(c){
+    var b = c.querySelector('[data-agregar]'), q = pedido[c.dataset.id];
+    b.classList.toggle('listo', !!q); b.textContent = q ? 'En el pedido: ' + q : 'Agregar al pedido';
+  });
+}
+function mensajePedido(){
+  var lineas = [], total = 0, sinPrecio = false;
+  Object.keys(pedido).forEach(function(id){
+    var p = P.filter(function(x){return x.id===id;})[0], q = pedido[id];
+    var u = p.precio ? precioPara(p,q) : 0;
+    if (u) total += u * q; else sinPrecio = true;
+    lineas.push('- ' + q + ' x ' + p.t + (u ? ' (' + pesos(u) + ' c/u)' : ''));
+  });
+  var m = 'Hola Electro Premium, quiero hacer este pedido:\n' + lineas.join('\n');
+  if (total) m += '\n\nTotal estimado de lo que tiene precio publicado: ' + pesos(total);
+  if (sinPrecio) m += '\nDe los demás productos, ¿me pasan precio?';
+  return m + '\n\n¿Me confirman stock y costo de envío? Mi localidad es: ';
+}
+function actualizarPedido(){
+  var ids = Object.keys(pedido), cant = ids.reduce(function(a,id){return a+pedido[id];},0);
+  var caja = document.getElementById('pedido');
+  caja.classList.toggle('visible', cant>0); document.body.classList.toggle('con-pedido', cant>0);
+  document.getElementById('pedido-total').textContent = 'Tu pedido: ' + cant + (cant===1 ? ' producto' : ' productos');
+  document.getElementById('pedido-detalle').textContent = ids.map(function(id){ return pedido[id] + ' x ' + P.filter(function(x){return x.id===id;})[0].t; }).join(' · ');
+  document.getElementById('enviar').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(mensajePedido());
+  marcarAgregados();
+}
+document.getElementById('vaciar').addEventListener('click', function(){ pedido = {}; actualizarPedido(); });
+
+document.querySelectorAll('[data-wa]').forEach(function(a){ a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(a.dataset.wa); });
+var hamb = document.querySelector('.hamb'), menu = document.getElementById('menu');
+hamb.addEventListener('click', function(){ var ab = menu.classList.toggle('abierto'); hamb.setAttribute('aria-expanded', ab); });
+menu.addEventListener('click', function(e){ if (e.target.closest('a')) { menu.classList.remove('abierto'); hamb.setAttribute('aria-expanded', false); } });
+pintar();
+</script>
+</body>
+</html>
