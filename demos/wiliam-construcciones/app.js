@@ -5,12 +5,16 @@
    Nada inventado: si el cliente no lo pasó, queda vacío.
    ===================================================================== */
 const DATOS = {
-  NOMBRE: '',              // [NOMBRE]  Ej.: 'Construcciones Pérez'
-  SLUG: '',                // [SLUG-DEL-NEGOCIO]  nombre de la carpeta en demos/
-  LOGO: '',                // [LOGO]  ruta, ej.: 'img/logo.svg'
-  COLORES: '',             // [COLORES DEL LOGO]  si llega, cambiar --fenolico en estilos.css
-  DOMINIO: '',             // [DOMINIO]  ej.: 'construccionesperez.com.ar' (canonical, og, sitemap)
-  ZONA: '',                // [ZONA]  ciudad o región, ej.: 'zona norte del Gran Buenos Aires'
+  // true: donde falta un dato, la frase se arma sin él o la fila no se muestra (para presentar).
+  // false: se ven los marcadores rayados [ASÍ] para saber qué falta pedirle al cliente.
+  MODO_PRESENTACION: true,
+
+  NOMBRE: 'Wiliam Construcciones',  // del logo
+  SLUG: 'wiliam-construcciones',
+  LOGO: 'img/logo-icono.png',       // ícono recortado del logo; el logo completo está en img/logo.png
+  COLORES: '#154726',               // verde del logo: --fenolico en estilos.css
+  DOMINIO: '',             // [DOMINIO]  ej.: 'wiliamconstrucciones.com.ar' (canonical, og, sitemap)
+  ZONA: 'Gran Buenos Aires',        // EJEMPLO para presentar: confirmar con el cliente
   LOCALIDADES: [],         // [ZONA]  cada localidad donde construyen, ej.: ['Pilar', 'Escobar']
   RADIO: '',               // [RADIO DE OBRA]  ej.: '60 km'
   TELEFONO: '',            // [TELÉFONO]  como figura en Google, ej.: '011 4444-5555'
@@ -65,24 +69,32 @@ const DATOS = {
     'Parquización, pileta y cercos perimetrales'
   ],
 
-  // [FOTOS DE OBRAS]  La obra contada por etapas. fecha: '03/2025'. foto: 'img/etapa-platea' (sin extensión; se usan -800.jpg y -1600.jpg)
+  // [FOTOS DE OBRAS]  La obra contada por etapas. fecha: '03/2025'. foto: 'img/etapa-platea' (sin extensión; se usan -800.jpg y -1280.jpg)
   obraDestacada: {
     nombre: '',            // ej.: 'Casa Gómez, en Pilar'
     entrega: '',           // fecha real de entrega
     etapas: [
-      { etapa: 'Platea', fecha: '', foto: '', foto_tipo: 'Platea recién hormigonada', desc: 'Suelo compactado, hierro y platea de hormigón: la base de toda la casa.' },
-      { etapa: 'Estructura', fecha: '', foto: '', foto_tipo: 'Columnas, vigas y paredes levantadas', desc: 'Columnas, vigas y mampostería. Acá se ve la casa por primera vez.' },
-      { etapa: 'Techo', fecha: '', foto: '', foto_tipo: 'Techo terminado con aislación', desc: 'Losa o cubierta con aislación hidrófuga y térmica. La obra queda bajo techo.' },
-      { etapa: 'Instalaciones', fecha: '', foto: '', foto_tipo: 'Cañerías y cajas eléctricas a la vista', desc: 'Electricidad, agua, cloacas y gas, probadas antes de cerrar las paredes.' },
-      { etapa: 'Terminaciones', fecha: '', foto: '', foto_tipo: 'Pisos colocados y aberturas puestas', desc: 'Revoques, pisos, revestimientos, aberturas y pintura.' },
-      { etapa: 'Entrega', fecha: '', foto: '', foto_tipo: 'Casa terminada, entrega de llaves', desc: 'Recorrida final, planos conforme a obra y garantía por escrito.' }
+      { etapa: 'Platea', fecha: '', foto: 'img/etapa-platea', foto_tipo: 'Platea recién hormigonada', desc: 'Suelo compactado, hierro y platea de hormigón: la base de toda la casa.' },
+      { etapa: 'Estructura', fecha: '', foto: 'img/etapa-estructura', foto_tipo: 'Columnas, vigas y paredes levantadas', desc: 'Columnas, vigas y mampostería. Acá se ve la casa por primera vez.' },
+      { etapa: 'Techo', fecha: '', foto: 'img/etapa-techo', foto_tipo: 'Techo terminado con aislación', desc: 'Losa o cubierta con aislación hidrófuga y térmica. La obra queda bajo techo.' },
+      { etapa: 'Instalaciones', fecha: '', foto: 'img/etapa-instalaciones', foto_tipo: 'Cañerías y cajas eléctricas a la vista', desc: 'Electricidad, agua, cloacas y gas, probadas antes de cerrar las paredes.' },
+      { etapa: 'Terminaciones', fecha: '', foto: 'img/etapa-terminaciones', foto_tipo: 'Pisos colocados y aberturas puestas', desc: 'Revoques, pisos, revestimientos, aberturas y pintura.' },
+      { etapa: 'Entrega', fecha: '', foto: 'img/etapa-entrega', foto_tipo: 'Casa terminada, entrega de llaves', desc: 'Recorrida final, planos conforme a obra y garantía por escrito.' }
     ]
   },
 
   // [FOTOS DE OBRAS] por obra. estado: 'terminada' o 'en-obra'.
   // fotos: [{ src: 'img/obra1-1', alt: 'Frente de la casa en Pilar' }]
   // Hasta que lleguen, quedan tres lugares vacíos con el marcador.
-  obras: []
+  obras: [
+    // EJEMPLO para presentar, con fotos de stock libres (CC0, ver img/creditos.json). Reemplazar por obras reales.
+    // Sin datos de ficha a propósito: la ficha sólo lleva datos reales.
+    { nombre: 'Casa en una planta', estado: 'terminada', fotos: [{ src: 'img/obra-casa-una-planta', alt: 'Casa en una planta con garaje terminada' }, { src: 'img/etapa-platea', alt: 'Hormigonado de la platea' }, { src: 'img/etapa-terminaciones', alt: 'Terminaciones y pintura' }] },
+    { nombre: 'Casa de dos plantas', estado: 'terminada', fotos: [{ src: 'img/obra-planta-alta', alt: 'Casa de dos plantas de ladrillo visto' }, { src: 'img/etapa-techo', alt: 'Techo terminado' }] },
+    { nombre: 'Vivienda en altura', estado: 'terminada', fotos: [{ src: 'img/obra-vivienda-moderna', alt: 'Vivienda moderna con balcones' }] },
+    { nombre: 'Reforma de cocina', estado: 'terminada', fotos: [{ src: 'img/obra-reforma-cocina', alt: 'Cocina reformada con muebles blancos' }] },
+    { nombre: 'Reforma integral', estado: 'en-obra', fotos: [{ src: 'img/obra-en-marcha', alt: 'Interior en obra con estructura de paredes a la vista' }, { src: 'img/etapa-instalaciones', alt: 'Trabajo de instalaciones en obra' }] },
+  ]
 };
 
 /* ===================================================================== */
@@ -96,6 +108,7 @@ const marcador = t => `<span class="m">${esc(t)}</span>`;
 
 /* ---------- Marcadores de texto ---------- */
 function valorDe(clave) {
+  if (clave === 'LOGO_PIE') return DATOS.NOMBRE;
   if (clave === 'ANIOS') return lleno(DATOS.ANIO_INICIO) ? String(new Date().getFullYear() - Number(DATOS.ANIO_INICIO)) : '';
   if (clave === 'DUENO') return DATOS.DUENO.nombre;
   if (clave === 'CREDITO') return DATOS.CREDITO === true ? 'Trabajamos con crédito hipotecario.' : '';
@@ -106,15 +119,30 @@ function completarMarcadores() {
     const clave = el.dataset.d;
     if (clave === 'LOGO') {
       if (lleno(DATOS.LOGO)) {
-        el.outerHTML = `<img src="${esc(DATOS.LOGO)}" alt="${esc(DATOS.NOMBRE || 'Logo')}" width="160" height="40">`;
+        const [a, ...b] = (DATOS.NOMBRE || '').split(' ');
+        el.outerHTML = `<img src="${esc(DATOS.LOGO)}" alt="" width="40" height="39"><span class="marca-nombre">${esc(a)}<small>${esc(b.join(' '))}</small></span>`;
       } else if (lleno(DATOS.NOMBRE)) {
         el.textContent = DATOS.NOMBRE;
       }
       return;
     }
     const v = valorDe(clave);
-    if (lleno(v)) { el.textContent = v; el.classList.remove('m'); }
+    if (lleno(v)) {
+      el.textContent = (el.dataset.pre || '') + v + (el.dataset.post || '');
+      el.classList.remove('m');
+    } else if (DATOS.MODO_PRESENTACION) {
+      if (el.dataset.sin) { el.textContent = el.dataset.sin; el.classList.remove('m'); } else el.remove();
+    }
   });
+  // Filas o bloques que no tienen sentido sin su dato
+  if (DATOS.MODO_PRESENTACION) {
+    $$('[data-ocultar-si]').forEach(el => { if (!lleno(DATOS[el.dataset.ocultarSi])) el.remove(); });
+    if (!lleno(DATOS.DUENO.nombre)) $('#dueno')?.remove();
+    if (!lleno(DATOS.ANIO_INICIO) && !lleno(DATOS.OBRAS_ENTREGADAS) && !lleno(DATOS.M2)) {
+      $('#cifras')?.remove(); $('#cifras-texto').hidden = false;
+    }
+    if (!lleno(DATOS.TELEFONO)) document.body.classList.add('sin-telefono');
+  }
   // Enlaces de teléfono y mail
   const tel = DATOS.TELEFONO.replace(/[^\d+]/g, '');
   $$('[data-tel]').forEach(a => { a.href = tel ? 'tel:' + tel : '#contacto'; });
@@ -134,8 +162,8 @@ function linkWhatsApp(texto) {
 function saludo() { return lleno(DATOS.NOMBRE) ? `Hola, ${DATOS.NOMBRE}.` : 'Hola.'; }
 
 /* ---------- Imagen con srcset ---------- */
-function imagen(base, alt, sizes) {
-  return `<img src="${esc(base)}-800.jpg" srcset="${esc(base)}-800.jpg 800w, ${esc(base)}-1600.jpg 1600w" sizes="${sizes}" alt="${esc(alt)}" width="1600" height="1200" loading="lazy" decoding="async">`;
+function imagen(base, alt, sizes, carga = 'lazy') {
+  return `<img src="${esc(base)}-800.jpg" srcset="${esc(base)}-800.jpg 800w, ${esc(base)}-1280.jpg 1280w" sizes="${sizes}" alt="${esc(alt)}" width="1280" height="853" loading="${carga}" decoding="async">`;
 }
 function fotoPendiente(tipo) {
   return `<div class="foto-pendiente"><span>[FOTOS DE OBRAS]</span><small>${esc(tipo)}</small></div>`;
@@ -156,13 +184,13 @@ function armarServicios() {
 function armarRecorrido() {
   const o = DATOS.obraDestacada;
   const total = o.etapas.length;
-  if (lleno(o.nombre)) $('#rec-obra-nombre').textContent = o.nombre;
-  const fecha = e => lleno(e.fecha) ? esc(e.fecha) : marcador('[fecha]');
+  if (lleno(o.nombre)) $('#rec-intro').textContent = `La ${o.nombre}, contada por etapas con las fechas reales de obra.`;
+  const fecha = e => lleno(e.fecha) ? esc(e.fecha) : (DATOS.MODO_PRESENTACION ? '' : marcador('[fecha]'));
   const sizes = '(min-width:1024px) 640px, (min-width:768px) 78vw, 100vw';
 
   $('#rec-tira').innerHTML = o.etapas.map((e, i) => `
     <figure class="rec-foto${i === 0 ? ' activa' : ''}" data-i="${i}">
-      <div class="rec-marco">${lleno(e.foto) ? imagen(e.foto, `${e.etapa} de la ${o.nombre}`, sizes) : fotoPendiente(e.foto_tipo)}</div>
+      <div class="rec-marco">${lleno(e.foto) ? imagen(e.foto, `${e.etapa}: ${e.foto_tipo.toLowerCase()}`, sizes) : fotoPendiente(e.foto_tipo)}</div>
       <figcaption><span class="rec-etapa">${i + 1}. ${esc(e.etapa)}</span><span class="rec-fecha">${fecha(e)}</span><span class="rec-desc">${esc(e.desc)}</span></figcaption>
     </figure>`).join('');
 
@@ -223,7 +251,8 @@ function obrasParaMostrar() {
 function ficha(o) {
   const d = v => lleno(v) ? esc(v) : marcador('[—]');
   const filas = [['Localidad', o.localidad], ['Superficie', o.m2 ? o.m2 + ' m²' : ''], ['Sistema', o.sistema], ['Plazo real', o.plazo], ['Año', o.anio]];
-  return filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${d(v)}</dd></div>`).join('');
+  return filas.filter(([, v]) => !DATOS.MODO_PRESENTACION || lleno(v))
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${d(v)}</dd></div>`).join('');
 }
 function armarObras() {
   const lista = obrasParaMostrar();
@@ -235,7 +264,7 @@ function armarObras() {
           <span class="obra-estado${o.estado === 'en-obra' ? ' en-obra' : ''}">${o.estado === 'en-obra' ? 'En obra' : 'Terminada'}</span>
         </div>
         <h3>${o.vacia ? marcador(`[FOTOS DE OBRAS] Obra ${i + 1}`) : esc(o.nombre)}</h3>
-        <dl class="ficha">${ficha(o)}</dl>
+        ${ficha(o) ? `<dl class="ficha">${ficha(o)}</dl>` : ''}
       </button>
     </li>`).join('');
 
@@ -277,6 +306,7 @@ function abrirGaleria(o, idx, origen) {
     <figure data-i="${i}"><div class="rec-marco">${f.src ? imagen(f.src, f.alt, '(min-width:768px) 900px, 100vw') : fotoPendiente(f.tipo)}</div>
     ${f.alt ? `<figcaption>${esc(f.alt)}</figcaption>` : ''}</figure>`).join('');
   $('#gal-ficha').innerHTML = ficha(o);
+  $('#gal-ficha').hidden = !ficha(o);
   $('#gal-pedir').dataset.servicio = 'casa nueva';
   $('#gal-pedir').dataset.obraVista = o.vacia ? '' : o.nombre;
   gal.dlg.showModal();
@@ -460,8 +490,11 @@ function iniciarPie() {
   if (DATOS.LOCALIDADES.length) {
     $('#lista-localidades').innerHTML = DATOS.LOCALIDADES.map(l => `<li>${esc(l)}</li>`).join('');
   }
-  if (lleno(DATOS.DIRECCION)) {
-    $('#mapa').innerHTML = `<iframe title="Mapa de la oficina de ${esc(DATOS.NOMBRE)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(DATOS.DIRECCION)}&output=embed"></iframe>`;
+  const lugar = DATOS.DIRECCION || (DATOS.MODO_PRESENTACION && DATOS.ZONA ? DATOS.ZONA + ', Argentina' : '');
+  if (lugar) {
+    $('#mapa').innerHTML = `<iframe title="Mapa de ${esc(DATOS.DIRECCION ? 'la oficina de ' + DATOS.NOMBRE : DATOS.ZONA)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed"></iframe>`;
+  } else {
+    $('#mapa').innerHTML = '<div class="foto-pendiente"><span>[DIRECCIÓN]</span><small>Mapa de Google de la oficina</small></div>';
   }
   if (lleno(DATOS.DUENO.foto)) {
     $('.dueno .foto-pendiente').outerHTML = `<img src="${esc(DATOS.DUENO.foto)}" alt="${esc(DATOS.DUENO.nombre)} en una obra" width="800" height="1000" loading="lazy">`;
@@ -482,18 +515,19 @@ function iniciarBarraCel() {
 
 /* ---------- Datos estructurados para Google ---------- */
 function datosEstructurados() {
-  const url = DATOS.DOMINIO ? `https://${DATOS.DOMINIO}/` : '';
+  const url = DATOS.DOMINIO ? `https://${DATOS.DOMINIO}/` : (DATOS.MODO_PRESENTACION ? location.href.split('#')[0].replace(/index\.html$/, '') : '');
+  const o = v => DATOS.MODO_PRESENTACION ? undefined : v;
   const e = {
     '@context': 'https://schema.org', '@type': 'GeneralContractor',
     name: DATOS.NOMBRE || '[NOMBRE]',
     url: url || 'https://[DOMINIO]/',
-    logo: url + (DATOS.LOGO || 'img/logo.png'),
+    logo: url + 'img/logo.png',
     image: url + 'img/og.jpg',
-    telephone: DATOS.TELEFONO || '[TELÉFONO]',
+    telephone: DATOS.TELEFONO || o('[TELÉFONO]'),
     email: DATOS.MAIL || undefined,
-    address: { '@type': 'PostalAddress', streetAddress: DATOS.DIRECCION || '[DIRECCIÓN]', addressCountry: 'AR' },
-    areaServed: DATOS.LOCALIDADES.length ? DATOS.LOCALIDADES.map(n => ({ '@type': 'City', name: n })) : ['[ZONA]'],
-    openingHours: DATOS.HORARIO_SCHEMA || '[HORARIO]',
+    address: { '@type': 'PostalAddress', streetAddress: DATOS.DIRECCION || o('[DIRECCIÓN]'), addressRegion: 'Buenos Aires', addressCountry: 'AR' },
+    areaServed: DATOS.LOCALIDADES.length ? DATOS.LOCALIDADES.map(n => ({ '@type': 'City', name: n })) : [DATOS.ZONA || '[ZONA]'],
+    openingHours: DATOS.HORARIO_SCHEMA || o('[HORARIO]'),
     sameAs: DATOS.REDES.map(r => r.url)
   };
   if (DATOS.PUNTAJE_GOOGLE) e.aggregateRating = { '@type': 'AggregateRating', ratingValue: DATOS.PUNTAJE_GOOGLE.valor, reviewCount: DATOS.PUNTAJE_GOOGLE.cantidad };

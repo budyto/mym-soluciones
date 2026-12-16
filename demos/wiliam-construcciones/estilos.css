@@ -6,8 +6,9 @@
   --grafito:#2A2D30;    /* texto y fondos oscuros */
   --acero:#5F676E;      /* texto secundario (más oscuro que #7E878F para pasar AA sobre cal) */
   --acero-claro:#7E878F;/* líneas y texto secundario sobre grafito */
-  --fenolico:#7A3A22;   /* acento: botones y datos clave. Ajustar a [COLORES DEL LOGO] */
-  --fenolico-osc:#5E2B18;
+  --fenolico:#154726;   /* acento: verde del logo de Wiliam Construcciones (antes fenólico #7A3A22) */
+  --fenolico-osc:#0D3019;
+  --acento-claro:#9FD0AA; /* acento sobre fondos grafito */
   --blanco:#FFFFFF;
   --wa:#1F7A44;         /* verde de WhatsApp oscurecido para texto blanco AA */
   --tit:"Archivo","Arial Narrow",Arial,sans-serif;
@@ -27,7 +28,7 @@ a{color:inherit}
 button,input{font:inherit;color:inherit}
 ul,ol{list-style:none}
 :focus-visible{outline:3px solid var(--fenolico);outline-offset:3px}
-.seccion-grafito :focus-visible,.pie :focus-visible,.boton-acento:focus-visible,.boton-wa:focus-visible{outline-color:#E9A07F}
+.seccion-grafito :focus-visible,.pie :focus-visible,.boton-acento:focus-visible,.boton-wa:focus-visible{outline-color:var(--acento-claro)}
 
 .saltar{position:absolute;left:12px;top:-60px;z-index:100;background:var(--grafito);color:var(--cal);padding:10px 14px}
 .saltar:focus{top:12px}
@@ -122,11 +123,11 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
 .rec-marco .foto-pendiente{min-height:0}
 .rec-foto figcaption{padding:14px 0 0;display:flex;flex-direction:column;gap:2px}
 .rec-etapa{font:800 24px/1.05 var(--tit);font-stretch:118%;letter-spacing:-.01em}
-.rec-fecha{color:#E9A07F;font-weight:600}
+.rec-fecha{color:var(--acento-claro);font-weight:600}
 .rec-desc{color:#C9CDD1;margin-top:6px;max-width:52ch}
 .rec-avance{padding:20px 20px 0}
 .rec-linea{height:3px;background:#4A5056;position:relative}
-.rec-linea span{position:absolute;left:0;top:0;bottom:0;width:16.66%;background:#E9A07F}
+.rec-linea span{position:absolute;left:0;top:0;bottom:0;width:16.66%;background:var(--acento-claro)}
 @media (prefers-reduced-motion:no-preference){.rec-linea span{transition:width .35s ease}}
 #rec-falta{margin-top:10px;color:#C9CDD1;font-size:16px}
 .rec-etapas{display:none}
@@ -162,7 +163,7 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
 /* 7. Cómo trabajamos: acá sí es una secuencia numerada */
 .pasos{counter-reset:paso;display:grid;gap:0;border-top:1px solid #4A5056}
 .pasos li{counter-increment:paso;display:grid;align-content:start;grid-template-columns:52px 1fr;gap:4px 12px;padding:20px 0;border-bottom:1px solid #4A5056}
-.pasos li::before{content:counter(paso);grid-row:1/3;font:800 34px/1 var(--tit);font-stretch:118%;color:#E9A07F}
+.pasos li::before{content:counter(paso);grid-row:1/3;font:800 34px/1 var(--tit);font-stretch:118%;color:var(--acento-claro)}
 .pasos p{color:#C9CDD1}
 .pasos .m{color:#3A3F44}
 
@@ -199,7 +200,7 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
 .opciones input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .opciones span{display:flex;align-items:center;min-height:56px;padding:12px 16px;border:2px solid var(--hormigon);background:var(--blanco);border-radius:4px;font-weight:600;line-height:1.2}
 .opciones-fila span{justify-content:center;text-align:center;padding:12px 6px}
-.opciones input:checked+span{border-color:var(--fenolico);background:#F6E9E3;color:var(--fenolico-osc)}
+.opciones input:checked+span{border-color:var(--fenolico);background:#E3F0E6;color:var(--fenolico-osc)}
 .opciones input:focus-visible+span{outline:3px solid var(--fenolico);outline-offset:2px}
 .opciones label:hover span{border-color:var(--acero)}
 .campo{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-bottom:12px}
@@ -275,6 +276,7 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
 /* ===== Tableta: 768 px ===== */
 @media (min-width:768px){
   .caja{padding:0 32px}
+  .inicio-texto{padding-top:44px;padding-bottom:44px}
   h1{font-size:56px}
   h2{font-size:36px}
   .botones{flex-direction:row}
@@ -324,7 +326,7 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
   .inicio-texto .cifras{border-top-color:var(--cal)}
   .inicio-texto .cifras div+div{border-left-color:#4A5056}
   .inicio-texto .cifras dt{color:#C9CDD1}
-  .inicio-texto .cifras dd{color:#E9A07F}
+  .inicio-texto .cifras dd{color:var(--acento-claro)}
   .inicio-texto .m{color:#3A3F44}
   .inicio .foto-pendiente{align-items:flex-end;padding-right:8%}
   .inicio-texto{padding-left:max(32px,calc((100vw - 1200px)/2 + 32px))}
@@ -342,7 +344,7 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
   .rec-avance{padding:20px 0 0}
   .rec-etapas{display:block;padding:20vh 0 30vh}
   .rec-etapas li{min-height:62vh;padding:24px 0;border-top:1px solid #4A5056;color:#8E959B}
-  .rec-etapas li.activa{color:var(--cal);border-top-color:#E9A07F}
+  .rec-etapas li.activa{color:var(--cal);border-top-color:var(--acento-claro)}
   .rec-etapas .rec-etapa{font-size:40px}
   .rec-etapas .rec-fecha{display:block;margin-top:6px}
   .rec-etapas .rec-desc{font-size:18px}
@@ -354,4 +356,28 @@ h1 .m{font-size:.6em;vertical-align:.12em;font-weight:700}
   .pasos li::before{grid-row:auto;font-size:44px;margin-bottom:8px}
   .donde{grid-template-columns:1fr 1.2fr;gap:56px}
   .mapa,.mapa iframe{min-height:420px}
+}
+
+/* Logo */
+.marca{gap:10px}
+.marca img{height:40px;width:auto}
+.marca-nombre{display:flex;flex-direction:column;font:800 19px/1 var(--tit);font-stretch:125%;letter-spacing:.01em;color:var(--fenolico);text-transform:none}
+.marca-nombre small{font:700 11px/1.2 var(--tit);font-stretch:125%;letter-spacing:.16em;color:var(--fenolico);margin-top:3px}
+.logo-pie{width:150px;height:auto;filter:brightness(0) invert(1);opacity:.95;margin-bottom:14px}
+
+/* Fotos reales en el inicio y el recorrido */
+.inicio-foto img{width:100%;height:100%;object-fit:cover}
+.cifras-texto{list-style:none}
+.cifras-texto li{padding:12px 8px 0 0;font-size:16px;line-height:1.3;color:var(--acero)}
+.cifras-texto li+li{padding-left:10px;border-left:var(--borde)}
+.cifras-texto strong{display:block;font:800 20px/1.1 var(--tit);font-stretch:115%;color:var(--fenolico);margin-bottom:4px}
+.sin-telefono .barra-cel{grid-template-columns:1fr}
+.ficha:empty{display:none}
+@media (min-width:768px){.cifras-texto strong{font-size:24px}}
+@media (min-width:1024px){
+  .inicio-texto .cifras-texto li{color:#C9CDD1}
+  .inicio-texto .cifras-texto li+li{border-left-color:#4A5056}
+  .inicio-texto .cifras-texto strong{color:var(--acento-claro)}
+  .marca img{height:44px}
+  .marca-nombre{font-size:21px}
 }
