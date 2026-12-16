@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas y objeciones · Afiliados de MyM Soluciones</title>
+<meta name="description" content="Las respuestas a mano para afiliados: lo que suele decir el cliente de cada producto, lo que pregunta antes de contratar, cómo seguir la charla y las preguntas sobre el programa.">
+<meta name="theme-color" content="#071533">
+<link rel="icon" href="../../img/favicon-2.png" type="image/png">
+<!-- Preguntas frecuentes y objeciones (16/12/2026). Nada de acá es nuevo: sale de productos/index.html (objeciones),
+     cliente/index.html, manual/index.html, precios.js y, para el programa, de Reglas-del-programa.md y las cláusulas
+     5, 6, 8, 12 y 15 del contrato de agencia (grupo-mym/docs/afiliados). Si cambia algo allá, se cambia acá.
+     Quedan afuera: las retenciones (pendiente del contador) y las gestiones en curso al final del contrato (pendiente
+     de Budy). El PDF (pdf/preguntas-y-objeciones.pdf) se imprime de esta página en A4 con Chrome headless. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../afiliados.css?v=202612030400">
+<link rel="stylesheet" href="../landing.css?v=202612022340" media="screen">
+<link rel="stylesheet" href="../oscuro.css?v=202612022100" media="screen">
+<script src="../precios.js?v=202612151200"></script>
+<style>
+  /* Cada pregunta: la frase del cliente a la izquierda, la respuesta a la derecha. Usa .bloque del manual. */
+  .preguntas .bloque{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr)}
+  .preguntas .bloque h3{font-size:17px;line-height:1.35}
+  .prod-t{font:800 15px/1.3 "Archivo",sans-serif;color:var(--gris2);margin:30px 0 10px}
+  .prod-t a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+  .solo-papel{display:none}
+  @media (max-width:620px){.preguntas .bloque{grid-template-columns:1fr}}
+  @media screen{
+    .oscuro .prod-t{color:var(--t3)}
+    .oscuro .prod-t a:hover{color:var(--cel)}
+  }
+  /* A4, una columna, para tenerlo impreso o en la compu */
+  @media print{
+    @page{size:A4;margin:16mm 17mm 18mm}
+    body{font-size:10pt;line-height:1.45}
+    header{padding:0 0 3mm;border-bottom:1.5px solid var(--ink)}
+    .logo b{font-size:18pt}.logo span{font-size:9pt}
+    .solo-papel{display:block;font-size:8.5pt;color:var(--gris2);margin:2mm 0 0}
+    h1{font-size:26pt;margin:6mm 0 2mm}h1 em{font-size:28pt}
+    h1 em.deg,.logo b.deg{background:none;color:var(--azul-t)} /* el degradé recortado deja un recuadro en el PDF */
+    .bajada{font-size:11pt;max-width:none}
+    h2{font-size:16pt;margin:9mm 0 1mm;break-after:avoid}
+    .sub{font-size:10pt;margin:0 0 3mm;max-width:none}
+    .prod-t{font-size:10.5pt;margin:5mm 0 1.5mm;break-after:avoid;color:var(--azul-t)}
+    .prod-t a{border:0}
+    .preguntas .bloque{grid-template-columns:62mm 1fr;gap:1mm 6mm;padding:2.6mm 0;break-inside:avoid}
+    .preguntas .bloque h3{font-size:10.5pt}
+    .preguntas .bloque p{font-size:10pt;margin:0 0 1.5mm}
+    .chico{font-size:8.5pt}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body class="oscuro">
+<div class="wrap">
+  <header><a class="logo" href="../../"><b class="deg">M<small>y</small>M</b><span>AFILIADOS</span></a>
+    <nav class="menu" aria-label="Programa de afiliados"><a href="../">Afiliados</a><a href="../productos/">Qué vendés</a><a href="../manual/">Manual</a><a href="../cliente/">Para clientes</a><a href="../panel/">Entrar a mi panel</a><a class="sumate" href="../#alta">Quiero ser afiliado</a></nav>
+  </header>
+  <p class="solo-papel">mymsoluciones.online/afiliados/preguntas · Actualizado al 16 de diciembre de 2026. Precios finales con IVA incluido.</p>
+
+  <p class="ruta-sec"><a href="../">Programa de afiliados</a> / Preguntas y objeciones</p>
+  <h1>Preguntas y objeciones. <em class="deg">La respuesta, a mano.</em></h1>
+  <p class="bajada">Lo que suele decir el cliente de cada producto, lo que pregunta antes de contratar, cómo seguir la charla y lo que te preguntás vos sobre el programa. Todo en un lugar, para contestar con la verdad y sin prometer de más.</p>
+  <div class="acciones no-imprimir"><a class="btn claro" href="../pdf/preguntas-y-objeciones.pdf" download>Bajar en PDF</a></div>
+  <nav class="indice-fichas no-imprimir" aria-label="Partes"><a href="#productos">Lo que dice el cliente de cada producto</a><a href="#cliente">Lo que pregunta antes de contratar</a><a href="#charla">En la charla y el cierre</a><a href="#programa">Tus preguntas sobre el programa</a></nav>
+
+  <div class="preguntas">
+
+  <h2 id="productos">1. Lo que dice el cliente de cada producto</h2>
+  <p class="sub">Las objeciones de cada ficha, juntas. Si la duda es de precio, mostrá el precio de la web: no hay descuentos ni promociones propias.</p>
+
+  <p class="prod-t"><a href="../productos/#promo">Promo Redes + WhatsApp</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«Es mucha plata.»</h3><div><p>Comparalo con lo que cuesta hacerlo con personal propio: redes, video, diseño y alguien que atienda el WhatsApp. En la web está la cuenta con los sueldos.</p></div></div>
+    <div class="bloque"><h3>«¿Y si no me sirve?»</h3><div><p>No hay permanencia: se puede dar de baja cuando quiera. Y aprueba cada pieza antes de que se publique.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#bot">Bot de WhatsApp y Seguimiento</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«Mis clientes quieren hablar con una persona.»</h3><div><p>El bot contesta lo de siempre (precios, horarios, turnos) y le pasa la charla a una persona cuando hace falta.</p></div></div>
+    <div class="bloque"><h3>«¿Y si no funciona para mi negocio?»</h3><div><p>Tiene 14 días de prueba gratis y no hay permanencia.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#atencion">Combo Atención total</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«¿Y si no funciona para mi negocio?»</h3><div><p>Tiene 14 días de prueba gratis y no hay permanencia.</p></div></div>
+    <div class="bloque"><h3>«¿Las llamadas de línea también?»</h3><div><p>No: el Bot de llamadas atiende las llamadas de WhatsApp. El plan del combo trae 100 minutos por mes; el minuto extra se paga aparte.</p></div></div>
+    <div class="bloque"><h3>«¿Y si quiero hablar con una persona?»</h3><div><p>El bot pasa la charla o la llamada a una persona del negocio cuando hace falta.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#llamadas">Bot de llamadas de WhatsApp</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«¿Y si el cliente no quiere hablar con una máquina?»</h3><div><p>Si hace falta, el asistente le pasa la llamada a una persona del equipo.</p></div></div>
+    <div class="bloque"><h3>«¿Graba las llamadas?»</h3><div><p>Puede grabarlas, y lo avisa al saludar, como pide la ley de datos personales.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#landing">Landing de ventas</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«Ya tengo Instagram.»</h3><div><p>Instagram sirve para que te conozcan. La landing sirve para que el que vio el anuncio te escriba: una sola página, un solo botón.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#web">Página web institucional</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«Ya tengo Instagram, ¿para qué una web?»</h3><div><p>Las redes muestran el día a día. La web es un lugar propio, que no depende de una red social, donde dice quiénes son, qué hacen y cómo contactarlos, y queda conectada a su WhatsApp.</p></div></div>
+    <div class="bloque"><h3>«¿Cuánto sale exactamente?»</h3><div><p>Depende de cuántas secciones lleva. Se define en el diagnóstico gratis y antes de empezar tiene el precio por escrito.</p></div></div>
+    <div class="bloque"><h3>«¿Y si después quiero cambiar algo?»</h3><div><p>El abono por mes incluye el hosting y los cambios chicos.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#automatizaciones">Sistema de automatizaciones</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«¿La inteligencia artificial va a hacer cosas sin que yo sepa?»</h3><div><p>No. Los agentes proponen y el dueño aprueba cada cosa desde el WhatsApp o Telegram, con registro de todo. Al principio sólo miran, sin ejecutar nada, hasta que el dueño confíe.</p></div></div>
+    <div class="bloque"><h3>«No tengo tiempo para aprender un sistema nuevo.»</h3><div><p>No hace falta: lo usa desde el WhatsApp, aprobando lo que le proponen.</p></div></div>
+    <div class="bloque"><h3>«¿Cuánto sale?»</h3><div><p>Hay precios desde, pero el final se define en el diagnóstico gratis de 30 minutos, con el alcance por escrito antes de empezar. Además paga aparte lo que consume la inteligencia artificial, según lo que use.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#redes">Redes en automático</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«¿Y si no me gusta lo que publican?»</h3><div><p>Aprueba cada pieza antes de que salga. Nada se publica sin su visto bueno.</p></div></div>
+    <div class="bloque"><h3>«¿Me ata a un contrato largo?»</h3><div><p>No hay permanencia ni instalación: se puede dar de baja cuando quiera.</p></div></div>
+    <div class="bloque"><h3>«¿Me garantizan que voy a vender más?»</h3><div><p>No: nadie puede prometer eso. Lo que sí está asegurado es el trabajo del plan, todos los meses, con el reporte mensual.</p></div></div>
+  </div>
+
+  <p class="prod-t"><a href="../productos/#mis-creditos">Mis Créditos, para financieras y prestamistas</a></p>
+  <div class="grupo">
+    <div class="bloque"><h3>«Mi Excel me anda bien.»</h3><div><p>El sistema arranca con su Excel: la migración la hace el equipo de Mis Créditos en la implementación. La diferencia es que no tiene que cargar cada pago a mano.</p></div></div>
+    <div class="bloque"><h3>«No quiero que vean mis datos.»</h3><div><p>Los datos son suyos: los puede exportar a Excel cuando quiera y, si se va, se los lleva.</p></div></div>
+    <div class="bloque"><h3>«¿Ustedes prestan plata?»</h3><div><p>No. Mis Créditos es un software de gestión: no presta dinero ni intermedia. Sirve para administrar los préstamos que da la financiera.</p></div></div>
+    <div class="bloque"><h3>«Lo pienso.»</h3><div><p>Que mire la web con calma, miscreditos.app, o que pida la demo gratis: la ve con datos de ejemplo y sin compromiso.</p></div></div>
+    <div class="bloque"><h3>«¿Y si el primer mes no me sirve?»</h3><div><p>Tiene garantía de 30 días: si el primer mes no le sirve, se le devuelve ese mes y se lleva sus datos en Excel.</p></div></div>
+  </div>
+
+  <h2 id="cliente">2. Lo que pregunta antes de contratar</h2>
+  <p class="sub">Las dudas de quien llega por un afiliado. Las mismas respuestas están en la <a href="../cliente/">página para clientes</a>, que le podés pasar.</p>
+  <div class="grupo">
+    <div class="bloque"><h3>«¿A quién le pago?»</h3><div><p>Siempre a MyM Soluciones (o a Mis Créditos, si contrata su sistema), por los medios de pago del alta. Las dos son de Electro MyM S.R.L. Vos no podés cobrarle nada.</p><p>Le facturan ellos, con factura A o B.</p></div></div>
+    <div class="bloque"><h3>«¿Me sale más caro por ir con vos?»</h3><div><p>No. Paga lo mismo que figura en mymsoluciones.online o en miscreditos.app. Los precios son finales, con IVA incluido.</p></div></div>
+    <div class="bloque"><h3>«¿Me hacés un descuento?»</h3><div><p>No podés: el precio es el de la web, y el afiliado no puede ofrecer descuentos ni promociones que no estén publicados.</p></div></div>
+    <div class="bloque"><h3>«¿Hay algo que se pague aparte?»</h3><div><p>Los consumos de terceros, como los mensajes de WhatsApp de Meta, la inteligencia artificial o la inversión en publicidad, van aparte y se pagan según lo que use.</p></div></div>
+    <div class="bloque"><h3>«¿Cómo es el alta?»</h3><div><p>Le llega un link de alta con tu código. Ahí carga sus datos y elige cómo pagar. Después completa el cuestionario con sus textos, precios, fotos y horarios; si prefiere, lo hacen juntos en una llamada corta.</p></div></div>
+    <div class="bloque"><h3>«¿Lo puedo probar?»</h3><div><p>El Bot de WhatsApp, el Seguimiento de clientes y el combo Atención total tienen 14 días de prueba gratis. Al terminar la prueba se pagan la instalación y el primer mes.</p><p>Mis Créditos empieza con una demo gratis de 30 minutos con el diagnóstico de su cartera.</p></div></div>
+    <div class="bloque"><h3>«¿Y si me arrepiento?»</h3><div><p>Tiene 10 días corridos desde que contrata para arrepentirse, sin dar explicaciones, con el botón de arrepentimiento de la web.</p></div></div>
+    <div class="bloque"><h3>«¿Me puedo dar de baja?»</h3><div><p>Cuando quiera: no hay permanencia. Se da de baja desde la página de baja. Antes le ofrecen una charla, por si pueden resolver lo que no le sirvió.</p></div></div>
+    <div class="bloque"><h3>«¿Quién me atiende después?»</h3><div><p>MyM Soluciones: instala, atiende y acompaña todos los meses, por WhatsApp al 11 3366-2080. Vos lo podés ayudar, pero el soporte es de ellos. En Mis Créditos, el soporte es del equipo de Mis Créditos.</p></div></div>
+    <div class="bloque"><h3>«¿Vos ganás algo con esto?»</h3><div><p>Decí la verdad: cobrás una comisión de MyM por recomendarlos. A él no le cuesta más: paga el mismo precio que en la web.</p></div></div>
+    <div class="bloque"><h3>«¿Vas a ver mis conversaciones?»</h3><div><p>No. El afiliado ve el estado de la contratación, no sus conversaciones ni la información de su negocio. Sus datos se usan sólo para darle el servicio.</p></div></div>
+  </div>
+
+  <h2 id="charla">3. En la charla y el cierre</h2>
+  <p class="sub">Lo que suele pasar mientras conversás, y qué hacer. Sale del <a href="../manual/">manual del referidor</a>.</p>
+  <div class="grupo">
+    <div class="bloque"><h3>«No sé si me sirve.»</h3><div><p>Hacé las cuatro preguntas, en orden, y escuchá: cuántas consultas le llegan por día, cuánto le deja una venta, cuántas se pierden porque nadie contesta a tiempo y cuántas horas por semana se le van en eso.</p><p>Después hacé la cuenta en voz alta con sus números. Es su cuenta, no una promesa.</p></div></div>
+    <div class="bloque"><h3>«¿Cuánto voy a vender?»</h3><div><p>Nunca le digas cuánto va a vender. Podés mostrarle lo que hoy se le pierde, con sus propios números, y qué hace el servicio.</p></div></div>
+    <div class="bloque"><h3>«Es caro.»</h3><div><p>No bajes el precio. Ofrecé algo más chico, como el Bot solo en vez del Paquete. Y hablá de inversión, no de costo.</p></div></div>
+    <div class="bloque"><h3>«No tengo tiempo» o «no tengo plata».</h3><div><p>Detrás de un «no» suele haber tiempo o plata, otra persona o dudas. Primero entendé cuál es, antes de contestar.</p></div></div>
+    <div class="bloque"><h3>«Lo hablo con mi socio.»</h3><div><p>Es otra persona que decide. Entendé qué le preocupa a cada uno. Podés preguntarle: «¿qué te preocupa que pase?».</p></div></div>
+    <div class="bloque"><h3>«Lo tengo que pensar.»</h3><div><p>Son dudas. Preguntale: «del 1 al 10, ¿cuánto te convence? ¿Qué le falta para el 10?», o «¿qué es lo mejor y lo peor que puede pasar si lo probamos?».</p></div></div>
+    <div class="bloque"><h3>«¿Me mostrás cómo quedaría?»</h3><div><p>Mostrale cómo funciona en mymsoluciones.online o pedinos una demo con los datos de su negocio, armada desde su Instagram o su web. Todo lo armado lleva el cartel «charla de ejemplo»: nunca uses datos ni conversaciones de otros clientes.</p></div></div>
+    <div class="bloque"><h3>«Dale, lo quiero.»</h3><div><p>Mandale el link de alta con tu código, o cargalo en tu panel con su permiso y lo llaman ellos. La comisión es la misma. Después del sí, no sigas mostrando cosas.</p></div></div>
+    <div class="bloque"><h3>No contesta.</h3><div><p>Tres toques: a las 24 horas, a los 3 días y a los 7 días. Cada mensaje aporta algo: un dato, una idea o su demo. Después del tercero, no insistas.</p></div></div>
+    <div class="bloque"><h3>«No me escribas más.»</h3><div><p>No le escribís más.</p></div></div>
+  </div>
+
+  <h2 id="programa">4. Tus preguntas sobre el programa</h2>
+  <p class="sub">Según las reglas vigentes del programa y los <a href="../terminos/">términos</a> que aceptás en tu panel.</p>
+  <div class="grupo">
+    <div class="bloque"><h3>¿Cuánto gano?</h3><div><p>El 10&nbsp;% del precio final con IVA de lo que el cliente efectivamente paga: la instalación (en Mis Créditos, la implementación) y cada mes, mientras siga. Si paga un plan anual, el 10&nbsp;% de lo que paga, de una vez.</p><p>Por ejemplo, con el Bot de WhatsApp ganás <span data-g="bot.instalacion"></span> por la instalación y <span data-g="bot.mes"></span> cada mes que siga. Es un ejemplo de cálculo, no una promesa de ingresos.</p></div></div>
+    <div class="bloque"><h3>¿Y si el cliente paga con un descuento o cambia de plan?</h3><div><p>Siempre se toma lo que paga de verdad: si contrata un pack o una promoción, el 10&nbsp;% es del precio con el descuento; si mejora el plan o suma módulos, desde ese mes es el 10&nbsp;% del nuevo abono.</p></div></div>
+    <div class="bloque"><h3>¿Cuándo la gano?</h3><div><p>Cuando el cliente pagó y pasaron sus 10 días corridos para arrepentirse. Hasta ahí figura como pendiente. Si se arrepiente o no paga, no hay comisión.</p></div></div>
+    <div class="bloque"><h3>¿Cuándo cobro?</h3><div><p>El día 10 se liquida lo confirmado hasta el último día del mes anterior, de MyM Soluciones y de Mis Créditos juntos. Se paga desde $ 100.000 en comisiones confirmadas; si no llega, se acumula para el mes siguiente.</p><p>Facturás a Electro MyM S.R.L. y te transfieren a una cuenta a tu nombre dentro de los 5 días hábiles. Sin factura no hay pago: lo confirmado se guarda hasta que llegue.</p></div></div>
+    <div class="bloque"><h3>¿Necesito monotributo?</h3><div><p>Para cobrar, sí: inscripción en ARCA (monotributo o responsable inscripto). Para empezar a recomendar, no.</p></div></div>
+    <div class="bloque"><h3>¿Y si el cliente se da de baja?</h3><div><p>Te quedás con lo que cobraste y no devolvés nada. Desde la baja, ese cliente deja de generar comisión. Si un pago se anula o se devuelve después de liquidado, se descuenta de la liquidación siguiente, con el detalle.</p></div></div>
+    <div class="bloque"><h3>¿Cómo sé que el cliente queda a mi nombre?</h3><div><p>Es del afiliado cuyo código lo registró primero: si entró por tu link (la web guarda tu código 30 días en ese celular o esa compu), si escribió por el WhatsApp de tu link o si lo cargaste en tu panel con su permiso.</p><p>Lo más seguro es cargarlo en el panel, porque no depende del celular ni del navegador que use el cliente. En el panel ves cada cliente a tu nombre, su estado y tus comisiones.</p></div></div>
+    <div class="bloque"><h3>¿Y si otro afiliado trae al mismo negocio?</h3><div><p>Es del primero que lo registró.</p></div></div>
+    <div class="bloque"><h3>¿Y si ya estaba hablando con MyM?</h3><div><p>Si el negocio ya estaba en el registro de ventas antes de que lo registres, no cuenta. Los contactos que venías trabajando antes de tu alta, cargalos en el panel: si alguno ya figuraba, te avisan en el momento.</p></div></div>
+    <div class="bloque"><h3>¿Puedo usar mi código para mí?</h3><div><p>No genera comisión: ni tus compras, ni las de tu cónyuge o conviviente, ni las de negocios de los que alguno sea dueño o socio.</p></div></div>
+    <div class="bloque"><h3>¿Puedo escribirle a gente que no conozco?</h3><div><p>Contacto en frío, no: mensajes masivos o automáticos, bases de datos compradas o números anotados en el Registro No Llame. Es motivo para terminar el contrato.</p><p>Sí podés escribirle a gente que conocés, seguir a quien ya te respondió o pidió información, y escribirle a comercios por Instagram de a uno y a mano, como dice la <a href="../instagram/">guía de Instagram</a>.</p></div></div>
+    <div class="bloque"><h3>¿Puedo publicarlo en mis redes?</h3><div><p>Sí, en tus redes personales, con el material oficial y los precios y condiciones de la web, marcando la publicación como publicidad. Sin testimonios ni resultados inventados.</p><p>No podés registrar dominios, abrir cuentas con la marca ni pautar con el nombre o el logo de MyM sin autorización escrita.</p></div></div>
+    <div class="bloque"><h3>¿Tengo que decir en los mensajes que cobro comisión?</h3><div><p>No hace falta. Si el cliente te pregunta, le decís la verdad.</p></div></div>
+    <div class="bloque"><h3>¿Puedo cobrarle yo al cliente?</h3><div><p>No. Nunca recibís plata del cliente, ni en mano ni por transferencia, ni pagos a tu nombre. Tampoco le pedís claves, códigos ni datos de tarjetas.</p></div></div>
+    <div class="bloque"><h3>¿Puedo ofrecer un precio o un plazo especial?</h3><div><p>No. Sólo los precios, condiciones y materiales publicados en mymsoluciones.online y miscreditos.app. Inventar descuentos, promociones o plazos, u ofrecer funciones que no están publicadas, es prometer lo que no corresponde.</p></div></div>
+    <div class="bloque"><h3>¿Cuesta algo entrar? ¿Gano por sumar afiliados?</h3><div><p>No se cobra nada por entrar ni se paga nada por sumar gente. Cada uno cobra sólo por sus ventas. Tampoco hay metas, niveles ni mínimos.</p></div></div>
+    <div class="bloque"><h3>¿Y si dejo el programa?</h3><div><p>Podés irte cuando quieras, avisando por escrito con 15 días de anticipación.</p><p>Si el contrato termina por tu decisión o por decisión de MyM sin causa, seguís cobrando la comisión de los clientes que trajiste mientras sigan, con la misma liquidación del día 10 y acceso al panel. Si termina por un incumplimiento grave tuyo, cobrás sólo lo ganado hasta ese día.</p></div></div>
+  </div>
+
+  </div>
+
+  <p class="chico" style="margin-top:28px">Si una pregunta no está acá, no la contestes de memoria: escribinos al WhatsApp 11 3366-2080.</p>
+
+  <section class="cierre no-imprimir" aria-labelledby="cierreT">
+    <div class="cierre-borde">
+      <div class="cierre-in">
+        <p class="pildora"><i></i>Sin costo, sin metas y con tu link al instante</p>
+        <h2 id="cierreT">Ya tenés las respuestas. <span class="grad">Te falta tu link.</span></h2>
+        <p>Registrate en un minuto y empezá a recomendar con las fichas, los mensajes listos y el material de tu panel.</p>
+        <div class="acciones"><a class="btn" href="../#alta">Crear mi cuenta</a><a class="btn claro" href="../productos/">Ver qué podés vender</a></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie no-imprimir">
+    <div class="pie-cols">
+      <div><b>El programa</b><a href="../productos/">Qué podés vender</a><a href="../manual/">Manual del referidor</a><a href="../preguntas/">Preguntas y objeciones</a><a href="../instagram/">Clientes por Instagram</a><a href="../guia-de-alta/">Guía de alta</a><a href="../kit/">Kit de marca</a><a href="../terminos/">Términos y condiciones</a></div>
+      <div><b>Para clientes</b><a href="../cliente/">Si llegaste por un afiliado</a><a href="../../privacidad.html">Privacidad</a><a href="../../arrepentimiento/">Botón de arrepentimiento</a></div>
+      <div><b>Tu cuenta</b><a href="../#alta">Crear mi cuenta</a><a href="../panel/">Ingresar a mi panel</a><a href="https://wa.me/5491133662080">WhatsApp 11 3366-2080</a></div>
+    </div>
+    <p class="pie-marca" aria-hidden="true"><b>M<small>y</small>M</b><span>AFILIADOS</span></p>
+    <p class="pie-legal">© 2026 MyM Soluciones y Mis Créditos, de Electro MyM S.R.L. Programa de afiliados. Precios finales con IVA incluido.</p>
+  </footer>
+</div>
+</body>
+</html>
