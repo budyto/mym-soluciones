@@ -55,7 +55,13 @@
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
 
-<!-- 1. BARRA SUPERIOR -->
+<!-- 1. AVISO Y BARRA SUPERIOR -->
+<div class="franja">
+  <div class="caja franja-in">
+    <p><strong>Precio y plazo por contrato.</strong> <span class="franja-mas">Lo que firmás es lo que pagás, con pagos por avance de obra.</span></p>
+    <a class="franja-wa" href="#pedido" data-abre-pedido aria-label="Pedir presupuesto por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5Zm0 1.8a7.6 7.6 0 1 1-3.9 14.1l-.3-.2-2.8.8.8-2.7-.2-.3A7.6 7.6 0 0 1 12 4.3Zm-3 3.6c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.5-.3-1.8-.9c-.3-.1-.5-.1-.7.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.5-1.8-.2-.3 0-.4.1-.6l.4-.5.3-.5v-.5l-.8-2c-.2-.5-.4-.5-.6-.5H9Z"/></svg><span>Pedir presupuesto</span></a>
+  </div>
+</div>
 <header class="barra">
   <div class="caja barra-in">
     <a class="marca" href="#inicio" aria-label="Ir al inicio">
@@ -63,6 +69,7 @@
       <span class="m marca-logo" data-d="LOGO">[LOGO]</span>
     </a>
     <nav class="nav-escritorio" aria-label="Secciones">
+      <a href="#modelos">Modelos y planos</a>
       <a href="#obras">Obras</a>
       <a href="#como-trabajamos">Cómo trabajamos</a>
       <a href="#servicios">Servicios</a>
@@ -79,6 +86,7 @@
   </div>
   <div class="menu-cel" id="menu-cel" hidden>
     <nav aria-label="Secciones">
+      <a href="#modelos">Modelos y planos</a>
       <a href="#obras">Obras</a>
       <a href="#como-trabajamos">Cómo trabajamos</a>
       <a href="#servicios">Servicios</a>
@@ -98,22 +106,43 @@
     <img src="img/portada-800.jpg" srcset="img/portada-800.jpg 800w, img/portada-1280.jpg 1280w" sizes="100vw" alt="Casa moderna de dos plantas terminada, vista de frente" width="1280" height="853" fetchpriority="high">
   </div>
   <div class="caja inicio-texto">
-    <h1 id="titular">Construimos tu casa en <span class="m" data-d="ZONA">[ZONA]</span></h1>
-    <p class="bajada">Llave en mano, con precio y plazo por contrato<span class="m" data-d="PLAZO" data-pre=" (" data-post=")">[PLAZO TÍPICO]</span> y garantía por escrito<span class="m" data-d="GARANTIA" data-pre=" de ">[GARANTÍA]</span>. También ampliaciones, plantas altas y reformas.</p>
+    <h1 id="titular">Tu casa, de la platea a la llave</h1>
+    <p class="bajada">Construimos casas llave en mano en <span class="m" data-d="ZONA">[ZONA]</span>. También ampliaciones, plantas altas y reformas.</p>
     <div class="botones">
-      <a class="boton boton-acento" href="#pedido" data-abre-pedido>Pedir presupuesto por WhatsApp</a>
-      <a class="boton boton-linea" href="#obras">Ver obras</a>
+      <a class="boton boton-acento" href="#pedido" data-abre-pedido>Pedir presupuesto</a>
+      <a class="boton boton-claro" href="#modelos">Ver modelos y planos</a>
     </div>
+  </div>
+</section>
+
+<!-- 2b. LO QUE FIRMAMOS -->
+<section class="firma" aria-labelledby="t-firma">
+  <div class="caja firma-in">
+    <h2 id="t-firma">Precio cerrado, plazo con fecha y garantía por escrito<span class="m" data-d="GARANTIA" data-pre=" de ">[GARANTÍA]</span>.</h2>
+    <p>Todo queda en el contrato antes de la primera palada. Pagás por avance de obra, lo que está hecho y medido.</p>
     <dl class="cifras" id="cifras">
       <div><dt>años construyendo</dt><dd><span class="m" data-d="ANIOS">[AÑO DE INICIO]</span></dd></div>
       <div><dt>obras entregadas</dt><dd><span class="m" data-d="OBRAS_ENTREGADAS">[CANTIDAD DE OBRAS ENTREGADAS]</span></dd></div>
       <div><dt>m² construidos</dt><dd><span class="m" data-d="M2">[M² CONSTRUIDOS]</span></dd></div>
     </dl>
-    <!-- Se muestra en lugar de las cifras mientras el cliente no las pase -->
-    <ul class="cifras cifras-texto" id="cifras-texto" hidden>
-      <li><strong>Precio cerrado</strong> por rubro</li>
-      <li><strong>Pagos</strong> por avance de obra</li>
-      <li><strong>Garantía</strong> por escrito</li>
+    <span id="cifras-texto" hidden></span>
+    <a class="boton boton-acento" href="#pedido" data-abre-pedido>Quiero mi presupuesto</a>
+  </div>
+</section>
+
+<!-- 2c. CONOCÉ NUESTRO TRABAJO -->
+<section class="accesos" aria-labelledby="t-accesos">
+  <div class="caja">
+    <h2 id="t-accesos">Conocé nuestro trabajo</h2>
+    <ul class="accesos-lista">
+      <li><a href="#modelos"><span class="acc-foto acc-plano"><img src="planos/peldano-77.svg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Modelos y planos</span></a></li>
+      <li><a href="#obras"><span class="acc-foto"><img src="img/obra-casa-una-planta-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Obras</span></a></li>
+      <li><a href="#recorrido"><span class="acc-foto"><img src="img/etapa-estructura-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Una obra paso a paso</span></a></li>
+      <li><a href="#servicios"><span class="acc-foto"><img src="img/obra-reforma-cocina-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Qué construimos</span></a></li>
+      <li><a href="#como-trabajamos"><span class="acc-foto"><img src="img/etapa-instalaciones-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Cómo trabajamos</span></a></li>
+      <li><a href="#incluye"><span class="acc-foto"><img src="img/etapa-terminaciones-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Qué incluye</span></a></li>
+      <li><a href="#contacto"><span class="acc-foto"><img src="img/etapa-platea-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Dónde construimos</span></a></li>
+      <li><a href="#preguntas"><span class="acc-foto"><img src="img/etapa-entrega-800.jpg" alt="" loading="lazy" width="320" height="320"></span><span class="acc-txt">Preguntas frecuentes</span></a></li>
     </ul>
   </div>
 </section>
@@ -162,6 +191,15 @@
       </div>
     </div>
     <ol class="rec-etapas" id="rec-etapas"></ol>
+  </div>
+</section>
+
+<!-- 5b. MODELOS Y PLANOS -->
+<section class="seccion" id="modelos" aria-labelledby="t-modelos">
+  <div class="caja">
+    <h2 id="t-modelos">Modelos y planos</h2>
+    <p class="intro">Tres puntos de partida. Cada casa se ajusta a tu lote y a lo que necesita tu familia. Bajá la ficha con el plano o pedí el presupuesto del modelo.</p>
+    <ul class="modelos" id="lista-modelos"></ul>
   </div>
 </section>
 
@@ -297,7 +335,7 @@
         <a class="boton boton-wa boton-ancho" id="enviar-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
       </fieldset>
 
-      <p class="aviso" id="asis-aviso" role="alert" hidden></p>
+      <p class="franja" id="asis-aviso" role="alert" hidden></p>
       <div class="asis-nav">
         <button type="button" class="boton boton-linea-osc" id="asis-atras" hidden>Volver</button>
         <button type="button" class="boton boton-acento" id="asis-sig" hidden>Siguiente</button>
@@ -313,7 +351,7 @@
       <form id="form-llamen" novalidate>
         <label class="campo"><span>Nombre</span><input type="text" name="nombre" autocomplete="given-name" required></label>
         <label class="campo"><span>Teléfono</span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" required></label>
-        <p class="aviso" id="llamen-aviso" role="alert" hidden></p>
+        <p class="franja" id="llamen-aviso" role="alert" hidden></p>
         <button type="submit" class="boton boton-wa boton-ancho">Pedir que me llamen por WhatsApp</button>
       </form>
     </details>
