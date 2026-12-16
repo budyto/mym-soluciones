@@ -119,7 +119,7 @@ section.bloque{padding:96px 0}
 @media (max-width:520px){.grilla{grid-template-columns:1fr}}
 .prod{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .prod:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(0,0,0,.1)}
-.prod .foto{position:relative;aspect-ratio:1;background:#f0f0f3;overflow:hidden}
+.prod .foto{position:relative;aspect-ratio:4/5;background:#f0f0f3;overflow:hidden}
 .prod .foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .prod:hover .foto img{transform:scale(1.04)}
 .prod .rubro{position:absolute;top:12px;left:12px;background:#111;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
@@ -247,6 +247,22 @@ footer a:hover{color:var(--rayo)}
 .wa-flot{position:fixed;right:18px;bottom:18px;z-index:55;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .wa-flot svg{width:30px;height:30px;color:#fff}
 body.con-pedido .wa-flot{display:none}
+.ver-lista{display:block;text-align:center;font-size:13.5px;font-weight:600;color:#a07400;margin:-4px 0 12px;text-decoration:underline}
+.listas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.listas{grid-template-columns:1fr}}
+.listas details{scroll-margin-top:90px;background:#fff;border:1px solid #e3e3e8;border-radius:16px;overflow:hidden}
+.listas summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;font:600 18px var(--display);color:#111}
+.listas summary small{font:500 13px var(--sans);color:#6b6b78;margin-left:8px}
+.listas summary::after{content:"+";font-size:24px;color:#a07400}
+.listas details[open] summary::after{content:"–"}
+.listas table{width:100%;border-collapse:collapse;font-size:14.5px}
+.listas td{padding:9px 20px;border-top:1px solid #efeff3;color:#33333b}
+.listas td:last-child{text-align:right;font-weight:700;color:#111;white-space:nowrap}
+.listas .pie-l{padding:12px 20px 18px;border-top:1px solid #efeff3}
+.listas .pie-l .btn{min-height:42px;font-size:14px}
+.galeria{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.galeria img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;border:1px solid var(--linea)}
+@media (max-width:900px){.galeria{grid-template-columns:repeat(3,1fr)}}
 .demo-marca{font-size:12px;color:#6b6b78}
 </style>
 </head>
@@ -274,6 +290,7 @@ body.con-pedido .wa-flot{display:none}
     <div class="menu" id="menu">
       <a class="link" href="#catalogo">Catálogo</a>
       <a class="link" href="#rubros">Rubros</a>
+      <a class="link" href="#listas">Listas de precios</a>
       <a class="link" href="#mayoristas">Mayoristas</a>
       <a class="link" href="#como-comprar">Cómo comprar</a>
       <a class="btn btn-wa" data-wa="Hola Electro Premium, quiero hacer una consulta." href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Consultar</a>
@@ -287,7 +304,7 @@ body.con-pedido .wa-flot{display:none}
     <div>
       <span class="pildora"><svg width="14" height="14"><use href="#i-rayo"/></svg>Hogar, tecnología y más</span>
       <h1>Todo lo que buscás, <em>en un solo lugar.</em></h1>
-      <p class="bajada">Rodados infantiles, bicicletas, termos y vasos térmicos, perfumería, herramientas, tecnología y artículos para el hogar. Comprás por unidad o por mayor y te lo enviamos a todo el país.</p>
+      <p class="bajada">Stanley originales, celulares, heladeras y electro para el hogar, rodados infantiles, body splash Victoria's Secret, herramientas y tecnología. Comprás por unidad o por mayor y te lo enviamos a todo el país.</p>
       <div class="acciones">
         <a class="btn btn-rayo" href="#catalogo">Comprar por unidad <svg><use href="#i-flecha"/></svg></a>
         <a class="btn btn-borde" href="#mayoristas">Soy revendedor</a>
@@ -295,7 +312,7 @@ body.con-pedido .wa-flot{display:none}
     </div>
     <div class="collage">
       <figure class="grande"><img src="img/gokart.jpg" alt="Go karts eléctricos infantiles de Electro Premium" fetchpriority="high"></figure>
-      <figure class="chica"><img src="img/vaso.jpg" alt="Vasos térmicos de 890 ml en seis colores"></figure>
+      <figure class="chica"><img src="img/vaso.jpg" alt="Vasos Stanley de 890 ml en seis colores"></figure>
       <figure class="chica"><img src="img/bici.jpg" alt="Bicicletas de 21 velocidades en amarillo, negro y azul"></figure>
     </div>
   </div>
@@ -303,9 +320,9 @@ body.con-pedido .wa-flot{display:none}
 
 <section class="sellos" aria-label="Por qué comprar en Electro Premium">
   <div class="envase">
-    <div class="sello"><div class="ico"><svg><use href="#i-camion"/></svg></div><div><h4>Envíos a todo el país</h4><p>Despachamos tu compra a cualquier provincia.</p></div></div>
+    <div class="sello"><div class="ico"><svg><use href="#i-camion"/></svg></div><div><h4>Envíos a todo el país</h4><p>Motomensajería, flete o Correo Argentino.</p></div></div>
     <div class="sello"><div class="ico"><svg><use href="#i-caja"/></svg></div><div><h4>Minorista y mayorista</h4><p>Desde una unidad hasta bultos para tu negocio.</p></div></div>
-    <div class="sello"><div class="ico"><svg><use href="#i-wa"/></svg></div><div><h4>Atención por WhatsApp</h4><p>Te confirmamos stock, precio y envío antes de pagar.</p></div></div>
+    <div class="sello"><div class="ico"><svg><use href="#i-wa"/></svg></div><div><h4>Pagás como te quede cómodo</h4><p>Dólares, pesos en efectivo o transferencia.</p></div></div>
     <div class="sello"><div class="ico"><svg><use href="#i-grupo"/></svg></div><div><h4>Comunidad mayorista</h4><p>Ingresos y precios por cantidad, primero en el grupo.</p></div></div>
   </div>
 </section>
@@ -339,8 +356,29 @@ body.con-pedido .wa-flot{display:none}
         </div>
         <div class="grilla" id="grilla-catalogo" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
         <p class="vacio" id="vacio">No encontramos ese producto en el catálogo. Escribinos por WhatsApp: puede que lo tengamos.</p>
-        <p class="aviso-precios">Precios finales publicados en nuestro Instagram el 8/10/2026 y sujetos a stock. Antes de pagar te confirmamos por WhatsApp el precio vigente y el costo de envío. Los productos sin precio se cotizan por WhatsApp. Las fotos marcadas como ilustrativas muestran el tipo de producto y pueden no coincidir con el modelo en stock.</p>
+        <p class="aviso-precios">Precios finales publicados en nuestro Instagram (publicaciones e historias destacadas) y sujetos a stock. Los precios en dólares se pagan en dólares o se convierten a pesos al momento de la compra. Antes de pagar te confirmamos por WhatsApp el precio vigente y el costo de envío. Los productos sin precio se cotizan por WhatsApp. Las fotos marcadas como ilustrativas muestran el tipo de producto y pueden no coincidir con el modelo en stock.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque claro" id="listas" style="padding-top:0">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Listas de precios</span><h2>Todo lo que tenemos con precio</h2><p>Celulares y electrodomésticos con el precio publicado en nuestras historias destacadas de Instagram. Tocá una lista para verla y consultá por el modelo que te interesa.</p></div></div>
+    <div class="listas" id="listas-cont"></div>
+  </div>
+</section>
+
+<section class="bloque oscuro" id="entregas">
+  <div class="envase">
+    <div class="titulo-sec"><div><span class="sobre">Entregas</span><h2>Así salen los pedidos</h2><p>Fotos de entregas reales a clientes: heladeras, aires, lavarropas, celulares y más, todos los días.</p></div></div>
+    <div class="galeria">
+      <img src="img/d/clientes-11.jpg" alt="Collage de entregas con aires acondicionados, lavarropas y freidoras" loading="lazy">
+      <img src="img/d/clientes-01.jpg" alt="Lavarropas cargados en la camioneta para entregar" loading="lazy">
+      <img src="img/d/clientes-10.jpg" alt="Entrega de un iPhone y un cargador portátil" loading="lazy">
+      <img src="img/d/clientes-12.jpg" alt="Entrega de un celular Redmi y un monitor" loading="lazy">
+      <img src="img/d/clientes-06.jpg" alt="Cajas cargadas para las últimas entregas del día" loading="lazy">
+      <img src="img/d/clientes-14.jpg" alt="Caja grande lista para entregar" loading="lazy">
     </div>
   </div>
 </section>
@@ -362,7 +400,7 @@ body.con-pedido .wa-flot{display:none}
       </div>
     </div>
     <div class="tabla">
-      <div class="cab"><img src="img/splash2.jpg" alt="Body splash de 250 ml en distintas fragancias"><div><h3>Body splash 250 ml</h3><p>Más de 100 fragancias. Precio por unidad en dólares.</p></div></div>
+      <div class="cab"><img src="img/splash2.jpg" alt="Body splash Victoria's Secret de 250 ml en distintas fragancias"><div><h3>Body splash Victoria's Secret 250 ml</h3><p>Originales. Más de 100 fragancias. Precio por unidad en dólares.</p></div></div>
       <table>
         <thead><tr><th>Cantidad</th><th>Precio por unidad</th></tr></thead>
         <tbody>
@@ -387,14 +425,14 @@ body.con-pedido .wa-flot{display:none}
     <div class="titulo-sec"><div><span class="sobre">Cómo comprar</span><h2>Tu pedido en tres pasos</h2></div></div>
     <div class="pasos">
       <div class="paso"><h3>Armá tu pedido</h3><p>Elegí productos y cantidades en el catálogo. Si no encontrás algo, preguntanos: el stock cambia todas las semanas.</p></div>
-      <div class="paso"><h3>Lo confirmamos por WhatsApp</h3><p>Te respondemos con disponibilidad, precio final, medios de pago y el costo de envío a tu localidad.</p></div>
+      <div class="paso"><h3>Lo confirmamos por WhatsApp</h3><p>Te respondemos con disponibilidad, precio final y costo de envío. Pagás en dólares, en pesos en efectivo o por transferencia.</p></div>
       <div class="paso"><h3>Lo recibís en tu casa</h3><p>Con el pago acreditado despachamos tu compra a cualquier punto del país.</p></div>
     </div>
     <div class="envios">
       <img src="img/stock/cajas.jpg" alt="Cajas de cartón listas para despachar" loading="lazy">
       <div class="t">
         <h3>Enviamos a todo el país</h3>
-        <p>Trabajamos con envíos a todas las provincias. Pasanos tu código postal y te cotizamos el envío junto con tu pedido.</p>
+        <p>Enviamos por motomensajería, flete o Correo Argentino, a todas las provincias. Pasanos tu código postal y te cotizamos el envío junto con tu pedido.</p>
         <a class="btn btn-wa" data-wa="Hola Electro Premium, quiero cotizar un envío. Mi código postal es: " href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Cotizar envío</a>
       </div>
     </div>
@@ -405,7 +443,9 @@ body.con-pedido .wa-flot{display:none}
   <div class="envase">
     <div class="titulo-sec"><div><span class="sobre">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div></div>
     <div class="faq">
-      <details><summary>¿Hacen envíos al interior?</summary><p>Sí, enviamos a todo el país. El costo depende del tamaño del pedido y de la localidad: te lo pasamos por WhatsApp antes de que pagues.</p></details>
+      <details><summary>¿Hacen envíos al interior?</summary><p>Sí, enviamos a todo el país por Correo Argentino o flete. Cerca, también por motomensajería. El costo depende del tamaño del pedido y de la localidad: te lo pasamos por WhatsApp antes de que pagues.</p></details>
+      <details><summary>¿Cómo puedo pagar?</summary><p>En dólares, en pesos en efectivo o por transferencia. Te confirmamos el total antes de que pagues.</p></details>
+      <details><summary>¿Los productos Stanley y Victoria's Secret son originales?</summary><p>Sí, son originales. Los Stanley vienen en su caja.</p></details>
       <details><summary>¿Puedo comprar una sola unidad?</summary><p>Sí. Vendemos por unidad y por mayor. En algunos productos, como los vasos térmicos y las tazas, el precio por unidad baja si llevás dos o tres.</p></details>
       <details><summary>¿Cómo compro por mayor?</summary><p>Sumate a la comunidad mayorista en WhatsApp o pedinos la lista mayorista. Ahí publicamos ingresos, preventas y precios por cantidad.</p></details>
       <details><summary>¿Los precios de la web están actualizados?</summary><p>Son los precios publicados en nuestro Instagram. Antes de cerrar la compra te confirmamos el precio vigente y el stock.</p></details>
@@ -462,35 +502,87 @@ body.con-pedido .wa-flot{display:none}
 <script>
 var WA = '5491161044548';
 var RUBROS = [
+  {id:'termos', nombre:'Stanley, termos y vasos', img:'img/d/catalogo-02.jpg'},
   {id:'rodados', nombre:'Rodados y vehículos', img:'img/gokart.jpg'},
-  {id:'termos', nombre:'Termos, vasos y mates', img:'img/quencher.jpg'},
+  {id:'celulares', nombre:'Celulares', img:'img/d/celulares-08.jpg'},
+  {id:'hogar', nombre:'Hogar y electro', img:'img/d/hogar-10.jpg'},
   {id:'perfumeria', nombre:'Perfumería', img:'img/splash2.jpg'},
+  {id:'regalos', nombre:'Juguetes y regalos', img:'img/d/regalos-10.jpg'},
   {id:'herramientas', nombre:'Herramientas', img:'img/herramientas.jpg'},
-  {id:'tecno', nombre:'Tecnología y gaming', img:'img/stock/joystick.jpg'},
-  {id:'hogar', nombre:'Hogar y electro', img:'img/stock/licuadora.jpg'},
-  {id:'regalos', nombre:'Juguetes y regalos', img:'img/ninez.jpg'},
-  {id:'mates', nombre:'Mates y bombillas', img:'img/stock/mate.jpg', rubro:'termos'}
+  {id:'tecno', nombre:'Tecnología y gaming', img:'img/stock/joystick.jpg'}
 ];
 var P = [
+  {id:'quencher', t:'Vaso Stanley Quencher 1,1 L original', r:'termos', img:'img/d/catalogo-06.jpg', precio:117500, f:['Color camel','Con manija y sorbete','Original, en caja'], dest:1},
   {id:'moto', t:'Moto eléctrica infantil Foston X-200', r:'rodados', img:'img/moto.jpg', precio:570000, f:['Potencia de 250 W, hasta 25 km/h','Para chicos de 3 a 11 años','Luces, sonido y Bluetooth','Casco de bicicleta de regalo'], dest:1},
-  {id:'gokart', t:'Go kart eléctrico infantil', r:'rodados', img:'img/gokart.jpg', f:['2 motores de 350 W y 3 velocidades','Reversa y freno de mano','Música por Bluetooth y luces','Defensas de hierro, varios diseños'], dest:1},
-  {id:'bici', t:'Bicicleta Gravity 21 velocidades', r:'rodados', img:'img/bici.jpg', f:['Frenos a disco','Llantas de aluminio','Suspensión delantera','Amarilla, negra o azul'], may:1},
-  {id:'monopatin', t:'Monopatín eléctrico', r:'rodados', img:'img/stock/monopatin.jpg', ilus:1, f:['Consultá modelos y autonomía','Ideal para la ciudad']},
-  {id:'vaso', t:'Vaso térmico 890 ml', r:'termos', img:'img/vaso.jpg', precio:18000, tramos:[[2,16500],[3,15000]], escala:'2 x $16.500 c/u · 3 x $15.000 c/u', f:['Mantiene frío y calor','Acero inoxidable','Seis colores'], dest:1},
-  {id:'quencher', t:'Vaso Quencher 1,1 L', r:'termos', img:'img/quencher.jpg', f:['Con manija y sorbete','Varios colores']},
-  {id:'termo', t:'Termo clásico de acero', r:'termos', img:'img/stanley1.jpg', f:['Para el mate, el trabajo o el camping','Consultá capacidades y colores']},
-  {id:'taza', t:'Taza térmica café y té 480 ml', r:'termos', img:'img/taza.jpg', precio:13000, tramos:[[2,12500],[3,12000]], escala:'2 x $12.500 c/u · 3 x $12.000 c/u', f:['Tapa hermética','Conserva la temperatura','Cinco colores'], dest:1},
-  {id:'mate', t:'Mates y bombillas', r:'termos', img:'img/stock/mate.jpg', ilus:1, f:['Consultá modelos disponibles']},
-  {id:'splash', t:'Body splash 250 ml', r:'perfumeria', img:'img/splash1.jpg', usd:'USD 10', escala:'Desde 3 u. USD 8 c/u · ver escala mayorista', f:['Más de 100 fragancias','Por unidad y por mayor'], may:1},
+  {id:'iphone-usados', t:'iPhone seleccionados con batería verificada', r:'celulares', img:'img/d/celulares-08.jpg', usd:'desde USD 260', f:['iPhone 13, 13 Pro, 14 Pro, 14 Pro Max y 15 Pro','Batería entre 84 % y 100 %','Entrega inmediata','Ver lista completa más abajo'], dest:1, lista:'iphone-usados'},
+  {id:'heladera-bgh', t:'Heladera side by side BGH BRS58I', r:'hogar', img:'img/d/hogar-10.jpg', precio:1000000, f:['Oferta de la semana','Dos puertas, no frost'], dest:1},
+
+  {id:'vaso890', t:'Vaso Stanley 890 ml original', r:'termos', img:'img/vaso.jpg', precio:18000, tramos:[[2,16500],[3,15000]], escala:'2 x $16.500 c/u · 3 x $15.000 c/u', f:['Mantiene frío y calor','Seis colores','Oferta hasta agotar stock']},
+  {id:'classic591', t:'Termo Stanley Classic 591 ml', r:'termos', img:'img/d/catalogo-01.jpg', precio:84400, f:['Color rojo','Original, en caja']},
+  {id:'adv13', t:'Termo Stanley The Adventure 1,3 L', r:'termos', img:'img/d/catalogo-02.jpg', precio:104900, f:['Color naranja','Ideal para el mate']},
+  {id:'adv1', t:'Termo Stanley The Adventure 1 L', r:'termos', img:'img/d/catalogo-03.jpg', precio:97000, f:['Acero inoxidable','Original, en caja']},
+  {id:'adv470', t:'Termo Stanley The Adventure 470 ml', r:'termos', img:'img/d/catalogo-04.jpg', precio:75000, f:['Tamaño práctico','Original, en caja']},
+  {id:'slim1', t:'Botella Stanley All Day Slim 1 L', r:'termos', img:'img/d/catalogo-10.jpg', precio:91500, f:['Color rose quartz','Original, en caja']},
+  {id:'slim591', t:'Botella Stanley All Day Slim 591 ml', r:'termos', img:'img/d/catalogo-11.jpg', precio:78900, f:['Color plateado','Original, en caja']},
+  {id:'slim354', t:'Botella Stanley All Day Slim 354 ml', r:'termos', img:'img/d/catalogo-12.jpg', precio:75000, f:['Rosa, negra o crema','Original, en caja']},
+  {id:'jar354', t:'Termo para alimentos Stanley Adventure 354 ml', r:'termos', img:'img/d/catalogo-13.jpg', precio:70200, f:['Para llevar la comida caliente','Original, en caja']},
+  {id:'camp350', t:'Vaso Stanley Camp Mug 350 ml', r:'termos', img:'img/d/catalogo-14.jpg', precio:61505, f:['Color verde','Con tapa']},
+  {id:'camp236', t:'Vaso Stanley Camp Mug 236 ml', r:'termos', img:'img/d/catalogo-05.jpg', precio:56000, f:['Bordó o crema','Con tapa']},
+  {id:'daybreak', t:'Taza Stanley Daybreak 192 ml', r:'termos', img:'img/d/catalogo-07.jpg', precio:71000, f:['Blanca o negra','Para café']},
+  {id:'everyday', t:'Vaso Stanley Everyday', r:'termos', img:'img/d/catalogo-15.jpg', precio:48900, f:['Blanco, azul, naranja o bordó']},
+  {id:'pint', t:'Vaso Stanley Beer Pint', r:'termos', img:'img/d/catalogo-08.jpg', precio:39500, f:['Rojo o naranja','Mantiene la bebida fría']},
+  {id:'mate', t:'Mate Stanley 236 ml', r:'termos', img:'img/d/catalogo-09.jpg', precio:39500, f:['Naranja o rojo','Acero inoxidable']},
+  {id:'taza', t:'Taza térmica café y té 480 ml', r:'termos', img:'img/taza.jpg', precio:13000, tramos:[[2,12500],[3,12000]], escala:'2 x $12.500 c/u · 3 x $12.000 c/u', f:['Tapa hermética','Cinco colores']},
+
+  {id:'karting', t:'Karting a batería infantil', r:'rodados', img:'img/gokart.jpg', precio:750000, f:['2 motores de 350 W y 3 velocidades','Reversa y freno de mano','Música por Bluetooth y luces','Defensas de hierro, varios diseños']},
+  {id:'motobat', t:'Motocicleta a batería infantil', r:'rodados', img:'img/d/regalos-16.jpg', precio:550000, f:['Con luces','Consultá colores']},
+  {id:'firebird16', t:'Bicicleta Fire Bird niño rodado 16', r:'rodados', img:'img/d/regalos-01.jpg', precio:209000, f:['Con rueditas','Azul o roja']},
+  {id:'firebird12', t:'Bicicleta Fire Bird niño rodado 12', r:'rodados', img:'img/d/regalos-02.jpg', precio:199999, f:['Con rueditas','Negra y naranja']},
+  {id:'nena', t:'Bicicleta nena rodado 16 o 20', r:'rodados', img:'img/d/regalos-04.jpg', precio:179900, escala:'Rodado 20: $186.200', f:['Violeta o rosa','Con canasto']},
+  {id:'jordan', t:'Bicicleta Jordan rodado 20', r:'rodados', img:'img/d/regalos-07.jpg', precio:182200, f:['Azul y naranja o negra y verde']},
+  {id:'r14', t:'Bicicleta de niño rodado 14', r:'rodados', img:'img/d/regalos-03.jpg', precio:119000, f:['Color rojo','Con rueditas']},
+  {id:'gravity', t:'Bicicleta Gravity 21 velocidades', r:'rodados', img:'img/bici.jpg', f:['Frenos a disco','Llantas de aluminio','Suspensión delantera','Amarilla, negra o azul']},
+  {id:'scooter', t:'Scooter infantil', r:'rodados', img:'img/d/regalos-05.jpg', precio:25000, tramos:[[2,20000]], escala:'2 x $20.000 c/u', f:['Liviano y plegable']},
+
+  {id:'splash', t:'Body splash Victoria\'s Secret 250 ml', r:'perfumeria', img:'img/splash1.jpg', usd:'USD 10', escala:'Desde 3 u. USD 8 c/u · ver escala mayorista', f:['Originales','Más de 100 fragancias','Por unidad y por mayor']},
+
+  {id:'iphone-nuevos', t:'iPhone nuevos', r:'celulares', img:'img/d/celulares-03.jpg', usd:'desde USD 650', f:['iPhone 15, 16, 16E y 17','Cargador y funda de regalo','Ver lista completa más abajo'], lista:'iphone-nuevos'},
+  {id:'android', t:'Samsung, Motorola, Xiaomi e Infinix', r:'celulares', img:'img/stock/celulares.jpg', ilus:1, usd:'desde USD 128', f:['Más de 90 modelos con precio','Motorola nacionales con 12 meses de garantía','Ver listas completas más abajo'], lista:'samsung'},
+
+  {id:'lavavajillas', t:'Lavavajillas Whirlpool 14 cubiertos inverter', r:'hogar', img:'img/d/hogar-03.jpg', precio:589000, f:['Modelo WLV14BY','Color blanco']},
+  {id:'heladeras', t:'Heladeras no frost e inverter', r:'hogar', img:'img/d/hogar-02.jpg', precio:559000, desde:1, f:['Drean, Philco, Whirlpool, Gafa, Samsung y más','14 modelos con precio','Ver lista completa más abajo'], lista:'heladeras'},
+  {id:'freidoras', t:'Freidoras de aire', r:'hogar', img:'img/d/hogar-05.jpg', precio:84500, desde:1, f:['De 6,5 a 14 litros','Ultracomb, Ditron y Kanji'], lista:'freidoras'},
+  {id:'microondas', t:'Microondas Yelmo 20 L digital', r:'hogar', img:'img/d/hogar-09.jpg', precio:149900, f:['Modelo HM9020']},
+  {id:'tostadora', t:'Tostadora Atma Star Wars', r:'hogar', img:'img/d/hogar-07.jpg', precio:48500, f:['Dos panes','Más tostadoras y wafleras en la lista'], lista:'cocina-chica'},
+  {id:'pava', t:'Pava eléctrica Brilia 2 L', r:'hogar', img:'img/d/hogar-06.jpg', precio:15000, f:['Más pavas con corte mate en la lista'], lista:'pavas'},
+
+  {id:'robotdog', t:'Stunt Robot Dog', r:'regalos', img:'img/d/regalos-06.jpg', precio:55000, tramos:[[2,50000]], escala:'2 x $50.000 c/u', f:['A control remoto','Hace piruetas']},
+  {id:'camicleta', t:'Camicleta pata pata Baby Gus', r:'regalos', img:'img/d/regalos-08.jpg', precio:35500, f:['Para los más chicos']},
+  {id:'casita', t:'Casita de bombero', r:'regalos', img:'img/d/regalos-09.jpg', precio:34500, f:['Para jugar adentro y afuera']},
+  {id:'pizarra', t:'Pizarra acrílica LED 20 x 30', r:'regalos', img:'img/d/regalos-12.jpg', precio:20900, f:['Con marcadores']},
+  {id:'guitarra', t:'Guitarra musical infantil', r:'regalos', img:'img/d/regalos-11.jpg', precio:17500, f:['Con luces y sonidos']},
+  {id:'calcu', t:'Calculadora pizarra mágica Netmak', r:'regalos', img:'img/d/regalos-13.jpg', precio:16900, f:['Celeste o rosa']},
+  {id:'sirena', t:'Muñeca sirena articulada', r:'regalos', img:'img/d/regalos-10.jpg', precio:16500, f:['Articulada']},
+
   {id:'kit', t:'Kit de herramientas 245 piezas', r:'herramientas', img:'img/herramientas.jpg', f:['Valija rígida con ruedas','Llaves, tubos y destornilladores']},
   {id:'taladro', t:'Taladro atornillador inalámbrico', r:'herramientas', img:'img/stock/taladro.jpg', ilus:1, f:['Consultá marcas y voltajes']},
   {id:'auris', t:'Auriculares inalámbricos', r:'tecno', img:'img/stock/auriculares.jpg', ilus:1, f:['Vincha y in-ear','Consultá modelos']},
-  {id:'consolas', t:'Consolas y joysticks', r:'tecno', img:'img/stock/joystick.jpg', ilus:1, f:['Consolas retro y joysticks','Consultá stock de la semana']},
-  {id:'silla', t:'Silla gamer', r:'tecno', img:'img/stock/silla-gamer.jpg', ilus:1, f:['Respaldo reclinable','Consultá colores']},
-  {id:'licuadora', t:'Licuadoras y procesadoras', r:'hogar', img:'img/stock/licuadora.jpg', ilus:1, f:['Pequeños electrodomésticos','Consultá marcas']},
-  {id:'tostadora', t:'Tostadoras', r:'hogar', img:'img/stock/tostadora.jpg', ilus:1, f:['Pequeños electrodomésticos','Consultá modelos']},
-  {id:'cafetera', t:'Cafeteras', r:'hogar', img:'img/stock/cafetera.jpg', ilus:1, f:['De filtro y express','Consultá modelos']},
-  {id:'juguetes', t:'Juguetes y regalos', r:'regalos', img:'img/ninez.jpg', f:['Triciclos, monopatines y pata pata','Peluches, juegos y más']}
+  {id:'consolas', t:'Consolas y joysticks', r:'tecno', img:'img/stock/joystick.jpg', ilus:1, f:['Consultá stock de la semana']},
+  {id:'silla', t:'Silla gamer', r:'tecno', img:'img/stock/silla-gamer.jpg', ilus:1, f:['Respaldo reclinable','Consultá colores']}
+];
+var LISTAS = [
+  {id:'iphone-usados', t:'iPhone seleccionados', mon:'USD', filas:[['iPhone 13 Midnight 128 GB, batería 81 %',260],['iPhone 13 Blue 128 GB, batería 100 %',290],['iPhone 13 Blue 256 GB, batería 100 %',340],['iPhone 13 Pro Sierra Blue 128 GB, batería 100 %',440],['iPhone 14 Pro Deep Purple 256 GB, batería 93 %',490],['iPhone 14 Pro Space Black 128 GB, batería 91 %',510],['iPhone 14 Pro Deep Purple 128 GB, batería 100 %',520],['iPhone 14 Pro Max Space Black 128 GB, batería 84 %',530],['iPhone 15 Pro Blue Titanium 128 GB, batería 88 %',560],['iPhone 15 Pro Blue Titanium 128 GB, batería 100 %',570]]},
+  {id:'iphone-nuevos', t:'iPhone nuevos', mon:'USD', filas:[['iPhone 16E 128 GB, nuevo en caja',650],['iPhone 15 128 GB',770],['iPhone 16 128 GB',880],['iPhone 17E 256 GB',890],['iPhone 17 256 GB',980],['iPhone 17 Pro 256 GB',1270],['iPhone 17 Pro Max 256 GB',1360],['iPhone 17 Pro 512 GB',1470],['iPhone 17 Pro Max 512 GB',1570],['iPhone 17 Pro Max 1 TB',1750],['iPhone 17 Pro Max 2 TB',2110]]},
+  {id:'samsung', t:'Samsung', mon:'USD', filas:[['Galaxy A06 64/4 GB',150],['Galaxy A06 128/4 GB',165],['Galaxy A16 128/4 GB',190],['Galaxy A17 128/4 GB',210],['Galaxy A17 256/8 GB',300],['Galaxy A26 5G 256/8 GB',325],['Galaxy A36 5G 256/8 GB',370],['Galaxy A27 5G 256/8 GB',400],['Galaxy A37 5G 256/8 GB',420],['Galaxy A56 5G 256/8 GB',440],['Galaxy A56 5G 256/12 GB',455],['Galaxy A57 5G 256/8 GB',465],['Galaxy S26 256/12 GB',835],['Galaxy S25 Ultra 256/12 GB',950],['Galaxy S26 512/12 GB',955],['Galaxy S25 Ultra 512/12 GB',1060],['Galaxy S26 Ultra 256/12 GB',1080],['Galaxy S26 Ultra 512/12 GB',1320],['Galaxy Z Flip 8 Ultra 256/12 GB',1440],['Galaxy S26 Ultra 1 TB/12 GB',1570]]},
+  {id:'motorola', t:'Motorola', mon:'USD', filas:[['Moto E13 64/2 GB (nacional, 12 meses de garantía)',128],['Moto E22 64/4 GB (nacional, 12 meses de garantía)',130],['Moto G04 64/4 GB (nacional, 12 meses de garantía)',140],['Moto E15 64/2 GB',140],['Moto G14 128/4 GB (nacional, 12 meses de garantía)',160],['Moto G05 128/4 GB',175],['Moto G06 128/4 GB',180],['Moto G15 128/4 GB',190],['Moto G06 Power 256/4 GB',195],['Moto G06 256/4 GB',205],['Moto G15 256/4 GB',205],['Moto G15 Power 256/8 GB',210],['Moto G17 256/4 GB',210],['Moto G15 512/4 GB',225],['Moto G35 256/4 GB',225],['Moto G57 256/8 GB',295],['Moto G56 5G 256/12 GB',310],['Moto G77 5G 256/8 GB',325],['Moto Edge 60 Fusion 5G 256/8 GB',330],['Moto Edge 60 5G 256/12 GB',330],['Moto G86 5G 256/8 GB',335],['Moto G86 Power 5G 512/8 GB',365],['Moto G Max 5G 256/8 GB',390],['Moto Edge 70 Fusion 5G 256/8 GB',490],['Moto Edge 70 5G 256/8 GB',505]]},
+  {id:'xiaomi', t:'Xiaomi, Redmi y Poco', mon:'USD', filas:[['Redmi A5 128/4 GB',175],['Redmi A7 Pro 128/4 GB',185],['Redmi 15C 128/4 GB',190],['Redmi 15C 256/4 GB',210],['Redmi 15C 256/8 GB',220],['Redmi Note 14 256/8 GB',265],['Redmi Note 15 256/8 GB',280],['Poco M8 5G 256/8 GB',290],['Redmi 17 256/6 GB',295],['Poco M8 5G 512/8 GB',320],['Redmi Note 14 Pro 5G 256/12 GB',335],['Poco M8 Pro 5G 256/8 GB',340],['Redmi Note 15 Pro 256/8 GB',345],['Redmi Note 15 Pro 512/8 GB',395],['Poco X7 Pro 5G 256/8 GB',410],['Poco M8 Pro 5G 512/12 GB',420],['Poco X7 Pro 5G 512/8 GB',445],['Redmi Note 15 Pro+ 5G 256/8 GB',450],['Poco X8 Pro 5G 256/8 GB',455],['Redmi Note 14 Pro+ 5G 512/12 GB',475],['Poco X8 Pro 5G 512/8 GB',490],['Redmi Note 15 Pro+ 5G 512/12 GB',505],['Poco X8 Pro Max 5G 256/12 GB',565],['Poco X8 Pro Max 5G 512/12 GB',660]]},
+  {id:'infinix', t:'Infinix', mon:'USD', filas:[['Infinix Smart 10 4/128 GB (oferta)',160],['Infinix Smart 8 Pro 8/256 GB (oferta)',205],['Infinix Hot 60i 8/256 GB',210],['Infinix Hot 60 Pro NFC 8/256 GB (oferta)',255],['Infinix Hot 60 Pro+ NFC 8/256 GB (oferta)',300],['Infinix Note 50 Pro NFC 8/256 GB (oferta)',335],['Infinix GT 30 Pro NFC 12/256 GB + kit gamer',485]]},
+  {id:'heladeras', t:'Heladeras', mon:'$', filas:[['NEBA 294 L blanca',559000],['NEBA con dispenser, acero inoxidable 239 L',565000],['Gafa 257 L blanca',599000],['Drean no frost inverter 262 L',689000],['Gafa inverter 265 L con freezer abajo',709000],['Gafa 311 L acero inoxidable',719000],['Philco no frost inverter con dispenser 377 L',789000],['Drean cíclica con dispenser 362 L gris',825000],['Drean con dispenser',839000],['Gafa no frost inverter silver 356 L',839000],['Whirlpool no frost inverter blanca 386 L',870000],['Smartlife no frost inverter con dispenser 445 L',949000],['BGH side by side BRS58I (oferta de la semana)',1000000],['Whirlpool no frost Xpert inverter 461 L',1040000],['Samsung silver inverter 382 L',1135000]]},
+  {id:'cocinas', t:'Cocinas', mon:'$', filas:[['Peabody negra multigas 53 cm',329000],['Peabody Gourmet Bake Off multigas',360000],['Morelli Kuma tapa de vidrio 55 cm (última unidad)',419000],['Saho Kuma 55 cm tapa ciega (última unidad)',445000],['Morelli Saho Kuma 55 cm multigrill tapa ciega (última unidad)',479000],['Philco eléctrica blanca',558000],['Morelli Saho industrial 5 hornallas Kuma 820, puerta de vidrio',569000],['Morelli Saho industrial 5 hornallas Kuma 820, puerta ciega (última unidad)',569000],['Philco eléctrica PHCH060B silver',570000],['Peabody Gourmet 5 hornallas',639000]]},
+  {id:'freidoras', t:'Freidoras de aire', mon:'$', filas:[['Kanji 6,5 L, panel digital',84500],['Ditron 8 L, acero inoxidable, panel digital',139500],['Ditron 10 L, dos cajones de 5 L',144900],['Ultracomb 14 L, pantalla digital',154900],['Ditron 13 L con horno pizzero, panel digital',159500]]},
+  {id:'aspiradoras', t:'Aspiradoras', mon:'$', filas:[['Yelmo AS 3210 1100 W 2,5 L',77900],['Kanji 20 L, líquidos y sólidos',99500],['Yelmo 1600 W 2 L, filtro HEPA',110900],['Eiffel E-810',129000],['Robot Suono con control remoto y base de carga (última unidad)',159500],['Lavatapizados KLD tacho de metal 23 L 1200 W',169000],['Robot Westinghouse (última unidad)',215000]]},
+  {id:'pavas', t:'Pavas eléctricas', mon:'$', filas:[['Brilia 2 L',15000],['Chadia 1,8 L con corte automático',20500],['Star Trak acero 1,8 L con apagado automático',20500],['Eiffel acero 1,7 L con corte mate y café',20900],['Eiffel acero 2 L con corte mate',24900],['Eiffel acero con corte mate, roja',25500],['Shile con corte mate',26500],['Xiaomi Double Wall Electric Kettle',66900],['Yelmo 1,7 L pantalla digital, negra',71900],['Xiaomi Kettle Pro 1,7 L',87900],['Xiaomi Kettle Pro 2 1,7 L',87900]]},
+  {id:'cocina-chica', t:'Tostadoras, sandwicheras y wafleras', mon:'$', filas:[['Tostadora Kanji Home',24000],['Waflera Yelmo WM-1901 amarilla',26900],['Panquequera eléctrica Suono',29000],['Mini waflera Atma Iron Man',32500],['Mini waflera Atma Hulk',32500],['Sandwichera Atma Mandalorian',39500],['Waflera Atma Mandalorian',39500],['Tostadora Ultracomb 2 panes roja',40900],['Tostadora Ditron digital 2 panes',40900],['Sandwichera Atma Darth Vader',41000],['Sandwichera 3 en 1 waflera Dinax',41500],['Waflera doble Atma Star Wars',41900],['Sandwichera Dinax panini grill',42900],['Tostadora Atma Spider-Man roja',43500],['Tostadora Atma Star Wars 2 panes',48500],['Lavavajillas Whirlpool 14 cubiertos inverter',589000],['Microondas Yelmo 20 L digital HM9020',149900]]}
 ];
 var nombreRubro = {}; RUBROS.forEach(function(r){ if(!r.rubro) nombreRubro[r.id]=r.nombre; });
 var pesos = function(n){ return '$' + n.toLocaleString('es-AR'); };
@@ -498,8 +590,8 @@ var pedido = {};
 function precioPara(p,q){ var v=p.precio; (p.tramos||[]).forEach(function(t){ if(q>=t[0]) v=t[1]; }); return v; }
 
 function tarjeta(p){
-  var precio = p.precio ? '<div class="etq">Precio final</div><div class="monto">'+pesos(p.precio)+'</div>'
-    : p.usd ? '<div class="etq">Precio por unidad</div><div class="monto">'+p.usd+'</div>'
+  var precio = p.precio ? '<div class="etq">'+(p.desde?'Desde':'Precio final')+'</div><div class="monto">'+pesos(p.precio)+'</div>'
+    : p.usd ? '<div class="etq">Precio en dólares</div><div class="monto">'+p.usd+'</div>'
     : '<div class="etq">Precio</div><div class="consultar">Consultá por WhatsApp</div>';
   if (p.escala) precio += '<div class="escala">'+p.escala+'</div>';
   return '<article class="prod" data-id="'+p.id+'">'
@@ -508,6 +600,7 @@ function tarjeta(p){
     + (p.ilus ? '<span class="ilus">Foto ilustrativa</span>' : '') + '</div>'
     + '<div class="cuerpo"><h3>'+p.t+'</h3><ul>'+p.f.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
     + '<div class="precio">'+precio+'</div>'
+    + (p.lista ? '<a class="ver-lista" href="#listas" data-lista="'+p.lista+'">Ver lista de precios</a>' : '')
     + '<div class="agregar"><div class="cant"><button type="button" data-menos aria-label="Restar uno">−</button><span data-n>1</span><button type="button" data-mas aria-label="Sumar uno">+</button></div>'
     + '<button type="button" class="btn btn-oscuro" data-agregar>Agregar al pedido</button></div></div></article>';
 }
@@ -559,7 +652,7 @@ function mensajePedido(){
   var lineas = [], total = 0, sinPrecio = false;
   Object.keys(pedido).forEach(function(id){
     var p = P.filter(function(x){return x.id===id;})[0], q = pedido[id];
-    var u = p.precio ? precioPara(p,q) : 0;
+    var u = (p.precio && !p.desde) ? precioPara(p,q) : 0;
     if (u) total += u * q; else sinPrecio = true;
     lineas.push('- ' + q + ' x ' + p.t + (u ? ' (' + pesos(u) + ' c/u)' : ''));
   });
@@ -579,6 +672,17 @@ function actualizarPedido(){
 }
 document.getElementById('vaciar').addEventListener('click', function(){ pedido = {}; actualizarPedido(); });
 
+var LIS = document.getElementById('listas-cont');
+LIS.innerHTML = LISTAS.map(function(l){
+  var fmt = function(v){ return l.mon==='USD' ? 'USD ' + v.toLocaleString('es-AR') : pesos(v); };
+  return '<details id="lista-'+l.id+'"><summary><span>'+l.t+'<small>'+l.filas.length+' productos</small></span></summary><table>'
+    + l.filas.map(function(f){ return '<tr><td>'+f[0]+'</td><td>'+fmt(f[1])+'</td></tr>'; }).join('')
+    + '</table><div class="pie-l"><a class="btn btn-wa" data-wa="Hola Electro Premium, quiero consultar por la lista de '+l.t+'. Me interesa: " href="https://wa.me/5491161044548" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Consultar por esta lista</a></div></details>';
+}).join('');
+document.addEventListener('click', function(e){
+  var a = e.target.closest('[data-lista]'); if(!a) return;
+  var d = document.getElementById('lista-' + a.dataset.lista); if(d){ d.open = true; e.preventDefault(); d.scrollIntoView({block:'start'}); }
+});
 document.querySelectorAll('[data-wa]').forEach(function(a){ a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(a.dataset.wa); });
 var hamb = document.querySelector('.hamb'), menu = document.getElementById('menu');
 hamb.addEventListener('click', function(){ var ab = menu.classList.toggle('abierto'); hamb.setAttribute('aria-expanded', ab); });
