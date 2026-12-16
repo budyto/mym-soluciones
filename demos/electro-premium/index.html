@@ -120,32 +120,39 @@ section.bloque{padding:96px 0}
 @media (max-width:1100px){.grilla{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:820px){.grilla{grid-template-columns:repeat(2,1fr);gap:16px}}
 @media (max-width:520px){.grilla{grid-template-columns:1fr}}
-.prod{background:#fff;border:1px solid #e3e3e8;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
-.prod:hover{transform:translateY(-5px);box-shadow:0 20px 44px rgba(0,0,0,.1)}
-.prod .foto{position:relative;aspect-ratio:4/5;background:#f0f0f3;overflow:hidden}
+.prod{background:#fff;border-radius:20px;display:flex;flex-direction:column;padding:0 0 4px;transition:transform .25s}
+.prod:hover{transform:translateY(-4px)}
+.prod .foto{position:relative;aspect-ratio:1/1;background:#f2f2f2;border-radius:18px;overflow:hidden}
 .prod .foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .prod:hover .foto img{transform:scale(1.04)}
-.prod .rubro{position:absolute;top:12px;left:12px;background:#111;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
-.prod .ilus{position:absolute;bottom:10px;right:10px;background:rgba(17,17,17,.7);color:#fff;font-size:10.5px;padding:3px 9px;border-radius:999px}
-.prod .cuerpo{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
-.prod h3{font-size:18.5px;color:#111;margin-bottom:10px}
-.prod ul{list-style:none;margin-bottom:16px;flex:1}
-.prod li{display:flex;gap:8px;font-size:14px;color:#55555f;margin-bottom:4px;line-height:1.35}
-.prod li::before{content:"";width:7px;height:7px;margin-top:6px;flex:none;border-radius:2px;background:var(--rayo);transform:rotate(45deg)}
-.precio{background:#f6f6f8;border:1px solid #ebebef;border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.precio .etq{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8f6500}
-.precio .monto{font:700 24px var(--display);color:#111}
-.precio .monto small{font:500 13px var(--sans);color:#6b6b78}
-.precio .escala{font-size:12.5px;color:#6b6b78;margin-top:2px}
-.precio .consultar{font:600 16px var(--display);color:#111}
-.agregar{display:flex;gap:8px}
-.agregar .btn{flex:1;min-height:46px;padding:0 14px;font-size:14px}
-.cant{display:flex;align-items:center;border:1.5px solid #d9d9e0;border-radius:999px;overflow:hidden}
-.cant button{width:38px;height:44px;font-size:20px;color:#111}
-.cant span{min-width:22px;text-align:center;font-weight:700;color:#111}
-.agregar .btn-oscuro{background:#111;color:#fff}
-.agregar .btn-oscuro:hover{background:#2a2a33}
-.agregar .btn-oscuro.listo{background:var(--rayo);color:#111}
+.prod .chip{position:absolute;z-index:2;font:700 11.5px var(--sans);line-height:1;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.prod .chip-ok{top:12px;left:12px;background:#fff;color:#1a7f37;border:1.5px solid #1a7f37}
+.prod .chip-marca{top:14px;right:14px;color:#111;background:rgba(255,255,255,.88);font-size:11px;letter-spacing:.04em;padding:5px 8px}
+.prod .chip-tipo{bottom:12px;left:12px;background:#111;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.prod .chip-dato{bottom:12px;right:12px;background:#fff;color:#e2620b;border:1.5px solid #e2620b}
+.prod .ilus{position:absolute;z-index:2;top:44px;left:12px;background:rgba(17,17,17,.72);color:#fff;font-size:10.5px;padding:3px 8px;border-radius:6px}
+.prod .cuerpo{padding:18px 14px 6px;display:flex;flex-direction:column;flex:1}
+.prod h3{font:800 15.5px/1.35 var(--sans);letter-spacing:0;color:#111;margin-bottom:14px;flex:1}
+.prod ul{display:none}
+.precio{margin-bottom:18px}
+.precio .monto{font:800 25px var(--sans);color:#111;letter-spacing:-.01em}
+.precio .monto small{font:600 13px var(--sans);color:#6b6b78;margin-right:4px}
+.precio .linea-n{font-size:14px;color:#55555f;margin-top:3px}
+.precio .linea-n b{color:#e2620b;font-weight:700}
+.precio .linea-v{font-size:14px;color:#55555f;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.precio .linea-v b{color:#1a7f37;font-weight:700}
+.precio .linea-v i{font-style:normal;background:#1a7f37;color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:4px}
+.precio .consultar{font:800 18px var(--sans);color:#111}
+.agregar{margin-top:auto}
+.agregar .btn-comprar{width:100%;min-height:48px;border-radius:999px;background:#111;color:#fff;font:800 15px var(--sans)}
+.agregar .btn-comprar:hover{background:#2a2a2a}
+.agregar .cant{display:none;align-items:center;justify-content:space-between;width:100%;min-height:48px;border-radius:999px;background:var(--rayo);color:#111;padding:0 6px;font:800 15px var(--sans)}
+.agregar .cant button{width:40px;height:40px;border-radius:50%;font-size:22px;color:#111}
+.agregar .cant button:hover{background:rgba(0,0,0,.08)}
+
+.prod.en-pedido .btn-comprar{display:none}
+.prod.en-pedido .cant{display:flex}
+.agregar .cant span::after{content:" en el pedido"}
 
 /* Rubros */
 .rubros{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
@@ -275,6 +282,23 @@ body.con-pedido .wa-flot{display:none}
 @media (max-width:900px){.linea-blanca{grid-template-columns:repeat(3,1fr)}.linea-blanca a:nth-child(n+4){display:none}}
 @media (max-width:520px){.banner-marca{padding-bottom:24px}}
 .demo-marca{font-size:12px;color:#6b6b78}
+@media (max-width:520px){
+  .grilla,#grilla-catalogo{grid-template-columns:1fr 1fr !important;gap:12px}
+  .prod .foto{border-radius:14px}
+  .prod .chip{font-size:10px;padding:4px 6px}
+  .prod .chip-marca,.prod .chip-dato{display:none}
+  .prod .cuerpo{padding:12px 4px 4px}
+  .prod h3{font-size:13.5px;margin-bottom:10px}
+  .precio{margin-bottom:12px}
+  .precio .monto{font-size:19px}
+  .precio .linea-n,.precio .linea-v{font-size:12px}
+  .agregar .btn-comprar,.agregar .cant{min-height:42px;font-size:13.5px}
+  .agregar .cant button{width:32px;height:32px}
+  .pedido{padding:10px 10px 10px 14px;gap:8px}
+  .pedido .info b{font-size:14px}
+  .pedido .info span,.pedido .vaciar{display:none}
+  .prod .agregar .cant span::after{content:" u."}
+}
 </style>
 </head>
 <body>
@@ -609,20 +633,43 @@ var pesos = function(n){ return '$' + n.toLocaleString('es-AR'); };
 var pedido = {};
 function precioPara(p,q){ var v=p.precio; (p.tramos||[]).forEach(function(t){ if(q>=t[0]) v=t[1]; }); return v; }
 
+var MARCAS = ['Stanley','Victoria\'s Secret','Samsung','Whirlpool','BGH','Yelmo','Atma','Brilia','Fire Bird','Jordan','Gravity','Foston','Netmak','Baby Gus','iPhone'];
+var TIPO = {termos:'Térmico',rodados:'Rodado',celulares:'Celular',hogar:'Electro',perfumeria:'Perfume',regalos:'Juguete',herramientas:'Herramienta',tecno:'Tecno'};
+function datoClave(t){
+  var m = t.match(/rodado \d+( o \d+)?|\d+(,\d+)?\s?(ml|L|GB|W|cubiertos|piezas|velocidades)\b|\d+ x \d+/i);
+  return m ? m[0].replace(/^rodado/i,'R.').replace(' o ','/') : '';
+}
 function tarjeta(p){
-  var precio = p.precio ? '<div class="etq">'+(p.desde?'Desde':'Precio final')+'</div><div class="monto">'+pesos(p.precio)+'</div>'
-    : p.usd ? '<div class="etq">Precio en dólares</div><div class="monto">'+p.usd+'</div>'
-    : '<div class="etq">Precio</div><div class="consultar">Consultá por WhatsApp</div>';
-  if (p.escala) precio += '<div class="escala">'+p.escala+'</div>';
+  var marca = MARCAS.filter(function(m){ return p.t.indexOf(m) > -1; })[0] || '';
+  var ok = p.tramos ? 'Precio por cantidad' : /original/i.test(p.t + p.f.join(' ')) ? 'Original' : /oferta/i.test(p.f.join(' ')) ? 'Oferta' : p.r==='celulares' ? 'Entrega inmediata' : '';
+  var dato = datoClave(p.t);
+  var precio;
+  if (p.precio) {
+    precio = '<div class="monto">' + (p.desde ? '<small>Desde</small>' : '') + pesos(p.precio) + '</div>';
+    precio += p.escala ? '<div class="linea-n"><b>' + p.escala.replace(/ · /g,'</b> · <b>') + '</b></div>'
+      : '<div class="linea-n">Precio final con IVA</div>';
+  } else if (p.usd) {
+    precio = '<div class="monto">' + p.usd.replace('desde ','<small>Desde</small>') + '</div>'
+      + '<div class="linea-n">' + (p.escala ? '<b>' + p.escala + '</b>' : 'Precio en dólares') + '</div>';
+  } else {
+    precio = '<div class="consultar">Consultá el precio</div><div class="linea-n">Te respondemos por WhatsApp</div>';
+  }
+  precio += '<div class="linea-v"><b>Efectivo, transferencia o USD</b></div>';
   return '<article class="prod" data-id="'+p.id+'">'
-    + '<div class="foto"><span class="rubro">'+nombreRubro[p.r]+'</span>'
+    + '<div class="foto">'
+    + (ok ? '<span class="chip chip-ok">'+ok+'</span>' : '')
+    + (marca ? '<span class="chip chip-marca">'+marca.toUpperCase()+'</span>' : '')
     + '<img src="'+p.img+'" alt="'+p.t+'" loading="lazy">'
-    + (p.ilus ? '<span class="ilus">Foto ilustrativa</span>' : '') + '</div>'
+    + (p.ilus ? '<span class="ilus">Foto ilustrativa</span>' : '')
+    + '<span class="chip chip-tipo">'+TIPO[p.r]+'</span>'
+    + (dato ? '<span class="chip chip-dato">'+dato+'</span>' : '')
+    + '</div>'
     + '<div class="cuerpo"><h3>'+p.t+'</h3><ul>'+p.f.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
     + '<div class="precio">'+precio+'</div>'
     + (p.lista ? '<a class="ver-lista" href="#listas" data-lista="'+p.lista+'">Ver lista de precios</a>' : '')
-    + '<div class="agregar"><div class="cant"><button type="button" data-menos aria-label="Restar uno">−</button><span data-n>1</span><button type="button" data-mas aria-label="Sumar uno">+</button></div>'
-    + '<button type="button" class="btn btn-oscuro" data-agregar>Agregar al pedido</button></div></div></article>';
+    + '<div class="agregar"><button type="button" class="btn-comprar" data-agregar>Comprar</button>'
+    + '<div class="cant"><button type="button" data-menos aria-label="Restar uno">−</button><span data-n>1</span><button type="button" data-mas aria-label="Sumar uno">+</button></div></div>'
+    + '</div></article>';
 }
 
 document.getElementById('grilla-destacados').innerHTML = P.filter(function(p){return p.dest;}).map(tarjeta).join('');
@@ -657,15 +704,19 @@ document.addEventListener('click', function(e){
 
 document.addEventListener('click', function(e){
   var card = e.target.closest('.prod'); if(!card) return;
-  var n = card.querySelector('[data-n]'), v = +n.textContent;
-  if (e.target.closest('[data-mas]')) n.textContent = Math.min(v+1, 999);
-  if (e.target.closest('[data-menos]')) n.textContent = Math.max(v-1, 1);
-  if (e.target.closest('[data-agregar]')) { pedido[card.dataset.id] = (pedido[card.dataset.id]||0) + v; n.textContent = 1; actualizarPedido(); }
+  var id = card.dataset.id, q = pedido[id] || 0;
+  if (e.target.closest('[data-agregar]')) q = 1;
+  else if (e.target.closest('[data-mas]')) q = Math.min(q + 1, 999);
+  else if (e.target.closest('[data-menos]')) q = q - 1;
+  else return;
+  if (q > 0) pedido[id] = q; else delete pedido[id];
+  actualizarPedido();
 });
 function marcarAgregados(){
   document.querySelectorAll('.prod').forEach(function(c){
-    var b = c.querySelector('[data-agregar]'), q = pedido[c.dataset.id];
-    b.classList.toggle('listo', !!q); b.textContent = q ? 'En el pedido: ' + q : 'Agregar al pedido';
+    var q = pedido[c.dataset.id] || 0;
+    c.classList.toggle('en-pedido', q > 0);
+    c.querySelector('[data-n]').textContent = q;
   });
 }
 function mensajePedido(){
