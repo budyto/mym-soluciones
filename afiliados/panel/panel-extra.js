@@ -12,7 +12,7 @@
   var SOPORTE = '5491133662080'; // el WhatsApp de MyM Soluciones que ya figura en el panel
   var WEB = 'https://mymsoluciones.online', WEB_MC = 'https://miscreditos.app';
   var FOTOS = '../portadas/';
-  var TITULOS = { inicio: 'Inicio', clientes: 'Tus clientes', productos: 'Productos y comisiones', material: 'Contenido para publicar', cobros: 'Comisiones y cobros', perfil: 'Mi perfil', ayuda: 'Ayuda' };
+  var TITULOS = { inicio: 'Inicio', clientes: 'Tus clientes', encuesta: 'Encuesta en el local', productos: 'Productos y comisiones', material: 'Contenido para publicar', cobros: 'Comisiones y cobros', perfil: 'Mi perfil', ayuda: 'Ayuda' };
   var yo = { nombre: '', codigo: '' }, datos = null, h = null, periodo = '30';
 
   // ---------- vistas del menú (quedan en la dirección: #cobros, #productos…) ----------

@@ -542,3 +542,34 @@ body:has(.dlg-ficha[open]){overflow:hidden}
 .ayuda-rapida a::after{content:" →"}
 .ayuda-rapida small{display:block;margin-top:8px;color:var(--t3);font-size:13px}
 .ayuda .temas .tema[aria-pressed="true"]{box-shadow:0 0 0 2px var(--cel),0 0 0 5px rgba(158,196,255,.18)}
+
+/* ---------- Encuesta en el local (16/12/2026): se contesta parado en el mostrador, con el pulgar ---------- */
+.enc-cuenta{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:stretch;margin:18px 0}
+.enc-cuenta .btn{align-self:center}
+.enc-cuenta>div{background:var(--vidrio);border:1px solid var(--luz);border-radius:16px;padding:12px 14px}
+.enc-cuenta b{display:block;font-size:26px;line-height:1.1;color:var(--t1)}
+.enc-cuenta span{font-size:13.5px;color:var(--t3)}
+.enc-guion summary{cursor:pointer;font-weight:800;font-size:17px;color:var(--t1)}
+.enc-guion p{color:var(--t2);font-size:15.5px;line-height:1.55;margin:12px 0 0;max-width:68ch}
+.enc-guion p b{color:var(--t1)}
+.enc-guion .enc-nota{color:var(--t3);font-size:14px}
+form.enc{grid-template-columns:1fr}
+.enc-preg{border:0;margin:0 0 6px;padding:16px 0 0;border-top:1px solid var(--luz)}
+.enc-preg legend{display:flex;gap:10px;align-items:baseline;font-weight:700;font-size:16.5px;line-height:1.35;color:var(--t1);padding:0 0 10px}
+.enc-preg legend span{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--vidrio);box-shadow:inset 0 0 0 1px var(--luz2);font-size:13.5px;color:var(--cel)}
+.enc-op{display:flex;flex-wrap:wrap;gap:8px}
+.enc-op input{position:absolute;opacity:0;width:1px;height:1px}
+.enc-op label{display:inline-flex;align-items:center;min-height:46px;padding:10px 16px;border-radius:999px;background:rgba(4,12,32,.55);box-shadow:inset 0 0 0 1px var(--luz2);font-weight:600;font-size:15.5px;color:var(--t2);cursor:pointer;margin:0}
+.enc-op input:checked+label{background:var(--agua-c);color:#04122b;box-shadow:none}
+.enc-op input:focus-visible+label{outline:3px solid var(--cel);outline-offset:2px}
+.enc-contacto{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;border-radius:16px;background:var(--vidrio);border:1px solid var(--luz)}
+.enc-contacto .check{grid-column:1/-1;font-weight:500;font-size:15px;color:var(--t2);display:flex;gap:10px;align-items:flex-start}
+.enc-contacto .check input{width:22px;height:22px;flex:none;margin:0;accent-color:#7fe9dc}
+#encEnviar{width:100%;min-height:52px}
+@media (max-width:620px){
+  .enc-cuenta{grid-template-columns:repeat(3,1fr)}
+  .enc-cuenta .btn{grid-column:1/-1}
+  .enc-cuenta b{font-size:22px}
+  .enc-contacto{grid-template-columns:1fr}
+  .enc-op label{flex:1 1 auto;justify-content:center}
+}
