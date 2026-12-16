@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qué podés vender · Afiliados de MyM Soluciones</title>
-<meta name="description" content="Las fichas de cada servicio de MyM Soluciones para afiliados: qué resuelve, qué incluye, precio, lo que se paga aparte, cuánto ganás y un mensaje listo para mandar.">
+<title>Qué podés vender · Afiliados de MyM Soluciones y Mis Créditos</title>
+<meta name="description" content="Las fichas de cada servicio de MyM Soluciones y de Mis Créditos para afiliados: qué resuelve, qué incluye, precio, lo que se paga aparte, cuánto ganás y un mensaje listo para mandar.">
 <meta name="theme-color" content="#071533">
 <link rel="icon" href="../../img/favicon-2.png" type="image/png">
 <!-- Fichas por producto para afiliados (30/11/2026). Textos de la web (index.html) y precios de afiliados/precios.js.
      Un solo combo: Atención total (Budy, 2/12/2026). El combo Bot + Seguimiento no va.
-     La landing de regalo de la promo NO está: no está publicada en la web. -->
+     La landing de regalo de la promo NO está: no está publicada en la web.
+     15/12/2026 (Budy): ficha de Mis Créditos (miscreditos.app), con sus precios de afiliados/precios.js. Va última para no
+     mover el orden de los mensajes que cada afiliado ya cambió y guardó (mensajes.js los guarda por posición). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Instrument+Serif:ital@1&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../afiliados.css?v=202612030400">
 <link rel="stylesheet" href="../landing.css?v=202612022340" media="screen">
 <link rel="stylesheet" href="../oscuro.css?v=202612022100" media="screen">
-<script src="../precios.js?v=202612031000"></script>
+<script src="../precios.js?v=202612151200"></script>
 </head>
 <body class="oscuro">
 <div class="wrap">
@@ -26,8 +28,8 @@
 
   <h1>Qué podés vender, <em class="deg">ficha por ficha.</em></h1>
   <p class="bajada">Cada ficha dice qué resuelve, para quién es, qué incluye, cuánto paga el cliente, qué paga aparte y cuánto ganás vos. Con un mensaje listo para mandar a alguien que conocés.</p>
-  <nav class="indice-fichas" aria-label="Fichas"><a href="#promo">Promo Redes + WhatsApp</a><a href="#bot">Bot de WhatsApp y Seguimiento</a><a href="#atencion">Combo Atención total</a><a href="#llamadas">Bot de llamadas</a><a href="#landing">Landing de ventas</a><a href="#web">Página web</a><a href="#automatizaciones">Sistema de automatizaciones</a><a href="#redes">Redes en automático</a></nav>
-  <p class="chico" style="margin-top:18px">Precios finales con IVA incluido, iguales a los de mymsoluciones.online. Lo que ganás es el 10&nbsp;% de cada pago, mientras el cliente siga con nosotros.</p>
+  <nav class="indice-fichas" aria-label="Fichas"><a href="#promo">Promo Redes + WhatsApp</a><a href="#bot">Bot de WhatsApp y Seguimiento</a><a href="#atencion">Combo Atención total</a><a href="#llamadas">Bot de llamadas</a><a href="#landing">Landing de ventas</a><a href="#web">Página web</a><a href="#automatizaciones">Sistema de automatizaciones</a><a href="#redes">Redes en automático</a><a href="#mis-creditos">Mis Créditos, para financieras</a></nav>
+  <p class="chico" style="margin-top:18px">Precios finales con IVA incluido, iguales a los de mymsoluciones.online y miscreditos.app. Lo que ganás es el 10&nbsp;% de cada pago, mientras el cliente siga con nosotros; si paga un plan anual, el 10&nbsp;% de lo que paga, de una vez.</p>
 
   <!-- 1. Promo -->
   <section class="ficha" id="promo">
@@ -312,6 +314,52 @@
     </div>
   </section>
 
+  <!-- 9. Mis Créditos (15/12/2026) -->
+  <section class="ficha" id="mis-creditos">
+    <h2>Mis Créditos, para financieras y prestamistas</h2>
+    <p class="para">Para la financiera o el prestamista con cobradores en la calle que lleva todo en Excel, en un cuaderno o en WhatsApp. Es un sistema de gestión: Mis Créditos no presta plata. Lo usa MyM Créditos todos los días con su propia cartera.</p>
+    <div class="ficha-grid">
+      <div>
+        <h3 class="mini">Esencial</h3>
+        <ul class="incluye"><li>Ordena la cobranza: la cartera, los cobradores por zona, la caja y las rendiciones. Cada pago se ve en el momento, con su cobrador.</li></ul>
+        <h3 class="mini">Profesional</h3>
+        <ul class="incluye"><li>Todo lo del Esencial con un asistente de WhatsApp que le contesta al cliente cuánto debe, las transferencias de Mercado Pago acreditadas solas en la cuota, factura de ARCA y consultas al BCRA.</li></ul>
+        <h3 class="mini">Corporativo</h3>
+        <ul class="incluye"><li>Todo lo del Profesional con un orquestador que revisa la operación.</li></ul>
+        <h3 class="mini">Para empezar</h3>
+        <ul class="incluye"><li>Una demo gratis de 30 minutos con el diagnóstico de su cartera: cuánto tiene en la calle y cuánto se le atrasa.</li><li>Garantía de 30 días: si el primer mes no le sirve, se le devuelve ese mes y se lleva sus datos en Excel.</li></ul>
+      </div>
+      <div>
+        <table class="precio-tabla">
+          <thead><tr><th></th><th>Por mes</th><th>Ganás</th></tr></thead>
+          <tbody>
+            <tr><td>Esencial</td><td data-p="mcEsencial.mes"></td><td class="gana-celda" data-g="mcEsencial.mes"></td></tr>
+            <tr><td>Profesional</td><td data-p="mcProfesional.mes"></td><td class="gana-celda" data-g="mcProfesional.mes"></td></tr>
+            <tr><td>Corporativo</td><td data-p="mcCorporativo.mes"></td><td class="gana-celda" data-g="mcCorporativo.mes"></td></tr>
+            <tr><td>Implementación, pago único</td><td data-p="mcImplementacion.instalacion"></td><td class="gana-celda" data-g="mcImplementacion.instalacion"></td></tr>
+          </tbody>
+        </table>
+        <table class="precio-tabla" style="margin-top:22px">
+          <thead><tr><th>Si paga el año</th><th>Plan anual</th><th>Ganás</th></tr></thead>
+          <tbody>
+            <tr><td>Esencial</td><td data-p="mcEsencial.anual"></td><td class="gana-celda" data-g="mcEsencial.anual"></td></tr>
+            <tr><td>Profesional</td><td data-p="mcProfesional.anual"></td><td class="gana-celda" data-g="mcProfesional.anual"></td></tr>
+            <tr><td>Corporativo</td><td data-p="mcCorporativo.anual"></td><td class="gana-celda" data-g="mcCorporativo.anual"></td></tr>
+            <tr><td>Implementación con el anual</td><td data-p="mcImplementacion.instalacionAnual"></td><td class="gana-celda" data-g="mcImplementacion.instalacionAnual"></td></tr>
+          </tbody>
+        </table>
+        <p class="aparte">Sin permanencia. La implementación incluye pasar la cartera desde Excel y capacitar al equipo. Con el plan anual paga 10 meses y usa 12; tu comisión es el 10&nbsp;% de lo que paga, de una vez. Tu link para financieras: miscreditos.app/?a=TU-CÓDIGO.</p>
+      </div>
+    </div>
+    <div class="msj"><div class="tipo"><b>Mensaje para alguien que conocés</b><button class="copiar" type="button">Copiar</button></div><div class="burbuja">Hola [nombre], ¿cómo llevás la cobranza de [su financiera]? Te cuento de Mis Créditos, un sistema para financieras y prestamistas: cada pago se ve en el momento con su cobrador, las transferencias de Mercado Pago se acreditan solas y la caja de cada cobrador cierra sola. Lo hizo una financiera que lo usa con su propia cartera. Tienen una demo gratis de 30 minutos con el diagnóstico de tu cartera. ¿Te paso el contacto? Es el WhatsApp 11 3369-1754.</div></div>
+    <div class="objeciones"><h3 class="mini">Lo que suelen preguntar</h3>
+      <p><b>«Mi Excel me anda bien.»</b>El sistema arranca con su Excel: la migración la hace el equipo de Mis Créditos en la implementación. La diferencia es que no tiene que cargar cada pago a mano.</p>
+      <p><b>«No quiero que vean mis datos.»</b>Los datos son suyos: los puede exportar a Excel cuando quiera y, si se va, se los lleva.</p>
+      <p><b>«¿Ustedes prestan plata?»</b>No. Mis Créditos es un software de gestión: no presta dinero ni intermedia. Sirve para administrar los préstamos que da la financiera.</p>
+      <p><b>«Lo pienso.»</b>Que mire la web con calma, miscreditos.app, o que pida la demo gratis: la ve con datos de ejemplo y sin compromiso.</p>
+    </div>
+  </section>
+
 
   <!-- Cierre como el de la landing (Budy, 2/12/2026: «quedó muy básico») -->
   <section class="cierre no-imprimir" aria-labelledby="cierreT">
@@ -332,7 +380,7 @@
       <div><b>Tu cuenta</b><a href="../#alta">Crear mi cuenta</a><a href="../panel/">Ingresar a mi panel</a><a href="https://wa.me/5491133662080">WhatsApp 11 3366-2080</a></div>
     </div>
     <p class="pie-marca" aria-hidden="true"><b>M<small>y</small>M</b><span>AFILIADOS</span></p>
-    <p class="pie-legal">© 2026 MyM Soluciones, de Electro MyM S.R.L. Programa de afiliados. Precios finales con IVA incluido.</p>
+    <p class="pie-legal">© 2026 MyM Soluciones y Mis Créditos, de Electro MyM S.R.L. Programa de afiliados. Precios finales con IVA incluido.</p>
   </footer>
 </div>
 <script src="../mensajes.js?v=202612022300"></script>
