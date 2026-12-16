@@ -580,7 +580,23 @@ function datosEstructurados() {
 completarMarcadores();
 armarServicios();
 armarRecorrido();
+function iniciarVideo() {
+  const v = $('#inicio-video'), b = $('#video-pausa');
+  if (!v || !b) return;
+  const poner = pausado => {
+    b.setAttribute('aria-pressed', String(pausado));
+    b.setAttribute('aria-label', pausado ? 'Reproducir el video de fondo' : 'Pausar el video de fondo');
+  };
+  // Quien pidió menos movimiento ve la foto fija
+  if (!movimiento) { v.removeAttribute('autoplay'); v.pause(); poner(true); }
+  b.addEventListener('click', () => {
+    if (v.paused) { v.play().catch(() => {}); poner(false); } else { v.pause(); poner(true); }
+  });
+  v.addEventListener('play', () => poner(false));
+}
+
 armarModelos();
+iniciarVideo();
 armarObras();
 iniciarGaleria();
 iniciarPedido();
