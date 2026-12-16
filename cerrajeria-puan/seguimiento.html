@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento de su urgencia</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=1">
+<style>body{max-width:480px;margin:0 auto}.paso{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:16px}.dot{width:22px;height:22px;border-radius:50%;background:#ddd;flex:none}.dot.on{background:var(--dorado)}.stars button{font-size:28px;background:none;border:0;min-width:48px;min-height:48px}</style>
+</head>
+<body>
+<div class="top"><span class="marca" id="emp">Cerrajería</span></div>
+<div class="wrap" id="app">Cargando…</div>
+<script src="/cerrajeria-puan/static/config.js?v=1"></script>
+<script>
+'use strict';
+const [, ID, CL] = /\/s\/(U-\d+)\/([a-f0-9]+)/.exec(location.pathname) || [];
+const API = (window.PUAN && PUAN.api) || '';
+const PASOS = [['cola', 'Recibimos su pedido'], ['asignada', 'Técnico asignado'], ['en_camino', 'El técnico va en camino'], ['en_lugar', 'El técnico llegó'], ['cerrada', 'Trabajo terminado']];
+const ORDEN = { cola: 0, ofrecida: 0, asignada: 1, en_camino: 2, en_lugar: 3, presupuestada: 3, cerrada: 4 };
+async function cargar() {
+  const r = await fetch(API + '/api/s/' + ID + '/' + CL); if (!r.ok) { document.getElementById('app').innerHTML = '<div class="caja">No encontramos este pedido.</div>'; return; }
+  const d = await r.json(); document.getElementById('emp').textContent = d.empresa;
+  if (d.estado === 'cancelada') { document.getElementById('app').innerHTML = '<div class="caja"><b>Este pedido se canceló.</b><div class="muted">Si necesita ayuda, escríbanos por WhatsApp.</div></div>'; return; }
+  const n = ORDEN[d.estado];
+  let h = '<div class="caja"><h2>Pedido ' + d.id + '</h2>' + (d.tecnico ? '<div>Lo atiende <b>' + d.tecnico.replace(/[<>&]/g, '') + '</b>.</div>' : '<div class="muted">Estamos buscando al técnico más cercano.</div>') +
+    PASOS.map(([, l], i) => '<div class="paso"><span class="dot' + (i <= n ? ' on' : '') + '"></span>' + l + '</div>').join('') + '<div class="muted">El horario de llegada depende del tránsito. Esta página se actualiza sola.</div></div>';
+  if (d.estado === 'cerrada') h += d.calificacion ? '<div class="caja">Gracias por su calificación.</div>' : '<div class="caja"><b>¿Cómo lo atendimos?</b><div class="stars">' + [1, 2, 3, 4, 5].map((i) => '<button aria-label="' + i + ' de 5" data-n="' + i + '">★</button>').join('') + '</div></div>';
+  document.getElementById('app').innerHTML = h;
+  document.querySelectorAll('[data-n]').forEach((b) => b.onclick = async () => { await fetch(API + '/api/s/' + ID + '/' + CL + '/calificar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: b.dataset.n }) }); cargar(); });
+}
+cargar(); setInterval(cargar, 20000);
+</script>
+</body>
+</html>
