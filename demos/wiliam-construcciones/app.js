@@ -254,6 +254,37 @@ function ficha(o) {
   return filas.filter(([, v]) => !DATOS.MODO_PRESENTACION || lleno(v))
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${d(v)}</dd></div>`).join('');
 }
+// Modelos de muestra: los planos salen de planos/generar-planos.mjs (mismas medidas)
+const MODELOS = [
+  { id: 'peldano-54', nombre: 'Peldaño 54', resumen: '1 dormitorio, 1 baño y galería', cubierta: 54.4, semi: 9.2, dorm: 1, banos: 1, metros: 'hasta 60 m²' },
+  { id: 'peldano-77', nombre: 'Peldaño 77', resumen: '2 dormitorios, 1 baño y galería', cubierta: 76.8, semi: 10.34, dorm: 2, banos: 1, metros: 'de 60 a 120 m²' },
+  { id: 'peldano-116', nombre: 'Peldaño 116', resumen: '3 dormitorios, 2 baños, lavadero y cochera', cubierta: 115.92, semi: 35.62, dorm: 3, banos: 2, metros: 'de 60 a 120 m²' }
+];
+const m2 = v => v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+function armarModelos() {
+  const ul = $('#lista-modelos');
+  if (!ul) return;
+  ul.innerHTML = MODELOS.map(m => `<li class="modelo">
+    <a class="modelo-plano" href="planos/${m.id}.svg" target="_blank" rel="noopener" aria-label="Ver el plano de ${esc(m.nombre)} en grande">
+      <img src="planos/${m.id}.svg" alt="Plano de muestra ${esc(m.nombre)}: ${esc(m.resumen)}" loading="lazy" width="400" height="300"></a>
+    <span class="modelo-fachada"><img src="planos/${m.id}-fachada.svg" alt="" loading="lazy" width="400" height="140"></span>
+    <div class="modelo-cuerpo">
+      <h3>${esc(m.nombre)}</h3>
+      <p class="modelo-resumen">${esc(m.resumen)}</p>
+      <dl class="modelo-datos">
+        <div><dt>cubiertos</dt><dd>${m2(m.cubierta)}</dd></div>
+        <div><dt>semicubiertos</dt><dd>${m2(m.semi)}</dd></div>
+        <div><dt>dormitorios</dt><dd>${m.dorm}</dd></div>
+        <div><dt>baños</dt><dd>${m.banos}</dd></div>
+      </dl>
+      <div class="modelo-acciones">
+        <a class="boton boton-acento" href="#pedido" data-servicio="casa nueva" data-modelo="${esc(m.nombre)} (${m2(m.cubierta)} cubiertos)" data-metros="${esc(m.metros)}">Pedir presupuesto de este modelo</a>
+        <a class="boton boton-linea" href="planos/ficha-${m.id}.pdf" target="_blank" rel="noopener">Bajar la ficha en PDF</a>
+      </div>
+    </div>
+  </li>`).join('');
+}
+
 function armarObras() {
   const lista = obrasParaMostrar();
   $('#lista-obras').innerHTML = lista.map((o, i) => `
@@ -348,7 +379,7 @@ function iniciarGaleria() {
 
 /* ---------- 9. Pedido por WhatsApp ---------- */
 const PASOS = 5;
-let paso = 1, obraVista = '';
+let paso = 1, obraVista = '', modeloVisto = '';
 const form = () => $('#asistente');
 const val = n => form().elements[n]?.value?.trim?.() ?? '';
 const radio = n => form().querySelector(`input[name="${n}"]:checked`)?.value || '';
@@ -362,6 +393,7 @@ function mensajePedido() {
   if (radio('metros')) l.push(`Superficie aproximada: ${radio('metros')}.`);
   if (radio('cuando')) l.push(`Para cuándo: ${radio('cuando')}.`);
   if (radio('pago')) l.push(`Cómo pienso pagar: ${radio('pago')}.`);
+  if (modeloVisto) l.push(`Me interesa el modelo ${modeloVisto}.`);
   if (obraVista) l.push(`Vi en la web la obra ${obraVista}.`);
   l.push('', '¿Cuándo podemos hablar?');
   return l.join('\n');
@@ -382,7 +414,7 @@ function mostrarPaso(p, foco = true) {
   $('#asis-paso-txt').textContent = `Paso ${p} de ${PASOS}`;
   $('#asis-linea').style.width = (p / PASOS * 100) + '%';
   $('#asis-atras').hidden = p === 1;
-  $('#asis-sig').hidden = p === 1 || p === 3 || p === 5; // en 1 y 3 se avanza al tocar
+  $('#asis-sig').hidden = (p === 1 && !radio('obra')) || (p === 3 && !radio('metros')) || p === 5; // en 1 y 3 se avanza al tocar, salvo que ya venga elegido
   $('#asis-aviso').hidden = true;
   if (p === 5) actualizarMensaje();
   if (foco) {
@@ -401,8 +433,11 @@ function siguiente() {
   if (f) return avisar(f);
   if (paso < PASOS) mostrarPaso(paso + 1);
 }
-function abrirPedido(servicio, vista) {
+function abrirPedido(servicio, vista, modelo, metros) {
   obraVista = vista || '';
+  modeloVisto = modelo || '';
+  const m = metros && $$('input[name="metros"]').find(o => o.value === metros);
+  if (m) m.checked = true;
   if (servicio) {
     const opciones = $$('input[name="obra"]');
     // "obra gris" se pide como casa nueva, con la aclaración en el mensaje
@@ -438,7 +473,7 @@ function iniciarPedido() {
     if (!a) return;
     ev.preventDefault();
     cerrarMenu();
-    abrirPedido(a.dataset.servicio);
+    abrirPedido(a.dataset.servicio, '', a.dataset.modelo, a.dataset.metros);
   });
 
   // Prefiero que me llamen
@@ -545,6 +580,7 @@ function datosEstructurados() {
 completarMarcadores();
 armarServicios();
 armarRecorrido();
+armarModelos();
 armarObras();
 iniciarGaleria();
 iniciarPedido();
