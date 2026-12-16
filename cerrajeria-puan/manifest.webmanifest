@@ -1,0 +1,13 @@
+{
+  "name": "Puán · Técnico",
+  "short_name": "Puán Técnico",
+  "start_url": "/cerrajeria-puan/t/",
+  "scope": "/cerrajeria-puan/",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#141414",
+  "icons": [
+    { "src": "/cerrajeria-puan/static/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/cerrajeria-puan/static/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
