@@ -28,7 +28,8 @@
   # (14/11/2026, revisión de seguridad) Copias de respaldo, registros, scripts y configuraciones que alguien
   # pueda dejar en el servidor por error, y la carpeta de documentos internos si algún día se sube.
   # El .txt no se bloquea: robots.txt tiene que poder leerse.
-  RedirectMatch 403 (?i)\.(bak|old|orig|tmp|swp|log|ini|conf|cfg|env|sh|ps1|bat|py|php~|lock|zip|rar|7z|tar|gz|psd|ai)$
+  # (16/12/2026) Única excepción: el ZIP del kit de marca de afiliados, que se baja a propósito.
+  RedirectMatch 403 (?i)^(?!/afiliados/kit/kit-de-marca-mym\.zip$).*\.(bak|old|orig|tmp|swp|log|ini|conf|cfg|env|sh|ps1|bat|py|php~|lock|zip|rar|7z|tar|gz|psd|ai)$
   RedirectMatch 403 ^/docs-internos(/|$)
 </IfModule>
 
