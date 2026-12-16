@@ -1,5 +1,5 @@
 # Pantallas de la central de urgencias de Cerrajería Puán (cliente de MyM Soluciones).
 # El código vive en el repo de Puán; esta carpeta la genera publicar-en-soluciones.sh. No editar a mano.
 RewriteEngine On
-RewriteRule ^t/[a-f0-9]+/?$ tecnico.html [L]
+RewriteRule ^t(/[a-f0-9]*)?/?$ tecnico.html [L]
 RewriteRule ^s/U-[0-9]+/[a-f0-9]+/?$ seguimiento.html [L]
