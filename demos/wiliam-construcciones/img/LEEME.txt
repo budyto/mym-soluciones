@@ -1,0 +1,9 @@
+Fotos reales del cliente. Nada de stock.
+Cada foto en dos tamaños JPG o WebP, menos de 250 KB cada una:
+  nombre-800.jpg (800 px de ancho) y nombre-1280.jpg (1280 px de ancho).
+En app.js se cargan sin la extensión ni el tamaño, por ejemplo foto: 'img/etapa-platea'.
+og.jpg: 1200 x 630, una casa terminada (para WhatsApp, Facebook y Google).
+logo.svg o logo.png y favicon.svg: desde el [LOGO].
+Si se generan imágenes con IA: sin caras de frente.
+
+Hoy (16/12/2026) las fotos son de stock libre CC0 para presentar; fuente y licencia de cada una en creditos.json.

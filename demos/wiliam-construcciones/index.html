@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  DEMO de MyM Soluciones (16/12/2026) para una constructora. Carpeta provisoria: demos/constructora/
+  (pasa a demos/[SLUG-DEL-NEGOCIO]/ cuando el cliente confirme el nombre).
+
+  Todo lo que falta del cliente está entre corchetes y se ve en la página con fondo rayado gris.
+  Se cambia en UN solo lugar: el objeto DATOS al principio de app.js. Los textos de este HTML
+  son el respaldo para buscadores y para cuando no corre JavaScript.
+
+  Marcadores: [NOMBRE] [SLUG-DEL-NEGOCIO] [LOGO] [COLORES DEL LOGO] [ZONA] [RADIO DE OBRA]
+  [TELÉFONO] [WHATSAPP] [MAIL] [DIRECCIÓN] [HORARIO] [AÑO DE INICIO] [CANTIDAD DE OBRAS ENTREGADAS]
+  [M² CONSTRUIDOS] [SISTEMAS] [SERVICIOS] [FOTOS DE OBRAS] [OBRAS EN EJECUCIÓN] [GARANTÍA]
+  [PLAZO TÍPICO] [FORMAS DE PAGO] [CRÉDITO HIPOTECARIO: sí/no] [PRECIO POR M²]
+  [MATRÍCULA DEL DIRECTOR DE OBRA] [NOMBRE Y FOTO DEL DUEÑO] [RESEÑAS] [CLIENTES O EMPRESAS]
+  [CUIT] [REDES] [QUÉ INCLUYE] [SEGURO Y ART] [DOMINIO]
+
+  Reglas: nada inventado (ni cifras, ni obras, ni reseñas). Fotos sólo reales del cliente.
+  Precios, si llegan, finales con IVA, con moneda y fecha (Ley 24.240).
+  Al publicar en el dominio del cliente: sacar el meta robots noindex.
+-->
+<meta name="robots" content="noindex">
+<title>Wiliam Construcciones | Constructora en Gran Buenos Aires — casas llave en mano</title>
+<meta name="description" content="Casas llave en mano, ampliaciones y reformas en Gran Buenos Aires. Pedí tu presupuesto por WhatsApp en cuatro preguntas, sin compromiso.">
+<link rel="canonical" href="https://mymsoluciones.online/demos/wiliam-construcciones/">
+<meta name="theme-color" content="#154726">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Wiliam Construcciones | Constructora en Gran Buenos Aires">
+<meta property="og:description" content="Casas llave en mano, ampliaciones y reformas. Presupuesto por WhatsApp.">
+<meta property="og:url" content="https://mymsoluciones.online/demos/wiliam-construcciones/">
+<!-- [FOTOS DE OBRAS]: img/og.jpg es de stock (CC0) para presentar; reemplazar por una casa terminada del cliente, 1200 x 630 -->
+<meta property="og:image" content="https://mymsoluciones.online/demos/wiliam-construcciones/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wiliam Construcciones | Constructora en Gran Buenos Aires">
+<meta name="twitter:description" content="Casas llave en mano, ampliaciones y reformas. Presupuesto por WhatsApp.">
+<meta name="twitter:image" content="https://mymsoluciones.online/demos/wiliam-construcciones/img/og.jpg">
+<link rel="icon" href="img/logo-icono.png" type="image/png">
+<link rel="apple-touch-icon" href="img/logo-icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,700..800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script type="application/ld+json" id="ld-empresa">
+{"@context":"https://schema.org","@type":"GeneralContractor","name":"Wiliam Construcciones","logo":"https://mymsoluciones.online/demos/wiliam-construcciones/img/logo.png","image":"https://mymsoluciones.online/demos/wiliam-construcciones/img/og.jpg","url":"https://mymsoluciones.online/demos/wiliam-construcciones/","address":{"@type":"PostalAddress","addressRegion":"Buenos Aires","addressCountry":"AR"},"areaServed":["Gran Buenos Aires"]}
+</script>
+<script type="application/ld+json" id="ld-preguntas">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto tarda una casa?","acceptedAnswer":{"@type":"Answer","text":"Una casa de una planta lleva [PLAZO TÍPICO] desde la platea hasta la entrega. El plazo queda escrito en el contrato, con fecha de entrega."}},{"@type":"Question","name":"¿Qué incluye la llave en mano?","acceptedAnswer":{"@type":"Answer","text":"Todo lo que hace falta para mudarse: estructura, techo, instalaciones, terminaciones y la gestión de planos. Lo que no entra también va escrito en el presupuesto. [QUÉ INCLUYE]"}},{"@type":"Question","name":"¿Cómo se paga?","acceptedAnswer":{"@type":"Answer","text":"Por avance de obra: se paga lo que está hecho y medido. [FORMAS DE PAGO]"}},{"@type":"Question","name":"¿Trabajan con el proyecto de mi arquitecto?","acceptedAnswer":{"@type":"Answer","text":"Sí. Cotizamos sobre sus planos y coordinamos con tu arquitecto durante toda la obra."}},{"@type":"Question","name":"¿Gestionan los permisos y los planos?","acceptedAnswer":{"@type":"Answer","text":"Sí: planos municipales, presentación y seguimiento del permiso de obra, y planos conforme a obra al final."}},{"@type":"Question","name":"¿Hacen obras en barrios cerrados?","acceptedAnswer":{"@type":"Answer","text":"Sí, cumpliendo el reglamento de construcción del barrio: horarios, cerco de obra, seguros del personal y aprobación de planos por la administración."}},{"@type":"Question","name":"¿Qué garantía tienen las obras?","acceptedAnswer":{"@type":"Answer","text":"[GARANTÍA] por escrito, que se entrega junto con los planos conforme a obra."}},{"@type":"Question","name":"¿Puedo construir con crédito hipotecario?","acceptedAnswer":{"@type":"Answer","text":"Preparamos la carpeta técnica que pide el banco: planos, cómputo, presupuesto y plan de avance. [CRÉDITO HIPOTECARIO: sí/no]"}}]}
+</script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<!-- 1. BARRA SUPERIOR -->
+<header class="barra">
+  <div class="caja barra-in">
+    <a class="marca" href="#inicio" aria-label="Ir al inicio">
+      <!-- [LOGO] -->
+      <span class="m marca-logo" data-d="LOGO">[LOGO]</span>
+    </a>
+    <nav class="nav-escritorio" aria-label="Secciones">
+      <a href="#obras">Obras</a>
+      <a href="#como-trabajamos">Cómo trabajamos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="boton boton-acento boton-barra" href="#pedido" data-abre-pedido>Pedir presupuesto</a>
+    <a class="icono-boton solo-cel" href="#pedido" data-abre-pedido aria-label="Pedir presupuesto por WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5Zm0 1.8a7.6 7.6 0 1 1-3.9 14.1l-.3-.2-2.8.8.8-2.7-.2-.3A7.6 7.6 0 0 1 12 4.3Zm-3 3.6c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.5-.3-1.8-.9c-.3-.1-.5-.1-.7.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.5-1.8-.2-.3 0-.4.1-.6l.4-.5.3-.5v-.5l-.8-2c-.2-.5-.4-.5-.6-.5H9Z"/></svg>
+    </a>
+    <button class="icono-boton solo-cel" type="button" id="abrir-menu" aria-expanded="false" aria-controls="menu-cel" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>
+    </button>
+  </div>
+  <div class="menu-cel" id="menu-cel" hidden>
+    <nav aria-label="Secciones">
+      <a href="#obras">Obras</a>
+      <a href="#como-trabajamos">Cómo trabajamos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="boton boton-acento boton-ancho" href="#pedido" data-abre-pedido>Pedir presupuesto</a>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- 2. INICIO -->
+<section class="inicio" id="inicio" aria-labelledby="titular">
+  <div class="inicio-foto">
+    <!-- [FOTOS DE OBRAS]: foto de stock libre (CC0) para presentar. Reemplazar por una casa terminada del cliente. -->
+    <img src="img/portada-800.jpg" srcset="img/portada-800.jpg 800w, img/portada-1280.jpg 1280w" sizes="100vw" alt="Casa moderna de dos plantas terminada, vista de frente" width="1280" height="853" fetchpriority="high">
+  </div>
+  <div class="caja inicio-texto">
+    <h1 id="titular">Construimos tu casa en <span class="m" data-d="ZONA">[ZONA]</span></h1>
+    <p class="bajada">Llave en mano, con precio y plazo por contrato<span class="m" data-d="PLAZO" data-pre=" (" data-post=")">[PLAZO TÍPICO]</span> y garantía por escrito<span class="m" data-d="GARANTIA" data-pre=" de ">[GARANTÍA]</span>. También ampliaciones, plantas altas y reformas.</p>
+    <div class="botones">
+      <a class="boton boton-acento" href="#pedido" data-abre-pedido>Pedir presupuesto por WhatsApp</a>
+      <a class="boton boton-linea" href="#obras">Ver obras</a>
+    </div>
+    <dl class="cifras" id="cifras">
+      <div><dt>años construyendo</dt><dd><span class="m" data-d="ANIOS">[AÑO DE INICIO]</span></dd></div>
+      <div><dt>obras entregadas</dt><dd><span class="m" data-d="OBRAS_ENTREGADAS">[CANTIDAD DE OBRAS ENTREGADAS]</span></dd></div>
+      <div><dt>m² construidos</dt><dd><span class="m" data-d="M2">[M² CONSTRUIDOS]</span></dd></div>
+    </dl>
+    <!-- Se muestra en lugar de las cifras mientras el cliente no las pase -->
+    <ul class="cifras cifras-texto" id="cifras-texto" hidden>
+      <li><strong>Precio cerrado</strong> por rubro</li>
+      <li><strong>Pagos</strong> por avance de obra</li>
+      <li><strong>Garantía</strong> por escrito</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. QUÉ CONSTRUIMOS -->
+<section class="seccion" id="servicios" aria-labelledby="t-servicios">
+  <div class="caja">
+    <h2 id="t-servicios">Qué construimos</h2>
+    <p class="intro">Elegí tu caso y el pedido de presupuesto arranca con eso marcado.<span class="m" data-d="SERVICIOS">[SERVICIOS]</span></p>
+    <ul class="servicios" id="lista-servicios">
+      <!-- [SERVICIOS]: confirmar cuáles hace y qué entrega en cada uno. Se editan en DATOS.servicios -->
+    </ul>
+  </div>
+</section>
+
+<!-- 4. QUÉ INCLUYE LA LLAVE EN MANO -->
+<section class="seccion seccion-hormigon" id="incluye" aria-labelledby="t-incluye">
+  <div class="caja">
+    <h2 id="t-incluye">Qué incluye la llave en mano</h2>
+    <p class="intro">Lo que entregamos y lo que no, escrito antes de firmar.<span class="m" data-d="QUE_INCLUYE">[QUÉ INCLUYE]</span></p>
+    <div class="incluye">
+      <div>
+        <h3>Incluye</h3>
+        <ul class="lista-si" id="lista-incluye"></ul>
+      </div>
+      <div>
+        <h3>No incluye</h3>
+        <ul class="lista-no" id="lista-no-incluye"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. UNA OBRA, DE LA PLATEA A LA LLAVE -->
+<section class="recorrido" id="recorrido" aria-labelledby="t-recorrido">
+  <div class="caja recorrido-cabeza">
+    <h2 id="t-recorrido">Una obra, de la platea a la llave</h2>
+    <p class="intro" id="rec-intro">Cómo avanza una casa nuestra, etapa por etapa: lo que se hace en cada una y cuánto falta para la entrega.</p>
+  </div>
+  <div class="recorrido-cuerpo">
+    <div class="rec-visor">
+      <div class="rec-tira" id="rec-tira" tabindex="0" aria-label="Fotos de la obra por etapa. Deslizá para ver la siguiente."></div>
+      <div class="rec-avance" aria-live="polite">
+        <div class="rec-linea"><span id="rec-linea-llena"></span></div>
+        <p id="rec-falta">Faltan 5 etapas para la entrega</p>
+      </div>
+    </div>
+    <ol class="rec-etapas" id="rec-etapas"></ol>
+  </div>
+</section>
+
+<!-- 6. OBRAS -->
+<section class="seccion" id="obras" aria-labelledby="t-obras">
+  <div class="caja">
+    <h2 id="t-obras">Obras</h2>
+    <p class="intro">Casas, ampliaciones y reformas. Tocá una obra para ver más fotos.</p>
+    <div class="filtros" role="group" aria-label="Filtrar obras" id="filtros">
+      <button type="button" class="filtro" aria-pressed="true" data-filtro="todas">Todas</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="terminada">Terminadas</button>
+      <button type="button" class="filtro" aria-pressed="false" data-filtro="en-obra">En obra ahora</button>
+    </div>
+    <ul class="obras" id="lista-obras"></ul>
+    <p class="vacio" id="obras-vacio" hidden>No hay obras con ese filtro.</p>
+    <div class="visita">
+      <p><strong>¿Querés ver cómo trabajamos?</strong> Coordinamos una visita a una obra en marcha.<span class="m" data-d="EN_EJECUCION" data-pre=" ">[OBRAS EN EJECUCIÓN]</span></p>
+      <a class="boton boton-linea-osc" id="visitar-obra" href="#pedido">Visitá una obra en marcha</a>
+    </div>
+  </div>
+</section>
+
+<!-- 7. CÓMO TRABAJAMOS -->
+<section class="seccion seccion-grafito" id="como-trabajamos" aria-labelledby="t-como">
+  <div class="caja">
+    <h2 id="t-como">Cómo trabajamos</h2>
+    <ol class="pasos">
+      <li><h3>Visita al lote</h3><p>Vamos al terreno, vemos medidas, orientación, niveles y servicios disponibles.</p></li>
+      <li><h3>Presupuesto con detalle por rubro</h3><p>Cada rubro con sus materiales y cantidades: movimiento de suelo, estructura, mampostería, techo, instalaciones y terminaciones. Así se compara de verdad.</p></li>
+      <li><h3>Proyecto y permisos</h3><p>Planos, cálculo y presentación municipal. Si ya tenés arquitecto, trabajamos con su proyecto.</p></li>
+      <li><h3>Obra con dirección técnica</h3><p>Director de obra matriculado<span class="m" data-d="MATRICULA" data-pre=": ">[MATRÍCULA DEL DIRECTOR DE OBRA]</span>. Te mandamos fotos y avance de cada etapa.</p></li>
+      <li><h3>Pagos por avance de obra</h3><p>Pagás lo que está hecho y medido, no por adelantado.<span class="m" data-d="FORMAS_PAGO" data-pre=" ">[FORMAS DE PAGO]</span></p></li>
+      <li><h3>Entrega</h3><p>Con planos conforme a obra y garantía por escrito<span class="m" data-d="GARANTIA" data-pre=" de ">[GARANTÍA]</span>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8. POR QUÉ ELEGIRNOS -->
+<section class="seccion" id="por-que" aria-labelledby="t-porque">
+  <div class="caja">
+    <h2 id="t-porque">Por qué elegirnos</h2>
+    <div class="porque">
+      <figure class="dueno" id="dueno">
+        <!-- [NOMBRE Y FOTO DEL DUEÑO]: foto real en obra, sin pose de estudio -->
+        <div class="foto-pendiente" data-foto="dueno"><span>[NOMBRE Y FOTO DEL DUEÑO]</span><small>Retrato en obra</small></div>
+        <figcaption><span class="m" data-d="DUENO">[NOMBRE Y FOTO DEL DUEÑO]</span><br>Atiende cada obra en persona.</figcaption>
+      </figure>
+      <dl class="hechos" id="hechos">
+        <div><dt>Garantía por escrito</dt><dd><span class="m" data-d="GARANTIA" data-post=". ">[GARANTÍA]</span>Te la entregamos firmada, junto con los planos conforme a obra.</dd></div>
+        <div><dt>Plazo por contrato</dt><dd><span class="m" data-d="PLAZO" data-post=". ">[PLAZO TÍPICO]</span>La fecha de entrega queda firmada en el contrato.</dd></div>
+        <div><dt>Personal asegurado</dt><dd>Seguro de obra y ART de todo el personal.<span class="m" data-d="SEGURO" data-pre=" ">[SEGURO Y ART]</span></dd></div>
+        <div id="hecho-credito"><dt>Crédito hipotecario</dt><dd>Preparamos la carpeta técnica que pide el banco.<span class="m" data-d="CREDITO" data-pre=" ">[CRÉDITO HIPOTECARIO: sí/no]</span></dd></div>
+        <div data-ocultar-si="CLIENTES"><dt>Trabajamos para</dt><dd><span class="m" data-d="CLIENTES">[CLIENTES O EMPRESAS]</span></dd></div>
+      </dl>
+    </div>
+    <!-- [RESEÑAS]: sólo reseñas reales de Google. Sin reseñas, este bloque no se muestra. -->
+    <div class="resenas" id="resenas" hidden></div>
+  </div>
+</section>
+
+<!-- 9. PEDIDO DE PRESUPUESTO POR WHATSAPP -->
+<section class="pedido" id="pedido" aria-labelledby="t-pedido">
+  <div class="caja pedido-caja">
+    <h2 id="t-pedido">Pedí tu presupuesto</h2>
+    <p class="intro">Cuatro preguntas y te armamos el mensaje de WhatsApp. Con esto ya podemos cotizar.</p>
+
+    <form class="asistente" id="asistente" novalidate>
+      <div class="asis-avance"><span id="asis-paso-txt">Paso 1 de 5</span><div class="asis-linea"><span id="asis-linea"></span></div></div>
+
+      <fieldset class="paso" data-paso="1">
+        <legend>¿Qué querés hacer?</legend>
+        <div class="opciones" data-grupo="obra">
+          <label><input type="radio" name="obra" value="casa nueva"><span>Casa nueva</span></label>
+          <label><input type="radio" name="obra" value="ampliación o planta alta"><span>Ampliación o planta alta</span></label>
+          <label><input type="radio" name="obra" value="reforma"><span>Reforma</span></label>
+          <label><input type="radio" name="obra" value="local o galpón"><span>Local o galpón</span></label>
+          <label><input type="radio" name="obra" value="otro tipo de obra"><span>Otro</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="2" hidden>
+        <legend>¿Dónde?</legend>
+        <label class="campo"><span>Localidad</span>
+          <input type="text" name="localidad" list="localidades" autocomplete="address-level2" placeholder="Escribí la localidad">
+          <datalist id="localidades"></datalist>
+        </label>
+        <p class="sub">¿Ya tenés el lote?</p>
+        <div class="opciones opciones-fila" data-grupo="lote">
+          <label><input type="radio" name="lote" value="ya tengo el lote"><span>Sí</span></label>
+          <label><input type="radio" name="lote" value="todavía no tengo el lote"><span>No</span></label>
+          <label><input type="radio" name="lote" value="el lote está en trámite"><span>En trámite</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="3" hidden>
+        <legend>¿Cuántos metros, más o menos?</legend>
+        <div class="opciones" data-grupo="metros">
+          <label><input type="radio" name="metros" value="hasta 60 m²"><span>Hasta 60 m²</span></label>
+          <label><input type="radio" name="metros" value="de 60 a 120 m²"><span>De 60 a 120 m²</span></label>
+          <label><input type="radio" name="metros" value="de 120 a 200 m²"><span>De 120 a 200 m²</span></label>
+          <label><input type="radio" name="metros" value="más de 200 m²"><span>Más de 200 m²</span></label>
+          <label><input type="radio" name="metros" value="todavía no sé cuántos metros"><span>No sé</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="4" hidden>
+        <legend>¿Para cuándo y cómo pensás pagar?</legend>
+        <p class="sub">Para cuándo</p>
+        <div class="opciones opciones-dos" data-grupo="cuando">
+          <label><input type="radio" name="cuando" value="en los próximos 3 meses"><span>En los próximos 3 meses</span></label>
+          <label><input type="radio" name="cuando" value="en 3 a 6 meses"><span>En 3 a 6 meses</span></label>
+          <label><input type="radio" name="cuando" value="en más de 6 meses"><span>En más de 6 meses</span></label>
+          <label><input type="radio" name="cuando" value="sin fecha todavía"><span>Sin fecha todavía</span></label>
+        </div>
+        <p class="sub">Cómo pensás pagar</p>
+        <div class="opciones opciones-dos" data-grupo="pago">
+          <label><input type="radio" name="pago" value="de contado"><span>Contado</span></label>
+          <label><input type="radio" name="pago" value="por avance de obra"><span>Por avance de obra</span></label>
+          <label id="op-credito"><input type="radio" name="pago" value="con crédito hipotecario"><span>Crédito hipotecario</span></label>
+          <label><input type="radio" name="pago" value="a definir"><span>A definir</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="paso" data-paso="5" hidden>
+        <legend>Último paso: ¿cómo te llamás?</legend>
+        <label class="campo"><span>Tu nombre</span>
+          <input type="text" name="nombre" autocomplete="given-name" placeholder="Por ejemplo, Laura">
+        </label>
+        <div class="resumen">
+          <p class="sub">Así llega tu mensaje</p>
+          <pre id="vista-mensaje"></pre>
+        </div>
+        <a class="boton boton-wa boton-ancho" id="enviar-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      </fieldset>
+
+      <p class="aviso" id="asis-aviso" role="alert" hidden></p>
+      <div class="asis-nav">
+        <button type="button" class="boton boton-linea-osc" id="asis-atras" hidden>Volver</button>
+        <button type="button" class="boton boton-acento" id="asis-sig" hidden>Siguiente</button>
+      </div>
+    </form>
+
+    <div id="precios" hidden>
+      <!-- [PRECIO POR M²]: sólo si el cliente lo pasa. Final con IVA, moneda y fecha. Se arma desde DATOS.precios -->
+    </div>
+
+    <details class="llamen">
+      <summary>Prefiero que me llamen</summary>
+      <form id="form-llamen" novalidate>
+        <label class="campo"><span>Nombre</span><input type="text" name="nombre" autocomplete="given-name" required></label>
+        <label class="campo"><span>Teléfono</span><input type="tel" name="tel" autocomplete="tel" inputmode="tel" required></label>
+        <p class="aviso" id="llamen-aviso" role="alert" hidden></p>
+        <button type="submit" class="boton boton-wa boton-ancho">Pedir que me llamen por WhatsApp</button>
+      </form>
+    </details>
+    <p class="directo" data-ocultar-si="TELEFONO">O llamanos directo: <a class="tel" href="tel:" data-tel><span class="m" data-d="TELEFONO">[TELÉFONO]</span></a></p>
+  </div>
+</section>
+
+<!-- 10. DÓNDE CONSTRUIMOS -->
+<section class="seccion" id="contacto" aria-labelledby="t-donde">
+  <div class="caja donde">
+    <div>
+      <h2 id="t-donde">Dónde construimos</h2>
+      <p>Trabajamos en <span class="m" data-d="ZONA">[ZONA]</span><span class="m" data-d="RADIO" data-pre=", hasta " data-post=" de la oficina">[RADIO DE OBRA]</span>. Si tu lote queda más lejos, consultanos igual.</p>
+      <ul class="localidades" id="lista-localidades" data-ocultar-si="LOCALIDADES"><li><span class="m">[ZONA]</span> (lista de localidades)</li></ul>
+      <dl class="contacto-datos">
+        <div data-ocultar-si="DIRECCION"><dt>Oficina</dt><dd><span class="m" data-d="DIRECCION">[DIRECCIÓN]</span></dd></div>
+        <div data-ocultar-si="HORARIO"><dt>Horario</dt><dd><span class="m" data-d="HORARIO">[HORARIO]</span></dd></div>
+        <div data-ocultar-si="TELEFONO"><dt>Teléfono</dt><dd><a href="tel:" data-tel><span class="m" data-d="TELEFONO">[TELÉFONO]</span></a></dd></div>
+        <div data-ocultar-si="MAIL"><dt>Mail</dt><dd><a href="mailto:" data-mail><span class="m" data-d="MAIL">[MAIL]</span></a></dd></div>
+        <div><dt>Presupuestos</dt><dd><a href="#pedido" data-abre-pedido>Por WhatsApp, en cuatro preguntas</a></dd></div>
+      </dl>
+    </div>
+    <div class="mapa" id="mapa">
+      <!-- app.js pone acá el mapa de Google de [DIRECCIÓN] (o de la zona, si no hay dirección) -->
+    </div>
+  </div>
+</section>
+
+<!-- 11. PREGUNTAS FRECUENTES -->
+<section class="seccion seccion-hormigon" id="preguntas" aria-labelledby="t-preguntas">
+  <div class="caja caja-angosta">
+    <h2 id="t-preguntas">Preguntas frecuentes</h2>
+    <div class="faq" id="faq">
+      <details><summary>¿Cuánto tarda una casa?</summary><div><p>Depende de los metros, del sistema y del terreno.<span class="m" data-d="PLAZO" data-pre=" Una casa de una planta lleva " data-post=" desde la platea hasta la entrega.">[PLAZO TÍPICO]</span> El plazo queda escrito en el contrato, con fecha de entrega.</p></div></details>
+      <details><summary>¿Qué incluye la llave en mano?</summary><div><p>Todo lo que hace falta para mudarse: estructura, techo, instalaciones, terminaciones y la gestión de planos. Lo que no entra también va escrito en el presupuesto.<span class="m" data-d="QUE_INCLUYE">[QUÉ INCLUYE]</span></p></div></details>
+      <details><summary>¿Cómo se paga?</summary><div><p>Por avance de obra: se paga lo que está hecho y medido, contra certificado.<span class="m" data-d="FORMAS_PAGO" data-pre=" ">[FORMAS DE PAGO]</span></p></div></details>
+      <details><summary>¿Trabajan con el proyecto de mi arquitecto?</summary><div><p>Sí. Cotizamos sobre sus planos y coordinamos con tu arquitecto durante toda la obra.</p></div></details>
+      <details><summary>¿Gestionan los permisos y los planos?</summary><div><p>Sí: planos municipales, presentación y seguimiento del permiso de obra, y planos conforme a obra al final.</p></div></details>
+      <details><summary>¿Hacen obras en barrios cerrados?</summary><div><p>Sí, cumpliendo el reglamento de construcción del barrio: horarios, cerco de obra, seguros del personal y aprobación de planos por la administración.</p></div></details>
+      <details><summary>¿Qué garantía tienen las obras?</summary><div><p>Garantía por escrito<span class="m" data-d="GARANTIA" data-pre=" de ">[GARANTÍA]</span>, que se entrega junto con los planos conforme a obra. Además, la ley nos hace responsables por diez años ante cualquier falla grave de estructura (artículo 1273 del Código Civil y Comercial).</p></div></details>
+      <details><summary>¿Puedo construir con crédito hipotecario?</summary><div><p>Preparamos la carpeta técnica que pide el banco: planos, cómputo, presupuesto y plan de avance.<span class="m" data-d="CREDITO" data-pre=" ">[CRÉDITO HIPOTECARIO: sí/no]</span></p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 12. PIE -->
+<footer class="pie">
+  <div class="caja pie-in">
+    <div>
+      <img class="logo-pie" src="img/logo.png" alt="Wiliam Construcciones" width="330" height="273" loading="lazy">
+      <p><span class="m" data-d="NOMBRE">[NOMBRE]</span><br>Constructora en <span class="m" data-d="ZONA">[ZONA]</span></p>
+    </div>
+    <dl class="pie-datos">
+      <div data-ocultar-si="DIRECCION"><dt>Dirección</dt><dd><span class="m" data-d="DIRECCION">[DIRECCIÓN]</span></dd></div>
+      <div data-ocultar-si="HORARIO"><dt>Horario</dt><dd><span class="m" data-d="HORARIO">[HORARIO]</span></dd></div>
+      <div data-ocultar-si="TELEFONO"><dt>Teléfono</dt><dd><a href="tel:" data-tel><span class="m" data-d="TELEFONO">[TELÉFONO]</span></a></dd></div>
+      <div><dt>WhatsApp</dt><dd><a href="#pedido" data-abre-pedido><span class="m" data-d="WHATSAPP" data-sin="Pedí tu presupuesto">[WHATSAPP]</span></a></dd></div>
+      <div data-ocultar-si="MAIL"><dt>Mail</dt><dd><a href="mailto:" data-mail><span class="m" data-d="MAIL">[MAIL]</span></a></dd></div>
+      <div data-ocultar-si="CUIT"><dt>CUIT</dt><dd><span class="m" data-d="CUIT">[CUIT]</span></dd></div>
+    </dl>
+    <ul class="pie-links">
+      <li id="pie-redes" data-ocultar-si="REDES"><span class="m" data-d="REDES">[REDES]</span></li>
+      <li><a href="#" id="trabaja">Trabajá con nosotros</a></li>
+      <li><a href="#" id="proveedores">Proveedores</a></li>
+      <li><a href="privacidad.html">Privacidad</a></li>
+    </ul>
+  </div>
+  <p class="caja pie-copia">© <span id="anio">2026</span> <span class="m" data-d="NOMBRE">[NOMBRE]</span>.</p>
+</footer>
+
+<!-- Barra fija del celular -->
+<div class="barra-cel" id="barra-cel">
+  <a class="boton boton-wa" href="#pedido" data-abre-pedido>WhatsApp</a>
+  <a class="boton boton-linea-osc" href="tel:" data-tel data-ocultar-si="TELEFONO">Llamar</a>
+</div>
+
+<!-- Galería de una obra -->
+<dialog class="galeria" id="galeria" aria-labelledby="gal-titulo">
+  <div class="gal-cabeza">
+    <h2 id="gal-titulo">Obra</h2>
+    <button type="button" class="icono-boton" id="gal-cerrar" aria-label="Cerrar galería">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2"/></svg>
+    </button>
+  </div>
+  <div class="gal-tira" id="gal-tira" tabindex="0" aria-label="Fotos de la obra. Usá las flechas o deslizá."></div>
+  <div class="gal-pie">
+    <button type="button" class="icono-boton" id="gal-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button>
+    <p id="gal-cuenta" aria-live="polite">1 de 1</p>
+    <button type="button" class="icono-boton" id="gal-sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button>
+  </div>
+  <dl class="ficha" id="gal-ficha"></dl>
+  <a class="boton boton-acento boton-ancho" href="#pedido" id="gal-pedir">Quiero una obra así</a>
+</dialog>
+
+</body>
+</html>
