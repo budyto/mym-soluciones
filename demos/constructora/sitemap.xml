@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- [DOMINIO]: reemplazar al publicar en el dominio del cliente -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://[DOMINIO]/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://[DOMINIO]/privacidad.html</loc><lastmod>2026-12-16</lastmod></url>
+</urlset>

@@ -1,0 +1,4 @@
+# [DOMINIO]: reemplazar al publicar en el dominio del cliente
+User-agent: *
+Allow: /
+Sitemap: https://[DOMINIO]/sitemap.xml
