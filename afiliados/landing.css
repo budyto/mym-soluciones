@@ -172,3 +172,12 @@ body.oscuro::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .oscuro .btn.google{background:rgba(255,255,255,.96);color:#1f2a44;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 30px rgba(0,0,0,.25)}
 .btn.google svg{width:20px;height:20px}
 html:has(body.oscuro),body.oscuro{overflow-x:clip}
+
+/* Los videos del programa (17/12/2026): en el celular se pasan de costado; en la compu, los cuatro en fila. */
+.videos{display:grid;grid-auto-flow:column;grid-auto-columns:min(64vw,250px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 8px;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
+.videos figure{margin:0;scroll-snap-align:start}
+.videos video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:var(--n1);border:1px solid var(--luz)}
+.videos figcaption{margin-top:10px}
+.videos figcaption b{display:block;font:700 16px "Archivo",sans-serif;color:var(--t1)}
+.videos figcaption span{display:block;margin-top:4px;color:var(--t2);font-size:14.5px;line-height:1.4}
+@media (min-width:900px){.videos{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);overflow:visible}}
