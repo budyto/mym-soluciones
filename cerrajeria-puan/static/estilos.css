@@ -59,3 +59,15 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fff8e1}
 .login form{background:#fff;padding:28px;border-radius:14px;width:340px;display:flex;flex-direction:column;gap:14px}
 code{background:#f1f1f1;padding:2px 6px;border-radius:5px;font-size:13px;word-break:break-all}
 @media (max-width:820px){.top{flex-wrap:nowrap;overflow-x:auto}.tab{white-space:nowrap}.marca{white-space:nowrap}}
+/* Local: venta rápida y carrito */
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{background:#fff;border:1px solid var(--borde);border-left:4px solid var(--dorado);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:88px}
+.prod:hover{border-color:var(--dorado);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.prod .pn{font-weight:600;font-size:14px;line-height:1.25}
+.prod .pp{font-family:'Space Grotesk';font-weight:700;font-size:18px}
+.prod .ps{font-size:12px;color:var(--suave)}
+.prod.sin{opacity:.5;border-left-color:var(--rojo)}
+.carrito .lin{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--borde)}
+.carrito .tot{font-family:'Space Grotesk';font-size:22px;border-top:2px solid var(--negro);padding-top:10px}
+.mini{width:34px;height:34px;border-radius:8px;border:1px solid #c4c4c4;background:#fff;font-weight:700;font-size:18px;line-height:1}
+.btn:disabled{opacity:.45;cursor:default}

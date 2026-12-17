@@ -2,7 +2,7 @@
 // Regla de la casa: toda tarjeta, solapa o línea que resume algo se toca y muestra el detalle de lo que resume.
 'use strict';
 let S = null;                 // datos del servidor
-const UI = { tab: 'inicio', filtroU: 'abiertas', buscar: '', periodo: 'mes', dim: 'canal' };
+const UI = { tab: 'inicio', filtroU: 'abiertas', buscar: '', periodo: 'mes', dim: 'canal', carrito: [], buscarP: '', vendedor: '', metodoL: 'efectivo' };
 let ACC = [];                 // acciones de los elementos tocables del render actual
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,15 +51,19 @@ function rango(p) {
 }
 const enRango = (iso, [a, b]) => { const t = Date.parse(iso); return t >= +a && t <= +b; };
 const cerradas = (r) => S.urgencias.filter((u) => u.estado === 'cerrada' && enRango(u.cerrada_en, r));
+const ventasL = (r) => S.ventas.filter((v) => !v.anulada && enRango(v.fecha, r));
 const entradas = (r) => S.urgencias.filter((u) => enRango(u.creada, r));
 const gastos = (r, tipo) => S.gastos.filter((g) => g.tipo === tipo && enRango(g.fecha + 'T12:00:00', r));
 const suma = (xs, f) => xs.reduce((s, x) => s + (f(x) || 0), 0);
 const cierre = (us) => pct(us.filter((u) => u.estado === 'cerrada').length, us.length);   // sobre las mismas consultas
 function pyl(r) {
   const us = cerradas(r), c = (k) => suma(us, (u) => u.cuentas[k]);
-  const o = { us, ventas: c('precio'), impuestos: c('impuestos'), comisiones: c('comision'), material: c('material'), tecnicos: c('parte_tecnico'), empresa: c('empresa'), pub: suma(gastos(r, 'publicidad'), (g) => g.monto), estr: suma(gastos(r, 'estructura'), (g) => g.monto) };
-  o.neto = o.ventas - o.impuestos - o.comisiones - o.material;
-  o.resultado = o.empresa - o.pub - o.estr;
+  // Urgencias (us) + local (vs). ventasU y empresa son sólo de urgencias (ticket, margen por trabajo); ventas es el total.
+  const vs = ventasL(r), cv = (k) => suma(vs, (v) => v.cuentas[k]);
+  const o = { us, vs, ventasU: c('precio'), ventasL: cv('total'), impuestos: c('impuestos') + cv('impuestos'), comisiones: c('comision') + cv('comision'), material: c('material'), mercaderia: cv('costo'), tecnicos: c('parte_tecnico'), empresa: c('empresa'), margenL: cv('margen'), pub: suma(gastos(r, 'publicidad'), (g) => g.monto), estr: suma(gastos(r, 'estructura'), (g) => g.monto) };
+  o.ventas = o.ventasU + o.ventasL;
+  o.neto = o.ventas - o.impuestos - o.comisiones - o.material - o.mercaderia;
+  o.resultado = o.empresa + o.margenL - o.pub - o.estr;
   return o;
 }
 function porDim(r, dim) {
@@ -72,8 +76,14 @@ function porDim(r, dim) {
     const ventas = suma(g.us, (u) => u.cuentas.precio), margen = suma(g.us, (u) => u.cuentas.empresa);
     const p = dim === 'canal' ? suma(pub.filter((x) => x.canal === g.k), (x) => x.monto) : 0;
     return { k: g.k, us: g.us, entradas: g.entradas, cierre: cierre(g.ent), trabajos: g.us.length, ventas, margen, pub: p, resultado: margen - p, ticket: g.us.length ? ventas / g.us.length : 0 };
-  }).sort((a, b) => b.ventas - a.ventas);
+  }).concat(dim === 'canal' && ventasL(r).length ? [localDim(r)] : []).sort((a, b) => b.ventas - a.ventas);
 }
+// El local como un canal más: cada venta cuenta como consulta y trabajo; sin publicidad propia.
+function localDim(r) {
+  const vs = ventasL(r), ventas = suma(vs, (v) => v.total), margen = suma(vs, (v) => v.cuentas.margen);
+  return { k: 'Local (mostrador)', local: true, us: [], entradas: vs.length, cierre: '—', trabajos: vs.length, ventas, margen, pub: 0, resultado: margen, ticket: vs.length ? ventas / vs.length : 0 };
+}
+const abrirDim = (d, titulo, cols, pie) => (d.local ? () => ir('local') : () => listaModal(titulo, d.us, cols, pie));
 function alertas() {
   const a = [], now = Date.now();
   S.urgencias.forEach((u) => {
@@ -88,6 +98,7 @@ function alertas() {
   S.tecnicos.filter((t) => t.activo && (t.rechazos || 0) + (t.vencidas || 0) >= 5).forEach((t) => a.push({ g: 1, t: t.nombre + ': ' + ((t.rechazos || 0) + (t.vencidas || 0)) + ' urgencias rechazadas o sin contestar', tec: t }));
   const r = rango('mes'); porDim(r, 'canal').filter((c) => c.pub > 0 && c.resultado < 0).forEach((c) => a.push({ g: 1, t: c.k + ' gastó ' + plata(c.pub) + ' en publicidad este mes y dejó ' + plata(c.margen) + ': pierde plata', canal: c.k }));
   S.config.zonas.forEach((z) => { if (!S.tecnicos.some((t) => t.activo && t.zona === z)) a.push({ g: 1, t: 'Zona sin técnicos: ' + z }); });
+  stockBajo().forEach((p) => a.push({ g: 2, prod: p, t: 'Stock bajo: ' + p.nombre + (p.stock > 0 ? ' (quedan ' + p.stock + ', mínimo ' + p.minimo + ')' : ' (no queda ninguno)') }));
   return a.sort((x, y) => y.g - x.g);
 }
 
@@ -114,14 +125,14 @@ function cerrarModal() { const m = $('#modal'); if (m) m.remove(); }
 function listaModal(titulo, us, cols, pie) { modal(titulo, '<div class="muted">' + us.length + ' urgencias' + (pie ? ' · ' + pie : '') + '</div>' + tablaUrg(us, cols)); }
 
 // ---------- Solapas ----------
-const TABS = [['inicio', 'Inicio'], ['urgencias', 'Urgencias'], ['tecnicos', 'Técnicos'], ['canales', 'Canales'], ['resultados', 'Estado de resultados'], ['crecimiento', 'Crecimiento'], ['liquidaciones', 'Liquidaciones'], ['gastos', 'Gastos'], ['vigilante', 'Vigilante'], ['config', 'Configuración']];
+const TABS = [['inicio', 'Inicio'], ['urgencias', 'Urgencias'], ['local', 'Local'], ['tecnicos', 'Técnicos'], ['canales', 'Canales'], ['resultados', 'Estado de resultados'], ['crecimiento', 'Crecimiento'], ['liquidaciones', 'Liquidaciones'], ['gastos', 'Gastos'], ['vigilante', 'Vigilante'], ['config', 'Configuración']];
 function render() {
   if (!S) return;
   ACC = [];
   const al = alertas().filter((x) => x.g >= 2).length, cola = S.urgencias.filter((u) => ['cola', 'ofrecida'].includes(u.estado)).length;
-  const badge = { urgencias: cola, vigilante: al };
+  const badge = { urgencias: cola, vigilante: al, local: stockBajo().length };
   const nav = '<nav class="top"><span class="marca">Puán · Urgencias 24 h</span>' + TABS.map(([k, l]) => '<button class="tab' + (UI.tab === k ? ' on' : '') + '"' + on(() => ir(k)) + '>' + l + (badge[k] ? '<span class="n">' + badge[k] + '</span>' : '') + '</button>').join('') + '<button class="tab" style="margin-left:auto"' + on(async () => { await api('/api/logout', {}).catch(() => {}); localStorage.removeItem('puan_sesion'); login(); }) + '>Salir</button></nav>';
-  const cuerpo = { inicio, urgencias, tecnicos, canales, resultados, crecimiento, liquidaciones, gastosTab, vigilante, config }[UI.tab === 'gastos' ? 'gastosTab' : UI.tab]();
+  const cuerpo = { inicio, urgencias, local, tecnicos, canales, resultados, crecimiento, liquidaciones, gastosTab, vigilante, config }[UI.tab === 'gastos' ? 'gastosTab' : UI.tab]();
   const y = window.scrollY;
   $('#app').innerHTML = nav + '<div class="wrap">' + cuerpo + '</div>';
   window.scrollTo(0, y);
@@ -141,8 +152,9 @@ function inicio() {
     card('Esperando técnico', espera.length, 'En cola u ofrecidas ahora', () => ir('urgencias', { filtroU: 'espera' }), '#a24a00') +
     card('En curso', curso.length, 'Asignadas, en camino o trabajando', () => ir('urgencias', { filtroU: 'curso' }), '#1d4ed8') +
     card('Técnicos libres', libres.length + ' de ' + S.tecnicos.filter((t) => t.activo).length, 'Disponibles y sin trabajo', () => ir('tecnicos')) +
-    card('Cerradas hoy', H.us.length, 'Cobrado hoy: ' + plata(H.ventas), () => listaModal('Cerradas hoy', H.us, ['id', 'tipo', 'tecnico', 'metodo', 'precio', 'parte', 'empresa'])) +
-    card('Ventas del mes', plata(P.ventas), P.us.length + ' trabajos · ticket ' + plata(P.us.length ? P.ventas / P.us.length : 0), () => ir('resultados', { periodo: 'mes' }), '#c9a227') +
+    card('Cerradas hoy', H.us.length, 'Cobrado hoy: ' + plata(H.ventasU), () => listaModal('Cerradas hoy', H.us, ['id', 'tipo', 'tecnico', 'metodo', 'precio', 'parte', 'empresa'])) +
+    card('Local hoy', plata(H.ventasL), H.vs.length + ' ventas de mostrador' + (stockBajo().length ? ' · <b class="neg">' + stockBajo().length + ' con stock bajo</b>' : ''), () => ir('local'), '#c9a227') +
+    card('Ventas del mes', plata(P.ventas), P.us.length + ' urgencias (' + plata(P.ventasU) + ') + local (' + plata(P.ventasL) + ')', () => ir('resultados', { periodo: 'mes' }), '#c9a227') +
     card('Resultado del mes', '<span class="' + (P.resultado >= 0 ? 'pos' : 'neg') + '">' + plata(P.resultado) + '</span>', pct(P.resultado, P.ventas) + ' de las ventas, después de todo', () => ir('resultados', { periodo: 'mes' }), '#c9a227') +
     card('Efectivo en la calle', plata(suma(efectivo, (u) => u.cuentas.efectivo_en_mano)), 'Cobrado por técnicos, sin liquidar', () => ir('liquidaciones')) +
     card('Llegada promedio', llegadas.length ? Math.round(suma(llegadas, (x) => x) / llegadas.length) + ' min' : '—', 'Del mensaje a la puerta, este mes', () => listaModal('Tiempos de llegada del mes', cerradas(mes), ['id', 'tipo', 'zona', 'tecnico', 'cuando'])) +
@@ -176,11 +188,11 @@ function verUrg(id) {
   let h = '<div class="fila">' + est(u.estado) + '<b>' + esc(tipoN(u.tipo)) + '</b><span class="muted">' + esc(u.zona) + ' · entró por ' + esc(u.canal) + ' · ' + hora(u.creada) + '</span></div>' +
     '<div class="grid2"><div><div class="muted">Cliente</div>' + esc(u.cliente.nombre) + ' ' + esc(u.cliente.telefono) + '</div><div><div class="muted">Dirección</div>' + esc(u.direccion) + '</div><div><div class="muted">Qué pasó</div>' + esc(u.detalle) + '</div><div><div class="muted">Técnico</div>' + esc(tecN(u.tecnico || u.ofrecida_a)) + (u.llega_aprox && u.estado === 'en_camino' ? ' · llega ' + hora(u.llega_aprox).slice(-5) + ' (' + u.eta_min + ' min)' : '') + (u.estado === 'ofrecida' ? ' (esperando que acepte)' : '') + '</div>' +
     '<div><div class="muted">Titularidad</div>' + (u.titularidad ? 'Verificada' : 'Sin verificar') + '</div><div><div class="muted">Presupuesto</div>' + (u.presupuesto ? plata(u.presupuesto) + (u.fuera_de_rango ? ' · <b class="neg">fuera de la lista</b>' : '') : '—') + '</div></div>';
-  if (c) h += '<div class="caja" style="background:#fafafa"><b>La plata de este trabajo</b><div class="grid2">' + [['Cobrado (' + (METODOS[u.metodo] || '') + ')', c.precio], ['Impuestos', -c.impuestos], ['Comisión de cobro', -c.comision], ['Material', -c.material], ['Técnico (' + c.pct + '% del neto)', c.parte_tecnico], ['Empresa', c.empresa]].map(([l, v]) => '<div><div class="muted">' + l + '</div><b>' + plata(v) + '</b></div>').join('') + '</div><div class="muted">' + (c.efectivo_en_mano ? 'El técnico tiene ' + plata(c.efectivo_en_mano) + ' en efectivo: se descuenta en su liquidación.' : 'Lo cobró la empresa: al técnico se le paga su parte en la liquidación.') + (u.liquidacion ? ' Ya está liquidado.' : '') + '</div></div>';
+  if (c) h += '<div class="caja" style="background:#fafafa"><b>La plata de este trabajo</b><div class="grid2">' + [['Cobrado (' + (METODOS[u.metodo] || '') + ')', c.precio], ['Impuestos', -c.impuestos], ['Comisión de cobro', -c.comision], ['Material' + (u.material_stock ? ' (' + u.material_stock.cant + ' × ' + u.material_stock.nombre + ' del stock)' : ''), -c.material], ['Técnico (' + c.pct + '% del neto)', c.parte_tecnico], ['Empresa', c.empresa]].map(([l, v]) => '<div><div class="muted">' + l + '</div><b>' + plata(v) + '</b></div>').join('') + '</div><div class="muted">' + (c.efectivo_en_mano ? 'El técnico tiene ' + plata(c.efectivo_en_mano) + ' en efectivo: se descuenta en su liquidación.' : 'Lo cobró la empresa: al técnico se le paga su parte en la liquidación.') + (u.liquidacion ? ' Ya está liquidado.' : '') + '</div></div>';
   if (ABIERTOS.includes(u.estado) && u.revisar_zona) h += '<div class="caja" style="border-color:#c9a227"><b>¿De qué zona es?</b><div class="muted">El Boti no reconoció la zona en la dirección. Elegila y se ofrece sola al técnico libre de esa zona.</div><div class="fila"><select id="selZ" style="max-width:220px">' + S.config.zonas.map((z) => '<option>' + esc(z) + '</option>').join('') + '</select><button class="btn" id="bZ">Guardar zona y despachar</button></div></div>';
   if (ABIERTOS.includes(u.estado)) {
     h += '<div class="caja"><b>Asignar o reasignar</b><div class="fila"><select id="selT" style="max-width:280px">' + tecs.map((t) => '<option value="' + t.id + '"' + (t.zona === u.zona ? '' : '') + '>' + esc(t.nombre) + ' · ' + esc(t.zona) + (t.disponible ? '' : ' (no disponible)') + '</option>').join('') + '</select><button class="btn n" id="bA">Asignar</button><button class="btn b" id="bR">Ofrecer automático</button>' + (u.fuera_de_rango && !u.precio_aprobado ? '<button class="btn" id="bOK">Aprobar precio</button>' : '') + '</div></div>' +
-      '<div class="caja"><b>Cerrar el trabajo</b><form id="fc" class="grid2"><label>Precio cobrado<input name="precio" inputmode="numeric" value="' + (u.presupuesto || '') + '" required></label><label>Material<input name="material" inputmode="numeric" value="0"></label><label>Cómo pagó<select name="metodo">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label><label style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" name="material_tecnico" style="width:20px"> El material lo compró el técnico</label><div class="fila"><button class="btn">Cerrar y cobrar</button></div></form></div>' +
+      '<div class="caja"><b>Cerrar el trabajo</b><form id="fc" class="grid2"><label>Precio cobrado<input name="precio" inputmode="numeric" value="' + (u.presupuesto || '') + '" required></label><label>Material del stock del local (opcional)<select name="stock_producto"><option value="">Ninguno</option>' + S.productos.filter((p) => p.tipo === 'producto' && p.activo !== false).map((p) => '<option value="' + p.id + '">' + esc(p.nombre) + ' · quedan ' + p.stock + ' · costo ' + plata(p.costo) + '</option>').join('') + '</select></label><label>Cuántos del stock<input name="stock_cant" inputmode="numeric" value="1"></label><label>Material comprado aparte ($)<input name="material" inputmode="numeric" value="0"></label><label>Cómo pagó<select name="metodo">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label><label style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" name="material_tecnico" style="width:20px"> El material lo compró el técnico</label><div class="fila"><button class="btn">Cerrar y cobrar</button></div></form></div>' +
       '<div class="fila"><button class="btn r" id="bC">Cancelar urgencia</button></div>';
   }
   h += '<div class="caja"><b>Seguimiento para el cliente</b><code>' + esc(segLink) + '</code><div class="muted">' + (u.contacto_boti ? 'El Boti se lo manda por WhatsApp cuando el técnico acepta, con los minutos que dijo.' : 'Entró sin Boti: mandáselo vos.') + ' Ve quién va y en qué está, y después califica al técnico.</div></div>';
@@ -195,6 +207,114 @@ function verUrg(id) {
     if (q('#bC')) q('#bC').onclick = () => { const motivo = prompt('¿Por qué se cancela?'); if (motivo !== null) acc('cancelar', { motivo }, 'Cancelada'); };
     if (q('#fc')) q('#fc').onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.material_tecnico = !!d.material_tecnico; acc('cerrar', d, 'Trabajo cerrado'); };
     q('#fnota').onsubmit = (e) => { e.preventDefault(); const t = e.target.texto.value.trim(); if (t) acc('nota', { texto: t }); };
+  });
+}
+
+// ---------- Local: mostrador y stock ----------
+const prodN = (id) => (S.productos.find((p) => p.id === id) || {}).nombre || '—';
+const activos = () => S.productos.filter((p) => p.activo !== false);
+const stockBajo = () => activos().filter((p) => p.tipo === 'producto' && p.stock <= p.minimo);
+const queVendio = (v) => v.items.map((it) => (it.cant > 1 ? it.cant + ' × ' : '') + it.nombre.replace(/ \(ejemplo\)$/, '')).join(', ');
+function tablaVentas(vs) {
+  if (!vs.length) return '<div class="muted">No hay ventas acá.</div>';
+  return '<div class="scroll"><table><thead><tr><th>N°</th><th>Cuándo</th><th>Qué</th><th>Vendió</th><th>Pago</th><th class="num">Total</th><th class="num">Margen</th></tr></thead><tbody>' +
+    vs.map((v) => '<tr class="click"' + on(() => verVenta(v.id)) + '><td><b>' + v.id + '</b>' + (v.anulada ? ' <span class="est e-cancelada">Anulada</span>' : '') + '</td><td>' + hora(v.fecha) + '</td><td>' + esc(queVendio(v)) + '</td><td>' + esc(v.vendedor) + '</td><td>' + esc(METODOS[v.metodo]) + '</td><td class="num">' + plata(v.total) + '</td><td class="num">' + (v.cuentas ? plata(v.cuentas.margen) : '—') + '</td></tr>').join('') + '</tbody></table></div>';
+}
+function listaVentas(titulo, vs) { modal(titulo, '<div class="muted">' + vs.length + ' ventas · ' + plata(suma(vs, (v) => v.total)) + '</div>' + tablaVentas(vs.slice().reverse().slice(0, 400))); }
+// Lo vendido agrupado por producto o servicio: cantidad, plata, costo y margen. Cada renglón abre el producto.
+function tablaProductos(vs) {
+  const g = {};
+  vs.forEach((v) => v.items.forEach((it) => { const x = (g[it.producto] = g[it.producto] || { id: it.producto, nombre: it.nombre, cant: 0, total: 0, costo: 0 }); x.cant += it.cant; x.total += it.subtotal; x.costo += it.costo; }));
+  const xs = Object.values(g).sort((a, b) => b.total - a.total);
+  if (!xs.length) return '<div class="muted">No se vendió nada en el período.</div>';
+  return '<div class="scroll"><table><thead><tr><th>Producto o servicio</th><th class="num">Cantidad</th><th class="num">Vendido</th><th class="num">Costo</th><th class="num">Ganancia bruta</th><th class="num">Margen</th></tr></thead><tbody>' +
+    xs.map((x) => '<tr class="click"' + on(() => verProd(x.id)) + '><td><b>' + esc(x.nombre) + '</b></td><td class="num">' + x.cant + '</td><td class="num">' + plata(x.total) + '</td><td class="num">' + plata(x.costo) + '</td><td class="num">' + plata(x.total - x.costo) + '</td><td class="num">' + pct(x.total - x.costo, x.total) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+function local() {
+  const hoy = rango('hoy'), mes = rango('mes'), vh = ventasL(hoy), vm = ventasL(mes), bajos = stockBajo();
+  const conStock = activos().filter((p) => p.tipo === 'producto'), valor = suma(conStock, (p) => p.stock * p.costo);
+  if (!UI.vendedor || !S.config.vendedores.includes(UI.vendedor)) UI.vendedor = S.config.vendedores[0];
+  const q = UI.buscarP.toLowerCase();
+  const visibles = activos().filter((p) => !q || (p.nombre + ' ' + p.categoria).toLowerCase().includes(q)).sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '') || a.nombre.localeCompare(b.nombre));
+  const total = suma(UI.carrito, (x) => x.cant * x.precio);
+  const disp = (p) => { const s = p.tipo === 'producto' ? p : p.consume ? S.productos.find((x) => x.id === p.consume) : null; return s ? s.stock : null; };
+  UI.despues = () => {
+    document.querySelectorAll('.pz').forEach((el) => { el.oninput = () => { UI.carrito[+el.dataset.i].precio = Math.max(0, Math.round(Number(el.value.replace(/\D/g, '')) || 0)); $('#totalC').textContent = plata(suma(UI.carrito, (x) => x.cant * x.precio)); }; });
+    const sv = $('#selV'), sm = $('#selM'); if (sv) sv.onchange = () => { UI.vendedor = sv.value; }; if (sm) sm.onchange = () => { UI.metodoL = sm.value; };
+  };
+  return '<div class="fila entre"><h1>Local</h1><button class="btn b"' + on(() => verProd(null)) + '>+ Sumar producto o servicio</button></div>' +
+    '<div class="cards">' +
+    card('Vendido hoy', plata(suma(vh, (v) => v.total)), vh.length + ' ventas · margen ' + plata(suma(vh, (v) => v.cuentas.margen)), () => listaVentas('Ventas de hoy', vh), '#c9a227') +
+    card('Ventas del mes', plata(suma(vm, (v) => v.total)), vm.length + ' ventas · ticket ' + plata(vm.length ? suma(vm, (v) => v.total) / vm.length : 0), () => listaVentas('Ventas del mes', vm)) +
+    card('Ganancia del mes', plata(suma(vm, (v) => v.cuentas.margen)), pct(suma(vm, (v) => v.cuentas.margen), suma(vm, (v) => v.total)) + ' después de costo, impuestos y comisiones', () => modal('Lo que más deja este mes', tablaProductos(vm))) +
+    card('Stock bajo', bajos.length, bajos.length ? 'Hay que reponer' : 'Todo con stock', () => modal('Stock bajo', bajos.length ? tablaStock(bajos) : '<div class="muted">Nada por debajo del mínimo.</div>'), bajos.length ? '#b42318' : null) +
+    card('Stock valorizado', plata(valor), conStock.length + ' productos, a precio de costo', () => modal('Stock valorizado', tablaStock(conStock))) +
+    '</div>' +
+    '<div class="fila" style="align-items:flex-start">' +
+    '<div class="caja" style="flex:3 1 520px"><div class="fila entre"><h2>Venta rápida</h2><input id="buscarP" placeholder="Buscar llave, cilindro, copia…" style="max-width:260px" value="' + esc(UI.buscarP) + '"></div>' +
+    '<div class="muted">Tocá lo que se lleva. Las copias descuentan solas la llave virgen.</div><div class="prods">' +
+    visibles.map((p) => { const d = disp(p), sin = d != null && d <= 0; return '<button class="prod' + (sin ? ' sin' : '') + '"' + on(() => { if (sin) return toast('No queda stock de ' + (p.tipo === 'producto' ? p.nombre : prodN(p.consume))); const x = UI.carrito.find((c) => c.id === p.id); if (x) x.cant++; else UI.carrito.push({ id: p.id, nombre: p.nombre, cant: 1, precio: p.precio }); render(); }) + '><span class="pn">' + esc(p.nombre.replace(/ \(ejemplo\)$/, '')) + '</span><span class="pp">' + plata(p.precio) + '</span><span class="ps">' + (d == null ? 'Servicio' : sin ? 'Sin stock' : 'Quedan ' + d) + '</span></button>'; }).join('') +
+    (visibles.length ? '' : '<div class="muted">No hay nada con ese nombre.</div>') + '</div></div>' +
+    '<div class="caja carrito" style="flex:2 1 340px"><h2>Cobrar</h2>' +
+    (UI.carrito.length ? UI.carrito.map((x, i) => '<div class="lin"><div style="flex:1"><b>' + esc(x.nombre.replace(/ \(ejemplo\)$/, '')) + '</b><div class="fila" style="gap:6px;margin-top:4px"><button class="mini"' + on(() => { x.cant--; if (!x.cant) UI.carrito.splice(i, 1); render(); }) + '>−</button><b>' + x.cant + '</b><button class="mini"' + on(() => { x.cant++; render(); }) + '>+</button><span class="muted">× $</span><input class="pz" data-i="' + i + '" value="' + x.precio + '" inputmode="numeric" style="width:100px"></div></div><button class="x"' + on(() => { UI.carrito.splice(i, 1); render(); }) + ' aria-label="Sacar">×</button></div>').join('') : '<div class="muted">Todavía no hay nada. Tocá un producto o servicio.</div>') +
+    '<div class="fila entre tot"><span>Total</span><b id="totalC">' + plata(total) + '</b></div>' +
+    '<div class="grid2"><label>Vendió<select id="selV">' + S.config.vendedores.map((v) => '<option' + (v === UI.vendedor ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label><label>Cómo pagó<select id="selM">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '"' + (k === UI.metodoL ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label></div>' +
+    '<button class="btn" style="min-height:52px;font-size:16px"' + on(cobrarLocal) + (UI.carrito.length ? '' : ' disabled') + '>Cobrar ' + plata(total) + '</button></div></div>' +
+    '<div class="caja"><div class="fila entre"><h2>Stock</h2><span class="muted">Tocá un producto para reponer, contar o cambiarle el precio.</span></div>' + tablaStock(activos()) + '</div>' +
+    '<div class="caja"><div class="fila entre"><h2>Últimas ventas</h2><button class="btn b"' + on(() => listaVentas('Todas las ventas del local', S.ventas)) + '>Ver todas</button></div>' + tablaVentas(S.ventas.slice(-15).reverse()) + '</div>';
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'buscarP') { UI.buscarP = e.target.value; const pos = e.target.selectionStart; render(); const b = $('#buscarP'); b.focus(); b.setSelectionRange(pos, pos); } });
+async function cobrarLocal() {
+  if (!UI.carrito.length) return;
+  const total = suma(UI.carrito, (x) => x.cant * x.precio);
+  const items = UI.carrito.map((x) => ({ producto: x.id, cant: x.cant, precio: x.precio }));
+  await hacer('/api/ventas', { items, metodo: UI.metodoL, vendedor: UI.vendedor }, 'Cobrado ' + plata(total) + ' (' + METODOS[UI.metodoL] + ')');
+  UI.carrito = []; render();
+}
+function tablaStock(ps) {
+  const mes = ventasL(rango('mes')), vend = {};
+  mes.forEach((v) => v.items.forEach((it) => { vend[it.producto] = (vend[it.producto] || 0) + it.cant; }));
+  return '<div class="scroll"><table><thead><tr><th>Producto o servicio</th><th>Rubro</th><th class="num">Stock</th><th class="num">Mínimo</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Margen</th><th class="num">Vendidos en el mes</th></tr></thead><tbody>' +
+    ps.slice().sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === 'producto' ? -1 : 1) || (a.categoria || '').localeCompare(b.categoria || '')).map((p) => {
+      const costo = p.costo + (p.consume ? (S.productos.find((x) => x.id === p.consume) || {}).costo || 0 : 0);
+      const bajo = p.tipo === 'producto' && p.stock <= p.minimo;
+      return '<tr class="click"' + on(() => verProd(p.id)) + '><td><b>' + esc(p.nombre) + '</b>' + (p.consume ? '<div class="muted">Gasta: ' + esc(prodN(p.consume)) + '</div>' : '') + '</td><td>' + esc(p.categoria) + '</td><td class="num' + (bajo ? ' neg' : '') + '">' + (p.tipo === 'producto' ? '<b>' + p.stock + '</b>' : '—') + '</td><td class="num">' + (p.tipo === 'producto' ? p.minimo : '') + '</td><td class="num">' + plata(costo) + '</td><td class="num">' + plata(p.precio) + '</td><td class="num">' + pct(p.precio - costo, p.precio) + '</td><td class="num">' + (vend[p.id] || 0) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function verProd(id) {
+  const p = S.productos.find((x) => x.id === id) || { nombre: '', tipo: 'producto', categoria: '', costo: 0, precio: 0, stock: 0, minimo: 0, consume: null, activo: true };
+  const prods = S.productos.filter((x) => x.tipo === 'producto' && x.id !== id && x.activo !== false);
+  const movs = S.stock_mov.filter((m) => m.producto === id).slice().reverse().slice(0, 60);
+  const vs = S.ventas.filter((v) => v.items.some((it) => it.producto === id)).slice().reverse();
+  const vm = ventasL(rango('mes')).filter((v) => v.items.some((it) => it.producto === id));
+  const usos = S.urgencias.filter((u) => u.material_stock && u.material_stock.producto === id);
+  let h = '<form id="fp" class="grid2"><label>Nombre<input name="nombre" value="' + esc(p.nombre) + '" required></label><label>Es<select name="tipo" id="tipoP"><option value="producto"' + (p.tipo === 'producto' ? ' selected' : '') + '>Producto (tiene stock)</option><option value="servicio"' + (p.tipo === 'servicio' ? ' selected' : '') + '>Servicio (copia, codificación…)</option></select></label><label>Rubro<input name="categoria" value="' + esc(p.categoria) + '" placeholder="Llaves vírgenes, Cerraduras, Copias…"></label>' +
+    '<label>Precio de venta ($)<input name="precio" inputmode="numeric" value="' + p.precio + '" required></label><label>Costo ($)' + '<input name="costo" inputmode="numeric" value="' + p.costo + '"></label>' +
+    '<label class="soloP">Stock mínimo (avisa al bajar de acá)<input name="minimo" inputmode="numeric" value="' + p.minimo + '"></label>' + (id ? '' : '<label class="soloP">Stock inicial<input name="stock" inputmode="numeric" value="0"></label>') +
+    '<label class="soloS">Gasta del stock (ej.: la copia gasta una llave virgen)<select name="consume"><option value="">Nada</option>' + prods.map((x) => '<option value="' + x.id + '"' + (x.id === p.consume ? ' selected' : '') + '>' + esc(x.nombre) + '</option>').join('') + '</select></label>' +
+    '<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="activo" style="width:20px"' + (p.activo !== false ? ' checked' : '') + '> A la venta</label><div class="fila"><button class="btn">Guardar</button></div></form>';
+  if (id && p.tipo === 'producto') h += '<div class="caja" style="background:#fafafa"><div class="fila entre"><b>Stock: <span class="' + (p.stock <= p.minimo ? 'neg' : 'pos') + '">' + p.stock + '</span></b><span class="muted">Valorizado ' + plata(p.stock * p.costo) + ' · ' + vm.reduce((a, v) => a + v.items.filter((it) => it.producto === id).reduce((b, it) => b + it.cant, 0), 0) + ' vendidos este mes' + (usos.length ? ' · ' + usos.length + ' usados en urgencias' : '') + '</span></div>' +
+    '<form id="frep" class="fila"><input name="cant" inputmode="numeric" placeholder="Cuántos entraron" style="max-width:160px"><input name="costo" inputmode="numeric" placeholder="Costo unitario nuevo (opcional)" style="max-width:240px"><input name="detalle" placeholder="Proveedor o detalle" style="max-width:220px"><button class="btn n">Reponer</button></form>' +
+    '<form id="fcont" class="fila"><input name="contado" inputmode="numeric" placeholder="Conté y hay…" style="max-width:160px"><button class="btn b">Ajustar al conteo</button><span class="muted">Para el inventario: deja el stock en lo que contaste y anota la diferencia.</span></form></div>';
+  if (movs.length) h += '<div class="caja"><b>Movimientos de stock</b><div class="scroll"><table><thead><tr><th>Cuándo</th><th>Qué pasó</th><th class="num">Cantidad</th><th class="num">Quedó</th></tr></thead><tbody>' + movs.map((m) => '<tr' + (m.ref ? ' class="click"' + on(() => (/^V-/.test(m.ref) ? verVenta(m.ref) : verUrg(m.ref))) : '') + '><td>' + hora(m.t) + '</td><td>' + esc(m.motivo) + (m.quien && m.quien !== 'central' ? ' · ' + esc(m.quien) : '') + '</td><td class="num ' + (m.cant < 0 ? 'neg' : 'pos') + '">' + (m.cant > 0 ? '+' : '') + m.cant + '</td><td class="num">' + m.queda + '</td></tr>').join('') + '</tbody></table></div></div>';
+  if (id && vs.length) h += '<h3>Ventas (' + vs.length + ')</h3>' + tablaVentas(vs.slice(0, 50));
+  modal(id ? p.nombre : 'Sumar producto o servicio', h, (m) => {
+    const q = (s) => m.querySelector(s);
+    const ver = () => { const pr = q('#tipoP').value === 'producto'; m.querySelectorAll('.soloP').forEach((e) => { e.style.display = pr ? '' : 'none'; }); m.querySelectorAll('.soloS').forEach((e) => { e.style.display = pr ? 'none' : ''; }); };
+    q('#tipoP').onchange = ver; ver();
+    q('#fp').onsubmit = async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.activo = !!d.activo; d.id = id; await hacer('/api/productos', d, 'Guardado'); id ? verProd(id) : cerrarModal(); };
+    if (q('#frep')) q('#frep').onsubmit = async (e) => { e.preventDefault(); await hacer('/api/productos/' + id + '/stock', Object.fromEntries(new FormData(e.target)), 'Stock repuesto'); verProd(id); };
+    if (q('#fcont')) q('#fcont').onsubmit = async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (d.contado === '') return toast('Poné cuántos contaste'); await hacer('/api/productos/' + id + '/stock', d, 'Stock ajustado'); verProd(id); };
+  });
+}
+function verVenta(id) {
+  const v = S.ventas.find((x) => x.id === id); if (!v) return;
+  const c = v.cuentas;
+  modal('Venta ' + v.id, '<div class="fila"><b>' + hora(v.fecha) + '</b><span class="muted">Vendió ' + esc(v.vendedor) + ' · ' + esc(METODOS[v.metodo]) + '</span>' + (v.anulada ? '<span class="est e-cancelada">Anulada ' + hora(v.anulada_en) + (v.motivo ? ': ' + esc(v.motivo) : '') + '</span>' : '') + '</div>' +
+    '<div class="scroll"><table><thead><tr><th>Qué</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th class="num">Costo</th></tr></thead><tbody>' + v.items.map((it) => '<tr class="click"' + on(() => verProd(it.producto)) + '><td><b>' + esc(it.nombre) + '</b></td><td class="num">' + it.cant + '</td><td class="num">' + plata(it.precio) + '</td><td class="num">' + plata(it.subtotal) + '</td><td class="num">' + plata(it.costo) + '</td></tr>').join('') + '</tbody></table></div>' +
+    (c ? '<div class="caja" style="background:#fafafa"><b>La plata de esta venta</b><div class="grid2">' + [['Cobrado', c.total], ['Impuestos', -c.impuestos], ['Comisión de cobro', -c.comision], ['Costo de lo vendido', -c.costo], ['Ganancia', c.margen]].map(([l, x]) => '<div><div class="muted">' + l + '</div><b>' + plata(x) + '</b></div>').join('') + '</div></div>' : '') +
+    (v.anulada ? '' : '<div class="fila"><button class="btn r" id="bAn">Anular venta</button><span class="muted">Devuelve al stock lo que se había descontado.</span></div>'), (m) => {
+    const b = m.querySelector('#bAn'); if (b) b.onclick = async () => { const motivo = prompt('¿Por qué se anula?'); if (motivo === null) return; await hacer('/api/ventas/' + id + '/anular', { motivo }, 'Venta anulada'); verVenta(id); };
   });
 }
 
@@ -226,8 +346,8 @@ function canales() {
   const linkCanal = (cod) => wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hola, necesito un cerrajero (ref ' + cod + ')') : '';
   return '<h1>Canales de venta</h1>' + periodos() +
     '<div class="caja"><h2>¿Qué canal trae plata y cuál la come?</h2><div class="scroll"><table><thead><tr><th>Canal</th><th class="num">Consultas</th><th class="num">Trabajos</th><th class="num">Cierre</th><th class="num">Ventas</th><th class="num">Ticket</th><th class="num">Margen empresa</th><th class="num">Publicidad</th><th class="num">Costo por trabajo</th><th class="num">Retorno</th><th class="num">Resultado</th></tr></thead><tbody>' +
-    filas.map((f) => '<tr class="click"' + on(() => listaModal('Canal ' + f.k + ' · ' + rango(UI.periodo)[2], f.us, ['id', 'tipo', 'zona', 'tecnico', 'precio', 'empresa', 'cuando'], 'margen empresa ' + plata(f.margen) + ', publicidad ' + plata(f.pub))) + '><td><b>' + esc(f.k) + '</b></td><td class="num">' + f.entradas + '</td><td class="num">' + f.trabajos + '</td><td class="num">' + f.cierre + '</td><td class="num">' + plata(f.ventas) + '</td><td class="num">' + plata(f.ticket) + '</td><td class="num">' + plata(f.margen) + '</td><td class="num">' + plata(f.pub) + '</td><td class="num">' + (f.pub && f.trabajos ? plata(f.pub / f.trabajos) : '—') + '</td><td class="num">' + (f.pub ? (f.ventas / f.pub).toFixed(1).replace('.', ',') + 'x' : '—') + '</td><td class="num ' + (f.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(f.resultado) + '</b></td></tr>').join('') +
-    '</tbody></table></div><div class="muted">Retorno = ventas ÷ publicidad. Resultado = lo que le queda a la empresa del canal menos lo que se gastó en él. La publicidad se carga en Gastos.</div></div>' +
+    filas.map((f) => '<tr class="click"' + on(abrirDim(f, 'Canal ' + f.k + ' · ' + rango(UI.periodo)[2], ['id', 'tipo', 'zona', 'tecnico', 'precio', 'empresa', 'cuando'], 'margen empresa ' + plata(f.margen) + ', publicidad ' + plata(f.pub))) + '><td><b>' + esc(f.k) + '</b></td><td class="num">' + f.entradas + '</td><td class="num">' + f.trabajos + '</td><td class="num">' + f.cierre + '</td><td class="num">' + plata(f.ventas) + '</td><td class="num">' + plata(f.ticket) + '</td><td class="num">' + plata(f.margen) + '</td><td class="num">' + plata(f.pub) + '</td><td class="num">' + (f.pub && f.trabajos ? plata(f.pub / f.trabajos) : '—') + '</td><td class="num">' + (f.pub ? (f.ventas / f.pub).toFixed(1).replace('.', ',') + 'x' : '—') + '</td><td class="num ' + (f.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(f.resultado) + '</b></td></tr>').join('') +
+    '</tbody></table></div><div class="muted">Retorno = ventas ÷ publicidad. Resultado = lo que le queda a la empresa del canal menos lo que se gastó en él. La publicidad se carga en Gastos. El local cuenta cada venta de mostrador como un trabajo.</div></div>' +
     '<div class="caja"><h2>Conexión de cada canal</h2><div class="muted">Todos los canales entran al mismo WhatsApp del Boti. Cada uno lleva su código en el primer mensaje, así cada consulta queda marcada con su origen.</div>' +
     (wa ? '' : '<div class="aviso">Falta cargar el número de WhatsApp del Boti en Configuración para armar los links.</div>') +
     '<div class="scroll"><table><thead><tr><th>Canal</th><th>Código</th><th>Dónde va el link</th><th>Link de entrada</th></tr></thead><tbody>' +
@@ -245,26 +365,29 @@ function resultados() {
   const ent = entradas(r).length;
   return '<h1>Estado de resultados</h1>' + periodos() +
     '<div class="cards">' + k('Trabajos', P.us.length, ent + ' consultas · ' + cierre(entradas(r)) + ' terminó en trabajo', lista('Trabajos', ['id', 'tipo', 'canal', 'tecnico', 'metodo', 'precio', 'empresa', 'cuando'])) +
-    k('Ticket promedio', plata(P.us.length ? P.ventas / P.us.length : 0), 'Precio final cobrado', lista('Tickets', ['id', 'tipo', 'precio', 'cuando'])) +
+    k('Ticket promedio', plata(P.us.length ? P.ventasU / P.us.length : 0), 'Por urgencia · local ' + plata(P.vs.length ? P.ventasL / P.vs.length : 0) + ' por venta', lista('Tickets', ['id', 'tipo', 'precio', 'cuando'])) +
     k('Margen por trabajo', plata(P.us.length ? P.empresa / P.us.length : 0), 'Lo que queda a la empresa, antes de gastos', lista('Margen por trabajo', ['id', 'tipo', 'precio', 'parte', 'empresa'])) +
     k('Costo de conseguir un trabajo', plata(P.us.length ? P.pub / P.us.length : 0), 'Publicidad ÷ trabajos', () => ir('canales')) +
-    k('Punto de equilibrio', P.us.length && P.empresa ? Math.ceil((P.pub + P.estr) / (P.empresa / P.us.length)) + ' trabajos' : '—', 'Para cubrir publicidad y estructura', () => modal('Punto de equilibrio', '<p>Con un margen promedio de <b>' + plata(P.us.length ? P.empresa / P.us.length : 0) + '</b> por trabajo, para pagar <b>' + plata(P.pub + P.estr) + '</b> de publicidad y estructura hacen falta <b>' + (P.us.length && P.empresa ? Math.ceil((P.pub + P.estr) / (P.empresa / P.us.length)) : '—') + '</b> trabajos en el período. Se hicieron <b>' + P.us.length + '</b>.</p>')) + '</div>' +
+    k('Punto de equilibrio', P.us.length && P.empresa ? Math.max(0, Math.ceil((P.pub + P.estr - P.margenL) / (P.empresa / P.us.length))) + ' trabajos' : '—', 'Para cubrir publicidad y estructura', () => modal('Punto de equilibrio', '<p>Hay <b>' + plata(P.pub + P.estr) + '</b> de publicidad y estructura. El local ya cubre <b>' + plata(P.margenL) + '</b>. Con un margen promedio de <b>' + plata(P.us.length ? P.empresa / P.us.length : 0) + '</b> por urgencia, el resto se paga con <b>' + (P.us.length && P.empresa ? Math.max(0, Math.ceil((P.pub + P.estr - P.margenL) / (P.empresa / P.us.length))) : '—') + '</b> urgencias en el período. Se hicieron <b>' + P.us.length + '</b>.</p>')) + '</div>' +
     '<div class="fila" style="align-items:flex-start">' +
     '<div class="caja pyl" style="flex:1 1 380px"><h2>De la venta a la ganancia</h2><div class="muted">Tocá cualquier línea para ver de dónde sale.</div>' +
-    linea('Ventas (cobrado a clientes)', P.ventas, 't', lista('Ventas', ['id', 'tipo', 'canal', 'metodo', 'precio', 'cuando'])) +
+    linea('Ventas (cobrado a clientes)', P.ventas, 't', () => modal('Ventas · ' + r[2], '<div class="pyl"><div class="r" id="vU"><span>Urgencias (' + P.us.length + ')</span><span>' + plata(P.ventasU) + '</span></div><div class="r" id="vL"><span>Local (' + P.vs.length + ' ventas)</span><span>' + plata(P.ventasL) + '</span></div></div>', (m) => { m.querySelector('#vU').onclick = lista('Ventas de urgencias', ['id', 'tipo', 'canal', 'metodo', 'precio', 'cuando']); m.querySelector('#vL').onclick = () => listaVentas('Ventas del local · ' + r[2], P.vs); })) +
+    linea('&nbsp;&nbsp;· Urgencias', P.ventasU, '', lista('Ventas de urgencias', ['id', 'tipo', 'canal', 'metodo', 'precio', 'cuando'])) +
+    linea('&nbsp;&nbsp;· Local (mostrador)', P.ventasL, '', () => listaVentas('Ventas del local · ' + r[2], P.vs)) +
     linea('− Impuestos (' + S.config.impuestos_pct + '%)', -P.impuestos, '', lista('Impuestos', ['id', 'precio', 'cuando'])) +
-    linea('− Comisiones de cobro', -P.comisiones, '', () => { const m = {}; P.us.forEach((u) => { m[u.metodo] = m[u.metodo] || [0, 0, 0]; m[u.metodo][0]++; m[u.metodo][1] += u.cuentas.precio; m[u.metodo][2] += u.cuentas.comision; }); modal('Comisiones por medio de pago · ' + r[2], '<table><thead><tr><th>Medio</th><th class="num">Cobros</th><th class="num">Cobrado</th><th class="num">Comisión %</th><th class="num">Comisión</th></tr></thead><tbody>' + Object.entries(m).map(([k, v]) => '<tr><td>' + METODOS[k] + '</td><td class="num">' + v[0] + '</td><td class="num">' + plata(v[1]) + '</td><td class="num">' + S.config.comision_pct[k] + '%</td><td class="num">' + plata(v[2]) + '</td></tr>').join('') + '</tbody></table>'); }) +
-    linea('− Material', -P.material, '', lista('Material', ['id', 'tipo', 'precio', 'cuando'])) +
+    linea('− Comisiones de cobro', -P.comisiones, '', () => { const m = {}; P.us.forEach((u) => { m[u.metodo] = m[u.metodo] || [0, 0, 0]; m[u.metodo][0]++; m[u.metodo][1] += u.cuentas.precio; m[u.metodo][2] += u.cuentas.comision; }); P.vs.forEach((v) => { m[v.metodo] = m[v.metodo] || [0, 0, 0]; m[v.metodo][0]++; m[v.metodo][1] += v.total; m[v.metodo][2] += v.cuentas.comision; }); modal('Comisiones por medio de pago · ' + r[2], '<table><thead><tr><th>Medio</th><th class="num">Cobros</th><th class="num">Cobrado</th><th class="num">Comisión %</th><th class="num">Comisión</th></tr></thead><tbody>' + Object.entries(m).map(([k, v]) => '<tr><td>' + METODOS[k] + '</td><td class="num">' + v[0] + '</td><td class="num">' + plata(v[1]) + '</td><td class="num">' + S.config.comision_pct[k] + '%</td><td class="num">' + plata(v[2]) + '</td></tr>').join('') + '</tbody></table>'); }) +
+    linea('− Material de urgencias', -P.material, '', lista('Material', ['id', 'tipo', 'precio', 'cuando'])) +
+    linea('− Costo de lo vendido en el local', -P.mercaderia, '', () => modal('Costo de lo vendido en el local · ' + r[2], tablaProductos(P.vs))) +
     linea('Ingreso neto', P.neto, 't', lista('Ingreso neto', ['id', 'precio', 'parte', 'empresa'])) +
     linea('− Pago a técnicos', -P.tecnicos, '', () => ir('tecnicos')) +
-    linea('Margen de la empresa', P.empresa, 't', lista('Margen de la empresa', ['id', 'tecnico', 'precio', 'empresa'])) +
+    linea('Margen de la empresa', P.empresa + P.margenL, 't', () => modal('Margen de la empresa · ' + r[2], '<p>Urgencias: <b>' + plata(P.empresa) + '</b> (después de pagarle a los técnicos). Local: <b>' + plata(P.margenL) + '</b> (sin comisión de vendedor: venden Lautaro y Matías).</p>')) +
     linea('− Publicidad', -P.pub, '', gl('publicidad')) +
     linea('− Estructura (sistema, central, alquiler)', -P.estr, '', gl('estructura')) +
-    linea('Resultado operativo', P.resultado, 'f', () => modal('Resultado operativo · ' + r[2], '<p>Ventas ' + plata(P.ventas) + ' − impuestos, comisiones y material ' + plata(P.impuestos + P.comisiones + P.material) + ' − técnicos ' + plata(P.tecnicos) + ' − publicidad ' + plata(P.pub) + ' − estructura ' + plata(P.estr) + ' = <b>' + plata(P.resultado) + '</b> (' + pct(P.resultado, P.ventas) + ' de las ventas).</p>')) +
+    linea('Resultado operativo', P.resultado, 'f', () => modal('Resultado operativo · ' + r[2], '<p>Ventas ' + plata(P.ventas) + ' − impuestos, comisiones, material y costo de lo vendido ' + plata(P.impuestos + P.comisiones + P.material + P.mercaderia) + ' − técnicos ' + plata(P.tecnicos) + ' − publicidad ' + plata(P.pub) + ' − estructura ' + plata(P.estr) + ' = <b>' + plata(P.resultado) + '</b> (' + pct(P.resultado, P.ventas) + ' de las ventas).</p>')) +
     '</div>' +
     '<div class="caja" style="flex:2 1 560px"><div class="fila entre"><h2>¿Dónde se gana?</h2><div class="fila">' + [['canal', 'Canal'], ['zona', 'Zona'], ['tecnico', 'Técnico'], ['tipo', 'Trabajo'], ['metodo', 'Medio de pago']].map(([k, l]) => '<button class="chip' + (UI.dim === k ? ' on' : '') + '"' + on(() => { UI.dim = k; render(); }) + '>' + l + '</button>').join('') + '</div></div>' +
     '<div class="scroll"><table><thead><tr><th>' + { canal: 'Canal', zona: 'Zona', tecnico: 'Técnico', tipo: 'Trabajo', metodo: 'Medio' }[UI.dim] + '</th><th class="num">Trabajos</th><th class="num">Ventas</th><th class="num">Ticket</th><th class="num">Margen empresa</th>' + (UI.dim === 'canal' ? '<th class="num">Publicidad</th><th class="num">Resultado</th>' : '') + '<th></th></tr></thead><tbody>' +
-    D.map((d) => '<tr class="click"' + on(() => listaModal(d.k + ' · ' + r[2], d.us, ['id', 'tipo', 'canal', 'tecnico', 'precio', 'parte', 'empresa'])) + '><td><b>' + esc(d.k) + '</b></td><td class="num">' + d.trabajos + '</td><td class="num">' + plata(d.ventas) + '</td><td class="num">' + plata(d.ticket) + '</td><td class="num">' + plata(d.margen) + '</td>' + (UI.dim === 'canal' ? '<td class="num">' + plata(d.pub) + '</td><td class="num ' + (d.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(d.resultado) + '</b></td>' : '') + '<td style="width:120px"><div class="barra" style="width:' + Math.max(2, Math.abs(d.margen) / max * 110) + 'px"></div></td></tr>').join('') +
+    D.map((d) => '<tr class="click"' + on(abrirDim(d, d.k + ' · ' + r[2], ['id', 'tipo', 'canal', 'tecnico', 'precio', 'parte', 'empresa'])) + '><td><b>' + esc(d.k) + '</b></td><td class="num">' + d.trabajos + '</td><td class="num">' + plata(d.ventas) + '</td><td class="num">' + plata(d.ticket) + '</td><td class="num">' + plata(d.margen) + '</td>' + (UI.dim === 'canal' ? '<td class="num">' + plata(d.pub) + '</td><td class="num ' + (d.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(d.resultado) + '</b></td>' : '') + '<td style="width:120px"><div class="barra" style="width:' + Math.max(2, Math.abs(d.margen) / max * 110) + 'px"></div></td></tr>').join('') +
     '</tbody></table></div></div></div>';
 }
 
@@ -284,8 +407,8 @@ function crecimiento() {
     card('Resultado del mes', plata(act.resultado), flecha(vs(act.resultado, ant.resultado)), () => ir('resultados', { periodo: 'mes' })) +
     card('Consultas del mes', act.entradas, 'Cierre ' + cierre(entradas(act.r)) + ' · antes ' + cierre(entradas(ant.r)), () => listaModal('Consultas de ' + act.nombre, entradas(act.r), ['id', 'estado', 'tipo', 'canal', 'cuando'])) +
     card('Técnicos activos', S.tecnicos.filter((t) => t.activo).length, S.config.zonas.length + ' zonas', () => ir('tecnicos')) +
-    '</div><div class="caja"><h2>Mes a mes</h2><div class="muted">Tocá un mes para ver sus trabajos.</div><div class="scroll"><table><thead><tr><th>Mes</th><th class="num">Consultas</th><th class="num">Trabajos</th><th class="num">Cierre</th><th class="num">Ventas</th><th></th><th class="num">Ticket</th><th class="num">Publicidad</th><th class="num">Resultado</th><th class="num">Margen</th></tr></thead><tbody>' +
-    meses.map((m) => '<tr class="click"' + on(() => listaModal(m.nombre, m.us, ['id', 'tipo', 'canal', 'tecnico', 'precio', 'empresa', 'cuando'])) + '><td><b>' + m.nombre + '</b></td><td class="num">' + m.entradas + '</td><td class="num">' + m.us.length + '</td><td class="num">' + cierre(entradas(m.r)) + '</td><td class="num">' + plata(m.ventas) + '</td><td style="width:160px"><div class="barra" style="width:' + Math.max(2, m.ventas / maxV * 150) + 'px"></div></td><td class="num">' + plata(m.us.length ? m.ventas / m.us.length : 0) + '</td><td class="num">' + plata(m.pub) + '</td><td class="num ' + (m.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(m.resultado) + '</b></td><td class="num">' + pct(m.resultado, m.ventas) + '</td></tr>').join('') +
+    '</div><div class="caja"><h2>Mes a mes</h2><div class="muted">Tocá un mes para ver sus trabajos.</div><div class="scroll"><table><thead><tr><th>Mes</th><th class="num">Consultas</th><th class="num">Trabajos</th><th class="num">Cierre</th><th class="num">Ventas</th><th></th><th class="num">Ticket urgencia</th><th class="num">Publicidad</th><th class="num">Resultado</th><th class="num">Margen</th></tr></thead><tbody>' +
+    meses.map((m) => '<tr class="click"' + on(() => listaModal(m.nombre, m.us, ['id', 'tipo', 'canal', 'tecnico', 'precio', 'empresa', 'cuando'])) + '><td><b>' + m.nombre + '</b></td><td class="num">' + m.entradas + '</td><td class="num">' + m.us.length + '</td><td class="num">' + cierre(entradas(m.r)) + '</td><td class="num">' + plata(m.ventas) + '</td><td style="width:160px"><div class="barra" style="width:' + Math.max(2, m.ventas / maxV * 150) + 'px"></div></td><td class="num">' + plata(m.us.length ? m.ventasU / m.us.length : 0) + '</td><td class="num">' + plata(m.pub) + '</td><td class="num ' + (m.resultado >= 0 ? 'pos' : 'neg') + '"><b>' + plata(m.resultado) + '</b></td><td class="num">' + pct(m.resultado, m.ventas) + '</td></tr>').join('') +
     '</tbody></table></div></div>';
 }
 
@@ -320,7 +443,7 @@ function gastosTab() {
 function vigilante() {
   const a = alertas();
   return '<h1>Vigilante</h1><div class="muted">La plata que se pierde sin que nadie se entere. Tocá una alerta para ir a resolverla.</div><div class="caja">' +
-    (a.length ? a.map((x) => '<button class="card"' + on(() => x.u ? verUrg(x.u.id) : x.tec ? verTec(x.tec.id) : x.canal ? ir('canales', { periodo: 'mes' }) : ir('config')) + ' style="border-top-color:' + (x.g >= 3 ? '#b42318' : x.g === 2 ? '#a24a00' : '#c9a227') + '"><div class="l">' + (x.g >= 3 ? 'Urgente' : x.g === 2 ? 'Importante' : 'Para mirar') + (x.u ? ' · ' + x.u.id : '') + '</div><div style="font-weight:600;margin-top:4px">' + esc(x.t) + '</div><div class="ir">Resolver ›</div></button>').join('') : '<div class="muted">Sin alertas. Todo en orden.</div>') + '</div>';
+    (a.length ? a.map((x) => '<button class="card"' + on(() => x.u ? verUrg(x.u.id) : x.prod ? verProd(x.prod.id) : x.tec ? verTec(x.tec.id) : x.canal ? ir('canales', { periodo: 'mes' }) : ir('config')) + ' style="border-top-color:' + (x.g >= 3 ? '#b42318' : x.g === 2 ? '#a24a00' : '#c9a227') + '"><div class="l">' + (x.g >= 3 ? 'Urgente' : x.g === 2 ? 'Importante' : 'Para mirar') + (x.u ? ' · ' + x.u.id : '') + '</div><div style="font-weight:600;margin-top:4px">' + esc(x.t) + '</div><div class="ir">Resolver ›</div></button>').join('') : '<div class="muted">Sin alertas. Todo en orden.</div>') + '</div>';
 }
 
 function config() {
@@ -330,7 +453,7 @@ function config() {
       e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
       const tipos = c.tipos.map((t, i) => ({ id: t.id, nombre: f['tn' + i], min: f['tmin' + i], max: f['tmax' + i] }));
       if (f.tnuevo) tipos.push({ nombre: f.tnuevo, min: 0, max: 0 });
-      hacer('/api/config', { impuestos_pct: f.impuestos_pct, parte_tecnico_pct: f.parte_tecnico_pct, oferta_seg: f.oferta_seg, despacho_auto: !!f.despacho_auto, cualquier_zona: !!f.cualquier_zona, avisar_cliente: !!f.avisar_cliente, whatsapp: f.whatsapp, comision_pct: { efectivo: f.c_efectivo, transferencia: f.c_transferencia, mercadopago: f.c_mercadopago, tarjeta: f.c_tarjeta }, zonas: f.zonas.split('\n'), tipos }, 'Configuración guardada');
+      hacer('/api/config', { impuestos_pct: f.impuestos_pct, parte_tecnico_pct: f.parte_tecnico_pct, oferta_seg: f.oferta_seg, despacho_auto: !!f.despacho_auto, cualquier_zona: !!f.cualquier_zona, avisar_cliente: !!f.avisar_cliente, whatsapp: f.whatsapp, vendedores: f.vendedores.split(','), comision_pct: { efectivo: f.c_efectivo, transferencia: f.c_transferencia, mercadopago: f.c_mercadopago, tarjeta: f.c_tarjeta }, zonas: f.zonas.split('\n'), tipos }, 'Configuración guardada');
     };
   };
   const demo = S.tecnicos.some((t) => t.demo);
@@ -338,6 +461,7 @@ function config() {
     '<form id="fcfg" class="caja"><h2>Plata</h2><div class="grid2"><label>Impuestos sobre lo cobrado (IVA + IIBB) %<input name="impuestos_pct" value="' + c.impuestos_pct + '"></label><label>Parte del técnico (% del neto)<input name="parte_tecnico_pct" value="' + c.parte_tecnico_pct + '"></label>' + Object.keys(c.comision_pct).map((k) => '<label>Comisión ' + METODOS[k] + ' %<input name="c_' + k + '" value="' + c.comision_pct[k] + '"></label>').join('') + '</div>' +
     '<div class="muted">Neto = cobrado − impuestos − comisión del medio de pago − material. El técnico se lleva su % del neto; el resto es de la empresa. Los % los confirma el contador.</div>' +
     '<h2>Despacho</h2><div class="grid2"><label>Segundos para aceptar<input name="oferta_seg" value="' + c.oferta_seg + '"></label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="despacho_auto" style="width:20px"' + (c.despacho_auto ? ' checked' : '') + '> Despacho automático</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="cualquier_zona" style="width:20px"' + (c.cualquier_zona ? ' checked' : '') + '> Si no hay técnico libre en la zona, se ofrece a cualquiera</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="avisar_cliente" style="width:20px"' + (c.avisar_cliente ? ' checked' : '') + '> El Boti le avisa al cliente cuando el técnico sale (con los minutos) y cuando llega</label><label>WhatsApp del Boti (con 549…)<input name="whatsapp" value="' + esc(c.whatsapp) + '" inputmode="tel"></label></div>' +
+    '<h2>Local</h2><label>Quiénes venden en el mostrador (separados por coma)<input name="vendedores" value="' + esc(S.config.vendedores.join(', ')) + '"></label>' +
     '<h2>Zonas</h2><label>Una por renglón<textarea name="zonas" rows="5">' + esc(c.zonas.join('\n')) + '</textarea></label>' +
     '<h2>Trabajos y lista de precios</h2><div class="muted">Si el técnico presupuesta fuera del rango, te pide el OK. Con 0 no se controla.</div><div class="scroll"><table><thead><tr><th>Trabajo</th><th>Desde $</th><th>Hasta $</th></tr></thead><tbody>' + c.tipos.map((t, i) => '<tr><td><input name="tn' + i + '" value="' + esc(t.nombre) + '"></td><td><input name="tmin' + i + '" value="' + t.min + '" inputmode="numeric"></td><td><input name="tmax' + i + '" value="' + t.max + '" inputmode="numeric"></td></tr>').join('') + '<tr><td><input name="tnuevo" placeholder="Sumar un trabajo"></td><td></td><td></td></tr></tbody></table></div>' +
     '<div class="fila"><button class="btn">Guardar configuración</button></div></form>' +
