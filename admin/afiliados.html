@@ -319,7 +319,7 @@ function aprobar(p){
     var id = nuevoId();
     guardar('afiliados', id, { nombre:p.nombre || '', whatsapp:p.whatsapp || '', zona:p.zona || '', email:email, codigo:codigo, estado:'activo', alta:hoy(), contrato:'', empresa:EMPRESA, postulacionId:p.id })
       .then(function(){ return guardar('postulaciones', p.id, { estado:'aprobada', afiliadoId:id }); })
-      .then(function(){ toast('Listo: ' + codigo + '. Mandale el contrato para firmar.'); });
+      .then(function(){ toast('Listo: ' + codigo + '. Avisale por WhatsApp: tiene que aceptar los términos desde su panel.'); });
   });
 }
 // Aviso al afiliado aprobado (2/12/2026): abre el WhatsApp de quien aprueba con el mensaje listo; no sale nada solo.
@@ -330,7 +330,11 @@ function avisoAprobado(a){
     + 'Para financieras y prestamistas: https://miscreditos.app/?a=' + a.codigo + '\n'
     + 'Tu panel: https://mymsoluciones.online/afiliados/panel/ (entrás con ' + (a.email || 'tu mail') + ')\n'
     + 'Qué vender y los mensajes listos: https://mymsoluciones.online/afiliados/productos/\n\n'
-    + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: las comisiones se liquidan el día 10 de cada mes, contra tu factura.' : 'Te mandamos el contrato para firmar. Hasta que lo firmes, tus ventas quedan registradas pero no se liquidan.');
+    // 18/12/2026: el alta al instante guarda contrato «aceptado» (términos aceptados en la web); antes sólo se miraba «firmado»
+    // y al primer afiliado le salió «te mandamos el contrato para firmar» cuando ya había aceptado.
+    + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: las comisiones se liquidan el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura.'
+      : a.contrato === 'aceptado' ? 'Ya aceptaste los términos del programa al anotarte: no tenés que firmar nada. Las comisiones se liquidan el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura. Para cobrar, cargá en tu panel tu cuenta y tus datos de factura.'
+      : 'Entrá a tu panel y aceptá los términos del programa: hasta que los aceptes, tus ventas quedan registradas pero no se liquidan.');
   return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(t);
 }
 var vtaTablero = ''; // el prospecto de Ventas de la comisión precargada: así Ventas no la vuelve a sumar sola

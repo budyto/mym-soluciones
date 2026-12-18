@@ -106,7 +106,7 @@
     Object.assign(d, { afiliadoId: ficha.id, afiliadoCodigo: ficha.codigo, afiliadoEmail: String(u && u.email || '').toLowerCase(), estado: 'nuevo', creado: firebase.firestore.FieldValue.serverTimestamp() });
     $('encEnviar').disabled = true;
     h.db.collection('empresas').doc('red-afiliados').collection('interesados').add(d)
-      .then(listo, function () { msg('No se pudo guardar. Probá de nuevo o escribinos.', 'error'); })
+      .then(function () { if (h.avisarInteresado) h.avisarInteresado(d, true); listo(); }, function () { msg('No se pudo guardar. Probá de nuevo o escribinos.', 'error'); })
       .then(function () { $('encEnviar').disabled = false; });
   }
 
