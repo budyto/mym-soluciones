@@ -332,8 +332,8 @@ function avisoAprobado(a){
     + 'Qué vender y los mensajes listos: https://mymsoluciones.online/afiliados/productos/\n\n'
     // 18/12/2026: el alta al instante guarda contrato «aceptado» (términos aceptados en la web); antes sólo se miraba «firmado»
     // y al primer afiliado le salió «te mandamos el contrato para firmar» cuando ya había aceptado.
-    + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: las comisiones se liquidan el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura.'
-      : a.contrato === 'aceptado' ? 'Ya aceptaste los términos del programa al anotarte: no tenés que firmar nada. Las comisiones se liquidan el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura. Para cobrar, cargá en tu panel tu cuenta y tus datos de factura.'
+    + (a.contrato === 'firmado' ? 'Tu contrato ya está firmado: lo que ganás se liquida el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura.'
+      : a.contrato === 'aceptado' ? 'Ya aceptaste los términos del programa al anotarte: no tenés que firmar nada. Lo que ganás se liquida el día 10 de cada mes, desde $ 100.000 confirmados, contra tu factura. Para cobrar, cargá en tu panel tu cuenta y tus datos de factura.'
       : 'Entrá a tu panel y aceptá los términos del programa: hasta que los aceptes, tus ventas quedan registradas pero no se liquidan.');
   return 'https://wa.me/' + wa + '?text=' + encodeURIComponent(t);
 }

@@ -12,7 +12,7 @@
   var SOPORTE = '5491133662080'; // el WhatsApp de MyM Soluciones que ya figura en el panel
   var WEB = 'https://mymsoluciones.online', WEB_MC = 'https://miscreditos.app';
   var FOTOS = '../portadas/';
-  var TITULOS = { inicio: 'Inicio', clientes: 'Tus clientes', encuesta: 'Encuesta en el local', productos: 'Productos y comisiones', material: 'Contenido para publicar', cobros: 'Comisiones y cobros', perfil: 'Mi perfil', ayuda: 'Ayuda' };
+  var TITULOS = { inicio: 'Inicio', clientes: 'Tus clientes', encuesta: 'Encuesta en el local', productos: 'Productos y cuánto ganás', material: 'Contenido para publicar', cobros: 'Ganancias y cobros', perfil: 'Mi perfil', ayuda: 'Ayuda' };
   var yo = { nombre: '', codigo: '' }, datos = null, h = null, periodo = '30';
 
   // ---------- vistas del menú (quedan en la dirección: #cobros, #productos…) ----------
@@ -271,7 +271,7 @@
     $('nVend').textContent = 'En el período · vendido ' + h.pesos(vend);
     $('nConv').textContent = (clics.length ? Math.round(100 * cli.length / clics.length) : 0) + ' % de conversión (clientes cada 100 clics)';
     var tc = datos.ints.filter(function (i) { return i.estado === 'cliente'; }).length, tv = (window.VISITAS || []).length;
-    $('nDesde').innerHTML = 'Desde que empezaste: <b>' + tv + '</b> clics · <b>' + datos.ints.length + '</b> interesados · <b>' + tc + '</b> clientes · <b>' + h.pesos(datos.vivas.reduce(function (s, v) { return s + h.comision(v); }, 0)) + '</b> en comisiones';
+    $('nDesde').innerHTML = 'Desde que empezaste: <b>' + tv + '</b> clics · <b>' + datos.ints.length + '</b> interesados · <b>' + tc + '</b> clientes · <b>' + h.pesos(datos.vivas.reduce(function (s, v) { return s + h.comision(v); }, 0)) + '</b> ganados';
     if (window.PANEL_GRAFICOS) window.PANEL_GRAFICOS(r, en, ints);
   }
   window.PANEL_NUMEROS = function () { pintarNumeros(); };
@@ -299,7 +299,7 @@
     var dh = hoy.getDate(), fase = dh < 10 ? '1' : dh === 10 ? '2' : dh <= fin ? '3' : '';
     document.querySelectorAll('.fases [data-fase]').forEach(function (f) { f.classList.toggle('ahora', f.getAttribute('data-fase') === fase); });
     var ant = new Date(y, m - 1, 1);
-    if ($('qfConcepto')) $('qfConcepto').textContent = '«Comisiones por recomendación de clientes, programa de afiliados de MyM Soluciones y Mis Créditos. Período ' + String(ant.getMonth() + 1).padStart(2, '0') + '/' + ant.getFullYear() + '»';
+    if ($('qfConcepto')) $('qfConcepto').textContent = '«Servicios de recomendación de clientes, programa de afiliados de MyM Soluciones y Mis Créditos. Período ' + String(ant.getMonth() + 1).padStart(2, '0') + '/' + ant.getFullYear() + '»';
     var mes = hoy.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
     $('cMes').textContent = 'Así funciona cada mes · ' + mes.charAt(0).toUpperCase() + mes.slice(1);
     $('cHoy').textContent = hoy.getDate() < 10 ? 'Hoy confirmamos ventas' : hoy.getDate() === 10 ? 'Hoy liquidamos' : hoy.getDate() <= fin ? 'Hoy facturás y cobrás' : 'Hoy sumás ventas';
@@ -318,7 +318,7 @@
   // la ayuda rápida de cada motivo, con la solución y a dónde ir (Budy, 2/12/2026: como la de Hidrolit)
   var AYUDA = {
     'Un cliente no me aparece': ['Un negocio queda a tu nombre si entró por tu link en los últimos 30 días o si lo cargaste vos en «Tus clientes» con su WhatsApp. Si ya hablaba con nosotros antes o entró por el link de otra persona, no cuenta como tuyo. Los que cargás aparecen apenas los guardás; la venta, cuando el equipo la confirma.', '#clientes', 'Ir a Tus clientes'],
-    'Comisiones y porcentajes': ['Ganás el 10 % del precio final con IVA que paga el cliente, en MyM Soluciones y en Mis Créditos: de la instalación o implementación y de cada mes, mientras siga con nosotros; si paga el plan anual, el 10 % de lo que paga, de una vez. Las ventas que se dan de baja dentro de los 10 días de arrepentimiento no generan comisión.', '#productos', 'Ver cuánto ganás por producto'],
+    'Cuánto ganás y porcentajes': ['Ganás el 10 % del precio final con IVA que paga el cliente, en MyM Soluciones y en Mis Créditos: de la instalación o implementación y de cada mes, mientras siga con nosotros; si paga el plan anual, el 10 % de lo que paga, de una vez. Las ventas que se dan de baja dentro de los 10 días de arrepentimiento no te suman.', '#productos', 'Ver cuánto ganás por producto'],
     'Pagos y cobros': ['Del 1 al 9 confirmamos las ventas del mes anterior. El día 10 te mandamos el detalle, nos facturás y te transferimos dentro de los 5 días hábiles. Se cobra desde $ 100.000: si no llegás, se acumula para el mes siguiente.', '#cobros', 'Ver tu calendario de cobro'],
     'Datos de cobro y factura': ['La cuenta tiene que estar a tu nombre, con el mismo CUIT que factura. Al escribir tu CUIT lo verificamos con ARCA y completamos tu razón social, tu condición de IVA y tu domicilio. La factura va a Electro MyM S.R.L., CUIT 30-71918694-3.', '#cobros', 'Cargar mis datos de cobro'],
     'Mi link o mi código': ['Tu link es mymsoluciones.online/?a= y tu código; para financieras y prestamistas, miscreditos.app/?a= y tu código. El negocio que entra por ahí queda a tu nombre durante 30 días. Para saber qué publicación te trae más gente, armá un link con etiqueta para cada una.', '#inicio', 'Armar un link con etiqueta'],
@@ -468,7 +468,7 @@
     $('cardTerminos').hidden = !viejos && (ficha.contrato === 'firmado' || ficha.contrato === 'aceptado');
     if (viejos) {
       $('cardTerminos').querySelector('h2').textContent = 'Actualizamos los términos del programa';
-      $('cardTerminos').querySelector('.sub').textContent = 'Desde el 15/12/2026 también podés recomendar Mis Créditos, el sistema para financieras y prestamistas, con la misma comisión. Leelos y aceptalos de nuevo para seguir cobrando.';
+      $('cardTerminos').querySelector('.sub').textContent = 'Desde el 15/12/2026 también podés recomendar Mis Créditos, el sistema para financieras y prestamistas, con el mismo 10 %. Leelos y aceptalos de nuevo para seguir cobrando.';
     }
     $('tAceptar').disabled = false;
   }
@@ -605,7 +605,7 @@
       (h.prueba ? Promise.resolve(true) : confirmarMail()).then(function (ok) {
         if (!ok) { $('tAceptar').disabled = false; return aviso('tAviso', 'Primero confirmá tu mail: tocá el link que te mandamos y volvé a apretar «Aceptar».', 'error'); }
         return guardar({ terminos: { version: VERSION_TERMINOS, aceptado: h.prueba ? null : firebase.firestore.FieldValue.serverTimestamp() }, contrato: 'aceptado', contratoFecha: hoy }).then(function () {
-          ficha.contrato = 'aceptado'; ficha.terminos = { version: VERSION_TERMINOS }; aviso('tAviso', 'Listo: aceptaste los términos. Ya podés cobrar tus comisiones.', 'ok');
+          ficha.contrato = 'aceptado'; ficha.terminos = { version: VERSION_TERMINOS }; aviso('tAviso', 'Listo: aceptaste los términos. Ya podés cobrar lo que ganes.', 'ok');
           setTimeout(function () { if (h.recargar && !h.prueba) h.recargar(); else pintarCuenta(); }, 900);
         });
       }).catch(function () { $('tAceptar').disabled = false; aviso('tAviso', 'No se pudo guardar. Probá de nuevo en un rato.', 'error'); });
