@@ -439,7 +439,7 @@
 </dialog>
 <script src="../mensajes.js?v=202612022300"></script>
 <script src="panel-extra.js?v=202612161800"></script>
-<script src="encuesta.js?v=202612161800"></script>
+<script src="encuesta.js?v=202612181400"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -495,7 +495,7 @@
     $('interesados').innerHTML = ints.map(function (i) { return '<tr><td>' + fecha(i.creado) + '</td><td>' + esc(i.negocio) + '</td><td>' + esc(i.necesita) + '</td><td><span class="estado' + (i.estado === 'cliente' ? ' ok' : /^(descartado|yaEstaba|autocompra)$/.test(i.estado) ? ' no' : '') + '">' + esc(ESTADOS[i.estado] || i.estado) + '</span></td></tr>'; }).join('');
     $('intVacio').hidden = ints.length > 0;
     liqs.sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
-    if (window.PANEL_EXTRA) window.PANEL_EXTRA(f, ventas, ints, liqs, { comision: comision, pesos: pesos, esc: esc, db: db, auth: auth, prueba: PRUEBA, recargar: function () { if (auth && auth.currentUser) cargar(auth.currentUser); } });
+    if (window.PANEL_EXTRA) window.PANEL_EXTRA(f, ventas, ints, liqs, { comision: comision, pesos: pesos, esc: esc, db: db, auth: auth, prueba: PRUEBA, avisarInteresado: avisarInteresado, recargar: function () { if (auth && auth.currentUser) cargar(auth.currentUser); } });
     $('liqs').innerHTML = liqs.map(function (l) { return '<tr><td>' + fecha(l.fecha) + '</td><td class="n">' + pesos(l.monto) + '</td><td>' + esc(l.factura || '—') + '</td></tr>'; }).join('');
     $('liqVacio').hidden = liqs.length > 0;
   }
@@ -518,6 +518,17 @@
     });
   });
 
+  // Aviso a MyM por mail de cada interesado o pedido de demo (18/12/2026, pedido de Matías): lo manda plataforma-bots con la
+  // sesión del afiliado. Si falla, el interesado igual quedó guardado y se ve en el admin.
+  var API_AVISO = 'https://plataforma-bots-332174980527.southamerica-east1.run.app/api/afiliados/interesado';
+  function avisarInteresado(d, demo) {
+    var u = auth && auth.currentUser; if (!u || PRUEBA) return;
+    u.getIdToken().then(function (token) {
+      return fetch(API_AVISO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ token: token, codigo: ficha && ficha.codigo, nombre: d.nombre, negocio: d.negocio, whatsapp: d.whatsapp, necesita: d.necesita, nota: d.nota, consentimiento: d.consentimiento === true, demo: !!demo }) });
+    }).catch(function () {});
+  }
+
   // Cargar un interesado
   $('formInt').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -531,7 +542,7 @@
     Object.assign(d, { afiliadoId: ficha.id, afiliadoCodigo: ficha.codigo, afiliadoEmail: String(auth.currentUser.email).toLowerCase(), estado: 'nuevo', creado: firebase.firestore.FieldValue.serverTimestamp() });
     $('iEnviar').disabled = true;
     db.collection('empresas').doc('red-afiliados').collection('interesados').add(d)
-      .then(function () { listo(); cargar(auth.currentUser); }, function () { msg('iMsg', 'No se pudo guardar. Probá de nuevo o escribinos.', 'error'); })
+      .then(function () { avisarInteresado(d); listo(); cargar(auth.currentUser); }, function () { msg('iMsg', 'No se pudo guardar. Probá de nuevo o escribinos.', 'error'); })
       .then(function () { $('iEnviar').disabled = false; });
   });
 
