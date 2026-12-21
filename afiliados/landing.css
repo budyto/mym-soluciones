@@ -172,3 +172,12 @@ body.oscuro::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:n
 .oscuro .btn.google{background:rgba(255,255,255,.96);color:#1f2a44;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 30px rgba(0,0,0,.25)}
 .btn.google svg{width:20px;height:20px}
 html:has(body.oscuro),body.oscuro{overflow-x:clip}
+
+/* Los videos del programa (17/12/2026): sin scroll de costado; de a dos en el celular y los cuatro en fila en la compu. */
+.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:0 0 8px}
+.videos figure{margin:0;min-width:0}
+.videos video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:var(--n1);border:1px solid var(--luz)}
+.videos figcaption{margin-top:8px}
+.videos figcaption b{display:block;font:700 15px/1.25 "Archivo",sans-serif;color:var(--t1)}
+.videos figcaption span{display:block;margin-top:4px;color:var(--t2);font-size:13.5px;line-height:1.4}
+@media (min-width:900px){.videos{grid-template-columns:repeat(2,minmax(0,260px));gap:18px 24px}.videos figcaption b{font-size:16px}.videos figcaption span{font-size:14.5px}}
