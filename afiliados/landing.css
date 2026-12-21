@@ -180,4 +180,4 @@ html:has(body.oscuro),body.oscuro{overflow-x:clip}
 .videos figcaption{margin-top:8px}
 .videos figcaption b{display:block;font:700 15px/1.25 "Archivo",sans-serif;color:var(--t1)}
 .videos figcaption span{display:block;margin-top:4px;color:var(--t2);font-size:13.5px;line-height:1.4}
-@media (min-width:900px){.videos{grid-template-columns:repeat(2,minmax(0,260px));gap:18px 24px}.videos figcaption b{font-size:16px}.videos figcaption span{font-size:14.5px}}
+@media (min-width:900px){.videos{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.videos figcaption b{font-size:16px}.videos figcaption span{font-size:14.5px}}
