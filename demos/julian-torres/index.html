@@ -162,13 +162,32 @@ dt{font-weight:650}
 /* La primera reunión: la misma foto se acerca a lo que cuenta cada paso */
 .reunion{background:var(--hondo);color:var(--piedra);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .camara{position:sticky;top:0;height:100svh;overflow:hidden}
-.camara img{width:100%;height:100%;object-fit:cover;object-position:50% 90%;will-change:transform}
+.toma{position:absolute;inset:0;will-change:transform}
+/* La lámina mide siempre como la foto, así las capas caen en su lugar en cualquier pantalla */
+.lamina{position:absolute;left:50%;top:90%;aspect-ratio:2/3;width:max(100%,var(--alto-camara,100svh)*2/3);transform:translate(-50%,-90%)}
+.lamina>img{width:100%;height:100%}
+.lamina>.hilo{position:absolute;left:32.715%;top:73.242%;width:30.762%;height:auto}
+.fotopx{position:absolute;left:0;top:0;width:1024px;height:1536px;transform-origin:0 0}
+.fotopx>*{position:absolute;left:0;top:0;width:700px;height:990px;transform-origin:0 0;visibility:hidden}
+.hoja{background:#efe9db;color:#2a2a26}
+.interior{padding:80px 70px;background:#e6dfcf}
+.interior b{display:block;font-size:72px;line-height:1;margin-bottom:56px}
+.interior i{display:block;height:200px;margin-bottom:44px;background:linear-gradient(#55524a 0 0) 0 0/100% 18px no-repeat,linear-gradient(#55524a 0 0) 0 60px/96% 18px no-repeat,linear-gradient(#55524a 0 0) 0 120px/99% 18px no-repeat,linear-gradient(#55524a 0 0) 0 180px/70% 18px no-repeat;opacity:.42}
+.interior i:nth-of-type(2){width:94%}.interior i:nth-of-type(3){width:88%}
+.interior::after,.tapa::after,.plan-hoja::after{content:"";position:absolute;inset:0;background:#0a0603;opacity:var(--sombra,0)}
+.tapa{background:url(img/tapa.webp) 0 0/100% 100%}
+.tapa.dorso{background:linear-gradient(90deg,rgb(40 24 12/.55),transparent 14%),url(img/tapa.webp) 0 0/100% 100%}
+.plan-hoja{padding:74px 66px;border-top:22px solid var(--laton);box-shadow:0 30px 60px rgb(0 0 0/.5)}
+.plan-hoja b{display:block;font-size:76px;line-height:1;letter-spacing:-.03em;color:var(--verdin)}
+.plan-hoja span{display:block;margin-top:52px;padding-top:30px;border-top:3px solid #c9bfa8;font-size:46px;font-weight:700;line-height:1.1}
+.plan-hoja small{display:block;margin-top:10px;font-size:37px;font-weight:400;line-height:1.25;color:#4d4a42}
 .reunion ol{padding:0 var(--margen) 0 clamp(1.500rem,6vw,6rem)}
-.reunion li{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.reunion li>div{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:sticky;top:0}
+.mueve .reunion li:last-child{min-height:155svh}
 .reunion h3{font-size:clamp(2.100rem,4vw,3.500rem);line-height:1.05}
 .reunion li p{margin-top:1.1rem;max-width:28rem;font-size:1.25rem;color:#d3dad4}
 .mueve .reunion li{opacity:.25;transition:opacity .4s}.mueve .reunion li.ahora{opacity:1}
-html:not(.mueve) .reunion li{min-height:0;padding:3rem 0}html:not(.mueve) .camara{height:auto;min-height:32rem}
+html:not(.mueve) .reunion li>div{min-height:0;padding:3rem 0;position:static}html:not(.mueve) .camara{height:auto;min-height:32rem}
 
 /* Preguntas */
 .preguntas{background:var(--piedra);padding:var(--aire) var(--margen);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2.500rem clamp(2rem,6vw,6rem)}
@@ -239,10 +258,11 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
   .delitos ul{grid-template-columns:1fr}
   .quien dl div{grid-template-columns:7rem 1fr}
   .reunion{grid-template-columns:minmax(0,1fr)}
-  .camara{height:52svh;z-index:1}
+  .camara{height:52svh;z-index:1;--alto-camara:52svh}
   .reunion ol{padding:0 var(--margen)}
-  .reunion li{min-height:62svh;justify-content:flex-start;padding-top:2.200rem}
-  .reunion li:last-child{min-height:48svh}
+  .reunion li>div{min-height:62svh;justify-content:flex-start;padding-top:2.200rem;top:52svh}
+  .reunion li:last-child>div{min-height:48svh}
+  .mueve .reunion li:last-child{min-height:103svh}
   .contacto{padding-bottom:22rem}
   .contacto>.guardia{height:26rem;right:50%;translate:50% 0;bottom:-7rem}
   .mapa iframe{height:22rem}
@@ -438,11 +458,19 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 </section>
 
 <section class="reunion" aria-label="Cómo es la primera reunión">
-  <div class="camara"><img src="img/sala.webp" width="1024" height="1536" loading="lazy" alt="Dos sillones de cuero, un expediente y una carpeta sobre el escritorio"></div>
+  <div class="camara"><div class="toma"><div class="lamina">
+    <img src="img/sala.webp?v=2" width="1024" height="1536" loading="lazy" alt="Dos sillones de cuero, un expediente y una carpeta sobre el escritorio">
+    <img class="hilo" src="img/hilo.webp" width="315" height="90" loading="lazy" alt="">
+    <div class="fotopx" aria-hidden="true">
+      <div class="hoja interior"><b>Expediente</b><i></i><i></i><i></i></div>
+      <div class="tapa"></div>
+      <div class="hoja plan-hoja"><b>Tu plan de defensa</b><span>Qué sigue<small>Los próximos pasos y sus fechas</small></span><span>Qué opciones hay<small>Ventajas y riesgos de cada una</small></span><span>Honorarios<small>Cuánto, cuándo y qué incluyen</small></span></div>
+    </div>
+  </div></div></div>
   <ol>
-    <li class="ahora"><h3>Nos sentamos y me contás qué pasó</h3><p>A solas y sin apuro. Lo que hablás con tu defensor es confidencial.</p></li>
-    <li><h3>Abrimos el expediente</h3><p>Reviso qué dice la causa y cómo se consiguió cada prueba.</p></li>
-    <li><h3>Te llevás el plan por escrito</h3><p>Los pasos que siguen, las opciones que tenés y los honorarios.</p></li>
+    <li class="ahora"><div><h3>Nos sentamos y me contás qué pasó</h3><p>A solas y sin apuro. Lo que hablás con tu defensor es confidencial.</p></div></li>
+    <li><div><h3>Abrimos el expediente</h3><p>Reviso qué dice la causa y cómo se consiguió cada prueba.</p></div></li>
+    <li><div><h3>Te llevás el plan por escrito</h3><p>Los pasos que siguen, las opciones que tenés y los honorarios.</p></div></li>
   </ol>
 </section>
 
@@ -570,10 +598,53 @@ const tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const tramo = (p, a, b) => tope((p - a) / (b - a));
 const portada = $(".portada"), fondo = $(".fondo"), pieza = $(".pieza"), primero = $(".primero"), segundo = $(".segundo");
 const articulo = $(".articulo"), fachada = $(".fachada img"), palabras = $$(".fachada blockquote span");
-const reunion = $(".reunion"), foto = $(".camara img"), pasos = $$(".reunion li");
+const reunion = $(".reunion"), foto = $(".toma"), camara = $(".camara"), lamina = $(".lamina"), hilo = $(".hilo"), pasos = $$(".reunion li");
 const contacto = $(".contacto"), guardia = $(".guardia"), menu = $(".arriba");
-// Punto de la foto al que se acerca la cámara en cada paso: los sillones, el expediente y la carpeta (x, y en %, acercamiento).
-const focos = [[50, 40, 1.08], [55, 66, 2], [30, 86, 1.5]];
+// El expediente en 3D sobre la foto. Los números salen de marca/armar-expediente.py: la esquina del lomo (P),
+// el ancho (A) y el largo (L) de la tapa, vistos por la cámara que sacó la foto.
+const interior = $(".interior"), tapa = $(".tapa"), plan = $(".plan-hoja");
+const LENTE = 1450, P = [.00724, .20931, 1], A = [.16592, .01129, -.0173], L = [-.12431, -.01371, -.28827];
+const suma = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), por = (a, k) => a.map(v => v * k);
+const punto = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0), largo = a => Math.hypot(...a), mezcla = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const eje = por(L, 1 / largo(L)), blando = t => t * t * (3 - 2 * t);
+// Gira el ancho de la tapa alrededor del lomo
+const girar = g => suma(suma(por(A, Math.cos(g)), cruz(eje, A), Math.sin(g)), eje, punto(eje, A) * (1 - Math.cos(g)));
+// Apoya un elemento de 700 x 990 sobre el plano que arranca en o y tiene lados a y b
+function apoyar(el, o, a, b) {
+  const fila = v => [v[0] * LENTE + 512 * v[2], v[1] * LENTE + 768 * v[2], 0, v[2]];
+  el.style.transform = `matrix3d(${[...fila(por(a, 1 / 700)), ...fila(por(b, 1 / 990)), 0, 0, 1, 0, ...fila(o)].map(v => v.toFixed(7))})`;
+}
+function expediente(p, zoom) {
+  // p: 1 es el paso del expediente, 2 el del plan
+  const suelta = tramo(p, .5, .72), abre = blando(tramo(p, .68, 1.08)), entrega = blando(tramo(p, 1.4, 1.95));
+  hilo.style.opacity = 1 - suelta;
+  hilo.style.transform = `translate(${suelta * 14}%,${suelta * 22}%) rotate(${suelta * 5}deg)`;
+  interior.style.visibility = tapa.style.visibility = abre ? "visible" : "hidden";
+  plan.style.visibility = entrega ? "visible" : "hidden";
+  if (!abre) return;
+  const o = suma(suma(P, A, .02), L, .015);
+  apoyar(interior, o, por(A, .95), por(L, .965));
+  interior.style.setProperty("--sombra", (.24 + .5 * (1 - abre)).toFixed(3));
+  const lado = girar(SUBE * abre * 1.95), cara = punto(cruz(lado, L), P) * punto(cruz(A, L), P) > 0;
+  apoyar(tapa, P, lado, L);
+  tapa.classList.toggle("dorso", !cara);
+  tapa.style.setProperty("--sombra", (cara ? .45 * abre : .42 - .2 * abre).toFixed(3));
+  if (!entrega) return;
+  // La hoja termina de frente, centrada en lo que muestra la cámara
+  const px = lamina.offsetWidth / 1024, [zx, zy, z] = zoom, W = camara.clientWidth, H = camara.clientHeight, techo = menu.offsetHeight;
+  const cx = (lamina.offsetWidth - W) / 2 + W / 2 - zx / z, cy = (lamina.offsetHeight - H) * .9 + (H + techo) / 2 - zy / z;
+  const ancho = Math.min((H - techo) * .84 / 990 * 700, W * .74) / z / px;
+  const a = [ancho / LENTE, 0, 0], b = [0, ancho / LENTE * 990 / 700, 0];
+  const fin = [(cx / px - 512) / LENTE - a[0] / 2, (cy / px - 768) / LENTE - b[1] / 2, 1];
+  const sube = Math.sin(entrega * Math.PI) * -.05;
+  plan.style.setProperty("--sombra", (.24 * (1 - entrega)).toFixed(3));
+  apoyar(plan, suma(mezcla(o, fin, entrega), [0, sube, 0]), mezcla(por(A, .95), a, entrega), mezcla(por(L, .965), b, entrega));
+}
+const SUBE = girar(.5)[1] < A[1] ? 1 : -1;
+
+// Punto de la foto al que se acerca la cámara en cada paso: los sillones, el expediente y el plan (x, y en %, acercamiento).
+const focos = [[50, 40, 1.08], [46, 62, 1.7], [50, 64, 1.5]];
 let px = 0, py = 0, mx = 0, my = 0, suave = {}, corriendo = false;
 
 function cuadro() {
@@ -610,9 +681,13 @@ function cuadro() {
     }
     s = fijo(reunion);
     if (s.ve) {
-      const p = seguir("reunion", s.p) * (focos.length - 1), i = Math.min(focos.length - 2, Math.floor(p)), t = p - i, e = t * t * (3 - 2 * t);
+      const espera = .55; // al final se queda un momento quieta, con el plan entregado
+      const p = seguir("reunion", tope(-s.r.top / (s.r.height - alto * (1 + espera)))) * (focos.length - 1), i = Math.min(focos.length - 2, Math.floor(p)), t = p - i, e = t * t * (3 - 2 * t);
       const [x, y, z] = focos[i].map((v, k) => v + (focos[i + 1][k] - v) * e), borde = (z - 1) * 50;
-      foto.style.transform = `translate3d(${tope((50 - x) * z, -borde, borde)}%,${tope((50 - y) * z, -borde, borde)}%,0) scale(${z})`;
+      const tx = tope((50 - x) * z, -borde, borde) / 100 * camara.clientWidth, ty = tope((50 - y) * z, -borde, borde) / 100 * camara.clientHeight;
+      foto.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${z})`;
+      $(".fotopx").style.transform = `scale(${lamina.offsetWidth / 1024})`;
+      expediente(p, [tx, ty, z]);
       pasos.forEach((l, k) => l.classList.toggle("ahora", k === Math.round(p)));
     }
     const r = contacto.getBoundingClientRect();
