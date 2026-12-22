@@ -4,8 +4,8 @@
 <link rel="icon" href="../../img/favicon.png" type="image/png">
 <!-- Hoja de vida y de ruta de cada cliente (pedido de Budy, 22/12/2026): ficha con datos, cuentas y precio,
      historial de lo hecho y la misma lista de tareas para todos, con el porcentaje hacia «100 % funcional».
-     DEMO LOCAL: los datos están en clientes.local.js (fuera de git) y los cambios se guardan en este navegador.
-     Para publicarla: detrás del login de admin/ (acceso.js) y con los datos en Firestore. -->
+     Publicada: se entra con Google (admin/acceso.js) y las fichas viven en la plataforma de bots (hoja-ruta.js).
+     En la compu, con clientes.local.js (fuera de git), funciona como demo local. Cada tarea trae su paso a paso (pasos.js). -->
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--azul:#2f6bff;--azul-t:#1f57e6;--agua:#00c2a8;--deg:linear-gradient(120deg,#2458e6,#007a6a);--ink:#0e1a33;--gris:#4a5878;--gris2:#8391ad;--borde:#dbe4f7;--fondo:#f4f7ff;--rojo:#d43a4a;--verde:#12a37f;--naranja:#e08a1e;--via:#c9d5f0}
@@ -158,6 +158,12 @@ a.lnk:hover{background:#e0e9ff}
     .lnk.sin{background:#fff0f2;color:var(--rojo);border-color:#f6d0d6;font-weight:600}
 .enlace{margin-top:6px}
 .nota a,.bloque dd a,.alertas a{color:var(--azul-t);font-weight:600}
+.pasos summary{font-weight:700;color:var(--azul-t)}
+.pasos ol{margin:8px 0 6px;padding-left:22px}.pasos li{margin:5px 0;line-height:1.45}
+.pasos .hecha{margin:8px 0 2px;font-size:13px;color:var(--gris)}
+.aviso.ok{background:#eaf8f3;border-color:#bfe8da;color:#0d6b53}
+.puerta{max-width:420px;margin:12vh auto 0;text-align:center}.puerta .btn{margin-top:8px}.puerta .msj{color:var(--rojo);min-height:1.5em}
+#nuevo-cli{margin-top:28px}.servs{border:1px solid var(--borde);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px}.servs legend{font-weight:700;padding:0 4px}#nuevo-cli .servs label{display:flex!important;flex-direction:row;gap:8px;align-items:center;min-height:36px;margin:0;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}#nuevo-cli .servs input{width:18px;height:18px;margin:0;padding:0;flex:none}#nuevo-cli h2{margin-top:0}
 @media (prefers-reduced-motion:no-preference){.ruta .avance{transition:width .5s ease}}
 </style>
 </head>
@@ -168,8 +174,12 @@ a.lnk:hover{background:#e0e9ff}
   <a class="volver" id="volver" href="#" hidden>Todos los clientes</a>
 </header>
 <main id="app"></main>
-<script src="proceso.js"></script>
-<script src="clientes.ejemplo.js"></script>
-<script src="clientes.local.js" onerror="void 0"></script>
-<script src="app.js"></script>
+<script src="../../config.js?v=20261222"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="../acceso.js?v=20261222"></script>
+<script src="proceso.js?v=20261222"></script>
+<script src="pasos.js?v=20261222"></script>
+<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js" onerror="void 0"><\/script>');</script>
+<script src="app.js?v=20261222"></script>
 </body></html>

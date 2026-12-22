@@ -1,10 +1,28 @@
-// Hoja de ruta de clientes (demo local, 22/12/2026). Lee PROCESO (la lista fija de tareas) y CLIENTES
-// (clientes.local.js, fuera de git; si no está, el cliente de ejemplo). Los cambios que se tocan en la
-// pantalla se guardan en este navegador (localStorage), no en ningún servidor.
+// Hoja de ruta de clientes (22/12/2026). Lee PROCESO (la lista fija de tareas), PASOS (el paso a paso de cada una)
+// y las fichas de los clientes.
+// - Publicada (admin de mymsoluciones.online): se entra con Google (acceso.js) y las fichas viven en la plataforma de
+//   bots (colección hojaRuta, rutas /api/admin/ruta*). Cada cambio queda guardado con quién lo hizo.
+// - En la compu (localhost, con clientes.local.js fuera de git): demo local; los cambios quedan en este navegador.
+//   Con ?servidor en la dirección se usa el servidor también en localhost.
 (function () {
   const P = window.PROCESO;
-  const CLIENTES = (window.CLIENTES && window.CLIENTES.length) ? window.CLIENTES : (window.CLIENTES_EJEMPLO || []);
-  const conDatosReales = !!(window.CLIENTES && window.CLIENTES.length);
+  const PASOS = window.PASOS || {};
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]servidor/.test(location.search) && !!(window.CLIENTES && window.CLIENTES.length);
+  let CLIENTES = LOCAL ? window.CLIENTES : [];
+  const conDatosReales = true;
+  // Prueba en la compu contra la plataforma en modo MEMORIA (puerto 8099): localhost/...?servidor&prueba=mail.
+  // El servidor real no acepta esos pases: sólo los acepta la plataforma corriendo con MEMORIA=1.
+  const PRUEBA = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.match(/[?&]prueba=([^&]+)/) || [])[1];
+  const API = PRUEBA ? 'http://localhost:8099' : String((window.SITE || {}).plataformaApi || '').replace(/\/+$/, '');
+  let quien = '';
+  async function pedir(ruta, cuerpo) {
+    const pase = PRUEBA ? 'prueba:' + decodeURIComponent(PRUEBA) : await ACCESO.token();
+    const r = await fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pase }, body: JSON.stringify(cuerpo || {}) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'No se pudo guardar. Probá de nuevo.');
+    return d;
+  }
+  function reemplazar(cli) { const i = CLIENTES.findIndex((c) => c.id === cli.id); if (i >= 0) CLIENTES[i] = cli; else CLIENTES.push(cli); }
   const CLAVE = 'mym-ruta-cambios-v1';
   const app = document.getElementById('app');
   const volver = document.getElementById('volver');
@@ -13,8 +31,8 @@
   const SIGUIENTE = { f: 'c', c: 'h', h: 'n', n: 'f' };
 
   // ---- Cambios guardados en este navegador ----
-  function leerCambios() { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { return {}; } }
-  function guardarCambios(c) { localStorage.setItem(CLAVE, JSON.stringify(c)); }
+  function leerCambios() { if (!LOCAL) return {}; try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { return {}; } }
+  function guardarCambios(c) { if (!LOCAL) return; localStorage.setItem(CLAVE, JSON.stringify(c)); }
   let cambios = leerCambios();
   const hayCambios = () => Object.keys(cambios).some((k) => { const c = cambios[k]; return c && (Object.keys(c.estado || {}).length || (c.historial || []).length); });
 
@@ -80,8 +98,8 @@
   }
 
   function avisoDemo() {
+    if (!LOCAL) return `<div class="aviso ok"><span>Entraste como ${esc(quien)}. Lo que toques se guarda para todo el equipo, con tu nombre.</span><button type="button" data-accion="salir">Salir</button></div>`;
     const partes = ['Demo local: nada de esto está publicado.'];
-    if (!conDatosReales) partes.push('No se encontró clientes.local.js: se muestra un cliente inventado.');
     partes.push('Lo que toques se guarda sólo en este navegador.');
     return `<div class="aviso"><span>${partes.join(' ')}</span>${hayCambios() ? '<button type="button" data-accion="borrar">Deshacer mis cambios</button>' : ''}</div>`;
   }
@@ -127,6 +145,11 @@
         <div><b>${abono ? plata(Math.round(abono)) : '—'}</b><span>por mes con IVA (${conPrecio.length} con precio)</span></div>
       </div>
       <div class="lista">${tarjetas}</div>
+      ${LOCAL ? '' : `<form class="nueva" id="nuevo-cli"><h2>Cliente nuevo</h2><p class="sub">Los que se dan de alta en la plataforma aparecen solos. Acá se suman los que no pasan por ahí, por ejemplo los que sólo contratan redes.</p>
+        <div class="dos"><div><label for="cn">Nombre del negocio</label><input id="cn" required maxlength="80"></div>
+        <div><label for="cr">Rubro y zona</label><input id="cr" maxlength="120" placeholder="Taller de chapa, Laferrere"></div></div>
+        <fieldset class="servs"><legend>Qué contrató</legend>${[['boti', 'Boti de WhatsApp'], ['web', 'Web'], ['redes', 'Redes'], ['pauta', 'Pauta en Meta']].map(([v, n]) => `<label><input type="checkbox" name="serv" value="${v}"> ${n}</label>`).join('')}</fieldset>
+        <div><button class="btn" type="submit">Crear su hoja de ruta</button></div></form>`}
       <h2>Lo que más falta</h2>
       <p class="sub">Tareas que todavía no están hechas en 3 clientes o más.</p>
       <div class="pendientes"><ul>${cuenta.slice(0, 10).map((x) => `<li><b>${x.quienes.length}</b><span>${esc(x.t.t)}<small>Tramo ${x.tr.n}, ${esc(x.tr.nombre)}: ${x.quienes.length === activos.length ? "todos los clientes" : x.quienes.map((c) => esc(c.nombre)).join(", ")}</small></span></li>`).join('') || '<li><span>Nada se repite en 3 clientes o más.</span></li>'}</ul></div>
@@ -156,6 +179,7 @@
   }
 
   function panelRuta(cli) {
+    const sg = loQueSigue(cli); const sigId = sg ? sg.tarea.id : '';
     return P.tramos.map((tr) => {
       const a = avanceTramo(cli, tr);
       const clase = tr.cuenta === false ? 'fuera' : a.total && a.p === 100 ? 'lleno' : a.hechas || a.curso ? 'parcial' : '';
@@ -167,7 +191,7 @@
           <button type="button" class="estado ${s.e}" data-tarea="${t.id}" aria-label="${esc(t.t)}: ${NOMBRE_ESTADO[s.e]}. Tocá para cambiar.">${NOMBRE_ESTADO[s.e]}</button>
           <div class="cuerpo"><span class="tt">${esc(t.t)}</span><span class="tq">${esc(t.quien)}${s.fecha ? ', ' + esc(s.fecha) : ''}</span>
             ${s.nota ? `<div class="nota">${txt(s.nota)}</div>` : ''}${enlace}
-            <details><summary>Cuándo se da por hecha</summary>${esc(t.como)}</details></div>
+            ${(PASOS[t.id] || []).length ? `<details class="pasos"${s.e === 'c' || (s.e === 'f' && sigId === t.id) ? ' open' : ''}><summary>Paso a paso</summary><ol>${PASOS[t.id].map((x) => `<li>${txt(x)}</li>`).join('')}</ol><p class="hecha"><b>Se da por hecha cuando:</b> ${esc(t.como)}</p></details>` : `<details><summary>Cuándo se da por hecha</summary>${esc(t.como)}</details>`}</div>
         </div>`;
       }).join('');
       return `<section class="tramo ${clase}"><span class="num">${tr.n}</span>
@@ -208,6 +232,7 @@
   app.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (b.dataset.accion === 'salir') { ACCESO.salir(''); return; }
     if (b.dataset.accion === 'borrar') {
       if (confirm('¿Deshacer todos los cambios que hiciste en este navegador?')) { cambios = {}; guardarCambios(cambios); mostrar(); }
       return;
@@ -217,6 +242,13 @@
       const cli = cliActual(); if (!cli) return;
       const tarea = P.tramos.flatMap((t) => t.tareas).find((t) => t.id === b.dataset.tarea);
       const nuevo = SIGUIENTE[estadoDe(cli, tarea).e];
+      if (!LOCAL) {
+        b.disabled = true; b.textContent = 'Guardando…';
+        pedir('/api/admin/ruta/tarea', { cliente: cli.id, tarea: tarea.id, estado: nuevo, titulo: tarea.t })
+          .then((d) => { reemplazar(d.cliente); const y = window.scrollY; mostrar(); window.scrollTo(0, y); const v = app.querySelector(`[data-tarea="${tarea.id}"]`); if (v) v.focus({ preventScroll: true }); })
+          .catch((e) => { alert(e.message); mostrar(); });
+        return;
+      }
       const c = cambios[cli.id] = cambios[cli.id] || { estado: {}, historial: [] };
       c.estado[tarea.id] = [nuevo, nuevo === 'h' ? hoy() : ''];
       // Queda en el historial lo que se dio por hecho, para que se vea quién avanzó qué.
@@ -229,9 +261,23 @@
   });
 
   app.addEventListener('submit', (ev) => {
+    if (ev.target.id === 'nuevo-cli') {
+      ev.preventDefault();
+      const rz = document.getElementById('cr').value.trim();
+      pedir('/api/admin/ruta/nuevo', { nombre: document.getElementById('cn').value.trim(), rubro: rz, servicios: [...document.querySelectorAll('input[name="serv"]:checked')].map((x) => x.value) })
+        .then((d) => { reemplazar(d.cliente); location.hash = d.cliente.id; })
+        .catch((e) => alert(e.message));
+      return;
+    }
     if (ev.target.id !== 'nueva') return;
     ev.preventDefault();
     const cli = cliActual(); if (!cli) return;
+    if (!LOCAL) {
+      pedir('/api/admin/ruta/historial', { cliente: cli.id, fecha: document.getElementById('nf').value, tema: document.getElementById('nt').value.trim(), texto: document.getElementById('nx').value.trim() })
+        .then((d) => { reemplazar(d.cliente); mostrar(); })
+        .catch((e) => alert(e.message));
+      return;
+    }
     const c = cambios[cli.id] = cambios[cli.id] || { estado: {}, historial: [] };
     c.historial = c.historial || [];
     c.historial.push([document.getElementById('nf').value, document.getElementById('nt').value.trim(), document.getElementById('nx').value.trim()]);
@@ -240,6 +286,22 @@
   });
 
   volver.addEventListener('click', (ev) => { ev.preventDefault(); location.hash = ''; });
-  window.addEventListener('hashchange', () => { pestana = 'ruta'; mostrar(); window.scrollTo(0, 0); });
-  mostrar();
+  window.addEventListener('hashchange', () => { pestana = 'ruta'; if (LOCAL || quien) mostrar(); window.scrollTo(0, 0); });
+  if (LOCAL) { mostrar(); return; }
+  // Publicada: primero la puerta de Google.
+  function puerta(m) {
+    quien = ''; volver.hidden = true;
+    app.innerHTML = `<section class="puerta"><h1>Hoja de ruta de clientes</h1><p class="sub">Entrá con tu cuenta de Google del equipo.</p><button class="btn" type="button" id="entrar">Entrar con Google</button><p class="msj">${esc(m || '')}</p></section>`;
+    document.getElementById('entrar').onclick = () => ACCESO.entrar();
+  }
+  puerta('');
+  if (PRUEBA) { quien = decodeURIComponent(PRUEBA); pedir('/api/admin/ruta').then((d) => { CLIENTES = d.clientes || []; mostrar(); }).catch((e) => { app.innerHTML = esc(e.message); }); return; }
+  ACCESO.iniciar({
+    async alEntrar(u) {
+      quien = u.email; app.innerHTML = '<p class="sub">Cargando los clientes…</p>';
+      try { CLIENTES = (await pedir('/api/admin/ruta')).clientes || []; mostrar(); }
+      catch (e) { app.innerHTML = `<p class="sub">No se pudieron traer los clientes: ${esc(e.message)}</p>`; }
+    },
+    alSalir(m) { puerta(m); }
+  });
 })();
