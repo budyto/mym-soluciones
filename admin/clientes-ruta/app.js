@@ -29,7 +29,10 @@
     .replace(/(^|[\s(])((?:demos|propuestas)\/[a-z0-9._\/-]+)/g, (m, antes, u) => { const l = sinPunto(u); return `${antes}<a href="https://mymsoluciones.online/${l}" target="_blank" rel="noopener">${l}</a>${u.slice(l.length)}`; });
   // Links de cada cliente: [clave, nombre, url o null]. Sin url → se muestra como [FALTA].
   const linkDe = (cli, clave) => (cli.links || []).find((l) => l[0] === clave);
-  const botonLink = (l) => l[2] ? `<a class="lnk" href="${esc(l[2])}" target="_blank" rel="noopener">${esc(l[1])}</a>` : `<span class="lnk sin">[FALTA] ${esc(l[1])}</span>`;
+  // Sin link: si la tarea ya está hecha o el link trae una nota (cuarto dato), no es algo que falte: se muestra en gris.
+  const botonLink = (l, hecha) => l[2] ? `<a class="lnk" href="${esc(l[2])}" target="_blank" rel="noopener">${esc(l[1])}</a>`
+    : (l[3] || hecha) ? `<span class="lnk nota-lnk">${esc(l[1])}: ${esc(l[3] || 'sin archivo cargado acá')}</span>`
+    : `<span class="lnk sin">[FALTA] ${esc(l[1])}</span>`;
   const plata = (n) => '$ ' + Number(n).toLocaleString('es-AR');
   const hoy = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
   const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -141,7 +144,7 @@
       <p class="meta">${baja ? 'Baja desde el ' + esc(cli.baja) : 'Cliente desde el ' + esc(cli.alta)}${cli.vendedor ? ', vendió ' + esc(cli.vendedor) : ''}</p>
       <h1>${esc(cli.nombre)}</h1>
       <p class="meta">${esc(cli.rubro)}${cli.zona ? ', ' + esc(cli.zona) : ''}</p>
-      ${(cli.links || []).length ? `<div class="links">${cli.links.map(botonLink).join('')}</div>` : ''}
+      ${(cli.links || []).length ? `<div class="links">${cli.links.map((x) => botonLink(x)).join('')}</div>` : ''}
       ${baja ? '' : `<div class="gran"><b>${a.p} %</b><span>hacia 100 % funcional<br>${a.hechas} de ${a.total} tareas hechas</span></div>${rutaHTML(cli, true)}`}
       ${(cli.alertas || []).length ? `<ul class="alertas">${cli.alertas.map((x) => `<li>${txt(x)}</li>`).join('')}</ul>` : ''}
     </section>`;
@@ -159,7 +162,7 @@
       const tareas = tr.tareas.map((t) => {
         const s = estadoDe(cli, t);
         const l = t.link && s.e !== 'n' ? linkDe(cli, t.link) : null;
-        const enlace = t.link && s.e !== 'n' ? `<div class="enlace">${l ? botonLink(l) : `<span class="lnk sin">[FALTA] link</span>`}</div>` : '';
+        const enlace = t.link && s.e !== 'n' ? `<div class="enlace">${l ? botonLink(l, s.e === 'h') : s.e === 'h' ? '' : `<span class="lnk sin">[FALTA] link</span>`}</div>` : '';
         return `<div class="tarea ${s.e}">
           <button type="button" class="estado ${s.e}" data-tarea="${t.id}" aria-label="${esc(t.t)}: ${NOMBRE_ESTADO[s.e]}. Tocá para cambiar.">${NOMBRE_ESTADO[s.e]}</button>
           <div class="cuerpo"><span class="tt">${esc(t.t)}</span><span class="tq">${esc(t.quien)}${s.fecha ? ', ' + esc(s.fecha) : ''}</span>
@@ -180,7 +183,7 @@
     return `<div class="datos-grid">
       <div class="bloque"><h3>Plan y precio</h3>${precio}<dl>${filas([['Qué contrató', cli.plan], ['Nota', pr.nota]].concat(cli.pautaCliente ? [['Pauta', cli.pautaCliente]] : []))}</dl></div>
       <div class="bloque"><h3>Contacto</h3><dl>${filas([['Dueño', cli.dueno]].concat(cli.contacto || []))}</dl></div>
-      <div class="bloque"><h3>Redes y web</h3><dl>${filas(cli.redes)}</dl>${(cli.links || []).length ? `<div class="links">${cli.links.map(botonLink).join('')}</div>` : ''}</div>
+      <div class="bloque"><h3>Redes y web</h3><dl>${filas(cli.redes)}</dl>${(cli.links || []).length ? `<div class="links">${cli.links.map((x) => botonLink(x)).join('')}</div>` : ''}</div>
       <div class="bloque"><h3>Cuentas y accesos</h3><p class="tq">Sólo dónde está cada acceso. Las claves nunca se guardan acá.</p><dl>${filas(cli.accesos)}</dl></div>
       <div class="bloque ancho"><h3>Lo que tiene instalado</h3><div class="chips">${(cli.instalado || []).map((x) => `<span class="tag">${esc(x)}</span>`).join('') || '<span class="tag gris">Nada todavía</span>'}</div></div>
     </div>`;
