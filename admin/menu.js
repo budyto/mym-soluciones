@@ -30,6 +30,8 @@
       { href: 'avisos-whatsapp.html', ic: '💬', t: 'Avisos por WhatsApp', d: 'Plantillas y lo que salió a los dueños' },
       { href: 'aprendido.html', ic: '🧠', t: 'Lo que aprendió el Boti', d: 'Aprobar, corregir y deshacer', cuenta: '/api/admin/aprendido/pendientes' },
       { href: 'pautas.html', ic: '🎯', t: 'Tablero de pautas', d: 'Qué ventas trajo cada anuncio' },
+      { href: 'reportes.html', ic: '📑', t: 'Reportes de clientes', d: 'Salen solos; también a mano' },
+      { href: 'clientes-ruta/', ic: '🗺️', t: 'Hoja de ruta de clientes', d: 'Qué le falta a cada uno' },
       { href: 'facturacion.html', ic: '🧾', t: 'Facturación', d: 'Comprobantes ARCA' },
       { href: '../panel/', ext: true, ic: '📱', t: 'Portal de clientes', d: 'La vista de cada cliente' },
     ] },

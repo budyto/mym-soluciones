@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f8fc">
+<title>Reporte · MyM Soluciones</title>
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Reporte online de un cliente (22/12/2026, Budy: «armalo desde la plataforma para emitir el reporte online»).
+     Lo arma la plataforma (plataforma-bots/servidor/reportes.js) y se abre con el link que trae su clave
+     (?c=cliente&r=reporte&k=clave). Sólo números y el nombre del negocio: nunca datos de quienes escribieron.
+     Para dueños de empresa: sin emojis y en lenguaje empresarial. En la compu: ?api=http://localhost:8099. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#2458e6;--verde:#007a6a;--ink:#0e1a33;--gris:#4f5d7a;--linea:#dde5f4;--papel:#f6f8fc;--ambar:#9a5b00;--ambar-f:#fff3dc}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;padding:22px 18px 56px}
+.marca{display:flex;align-items:center;gap:8px;font:800 15px Archivo;color:var(--azul);text-decoration:none;margin-bottom:22px}
+.marca i{width:22px;height:22px;border-radius:7px;background:linear-gradient(120deg,var(--azul),var(--verde))}
+h1{font:900 34px/1.05 Archivo;font-stretch:85%;letter-spacing:-.02em;margin:0 0 6px}
+.periodo{color:var(--gris);margin:0 0 28px;font-size:15.5px}
+h2{font:800 19px/1.2 Archivo;margin:0 0 4px}
+.sub{color:var(--gris);font-size:14.5px;margin:0 0 14px}
+section{margin:0 0 30px}
+/* El camino de la consulta a la venta: cada fila mide lo que queda de las consultas */
+.camino{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.paso{position:relative;padding:10px 0 12px}
+.paso .barra{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--azul),var(--verde));min-width:12px;transform-origin:left;animation:crecer .7s cubic-bezier(.2,.7,.2,1) both}
+.paso:nth-child(2) .barra{animation-delay:.12s}.paso:nth-child(3) .barra{animation-delay:.24s}
+.paso .fila{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.paso b{font:900 32px/1 Archivo;font-stretch:80%}
+.paso span{color:var(--gris);font-size:15px}
+.paso em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;color:var(--gris)}
+.paso.flojo em{color:var(--ambar)}
+.paso.flojo .barra{background:repeating-linear-gradient(45deg,#e8a33c 0 6px,#f1bd6b 6px 12px)}
+@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.paso .barra{animation:none}}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.dato{background:#fff;padding:13px 14px}
+.dato b{display:block;font:800 24px/1.1 Archivo;font-stretch:85%}
+.dato span{font-size:13.5px;color:var(--gris)}
+/* La demora contra la meta de 15 minutos */
+.regla{position:relative;height:40px;margin:8px 0 4px}
+.regla .base{position:absolute;left:0;right:0;top:17px;height:6px;border-radius:3px;background:linear-gradient(90deg,#cfe9df 0 var(--meta),#f6dfb8 var(--meta) 100%)}
+.regla .meta{position:absolute;top:8px;bottom:8px;left:var(--meta);width:2px;background:var(--ink)}
+.regla .yo{position:absolute;top:10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+.regla-txt{display:flex;justify-content:space-between;font-size:13px;color:var(--gris)}
+.mejorar{background:var(--ambar-f);border-radius:16px;padding:16px 18px}
+.mejorar.bien{background:#e3f4ec}
+.mejorar p{margin:0;font-size:16.5px}
+.nota{font-size:13.5px;color:var(--gris);margin-top:10px}
+footer{border-top:1px solid var(--linea);padding-top:16px;color:var(--gris);font-size:14px}
+footer a{color:var(--azul);font-weight:700}
+.estado{margin:18vh 0;text-align:center;color:var(--gris)}
+@media (min-width:600px){h1{font-size:42px}.datos{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="../"><i aria-hidden="true"></i>MyM Soluciones</a>
+  <p class="estado" id="estado">Cargando el reporte…</p>
+  <article id="rep" hidden>
+    <h1 id="negocio"></h1>
+    <p class="periodo" id="periodo"></p>
+
+    <section aria-labelledby="t-camino">
+      <h2 id="t-camino">De la consulta a la venta</h2>
+      <p class="sub">Cuántas personas escribieron, cuántas recibieron un precio y cuántas compraron.</p>
+      <ol class="camino" id="camino"></ol>
+    </section>
+
+    <section aria-labelledby="t-demora" id="s-demora">
+      <h2 id="t-demora">Cuánto tardó en llegar el precio</h2>
+      <p class="sub" id="demora-txt"></p>
+      <div class="regla" id="regla" aria-hidden="true"><div class="base"></div><div class="meta"></div><div class="yo"></div></div>
+      <div class="regla-txt" aria-hidden="true"><span>0 min</span><span id="regla-meta"></span><span id="regla-max"></span></div>
+    </section>
+
+    <section aria-labelledby="t-atencion">
+      <h2 id="t-atencion">La atención</h2>
+      <div class="datos" id="atencion"></div>
+    </section>
+
+    <section aria-labelledby="t-anuncios" id="s-anuncios" hidden>
+      <h2 id="t-anuncios">Los anuncios</h2>
+      <div class="datos" id="anuncios"></div>
+    </section>
+
+    <section aria-labelledby="t-mejorar">
+      <h2 id="t-mejorar" style="margin-bottom:10px">Lo que hay que mejorar</h2>
+      <div class="mejorar" id="mejorar"><p id="falla"></p></div>
+      <p class="nota">Las ventas son las anotadas en las charlas de WhatsApp, por el Boti o por el equipo. Una venta que no se anotó no aparece acá.</p>
+    </section>
+
+    <footer>Reporte armado por MyM Soluciones el <span id="creado"></span>. ¿Dudas? Escribinos por <a href="https://wa.me/5491133588684">WhatsApp</a>.</footer>
+  </article>
+</main>
+<script src="../config.js?v=20261222"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = String((LOCAL && q.get('api')) || (window.SITE || {}).plataformaApi || '').replace(/\/+$/, '');
+  const $ = (s) => document.getElementById(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fecha = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  const pesos = (n) => '$ ' + Math.round(n).toLocaleString('es-AR');
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const dato = (valor, texto) => `<div class="dato"><b>${esc(valor)}</b><span>${esc(texto)}</span></div>`;
+
+  function mostrar(r) {
+    const n = r.numeros;
+    document.title = `${r.titulo} · ${r.negocio} · MyM Soluciones`;
+    $('negocio').textContent = r.negocio;
+    $('periodo').textContent = `Reporte de ${r.titulo.toLowerCase()}: del ${fecha(r.desde)} al ${fecha(r.hasta)}.`;
+    const base = Math.max(n.consultas, 1);
+    const pasos = [
+      [n.consultas, 'consultas', ''],
+      [n.conPrecio, 'recibieron precio', n.consultas ? pct(n.conPrecio, n.consultas) + ' % de las consultas' : '', r.falla.paso === 'precio'],
+      [n.ventas, n.ventas === 1 ? 'venta anotada' : 'ventas anotadas', n.monto ? pesos(n.monto) : (n.conPrecio ? pct(n.ventas, n.conPrecio) + ' % de los precios' : ''), r.falla.paso === 'venta'],
+    ];
+    $('camino').innerHTML = pasos.map(([v, t, e, flojo]) => `<li class="paso${flojo ? ' flojo' : ''}"><div class="barra" style="width:${Math.max(2, (v / base) * 100)}%"></div><div class="fila"><b>${v}</b><span>${esc(t)}</span><em>${esc(e)}</em></div></li>`).join('');
+
+    const d = n.demora, meta = r.metaDemora;
+    if (d.mediana == null) { $('demora-txt').textContent = 'En este período nadie pidió un precio que se pudiera medir.'; $('regla').hidden = true; document.querySelector('.regla-txt').hidden = true; }
+    else {
+      const max = Math.max(meta * 3, d.mediana * 1.15);
+      $('demora-txt').textContent = d.mediana <= meta
+        ? `En la mitad de los casos el precio llegó en ${d.mediana} minutos o menos. La meta es menos de ${meta}: se cumple.`
+        : `En la mitad de los casos el precio tardó ${d.mediana} minutos o más. La meta es menos de ${meta}: mientras espera, la persona le pregunta a otro.`;
+      $('regla').style.setProperty('--meta', (meta / max) * 100 + '%');
+      document.querySelector('.regla-txt').style.setProperty('--meta', (meta / max) * 100 + '%');
+      document.querySelector('.regla .yo').style.left = Math.min(100, (d.mediana / max) * 100) + '%';
+      $('regla-meta').textContent = `meta: ${meta} min`;
+      $('regla-max').textContent = Math.round(max) + ' min';
+      if (d.tarde) $('demora-txt').textContent += ` ${d.tarde} de ${d.casos} ${d.casos === 1 ? 'precio pasó' : 'precios pasaron'} la meta.`;
+    }
+
+    $('atencion').innerHTML = dato(n.consultas, 'consultas') + dato(n.atendidas, 'atendidas por el Boti') + dato(n.pasadas, 'pasadas al equipo') + dato(n.ventasDeAnuncio, n.ventasDeAnuncio === 1 ? 'venta vino de un anuncio' : 'ventas vinieron de anuncios');
+
+    const p = r.pauta;
+    if (p && p.gasto != null) {
+      $('s-anuncios').hidden = false;
+      $('anuncios').innerHTML = dato(pesos(p.gasto), 'invertido') + dato(p.consultas, 'consultas de los anuncios') + dato(p.costoConsulta != null ? pesos(p.costoConsulta) : 'sin datos', 'por consulta') + dato(p.costoVenta != null ? pesos(p.costoVenta) : 'sin ventas', 'por venta anotada');
+    }
+
+    $('falla').textContent = r.falla.texto;
+    if (r.falla.paso === 'ninguno') $('mejorar').classList.add('bien');
+    $('creado').textContent = new Date(r.creado).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('estado').hidden = true; $('rep').hidden = false;
+  }
+
+  (async function () {
+    const c = q.get('c'), r = q.get('r'), k = q.get('k');
+    if (!c || !r || !k || !API) { $('estado').textContent = 'El link está incompleto. Pedile a MyM Soluciones que te lo mande de nuevo.'; return; }
+    try {
+      const res = await fetch(API + '/api/reporte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c, r, k }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || 'No se pudo abrir el reporte.');
+      mostrar(d.reporte);
+    } catch (e) { $('estado').textContent = e.message === 'Failed to fetch' ? 'No se pudo abrir el reporte. Revisá la conexión y probá de nuevo.' : e.message; }
+  })();
+})();
+</script>
+</body>
+</html>

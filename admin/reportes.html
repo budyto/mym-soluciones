@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f7ff">
+<title>Reportes de clientes · Panel · MyM Soluciones</title>
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Reportes de clientes (22/12/2026, Budy: «los reportes se tienen que generar solos», «armalo desde la plataforma
+     para emitir el reporte online», «se puede hacer un reporte manual también»).
+     Los arma la plataforma (plataforma-bots/servidor/reportes.js): salen solos a los 7 días de prendido el Boti, cada
+     lunes y cada día 1, y desde acá se saca uno a mano de cualquier período. Cada reporte tiene su link online
+     (../reporte/) para mandarle al cliente; sólo lleva números, nunca datos de las personas que escribieron.
+     Se entra con Google como el resto del admin (acceso.js). En la compu: ?api=http://localhost:8099&prueba=mail. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#2f6bff;--azul-t:#1f57e6;--deg:linear-gradient(120deg,#2458e6,#007a6a);--ink:#0e1a33;--gris:#4a5878;--borde:#dbe4f7;--suave:#eef3ff;--mal:#c2364e;--ok:#0f7a55}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#f4f7ff,#e6eeff) fixed;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 70px}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:18px 0 6px}
+header h1{font:900 26px/1.1 Archivo;margin:0;letter-spacing:-.02em}
+header a{color:var(--gris);text-decoration:none;font-weight:600}
+.der{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--gris);font-size:14px}
+.btn{border:0;border-radius:11px;padding:10px 15px;min-height:44px;font:700 15px Archivo;cursor:pointer;background:var(--suave);color:var(--azul-t);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.principal{background:var(--deg);color:#fff}
+.btn.chico{min-height:38px;padding:7px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.puerta{max-width:420px;margin:12vh auto;text-align:center;background:#fff;border-radius:20px;padding:24px}
+.gris{color:var(--gris)}
+.error{color:var(--mal);font-size:14.5px;margin:6px 0 0}.error:empty{display:none}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.bajada{margin:0 0 16px;color:var(--gris);max-width:70ch;font-size:15px}
+.hoja{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(23,48,120,.06),0 10px 26px -10px rgba(23,48,120,.18);padding:18px;margin-bottom:14px}
+.hoja h2{font:900 21px/1.2 Archivo;margin:0 0 4px;letter-spacing:-.01em}
+form.manual{display:grid;gap:10px;grid-template-columns:1fr}
+form.manual label{display:grid;gap:3px;font-size:13.5px;color:var(--gris);font-weight:600}
+form.manual select,form.manual input{font:16px Archivo;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px;min-height:44px;color:var(--ink);background:#fff;width:100%}
+.rep{border-top:1px solid var(--borde);padding:12px 0 4px}
+.rep:first-of-type{border-top:0}
+.rep-cab{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap}
+.rep-cab b{font-size:16px}
+.tipo{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--suave);color:var(--azul-t)}
+.tipo.manual{background:#fff4e0;color:#8a5200}
+.rep ol{margin:6px 0 8px;padding-left:20px;color:var(--ink);font-size:14.5px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.vacio{color:var(--gris);font-size:14.5px;margin:6px 0 0}
+.listo{background:#e8f7ef;border-radius:12px;padding:12px;margin-top:12px}
+@media (min-width:720px){ form.manual{grid-template-columns:2fr 1fr 1fr auto;align-items:end} }
+@media (max-width:600px){ header h1{font-size:22px} .hoja{padding:15px 13px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="puerta" class="puerta" hidden>
+    <h1 style="font:900 22px Archivo;margin:0 0 6px">Reportes de clientes</h1>
+    <p class="gris">Entrá con tu cuenta de Google autorizada.</p>
+    <p class="error" id="msj-puerta"></p>
+    <button class="btn principal" id="entrar">Entrar con Google</button>
+  </div>
+
+  <div id="panel" hidden>
+    <header><a href="./">← Inicio del panel</a><h1>Reportes de clientes</h1>
+      <div class="der"><span id="quien"></span><button class="btn chico" id="salir">Salir</button></div></header>
+    <p class="bajada">Salen solos: a la semana de prender el Boti, cada lunes (la semana anterior) y cada día 1 (el mes anterior). Cuando sale uno te llega un mail con el link. Para otro período, sacalo a mano acá abajo.</p>
+    <p class="error" id="error-gral" role="alert"></p>
+
+    <section class="hoja" aria-labelledby="t-manual">
+      <h2 id="t-manual">Sacar un reporte a mano</h2>
+      <p class="gris" style="margin:0 0 12px;font-size:14.5px">Cualquier cliente y cualquier período de hasta 92 días.</p>
+      <form class="manual" id="form-manual">
+        <label>Cliente<select id="m-cliente" required></select></label>
+        <label>Desde<input type="date" id="m-desde" required></label>
+        <label>Hasta<input type="date" id="m-hasta" required></label>
+        <button class="btn principal" type="submit" id="m-btn">Generar reporte</button>
+      </form>
+      <p class="error" id="m-error" role="alert"></p>
+      <div id="m-listo"></div>
+    </section>
+
+    <div id="clientes"><p class="gris">Cargando los reportes…</p></div>
+  </div>
+</div>
+<script src="../config.js?v=20261222"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="acceso.js?v=20261222"></script>
+<script>
+(function () {
+  'use strict';
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const q = new URLSearchParams(location.search);
+  const API = String((LOCAL && q.get('api')) || (window.SITE || {}).plataformaApi || '').replace(/\/+$/, '');
+  const PRUEBA = LOCAL && q.get('api') && q.get('prueba') ? q.get('prueba') : '';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fecha = (d) => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+  const TIPO = { inicio: 'Primera semana', semana: 'Semana', mes: 'Mes', manual: 'A mano' };
+
+  async function pedir(ruta, cuerpo) {
+    let r;
+    const tk = PRUEBA ? 'prueba:' + PRUEBA : await ACCESO.token();
+    try { r = await fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(cuerpo || {}) }); }
+    catch (e) { throw new Error('No se pudo hablar con la plataforma. Revisá la conexión.'); }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 && !PRUEBA) { ACCESO.salir('Tu sesión venció o esa cuenta no tiene acceso.'); throw new Error('sin acceso'); }
+    if (!r.ok) throw new Error(d.error || 'La plataforma no pudo hacerlo.');
+    return d;
+  }
+
+  // Un reporte: sus líneas, el link y cómo mandarlo.
+  function reporte(r) {
+    const texto = r.lineas.join('\n') + '\n\nReporte completo: ' + r.link;
+    return `<div class="rep">
+      <div class="rep-cab"><span class="tipo ${r.tipo === 'manual' ? 'manual' : ''}">${esc(TIPO[r.tipo] || r.tipo)}</span><b>Del ${esc(fecha(r.desde))} al ${esc(fecha(r.hasta))}</b><span class="gris" style="font-size:13px">${r.por === 'plataforma' ? 'salió solo' : 'lo sacó ' + esc(r.por)}</span></div>
+      <ol>${r.lineas.slice(1).map((l) => `<li>${esc(l)}</li>`).join('')}</ol>
+      <div class="acciones">
+        <a class="btn chico principal" href="${esc(r.link)}" target="_blank" rel="noopener">Ver el reporte online</a>
+        <a class="btn chico" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+        <button class="btn chico" type="button" data-copiar="${esc(r.link)}">Copiar el link</button>
+      </div></div>`;
+  }
+
+  let clientes = [];
+  async function cargar() {
+    try {
+      const d = await pedir('/api/admin/reportes', {});
+      clientes = d.clientes || [];
+      $('#m-cliente').innerHTML = clientes.map((c) => `<option value="${esc(c.id)}">${esc(c.negocio)}</option>`).join('');
+      $('#clientes').innerHTML = clientes.length ? clientes.map((c) => `<section class="hoja"><h2>${esc(c.negocio)}</h2>
+        ${c.conPauta ? '' : '<p class="gris" style="margin:0;font-size:14px">Sin cuenta publicitaria conectada: el reporte no trae los anuncios. Se conecta en el Tablero de pautas.</p>'}
+        ${c.reportes.length ? c.reportes.map(reporte).join('') : '<p class="vacio">Todavía no salió ningún reporte. El próximo sale solo el lunes.</p>'}</section>`).join('')
+        : '<p class="gris">No hay clientes con Boti o pauta activos.</p>';
+    } catch (e) { $('#error-gral').textContent = e.message; $('#clientes').innerHTML = ''; }
+  }
+
+  // Por defecto, la semana pasada de lunes a domingo.
+  const hoy = new Date(Date.now() - 3 * 3600e3);
+  const lun = new Date(hoy); lun.setUTCDate(hoy.getUTCDate() - ((hoy.getUTCDay() + 6) % 7) - 7);
+  const dom = new Date(lun); dom.setUTCDate(lun.getUTCDate() + 6);
+  $('#m-desde').value = lun.toISOString().slice(0, 10);
+  $('#m-hasta').value = dom.toISOString().slice(0, 10);
+
+  $('#form-manual').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const b = $('#m-btn'); b.disabled = true; b.textContent = 'Generando…'; $('#m-error').textContent = ''; $('#m-listo').innerHTML = '';
+    try {
+      const d = await pedir('/api/admin/reportes/generar', { cliente: $('#m-cliente').value, desde: $('#m-desde').value, hasta: $('#m-hasta').value });
+      $('#m-listo').innerHTML = `<div class="listo">${reporte(d.reporte)}</div>`;
+      cargar();
+    } catch (e) { $('#m-error').textContent = e.message; }
+    b.disabled = false; b.textContent = 'Generar reporte';
+  });
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-copiar]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Link copiado'; } catch (e) { b.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { b.textContent = 'Copiar el link'; }, 2000);
+  });
+
+  $('#entrar').addEventListener('click', () => ACCESO.entrar());
+  $('#salir').addEventListener('click', () => ACCESO.salir(''));
+  const entrar = (email) => { $('#puerta').hidden = true; $('#panel').hidden = false; $('#quien').textContent = email; if (!API) { $('#error-gral').textContent = 'Falta configurar la dirección de la plataforma (config.js).'; return; } cargar(); };
+  if (PRUEBA) { entrar(PRUEBA + ' (prueba local)'); return; }
+  ACCESO.iniciar({
+    alEntrar(u) { entrar(u.email); },
+    alSalir(m) { $('#panel').hidden = true; $('#puerta').hidden = false; $('#msj-puerta').textContent = m || ''; },
+  });
+})();
+</script>
+</body>
+</html>
