@@ -21,7 +21,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   // Resalta los [FALTA] para que se vean de lejos.
   // Y convierte en link las direcciones de nuestras webs (Budy, 22/12: «todo con link»).
-  const DOMINIOS = /(^|[\s(«])((?:mymsoluciones\.online|crm\.creditosmym\.com|grupomym\.online|plomeriamansilla\.com\.ar)(?:\/[^\s<,;)»]*)?)/g;
+  const DOMINIOS = /(^|[\s(«])((?:mymsoluciones\.online|crm\.creditosmym\.com|grupomym\.online|plomeriamansilla\.com\.ar|(?:www\.)?facebook\.com|(?:www\.)?instagram\.com)(?:\/[^\s<,;)»]*)?)/g;
   const sinPunto = (u) => u.replace(/[.]+$/, '');
   const txt = (s) => esc(s)
     .replace(/\[FALTA\]([^.;]*)/g, '<span class="falta">[FALTA]$1</span>')
