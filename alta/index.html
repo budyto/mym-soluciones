@@ -64,6 +64,10 @@
 .reiniciar-ensayo:hover{opacity:.8}
 /* El link para seguir desde el celular es una sola palabra larga: sin esto, en un celu de 390 px ensanchaba la página a 539 px (25/11/2026). */
 #link-seguir{overflow-wrap:anywhere}
+/* Conectar primero (22/12/2026): aviso tranquilo, no de alerta, de que conectar no prende el Boti. */
+.orden-boti{background:#eef3ff;border-left:4px solid var(--azul);border-radius:12px;padding:11px 14px;margin:0 0 16px;font-size:15px;color:#24324f}
+.orden-boti p{margin:0}
+.ir-ficha{margin:14px 0 0;text-align:center}
 @media (max-width:600px){.fila-ia{flex-direction:column}.pasos-alta{gap:5px}.planes{grid-template-columns:1fr}}
 </style>
 <!-- Etiqueta de Google (Google Ads y Analytics): mide las visitas que llegan por los anuncios -->
@@ -202,8 +206,13 @@
         <li>Lo confirmás con el código que te llega, o con el QR si usás WhatsApp Business.</li>
         <li>Aceptás los permisos para MyM Soluciones y listo.</li>
       </ol>
+      <!-- Conectar primero (Budy, 22/12/2026): conectar no depende de la ficha ni prende el Boti. -->
+      <div data-con-boti><div id="orden-boti" class="orden-boti">
+        <p><b>Conectar no prende tu Boti.</b> Empieza a contestar recién cuando completes los datos de tu negocio, pase las pruebas y lo apruebes. Hasta entonces, nadie contesta por vos.</p>
+      </div></div>
       <p class="error" id="error2" role="alert"></p>
       <button class="btn btn-meta" id="conectar" type="button" disabled><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Conectar WhatsApp</button>
+      <div data-con-boti><p class="nota ir-ficha" id="ir-ficha-caja">¿Preferís contar primero cómo trabaja tu negocio? <a href="#" id="ir-ficha">Completar los datos primero</a></p></div>
     </section>
 
     <!-- Paso 3: la ficha del negocio (se guarda sola a medida que escribís) -->

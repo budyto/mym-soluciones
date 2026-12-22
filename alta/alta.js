@@ -6,6 +6,9 @@
 // 5) El dueño lo aprueba y queda para la revisión de MyM (modo espectador).
 // 17/11/2026 (Matías): quien no se lleva con la tecnología elige «Que lo arme MyM» y no configura nada; con su link,
 // MyM completa la ficha antes de conectar el WhatsApp. El pago es por transferencia.
+// 22/12/2026 (Budy, con Laino): siempre se puede conectar el WhatsApp primero, también cuando lo arma MyM o el cliente
+// se cargó desde el panel. La ficha se completa después; mientras falte, el Boti no contesta (el servidor sólo lo deja
+// contestar cuando está aprobado y prendido). Quien quiera, completa la ficha antes con «Completar los datos primero».
 (function () {
   'use strict';
   const cfg = window.SITE || {};
@@ -73,6 +76,9 @@
   });
 
   // ---------- Al entrar: si ya hay un alta empezada, se sigue donde quedó ----------
+  let fichaPrimero = false;
+  // Ya aprobó: sólo falta conectar, así que no se le ofrece volver a la ficha.
+  function yaAprobado() { $('#aviso2').hidden = false; $('#orden-boti').style.display = 'none'; $('#ir-ficha-caja').style.display = 'none'; }
   async function retomar() {
     if (!sesion) return verPaso(1);
     try {
@@ -80,10 +86,11 @@
       conectado = !!(v.whatsapp && v.whatsapp.conectado);
       // Sin Boti: no hay ficha ni pruebas; sólo conectar el WhatsApp (o ver que ya quedó conectado).
       if (v.estado === 'servicios') { modoSinBoti(false); return verServicios(v); }
-      // Lo arma MyM: se puede completar la ficha antes de conectar el número (el número se conecta en la llamada).
-      if (!conectado && v.armadoPor !== 'mym' && !['aprobar', 'pruebas', 'revision', 'activo', 'pausado'].includes(v.estado)) return verPaso(2);
+      // Sin WhatsApp, primero se ofrece conectarlo (aunque la ficha esté vacía o lo arme MyM), salvo que haya elegido
+      // completar los datos antes (fichaPrimero).
+      if (!conectado && !fichaPrimero && !['aprobar', 'pruebas', 'revision', 'activo', 'pausado'].includes(v.estado)) { $('#orden-boti').style.display = ''; return verPaso(2); }
       // Aprobó sin conectar el WhatsApp (25/11/2026): el Boti se prende solo apenas lo conecta.
-      if (!conectado && v.estado === 'revision') { $('#aviso2').hidden = false; return verPaso(2); }
+      if (!conectado && v.estado === 'revision') { yaAprobado(); return verPaso(2); }
       if (['revision', 'activo', 'pausado'].includes(v.estado)) return mostrarListo(v.estado);
       if (v.estado === 'pago') return mostrarPago();
       if (['pruebas', 'aprobar'].includes(v.estado) && v.pruebas) { mostrarPruebas(v); return verPaso(4); }
@@ -275,7 +282,7 @@
       const r = await api('/api/aprobar', conLlave());
       if (r.estado === 'pago') mostrarPago(r);
       // Le falta conectar el WhatsApp: se lo pedimos ahora; apenas lo conecta, se prende solo.
-      else if (r.estado === 'revision' && (r.falta || []).includes('whatsapp')) { $('#aviso2').hidden = false; verPaso(2); }
+      else if (r.estado === 'revision' && (r.falta || []).includes('whatsapp')) { yaAprobado(); verPaso(2); }
       else mostrarListo(r.estado);
     } catch (e) { $('#error4').textContent = e.message; }
     b.disabled = false;
@@ -311,7 +318,8 @@
 
   // La promo del Paquete completo ($ 200.000 + IVA hasta el 30/11/2026) se sacó el 18/11/2026 (Matías): a quien ya la vio se le respeta a mano.
   $('#adelantar').addEventListener('click', (e) => { e.preventDefault(); retomar(); });
-  $('#ir-conectar').addEventListener('click', (e) => { e.preventDefault(); verPaso(2); });
+  $('#ir-conectar').addEventListener('click', (e) => { e.preventDefault(); fichaPrimero = false; verPaso(2); });
+  $('#ir-ficha').addEventListener('click', (e) => { e.preventDefault(); fichaPrimero = true; retomar(); });
 
   retomar();
 })();
