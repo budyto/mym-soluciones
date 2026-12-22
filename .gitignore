@@ -7,3 +7,5 @@ resenas/config.local.php
 
 # registros de los emuladores de Firebase
 *-debug.log
+# Hoja de ruta de clientes: los datos de los clientes no van al repo público (22/12/2026)
+admin/clientes-ruta/clientes.local.js
