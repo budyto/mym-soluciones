@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julián Torres, abogado penalista</title>
+<meta name="description" content="Julián Torres, abogado penalista. Defensa en detenciones, allanamientos, citaciones, denuncias, juicios y recursos.">
+<!-- Muestra: sacar esta línea recién cuando estén los datos reales y se publique -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#051c1b">
+<meta property="og:title" content="Julián Torres, abogado penalista">
+<meta property="og:image" content="https://mymsoluciones.online/demos/julian-torres/marca/logo/png/compartir-1200x630.png">
+<link rel="icon" href="marca/logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="marca/logo/png/icono-180.png">
+<link rel="preload" href="fonts/asap.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Los efectos se prenden sólo si la persona no pidió «reducir movimiento». La carga se ve una vez por visita.
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.documentElement.classList.add("mueve");
+try { if (sessionStorage.vista) document.documentElement.classList.add("visto"); sessionStorage.vista = 1; } catch {}
+</script>
+<style>
+@font-face{font-family:Asap;src:url(fonts/asap.woff2) format("woff2");font-weight:400 800;font-stretch:75% 125%;font-display:swap}
+:root{
+  --verdin:#12302b; --hondo:#051c1b; --verdin-claro:#7fa899;
+  --caoba:#4a1d14; --laton:#b98a45; --laton-claro:#d9b478;
+  --piedra:#e4e1da; --piedra-clara:#f2f1ed; --tinta:#14231f; --suave:#4b5a55; --suave-osc:#b9c8c1;
+  --margen:clamp(1.25rem,5.5vw,6rem); --aire:clamp(4.5rem,9vw,8rem); --alto-menu:4.4rem;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4.3rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--piedra-clara);color:var(--tinta);font:400 1.125rem/1.55 Asap,system-ui,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd,blockquote,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-weight:700;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(2.1rem,4.300vw,3.7rem);line-height:1.04}
+a{color:inherit}button{font:inherit;color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--foco,var(--caoba));outline-offset:3px}
+.saltar{position:absolute;left:-999px;z-index:60;background:#fff;color:var(--tinta);padding:.6rem 1rem}.saltar:focus{left:1rem;top:1rem}
+.icono{width:1.3em;height:1.3em;flex:none;fill:currentColor}
+.torre{fill:currentColor;display:block}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:3.4rem;padding:.6rem 1.6rem;font-weight:650;text-decoration:none;border:1.5px solid transparent;border-radius:.6rem;transition:background-color .15s,border-color .15s}
+.laton{background:var(--laton);color:#1a1206}.laton:hover{background:var(--laton-claro)}
+.linea{border-color:rgb(228 225 218/.45);color:var(--piedra)}.linea:hover{border-color:var(--piedra)}
+
+/* Carga: la torre se arma pieza por pieza y el telón sube. Es sólo CSS, así nunca puede dejar la página tapada. */
+.carga{display:none}
+.mueve .carga{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:1.4rem;background:var(--verdin);color:var(--piedra);pointer-events:none;animation:telon .7s cubic-bezier(.75,0,.2,1) 1.45s forwards}
+.carga svg{height:min(34svh,15rem);width:auto;fill:var(--laton);overflow:visible}
+.carga path{opacity:0;animation:cae .42s cubic-bezier(.3,1.35,.5,1) calc(var(--n)*.15s) forwards}
+.carga b{font-size:1.7rem;letter-spacing:-.01em;opacity:0;animation:aparece .35s .9s forwards}
+.visto .carga{display:none}
+@keyframes cae{from{opacity:0;transform:translateY(-70px)}35%{opacity:1}to{opacity:1;transform:none}}
+@keyframes aparece{to{opacity:1}}
+@keyframes telon{to{transform:translateY(-100%);visibility:hidden}}
+
+.muestra{background:var(--laton-claro);color:#1a1206;text-align:center;padding:.4rem 1rem;font-size:.95rem;position:relative;z-index:21}
+
+/* Menú */
+.arriba{--foco:var(--laton-claro);position:sticky;top:0;z-index:20;height:var(--alto-menu);display:flex;align-items:center;gap:2rem;padding:0 var(--margen);color:var(--piedra);transition:background-color .3s}
+.arriba.firme{background:var(--hondo)}
+.marca{display:flex;align-items:center;gap:.75rem;margin-right:auto;text-decoration:none}
+.marca .torre{height:2.7rem;width:auto;color:var(--laton)}
+.marca b{display:block;font-size:1.4rem;line-height:1.05;letter-spacing:-.015em}
+.marca small{display:block;font-size:.92rem;line-height:1.2;color:var(--suave-osc)}
+.arriba nav{display:flex;gap:1.7rem}
+.arriba nav a,.marca{white-space:nowrap}
+.arriba nav a{text-decoration:none;padding:.5rem 0}
+.arriba nav a:hover{text-decoration:underline;text-decoration-color:var(--laton);text-decoration-thickness:2px;text-underline-offset:.45em}
+.arriba .boton{min-height:2.8rem;padding:.3rem 1.1rem}
+
+/* Portada en capas: fondo, título y torre se mueven a distinta velocidad */
+.portada{--foco:var(--laton-claro);margin-top:calc(var(--alto-menu)*-1);background:var(--hondo);color:var(--piedra)}
+.mueve .portada{height:235svh}
+.escena{position:sticky;top:0;height:100svh;min-height:36rem;overflow:hidden}
+.mundo{position:absolute;right:0;top:50%;width:max(100%,150svh);aspect-ratio:3/2;transform:translateY(-50%)}
+.mundo img{position:absolute}
+.fondo{inset:0;width:100%;height:100%;transform-origin:82% 75%;will-change:transform}
+.pieza{height:53%;width:auto;max-width:none;left:82%;bottom:24.5%;translate:-50% 0;transform-origin:50% 100%;will-change:transform;filter:drop-shadow(-1.2rem .3rem .9rem rgb(0 0 0/.55))}
+.velo{position:absolute;inset:0;background:linear-gradient(rgb(5 28 27/.88),rgb(5 28 27/0) 9.5rem),linear-gradient(90deg,var(--hondo) 8%,rgb(5 28 27/.7) 40%,rgb(5 28 27/0) 62%)}
+.dicho{position:absolute;left:var(--margen);top:50%;width:min(41rem,calc(100% - var(--margen)*2));translate:0 -46%;will-change:transform,opacity}
+.dicho h1{font-size:clamp(2.9rem,6.500vw,6.1rem);line-height:.98;letter-spacing:-.035em}
+.dicho p{margin-top:1.5rem;max-width:31rem;font-size:1.25rem;line-height:1.45;color:#d3dad4}
+.acciones{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.segundo{opacity:0;visibility:hidden}
+.segundo span{display:block;font-weight:700;font-size:clamp(2.200rem,4.600vw,4.300rem);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+.segundo span+span{margin-top:1.2rem;color:var(--laton-claro)}
+html:not(.mueve) .segundo{display:none}
+
+/* Tablero */
+.situacion{--foco:var(--laton-claro);background:var(--hondo);color:var(--piedra);padding:var(--aire) var(--margen)}
+.situacion>p{margin-top:1rem;max-width:36rem;color:var(--suave-osc)}
+.juego{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2rem,4.500vw,5rem);margin-top:3rem;align-items:center}
+.tablero{position:relative;display:grid;grid-template-columns:repeat(3,1fr);--cols:3;--filas:2}
+.casillero{position:relative;overflow:hidden;aspect-ratio:1;border:0;padding:clamp(.8rem,1.300vw,1.3rem);display:flex;align-items:flex-start;text-align:left;cursor:pointer;background:var(--hondo);color:#fff;font-weight:650;font-size:clamp(1.1rem,1.500vw,1.450rem);line-height:1.12}
+.casillero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.8);transition:filter .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.casillero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(0 0 0/.8),transparent 62%);transition:background-color .3s}
+/* Los casilleros pares llevan un velo verdín: así se sigue leyendo como tablero */
+.casillero.par::after{background-color:rgb(18 60 52/.5)}
+.casillero span{position:relative;z-index:1;max-width:8.500em}
+.casillero:hover img{filter:brightness(.95);transform:scale(1.05)}
+.casillero[aria-selected=true] img{filter:brightness(1.12);transform:scale(1.07);transition-delay:var(--llega,0s)}
+.casillero[aria-selected=true]::after{background-color:transparent}
+.casillero[aria-selected=true]{box-shadow:inset 0 -5px var(--laton)}
+.casillero:focus-visible{outline-offset:-6px}
+.ficha{position:absolute;z-index:2;pointer-events:none;width:calc(100%/var(--cols));height:calc(100%/var(--filas));left:calc(100%/var(--cols)*var(--x,0));top:calc(100%/var(--filas)*var(--y,0))}
+.ficha img{position:absolute;right:6%;bottom:6%;height:62%;width:auto;filter:drop-shadow(-.4rem .3rem .5rem rgb(0 0 0/.7))}
+.paneles{display:grid}
+.panel{grid-area:1/1;visibility:hidden;opacity:0}
+.panel.activo{visibility:visible;opacity:1;transition:opacity .25s var(--llega,0s)}
+.panel h3{font-size:clamp(1.600rem,2.400vw,2.150rem);line-height:1.12}
+.panel ol{margin:1.2rem 0 1.8rem;border-top:1px solid rgb(228 225 218/.22)}
+.panel li{padding:.85rem 0;border-bottom:1px solid rgb(228 225 218/.22);color:#d3dad4}
+.mueve .ficha{transition:left var(--dx,.3s) cubic-bezier(.5,0,.2,1),top var(--dy,.3s) cubic-bezier(.5,0,.2,1) var(--dx,0s)}
+
+/* Prevención */
+.prevencion{background:var(--piedra);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:3rem clamp(2rem,6vw,6rem);padding:var(--aire) var(--margen)}
+.prevencion p{margin-top:1.3rem;max-width:33rem}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:2.200rem 2.400rem;align-content:start}
+.plan .icono{width:3.2rem;height:3.2rem;padding:.8rem;border-radius:.6rem;background:var(--verdin);color:var(--laton-claro);margin-bottom:.9rem}
+.plan b{display:block;font-size:1.35rem;line-height:1.2}
+.plan span{display:block;margin-top:.3rem;color:var(--suave)}
+.prevencion .norma{color:var(--suave);font-size:1rem}
+
+/* Artículo 18: la frase se graba sobre la fachada a medida que se baja */
+.articulo{background:var(--hondo);color:#fff}
+.mueve .articulo{height:230svh}
+.fachada{position:sticky;top:0;height:100svh;min-height:30rem;overflow:hidden;display:grid;align-items:center;padding:0 var(--margen)}
+.fachada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.fachada::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(5 28 27/.92),rgb(5 28 27/.45))}
+.fachada figure{position:relative;z-index:1}
+.fachada blockquote{font-weight:700;font-size:clamp(2.300rem,6.200vw,6rem);line-height:1.04;letter-spacing:-.03em;max-width:12.500em;text-wrap:balance}
+.mueve .fachada blockquote span{opacity:calc(.16 + .84*var(--luz,0))}
+.fachada figcaption{margin-top:1.8rem;font-size:1.2rem;color:var(--laton-claro)}
+
+/* Cómo es una causa: las cinco etapas, en orden, sobre una misma línea */
+.causa{padding:var(--aire) var(--margen)}
+.causa>div p{margin-top:1rem;max-width:34rem;color:var(--suave)}
+.causa ol{display:grid;grid-template-columns:repeat(5,1fr);margin-top:3.500rem;counter-reset:etapa}
+.causa li{position:relative;counter-increment:etapa;padding:3.400rem 1.600rem 0 0;display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:.6rem}
+.causa li::before{content:counter(etapa);position:absolute;z-index:1;left:0;top:0;width:2.400rem;height:2.400rem;display:grid;place-items:center;border-radius:.5rem;background:var(--verdin);color:var(--laton-claro);font-weight:700}
+.causa li:not(:last-child)::after{content:"";position:absolute;left:0;right:0;top:1.150rem;height:2px;background:var(--laton)}
+.causa h3{font-size:1.45rem;line-height:1.15}
+.hago{align-self:start;padding-top:.8rem;border-top:1px solid #c9c6bc}
+.hago b{display:block;color:var(--caoba)}
+
+/* Delitos */
+.delitos{--foco:var(--laton-claro);background:var(--caoba);color:#f3e9e2;padding:var(--aire) var(--margen);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:3rem clamp(2rem,6vw,6rem)}
+.delitos .intro p{margin-top:1.2rem;max-width:24rem;color:#dcc3b8}
+.delitos ul{display:grid;grid-template-columns:1fr 1fr;column-gap:3rem}
+.delitos li{padding:1.05rem 0;border-top:1px solid rgb(243 233 226/.22)}
+.delitos b{display:block;font-size:1.4rem;line-height:1.2}
+.delitos span{color:#dcc3b8}
+
+/* Quién soy */
+.quien{padding:var(--aire) var(--margen);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.500rem clamp(2rem,6vw,6rem)}
+.quien dl{margin-top:2rem}
+.quien dl div{display:grid;grid-template-columns:9.500rem 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid #c9c6bc}
+dt{font-weight:650}
+
+/* La primera reunión: la misma foto se acerca a lo que cuenta cada paso */
+.reunion{background:var(--hondo);color:var(--piedra);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.camara{position:sticky;top:0;height:100svh;overflow:hidden}
+.camara img{width:100%;height:100%;object-fit:cover;object-position:50% 90%;will-change:transform}
+.reunion ol{padding:0 var(--margen) 0 clamp(1.500rem,6vw,6rem)}
+.reunion li{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.reunion h3{font-size:clamp(2.100rem,4vw,3.500rem);line-height:1.05}
+.reunion li p{margin-top:1.1rem;max-width:28rem;font-size:1.25rem;color:#d3dad4}
+.mueve .reunion li{opacity:.25;transition:opacity .4s}.mueve .reunion li.ahora{opacity:1}
+html:not(.mueve) .reunion li{min-height:0;padding:3rem 0}html:not(.mueve) .camara{height:auto;min-height:32rem}
+
+/* Preguntas */
+.preguntas{background:var(--piedra);padding:var(--aire) var(--margen);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2.500rem clamp(2rem,6vw,6rem)}
+details{border-top:1px solid #bdb9ad}details:last-child{border-bottom:1px solid #bdb9ad}
+summary{display:flex;justify-content:space-between;gap:1.5rem;align-items:center;padding:1.15rem 0;cursor:pointer;list-style:none;font-weight:650;font-size:1.3rem;line-height:1.25}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:.65rem;height:.65rem;flex:none;margin-right:.4rem;border:solid var(--caoba);border-width:0 2.5px 2.5px 0;transform:translateY(-25%) rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(20%) rotate(225deg)}
+summary:hover{color:var(--caoba)}
+details p{padding:0 2.500rem 1.400rem 0;max-width:42rem}
+
+/* Contacto */
+.contacto{--foco:var(--laton-claro);position:relative;overflow:hidden;background:var(--verdin);color:var(--piedra);padding:var(--aire) var(--margen)}
+.contacto>.guardia{position:absolute;right:clamp(1rem,9vw,11rem);bottom:-4%;height:94%;width:auto;max-width:none;filter:drop-shadow(-2rem 0 2.500rem rgb(0 0 0/.45));will-change:transform}
+.contacto>div{position:relative;max-width:38rem}
+.contacto h2{font-size:clamp(2.800rem,6vw,5.400rem)}
+.contacto p{margin-top:1.4rem;font-size:1.25rem;color:#d3dad4;max-width:33rem}
+
+/* Mapa */
+.mapa{position:relative;background:#cfd6d0}
+.mapa iframe{display:block;width:100%;height:32rem;border:0;filter:grayscale(1) sepia(.12) contrast(.95)}
+.lugar{position:absolute;left:var(--margen);top:50%;translate:0 -50%;width:min(25rem,calc(100% - var(--margen)*2));background:var(--piedra-clara);padding:2rem;border-radius:.6rem}
+.lugar h2{font-size:1.9rem}
+.lugar dl{margin:1.2rem 0 1.5rem;display:grid;gap:.9rem}
+.lugar .boton{background:var(--verdin);color:#fff;width:100%}.lugar .boton:hover{background:var(--caoba)}
+
+/* Pie */
+footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);padding:clamp(3.500rem,6vw,5.500rem) var(--margen) 2rem}
+.pie{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.3fr;gap:2.500rem 3rem}
+.pie img{width:17rem}
+.pie p{margin-top:1.3rem;max-width:22rem}
+.pie h3{font-size:1.1rem;color:var(--piedra);letter-spacing:0;margin-bottom:.8rem}
+.pie li{padding:.25rem 0}.pie a{text-decoration:none}.pie a:hover{color:#fff;text-decoration:underline;text-underline-offset:.3em}
+.legal{margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgb(228 225 218/.18);font-size:.98rem;display:flex;flex-wrap:wrap;gap:.6rem 3rem;justify-content:space-between}
+.legal p:last-child{max-width:46rem}
+
+.barra{display:none}
+.aviso{position:fixed;left:50%;bottom:6rem;translate:-50% 0;z-index:30;background:var(--laton-claro);color:#1a1206;padding:.8rem 1.2rem;border-radius:.6rem;width:max-content;max-width:calc(100vw - 2rem)}
+.aviso:empty{display:none}
+
+@media (max-width:1240px){.arriba nav{display:none}}
+@media (max-width:1080px){
+  .causa ol{grid-template-columns:minmax(0,1fr);margin-top:2.500rem}
+  .causa li{display:block;padding:.2rem 0 2.200rem 3.800rem;max-width:40rem}
+  .causa li:not(:last-child)::after{left:1.150rem;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .causa li p{margin-top:.5rem}
+  .juego,.prevencion,.delitos,.quien,.preguntas{grid-template-columns:minmax(0,1fr)}
+  .pie{grid-template-columns:1fr 1fr}
+}
+/* Pantallas verticales: texto arriba, escritorio abajo */
+@media (max-width:700px),(orientation:portrait){
+  .mundo{top:auto;bottom:0;width:max(100%,78svh);transform:none}
+  .velo{background:linear-gradient(var(--hondo) 44%,rgb(5 28 27/0) 66%)}
+  .dicho{top:calc(var(--alto-menu) + 2.2rem);translate:none}
+  .dicho h1{font-size:clamp(2.500rem,12vw,5rem)}
+  .dicho p{font-size:1.12rem;margin-top:1rem}
+}
+@media (max-width:700px){
+  :root{--alto-menu:4.200rem}
+  .arriba .boton{display:none}
+  .mundo{bottom:3.4rem}
+  .acciones{margin-top:1.300rem}.acciones .boton{flex:1 1 100%}
+  .portada .acciones .linea{display:none}
+  .tablero{grid-template-columns:1fr 1fr;--cols:2;--filas:3;margin:0 calc(var(--margen)*-1)}
+  .casillero{font-size:1.15rem}
+  .panel .boton,.pie img{width:100%}.pie img{max-width:16rem}
+  .plan{gap:1.800rem 1.200rem}.plan b{font-size:1.2rem}
+  .delitos ul{grid-template-columns:1fr}
+  .quien dl div{grid-template-columns:7rem 1fr}
+  .reunion{grid-template-columns:minmax(0,1fr)}
+  .camara{height:52svh;z-index:1}
+  .reunion ol{padding:0 var(--margen)}
+  .reunion li{min-height:62svh;justify-content:flex-start;padding-top:2.200rem}
+  .reunion li:last-child{min-height:48svh}
+  .contacto{padding-bottom:22rem}
+  .contacto>.guardia{height:26rem;right:50%;translate:50% 0;bottom:-7rem}
+  .mapa iframe{height:22rem}
+  .lugar{position:relative;left:auto;top:auto;translate:none;width:auto;border-radius:0;padding:2rem var(--margen)}
+  .pie{grid-template-columns:1fr}
+  .barra{--foco:var(--caoba);position:fixed;inset:auto 0 0;z-index:15;display:grid;grid-template-columns:1fr 1.500fr;background:var(--hondo);padding-bottom:env(safe-area-inset-bottom)}
+  .barra .boton{border:0;border-radius:0;color:var(--piedra)}.barra .laton{color:#1a1206}
+  footer{padding-bottom:6.500rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="torre" viewBox="0 0 216 324"><path fill-rule="evenodd" d="M14 0h40v30h30V0h48v30h30V0h40v54l-16 16H30L14 54ZM35 83h146v11l-6 6H41l-6-6ZM50 110h116l4 147H46ZM69.500 128.500v110a6.500 6.500 0 0 0 13 0v-110a6.500 6.500 0 0 0-13 0Zm32 0v110a6.500 6.500 0 0 0 13 0v-110a6.500 6.500 0 0 0-13 0Zm32 0v110a6.500 6.500 0 0 0 13 0v-110a6.500 6.500 0 0 0-13 0ZM23 288v-16l6-6h158l6 6v16ZM0 324v-19l6-7h204l6 7v19Z"/></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.100-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.800-2.950-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.23-.08-.39-.12-.56.13-.16.240-.64.800-.78.960-.14.170-.29.190-.54.060a6.700 6.700 0 0 1-3.350-2.930c-.25-.430.250-.400.720-1.340.080-.160.040-.300-.020-.430l-.760-1.830c-.200-.480-.400-.410-.560-.420h-.470a.900.900 0 0 0-.660.310c-.230.250-.870.850-.870 2.070s.890 2.400 1.010 2.570c.130.160 1.750 2.670 4.240 3.740 1.570.680 2.190.740 2.980.620.480-.070 1.460-.600 1.670-1.180.200-.580.200-1.070.140-1.180-.060-.100-.220-.160-.470-.290Z"/></symbol>
+  <symbol id="tel" viewBox="0 0 24 24"><path d="M6.600 10.800a15.100 15.100 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.400 11.400 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1Z"/></symbol>
+  <symbol id="lupa" viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.900 14.320l5.390 5.390 1.420-1.420-5.390-5.390A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></symbol>
+  <symbol id="carpeta" viewBox="0 0 24 24"><path d="M3 4h7l2 3h9v13H3V4Zm2 5v9h14V9H5Z"/></symbol>
+  <symbol id="hoja" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5V2Zm2 2v16h10V7h-3V4H7Zm2 6h6v2H9v-2Zm0 4h6v2H9v-2Z"/></symbol>
+</svg>
+<div class="carga" aria-hidden="true"><svg viewBox="0 0 216 324"><path style="--n:4" fill-rule="evenodd" d="M14 0h40v30h30V0h48v30h30V0h40v54l-16 16H30L14 54Z"/><path style="--n:3" fill-rule="evenodd" d="M35 83h146v11l-6 6H41l-6-6Z"/><path style="--n:2" fill-rule="evenodd" d="M50 110h116l4 147H46ZM69.5 128.5v110a6.5 6.5 0 0 0 13 0v-110a6.5 6.5 0 0 0-13 0Zm32 0v110a6.5 6.5 0 0 0 13 0v-110a6.5 6.5 0 0 0-13 0Zm32 0v110a6.5 6.5 0 0 0 13 0v-110a6.5 6.5 0 0 0-13 0Z"/><path style="--n:1" fill-rule="evenodd" d="M23 288v-16l6-6h158l6 6v16Z"/><path style="--n:0" fill-rule="evenodd" d="M0 324v-19l6-7h204l6 7v19Z"/></svg><b>Julián Torres</b></div>
+
+<!-- Sacar esta franja cuando se carguen los datos reales -->
+<p class="muestra">Muestra de diseño con datos de ejemplo</p>
+
+<header class="arriba">
+  <a class="marca" href="#contenido">
+    <svg class="torre" viewBox="0 0 216 324" aria-hidden="true"><use href="#torre"/></svg>
+    <span><b>Julián Torres</b><small>Abogado penalista</small></span>
+  </a>
+  <nav aria-label="Secciones">
+    <a href="#situacion">Tu situación</a><a href="#prevencion">Prevención</a><a href="#causa">La causa</a><a href="#delitos">Delitos</a><a href="#quien">Quién soy</a><a href="#preguntas">Preguntas</a><a href="#ubicacion">Ubicación</a>
+  </nav>
+  <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+</header>
+
+<main id="contenido">
+<section class="portada">
+  <div class="escena">
+    <div class="mundo"><img class="fondo" src="img/portada.webp" width="1536" height="1024" alt="Escritorio con expedientes y, por la ventana, la cúpula del Congreso" fetchpriority="high"></div>
+    <div class="velo"></div>
+    <div class="dicho primero">
+      <h1>Tu defensa empieza antes de declarar</h1>
+      <p>Soy Julián Torres, abogado penalista. Defiendo a personas detenidas, citadas o denunciadas, y le explico cada paso a su familia.</p>
+      <div class="acciones">
+        <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por WhatsApp</a>
+        <a class="boton linea" data-tel><svg class="icono" aria-hidden="true"><use href="#tel"/></svg>Llamar</a>
+      </div>
+    </div>
+    <p class="dicho segundo"><span>En ajedrez, la torre protege al rey.</span><span>En tu causa, ese lugar lo ocupo yo.</span></p>
+    <div class="mundo"><img class="pieza" src="img/torre.webp" alt="Torre de ajedrez de latón"></div>
+  </div>
+</section>
+
+<section class="situacion" id="situacion">
+  <h2>¿Qué está pasando?</h2>
+  <p>Elegí el casillero que más se parece a tu situación y leé qué hacer mientras te comunicás con un abogado.</p>
+  <div class="juego">
+    <div class="tablero" role="tablist" aria-label="Situaciones">
+      <button class="casillero" role="tab" id="t0" aria-controls="p0" aria-selected="true"><img src="img/detencion.webp" width="506" height="506" alt="" loading="lazy"><span>Detuvieron a un familiar</span></button>
+      <button class="casillero" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex=-1><img src="img/allanamiento.webp" width="506" height="506" alt="" loading="lazy"><span>Están allanando mi casa</span></button>
+      <button class="casillero" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex=-1><img src="img/citacion.webp" width="506" height="506" alt="" loading="lazy"><span>Me llegó una citación</span></button>
+      <button class="casillero" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex=-1><img src="img/denuncia.webp" width="506" height="506" alt="" loading="lazy"><span>Me denunciaron</span></button>
+      <button class="casillero" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex=-1><img src="img/denunciar.webp" width="506" height="506" alt="" loading="lazy"><span>Quiero denunciar</span></button>
+      <button class="casillero" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex=-1><img src="img/condena.webp" width="506" height="506" alt="" loading="lazy"><span>Hay una condena</span></button>
+      <span class="ficha" aria-hidden="true"><img src="img/torre-chica.webp" alt=""></span>
+    </div>
+    <div class="paneles">
+      <div class="panel activo" role="tabpanel" id="p0" aria-labelledby="t0">
+        <h3>Ubicá dónde está y quién interviene</h3>
+        <ol>
+          <li>Preguntá en qué comisaría o dependencia está, y qué fiscalía o juzgado lleva la causa.</li>
+          <li>Si podés hablarle, recordale que puede guardar silencio. Callarse no cuenta como admisión.</li>
+          <li>Podés proponer vos un abogado de confianza; después la persona detenida lo confirma.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, detuvieron a un familiar. Está en: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una detención</a>
+      </div>
+      <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+        <h3>Pedí la orden y mantené la calma</h3>
+        <ol>
+          <li>Pedí la copia de la orden y fijate que el domicilio sea el tuyo.</li>
+          <li>No te resistas ni muevas nada. No hace falta que contestes sobre el hecho.</li>
+          <li>Leé el acta completa antes de firmar y pedí que anoten lo que no coincida.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, hay un allanamiento en: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un allanamiento</a>
+      </div>
+      <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2">
+        <h3>Mirá en qué carácter te citan</h3>
+        <ol>
+          <li>Buscá si dice imputado o testigo: tus derechos y obligaciones cambian.</li>
+          <li>Sacale una foto entera al papel, con el número de causa y la fecha.</li>
+          <li>No faltes sin avisar. Si sos imputado, hablá con un abogado antes de ir.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, me llegó una citación para el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una citación</a>
+      </div>
+      <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3">
+        <h3>No contactes a quien te denunció</h3>
+        <ol>
+          <li>Ni en persona, ni por mensaje, ni a través de otros. Puede complicar tu situación.</li>
+          <li>Conservá chats, fotos y archivos como están. Pueden servir para tu defensa.</li>
+          <li>Anotá fechas, lugares y quiénes estaban mientras lo tenés fresco.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, hay una denuncia en mi contra. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una denuncia</a>
+      </div>
+      <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4">
+        <h3>Primero, que estés a salvo</h3>
+        <ol>
+          <li>Si hay peligro en este momento, llamá al 911.</li>
+          <li>Guardá mensajes, audios y comprobantes completos, sin recortarlos.</li>
+          <li>Si hubo lesiones, hacete atender y pedí la constancia médica.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, quiero hacer una denuncia. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir para denunciar</a>
+      </div>
+      <div class="panel" role="tabpanel" id="p5" aria-labelledby="t5">
+        <h3>Buscá la fecha de notificación</h3>
+        <ol>
+          <li>Los plazos para recurrir son cortos y se cuentan desde que se notifica la sentencia.</li>
+          <li>Consultá con lo que tengas. Los papeles que falten se piden después.</li>
+          <li>Si la persona está presa, anotá en qué unidad y desde cuándo.</li>
+        </ol>
+        <a class="boton laton" data-wa="Hola Julián, hay una condena notificada el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una condena</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prevencion" id="prevencion">
+  <div>
+    <h2>Si creés que te investigan, no esperes la citación</h2>
+    <p>Antes de una detención o un allanamiento también hay trabajo para hacer. Vemos juntos qué riesgo hay y armamos un plan.</p>
+    <p class="norma">Una persona imputada puede pedir la exención de prisión hasta que se dicte la prisión preventiva. Decide un juez, según el caso. Código Procesal Penal de la Nación, artículo 316. En otras jurisdicciones rigen otras reglas.</p>
+  </div>
+  <ul class="plan">
+    <li><svg class="icono" aria-hidden="true"><use href="#lupa"/></svg><b>Averiguar</b><span>Si existe una causa, dónde está y de qué se trata.</span></li>
+    <li><svg class="icono" aria-hidden="true"><use href="#carpeta"/></svg><b>Resguardar</b><span>Los documentos y mensajes que te sirven, sin alterarlos.</span></li>
+    <li><svg class="icono" viewBox="0 0 216 324" aria-hidden="true"><use href="#torre"/></svg><b>Planificar</b><span>Qué hacer si te citan, te allanan o te detienen.</span></li>
+    <li><svg class="icono" aria-hidden="true"><use href="#hoja"/></svg><b>Presentarse</b><span>Pedir acceso al expediente y lo que corresponda a tu caso.</span></li>
+  </ul>
+</section>
+
+<section class="articulo" aria-label="Constitución Nacional, artículo 18">
+  <div class="fachada">
+    <img src="img/columnas.webp" width="1536" height="1024" loading="lazy" alt="">
+    <figure><blockquote><span>Es</span> <span>inviolable</span> <span>la</span> <span>defensa</span> <span>en</span> <span>juicio</span> <span>de</span> <span>la</span> <span>persona</span> <span>y</span> <span>de</span> <span>los</span> <span>derechos.</span></blockquote><figcaption>Constitución Nacional, artículo 18</figcaption></figure>
+  </div>
+</section>
+
+<section class="causa" id="causa">
+  <div>
+    <h2>Cómo es una causa penal</h2>
+    <p>Los nombres y los plazos cambian según la jurisdicción, pero el recorrido suele ser este.</p>
+  </div>
+  <ol>
+    <li><h3>El inicio</h3><p>Hay una denuncia, una detención o un allanamiento.</p><p class="hago"><b>Qué hago yo</b>Reviso si se hizo como marca la ley.</p></li>
+    <li><h3>La investigación</h3><p>La fiscalía junta pruebas.</p><p class="hago"><b>Qué hago yo</b>Pido el expediente, controlo esas pruebas y propongo las nuestras.</p></li>
+    <li><h3>La declaración</h3><p>Te citan para escucharte. Podés declarar o guardar silencio.</p><p class="hago"><b>Qué hago yo</b>Decidimos juntos qué conviene y lo preparamos antes.</p></li>
+    <li><h3>El juicio</h3><p>Se discute la prueba ante el tribunal.</p><p class="hago"><b>Qué hago yo</b>Evalúo antes si hay otra salida y, si no, te defiendo en la audiencia.</p></li>
+    <li><h3>Los recursos</h3><p>Otro tribunal puede revisar la sentencia, dentro de un plazo.</p><p class="hago"><b>Qué hago yo</b>Si es desfavorable, preparo el recurso a tiempo.</p></li>
+  </ol>
+</section>
+
+<section class="delitos" id="delitos">
+  <div class="intro">
+    <h2>Causas que defiendo</h2>
+    <p>Si la tuya no está en la lista, escribime igual y te digo si puedo tomarla.</p>
+  </div>
+  <ul>
+    <li><b>Estafas y defraudaciones</b><span>Virtuales, con cheques, administración fraudulenta</span></li>
+    <li><b>Robos y hurtos</b><span>Tentativa, robo agravado, encubrimiento</span></li>
+    <li><b>Lesiones y homicidios</b><span>Peleas, legítima defensa, hechos culposos</span></li>
+    <li><b>Accidentes de tránsito</b><span>Con personas heridas o fallecidas</span></li>
+    <li><b>Drogas</b><span>Tenencia, comercio y transporte</span></li>
+    <li><b>Armas</b><span>Tenencia y portación</span></li>
+    <li><b>Delitos sexuales</b><span>Defensa o representación de la víctima</span></li>
+    <li><b>Violencia familiar y de género</b><span>Amenazas, lesiones y restricciones</span></li>
+    <li><b>Delitos informáticos</b><span>Accesos indebidos, difusión de imágenes</span></li>
+    <li><b>Delitos económicos</b><span>Causas tributarias, aduaneras y societarias</span></li>
+  </ul>
+</section>
+
+<section class="quien" id="quien">
+  <h2>Que entiendas tu causa también es parte de la defensa</h2>
+  <div>
+    <p>Para la mayoría es la primera vez frente a un juzgado. Te cuento qué puede pasar, qué opciones hay y qué riesgos tiene cada una, sin palabras difíciles. No prometo resultados: nadie puede hacerlo.</p>
+    <dl>
+      <div><dt>Matrícula</dt><dd>T° 000 F° 000, CPACF</dd></div>
+      <div><dt>Formación</dt><dd>Universidad de Buenos Aires</dd></div>
+      <div><dt>Dónde trabajo</dt><dd>CABA, Provincia de Buenos Aires y justicia federal</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="reunion" aria-label="Cómo es la primera reunión">
+  <div class="camara"><img src="img/sala.webp" width="1024" height="1536" loading="lazy" alt="Dos sillones de cuero, un expediente y una carpeta sobre el escritorio"></div>
+  <ol>
+    <li class="ahora"><h3>Nos sentamos y me contás qué pasó</h3><p>A solas y sin apuro. Lo que hablás con tu defensor es confidencial.</p></li>
+    <li><h3>Abrimos el expediente</h3><p>Reviso qué dice la causa y cómo se consiguió cada prueba.</p></li>
+    <li><h3>Te llevás el plan por escrito</h3><p>Los pasos que siguen, las opciones que tenés y los honorarios.</p></li>
+  </ol>
+</section>
+
+<section class="preguntas" id="preguntas">
+  <h2>Preguntas frecuentes</h2>
+  <div>
+    <details open><summary>¿Tengo que declarar si me citan como imputado?</summary><p>No estás obligado. Podés guardar silencio y eso no puede tomarse como admisión ni como indicio de culpabilidad. Si conviene declarar o no se decide después de ver la causa.</p></details>
+    <details><summary>¿Puedo hablar a solas con mi abogado antes?</summary><p>Sí. La entrevista con tu defensor es libre, privada y confidencial.</p></details>
+    <details><summary>¿Pueden allanar una casa de noche?</summary><p>En la justicia federal la regla para una vivienda es el horario diurno. La excepción es que haya peligro en la demora, y la orden tiene que explicarlo. Cada provincia tiene su propio código.</p></details>
+    <details><summary>Ya tengo defensor oficial, ¿puedo cambiar?</summary><p>Sí. Podés elegir un abogado de tu confianza aunque la causa ya haya empezado.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Depende de la etapa y de la complejidad de la causa. Los honorarios se acuerdan por escrito antes de empezar.</p></details>
+  </div>
+</section>
+
+<section class="contacto" id="contacto">
+  <img class="guardia" src="img/torre.webp" alt="" loading="lazy">
+  <div>
+    <h2>Contame qué está pasando</h2>
+    <p>Por mensaje no hace falta que des detalles del hecho. Eso lo hablamos en privado.</p>
+    <div class="acciones">
+      <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por WhatsApp</a>
+      <a class="boton linea" data-tel><svg class="icono" aria-hidden="true"><use href="#tel"/></svg>Llamar</a>
+    </div>
+  </div>
+</section>
+
+<section class="mapa" id="ubicacion">
+  <iframe title="Mapa de la zona del estudio" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Talcahuano+500,+Buenos+Aires&amp;z=16&amp;hl=es&amp;output=embed"></iframe>
+  <div class="lugar">
+    <h2>El estudio</h2>
+    <dl>
+      <div><dt>Dirección</dt><dd>Talcahuano 500, piso 4, CABA</dd></div>
+      <div><dt>Horario</dt><dd>Lunes a viernes, de 9 a 18. Con turno.</dd></div>
+      <div><dt>Cómo llegar</dt><dd>Subte D, estación Tribunales</dd></div>
+    </dl>
+    <a class="boton" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Talcahuano+500,+Buenos+Aires">Abrir en Google Maps</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="pie">
+    <div>
+      <img src="marca/logo/logo-horizontal-sobre-oscuro.svg" alt="Julián Torres, abogado penalista">
+      <p>Defensa penal en CABA, Provincia de Buenos Aires y justicia federal.</p>
+    </div>
+    <nav aria-label="Pie de página"><h3>Secciones</h3><ul><li><a href="#situacion">Tu situación</a></li><li><a href="#prevencion">Prevención</a></li><li><a href="#causa">La causa</a></li><li><a href="#delitos">Delitos</a></li><li><a href="#quien">Quién soy</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#ubicacion">Ubicación</a></li></ul></nav>
+    <div><h3>Situaciones</h3><ul><li><a href="#situacion" data-ir="0">Detuvieron a un familiar</a></li><li><a href="#situacion" data-ir="1">Están allanando mi casa</a></li><li><a href="#situacion" data-ir="2">Me llegó una citación</a></li><li><a href="#situacion" data-ir="3">Me denunciaron</a></li><li><a href="#situacion" data-ir="4">Quiero denunciar</a></li><li><a href="#situacion" data-ir="5">Hay una condena</a></li></ul></div>
+    <div><h3>Contacto</h3><ul>
+      <li>11 5555-0142</li><li>consultas@ejemplo.com.ar</li><li>Talcahuano 500, piso 4, CABA</li><li>Lunes a viernes, de 9 a 18</li>
+    </ul></div>
+  </div>
+  <div class="legal">
+    <p>Julián Torres, abogado. T° 000 F° 000, CPACF.</p>
+    <p>La información de esta página es general y no reemplaza una consulta. Escribir por acá no crea por sí solo una relación entre abogado y cliente.</p>
+  </div>
+</footer>
+
+<div class="barra">
+  <a class="boton" data-tel><svg class="icono" aria-hidden="true"><use href="#tel"/></svg>Llamar</a>
+  <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+</div>
+<div class="aviso" role="status"></div>
+
+<script>
+// Único lugar donde se cargan los teléfonos. Formato: 54911XXXXXXXX, sin +, espacios ni guiones.
+const WHATSAPP = "";
+const TELEFONO = "";
+
+// Mientras falte el número real, el botón lo avisa en vez de escribirle a un desconocido.
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const aviso = $(".aviso");
+let reloj;
+function conectar(selector, numero, armar) {
+  $$(selector).forEach(a => {
+    a.href = numero ? armar(a) : "#contacto";
+    if (numero) return;
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      aviso.textContent = "Es una muestra: el número es de ejemplo.";
+      clearTimeout(reloj);
+      reloj = setTimeout(() => aviso.textContent = "", 3500);
+    });
+  });
+}
+conectar("[data-wa]", WHATSAPP, a => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(a.dataset.wa));
+conectar("[data-tel]", TELEFONO, () => "tel:+" + TELEFONO);
+
+// Tablero: la torre va en línea recta, primero de costado y después para arriba o abajo, como en el ajedrez.
+const tablero = $(".tablero"), casilleros = $$("[role=tab]"), paneles = $$("[role=tabpanel]"), juego = $(".juego");
+const columnas = () => +getComputedStyle(tablero).getPropertyValue("--cols");
+let actual = 0;
+function ubicar(n, animar) {
+  const c = columnas(), x = n % c, y = Math.floor(n / c);
+  const dx = animar ? Math.abs(x - actual % c) * .22 : 0, dy = animar ? Math.abs(y - Math.floor(actual / c)) * .22 : 0;
+  for (const [k, v] of Object.entries({"--x": x, "--y": y, "--dx": dx + "s", "--dy": dy + "s", "--llega": Math.max(0, dx + dy - .1) + "s"}))
+    juego.style.setProperty(k, v);
+  casilleros.forEach((b, i) => b.classList.toggle("par", (i % c + Math.floor(i / c)) % 2 === 1));
+}
+function elegir(n, mover) {
+  ubicar(n, true);
+  actual = n;
+  casilleros.forEach((b, i) => { b.setAttribute("aria-selected", i === n); b.tabIndex = i === n ? 0 : -1; });
+  paneles.forEach((p, i) => p.classList.toggle("activo", i === n));
+  // En el celular el texto queda debajo del tablero: se baja hasta ahí cuando la torre llega.
+  if (mover && matchMedia("(max-width:1080px)").matches)
+    setTimeout(() => paneles[n].scrollIntoView({block: "center"}), 550);
+}
+casilleros.forEach((b, i) => b.addEventListener("click", () => elegir(i, true)));
+$$("[data-ir]").forEach(a => a.addEventListener("click", () => elegir(+a.dataset.ir, false)));
+tablero.addEventListener("keydown", e => {
+  const paso = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: columnas(), ArrowUp: -columnas()}[e.key];
+  if (!paso) return;
+  e.preventDefault();
+  const n = actual + paso;
+  if (n < 0 || n >= casilleros.length) return;
+  elegir(n, false);
+  casilleros[n].focus({preventScroll: true});
+});
+ubicar(0, false);
+
+// Efectos de scroll. Sólo mueven transform y opacidad, y sólo de lo que está en pantalla.
+const mueve = document.documentElement.classList.contains("mueve");
+const tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const tramo = (p, a, b) => tope((p - a) / (b - a));
+const portada = $(".portada"), fondo = $(".fondo"), pieza = $(".pieza"), primero = $(".primero"), segundo = $(".segundo");
+const articulo = $(".articulo"), fachada = $(".fachada img"), palabras = $$(".fachada blockquote span");
+const reunion = $(".reunion"), foto = $(".camara img"), pasos = $$(".reunion li");
+const contacto = $(".contacto"), guardia = $(".guardia"), menu = $(".arriba");
+// Punto de la foto al que se acerca la cámara en cada paso: los sillones, el expediente y la carpeta (x, y en %, acercamiento).
+const focos = [[50, 40, 1.08], [55, 66, 2], [30, 86, 1.5]];
+let px = 0, py = 0, mx = 0, my = 0, suave = {}, corriendo = false;
+
+function cuadro() {
+  const alto = innerHeight;
+  let sigue = false;
+  // Cada valor alcanza de a poco al scroll: eso da la sensación de peso.
+  const seguir = (k, v) => {
+    const antes = suave[k] ?? v, ahora = Math.abs(v - antes) < .0006 ? v : antes + (v - antes) * .16;
+    if (ahora !== v) sigue = true;
+    return suave[k] = ahora;
+  };
+  const fijo = el => { const r = el.getBoundingClientRect(); return {p: tope(-r.top / (r.height - alto)), ve: r.top < alto && r.bottom > 0, r}; };
+
+  menu.classList.toggle("firme", portada.getBoundingClientRect().bottom < 140);
+  if (mueve) {
+    mx = seguir("mx", px); my = seguir("my", py);
+    let s = fijo(portada);
+    if (s.ve) {
+      const p = seguir("portada", s.p), sale = tramo(p, .08, .5), entra = tramo(p, .5, .72);
+      fondo.style.transform = `translate3d(${mx * -8}px,${my * -6}px,0) scale(${1.02 + p * .2})`;
+      pieza.style.transform = `translate3d(${mx * 18}px,0,0) scale(${1 + p * .2})`;
+      primero.style.transform = `translate3d(${sale * 135}%,0,0)`;
+      primero.style.opacity = 1 - tramo(p, .4, .5);
+      primero.style.visibility = p > .5 ? "hidden" : "visible";
+      segundo.style.transform = `translate3d(0,${(1 - entra) * 60}px,0)`;
+      segundo.style.opacity = entra;
+      segundo.style.visibility = entra ? "visible" : "hidden";
+    }
+    s = fijo(articulo);
+    if (s.ve) {
+      const p = seguir("articulo", s.p);
+      fachada.style.transform = `scale(${1.35 - p * .33})`;
+      palabras.forEach((w, i) => w.style.setProperty("--luz", tramo(p * 1.15, i / palabras.length * .85, i / palabras.length * .85 + .15).toFixed(3)));
+    }
+    s = fijo(reunion);
+    if (s.ve) {
+      const p = seguir("reunion", s.p) * (focos.length - 1), i = Math.min(focos.length - 2, Math.floor(p)), t = p - i, e = t * t * (3 - 2 * t);
+      const [x, y, z] = focos[i].map((v, k) => v + (focos[i + 1][k] - v) * e), borde = (z - 1) * 50;
+      foto.style.transform = `translate3d(${tope((50 - x) * z, -borde, borde)}%,${tope((50 - y) * z, -borde, borde)}%,0) scale(${z})`;
+      pasos.forEach((l, k) => l.classList.toggle("ahora", k === Math.round(p)));
+    }
+    const r = contacto.getBoundingClientRect();
+    if (r.top < alto && r.bottom > 0) guardia.style.translate = matchMedia("(max-width:700px)").matches ? "" : `0 ${(1 - seguir("contacto", tope((alto - r.top) / r.height))) * 55}%`;
+  }
+  if (sigue) requestAnimationFrame(cuadro); else corriendo = false;
+}
+const pedir = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); } };
+addEventListener("scroll", pedir, {passive: true});
+addEventListener("resize", () => { ubicar(actual, false); pedir(); });
+if (matchMedia("(pointer:fine)").matches)
+  $(".escena").addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; pedir(); });
+pedir();
+</script>
+</body>
+</html>
