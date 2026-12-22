@@ -19,7 +19,7 @@ window.PROCESO = {
       { id: 'panel', t: 'Su panel en la plataforma', quien: 'Claude', como: 'Cliente creado en plataforma-bots; ve sus charlas y su contenido.', servicio: 'todos', link: 'panel' },
     ]},
     { id: 'datos', n: 3, nombre: 'Datos y accesos', para: 'Tener todo lo del negocio antes de salir a contestar o publicar. Semana 1.', tareas: [
-      { id: 'ficha', t: 'Ficha de arranque completa', quien: 'Cliente con Claude', como: 'Horarios reales, zona, formas de pago, envíos, qué pasa a una persona.', servicio: 'todos' },
+      { id: "ficha", t: "Ficha de arranque completa", quien: "Cliente con Claude", como: "Es el cuestionario del Boti más 3 datos nuestros. Sin ella el Boti contesta «te paso con el dueño», la consulta espera y la pauta se pierde. Lleva: horarios reales, zona, formas de pago, envíos, qué pasa a una persona, frase del negocio, qué no quiere el dueño y la meta del mes. Se completa desde el link de su cuestionario (admin, Cuestionarios: de ahí sale su link).", servicio: "todos", link: "cuestionario" },
       { id: 'precios', t: 'Lista de precios con fecha, finales con IVA', quien: 'Cliente', como: 'Cada precio con la fecha en que lo confirmó el dueño.', servicio: 'todos' },
       { id: 'portfolio', t: 'Página e Instagram compartidos con el portfolio de Soluciones', quien: 'Cliente, guiado', como: 'Aceptó el pedido de acceso. Nunca se piden contraseñas.', servicio: 'redes' },
       { id: 'botmyms', t: 'Botmyms con acceso total', quien: 'Claude', como: 'Full access en la página, el Instagram y la cuenta publicitaria (regla del 14/12).', servicio: 'redes' },
@@ -32,7 +32,7 @@ window.PROCESO = {
       { id: 'boti_armado', t: 'Boti armado y 6 de 6 pruebas', quien: 'Claude', como: 'Ficha cargada y las pruebas del armado en verde.', servicio: 'boti' },
       { id: 'boti_ok', t: 'El dueño aprobó el Boti', quien: 'Cliente', como: 'Lo probó desde su celular y tocó «aprobar».', servicio: 'boti' },
       { id: 'avisos', t: 'Avisos al dueño prendidos', quien: 'Claude', como: 'Aviso a los 15 min, 1 h y 3 h si no contestó una charla que le pasó el Boti.', servicio: 'boti' },
-      { id: 'sin_precio', t: '7 días seguidos sin consultas sin precio', quien: 'Claude', como: 'Lo que el Boti no supo se le pidió al dueño una vez, en bloque.', servicio: 'boti' },
+      { id: "sin_precio", t: "El Boti da los precios solo, sin esperar al dueño", quien: "Claude", como: "Una semana entera en la que todo el que preguntó un precio lo recibió del Boti al momento. Si al Boti le faltaba un precio, se le pidió al dueño una sola vez, todo junto, y se cargó.", servicio: "boti" },
     ]},
     { id: 'web', n: 5, nombre: 'Web y Google', para: 'Que quien lo busca lo encuentre a él y no a otro.', tareas: [
       { id: 'web_pub', t: 'Web o landing publicada con su WhatsApp', quien: 'Claude', como: 'Publicada y con el número del Boti.', servicio: 'web', link: 'demo' },
