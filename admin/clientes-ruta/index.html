@@ -165,6 +165,58 @@ a.lnk:hover{background:#e0e9ff}
 .puerta{max-width:420px;margin:12vh auto 0;text-align:center}.puerta .btn{margin-top:8px}.puerta .msj{color:var(--rojo);min-height:1.5em}
 #nuevo-cli{margin-top:28px}.servs{border:1px solid var(--borde);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px}.servs legend{font-weight:700;padding:0 4px}#nuevo-cli .servs label{display:flex!important;flex-direction:row;gap:8px;align-items:center;min-height:36px;margin:0;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}#nuevo-cli .servs input{width:18px;height:18px;margin:0;padding:0;flex:none}#nuevo-cli h2{margin-top:0}
 @media (prefers-reduced-motion:no-preference){.ruta .avance{transition:width .5s ease}}
+
+/* Ficha ordenada (Budy, 22/12): primero lo próximo, después lo que falta en orden y al final todo el recorrido */
+.ahora{background:#fff;border:2px solid var(--azul);border-radius:20px;padding:18px 18px 16px;margin-top:18px;box-shadow:0 12px 28px -16px rgba(36,88,230,.45)}
+.ahora.listo{border-color:var(--verde)}
+.ahora .rotulo{margin:0 0 6px;font-weight:800;color:var(--azul-t);font-size:14px}
+.ahora.listo .rotulo{color:#0b7a5d}
+.ahora h2{margin:2px 0 2px;font:900 24px/1.15 "Archivo",sans-serif;letter-spacing:-.02em}
+.etapa{display:block;font-size:12.5px;font-weight:700;color:var(--gris)}
+.pasos-lista{counter-reset:p;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.pasos-lista li{counter-increment:p;position:relative;padding-left:36px;font-size:15px;line-height:1.45}
+.pasos-lista li::before{content:counter(p);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e9efff;color:var(--azul-t);font-weight:800;font-size:13px}
+.pasos-lista a,.ahora .nota a{color:var(--azul-t);font-weight:600}
+.hecha{margin:12px 0 0;font-size:14px;color:var(--gris);background:#f6f8fd;border-radius:10px;padding:8px 10px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acciones .btn,.completar .btn{min-height:44px;padding:10px 16px;font-size:14.5px}
+.btn.ok{background:var(--deg);color:#fff}
+.btn.suave{background:#eef3ff;color:var(--azul-t)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.falta-todo,.recorrido{margin-top:28px}
+.falta-todo h2,.recorrido h2{margin:0;font:800 20px/1.2 "Archivo",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.falta-todo h2 small{font-size:13.5px;font-weight:600;color:var(--gris)}
+.falta-todo .sub,.recorrido .sub{margin:2px 0 10px;color:var(--gris);font-size:14px}
+.pendientes-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pend details{background:#fff;border:1px solid var(--borde);border-radius:14px}
+.pend.c details{border-color:#f1cf98}
+.pend.dato details{border-style:dashed}
+.pend summary,.tramo summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:56px}
+.pend summary::-webkit-details-marker,.tramo summary::-webkit-details-marker{display:none}
+.pend .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--via);font-weight:800;font-size:14px;color:var(--gris)}
+.pend .n.d{border-style:dashed}
+.pend .txt{flex:1;min-width:0}
+.pend .txt b{display:block;font-size:15.5px;line-height:1.3}
+.chip{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.chip.curso{background:#fff1dc;color:#9a5c06}
+.abrir{flex:none;width:10px;height:10px;border-right:2.5px solid var(--gris2);border-bottom:2.5px solid var(--gris2);transform:rotate(45deg);margin:0 4px 4px}
+details[open]>summary .abrir{transform:rotate(-135deg);margin-bottom:-4px}
+.pend .dentro{padding:0 14px 14px 56px}
+.completar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.completar input{flex:1 1 220px;font:inherit;font-size:16px;border:1.5px solid var(--borde);border-radius:10px;padding:9px 11px;min-height:44px}
+/* Todo el recorrido: cada etapa se abre */
+.recorrido details.tramo{position:static;padding:0;margin:0 0 8px;background:#fff;border:1px solid var(--borde);border-radius:14px}
+.recorrido details.tramo::before{display:none}
+.recorrido .tramo .num{position:static;flex:none}
+.recorrido .tramo .tn{flex:1;font-weight:800;font-size:16px;line-height:1.25}
+.recorrido .tramo .tn small{display:block;font-size:13px;font-weight:600;color:var(--gris)}
+.recorrido .tramo .para{margin:-4px 14px 8px 58px;color:var(--gris);font-size:13.5px}
+.tareas{list-style:none;margin:0;padding:0 14px 12px}
+.tareas .t{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef2fa}
+.tareas .t .cuerpo{flex:1;min-width:0}
+.tareas .t.n .tt{color:var(--gris2)}
+.nota.chica{display:block;font-size:12.5px;color:var(--gris)}
+@media (max-width:600px){.pend .dentro{padding-left:14px}.recorrido .tramo .para{margin-left:14px}.ahora{padding:16px 14px}.ahora h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -181,5 +233,5 @@ a.lnk:hover{background:#e0e9ff}
 <script src="proceso.js?v=20261222"></script>
 <script src="pasos.js?v=20261222"></script>
 <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js?v=202612221800" onerror="void 0"><\/script>');</script>
-<script src="app.js?v=20261222"></script>
+<script src="app.js?v=202612221930"></script>
 </body></html>
