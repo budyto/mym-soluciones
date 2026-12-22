@@ -51,19 +51,19 @@ window.PROCESO = {
     { id: 'pauta', n: 7, nombre: 'Pautas', para: 'Que la plata en Meta traiga consultas a un costo que el cliente acepta.', tareas: [
       { id: 'cuenta_pub', t: 'Cuenta publicitaria con forma de pago', quien: 'Budy', como: 'En el portfolio de Soluciones, con tarjeta o saldo cargado y tope mensual.', servicio: 'pauta' },
       { id: 'campana', t: 'Primera campaña a WhatsApp', quien: 'Claude arma, Budy activa', como: 'Cada anuncio con su mensaje de entrada que nombra el producto.', servicio: 'pauta' },
-      { id: 'apagado', t: 'Número de apagado fijado', quien: 'Budy', como: 'Cuánto puede costar una conversación antes de apagar un anuncio.', servicio: 'pauta' },
-      { id: 'tablero', t: 'En el Tablero de pautas', quien: 'Claude', como: 'Gasto, conversaciones y qué enseñó cada anuncio.', servicio: 'pauta' },
+      { id: 'apagado', t: 'Tope por consulta para apagar un anuncio', quien: 'Budy', como: 'Está escrito cuánto se acepta pagar por cada consulta que trae un anuncio (por ejemplo, $ 8.000). Si un anuncio gasta eso sin traer consultas, o cada consulta sale más cara, se apaga.', servicio: 'pauta' },
+      { id: 'tablero', t: 'Sus anuncios en el Tablero de pautas', quien: 'Claude', como: 'Su cuenta publicitaria aparece en el admin, en Pautas: por cada anuncio se ve cuánto gastó, cuántas consultas trajo y cuántas ventas anotó el Boti. Así se sabe qué anuncio funciona.', servicio: 'pauta' },
     ]},
     { id: 'ventas', n: 8, nombre: 'Ventas y reportes', para: 'Que el dueño vea con números lo que le deja el servicio.', tareas: [
       { id: 'ventas_boti', t: 'Ventas anotadas desde las charlas', quien: 'Boti y Claude', como: 'Sección Ventas del panel. Nunca se le pregunta al cliente si vendió.', servicio: 'todos' },
-      { id: 'demora', t: 'Demora hasta el precio medida', quien: 'Claude', como: 'Cuánto tarda en recibir el precio quien pregunta. Meta: menos de 15 min.', servicio: 'todos' },
+      { id: 'demora', t: 'Cuánto tarda en llegar el precio', quien: 'Claude', como: 'Se midió cuánto espera un cliente desde que pregunta un precio hasta que lo recibe (del Boti o del dueño). La meta es menos de 15 minutos: si tarda más, la consulta se enfría y no compra.', servicio: 'todos' },
       { id: 'rep_sem1', t: 'Reporte de la primera semana', quien: 'Claude arma, Budy manda', como: 'Plantilla P7: atendió, dio precio, pasó al dueño, ventas.', servicio: 'todos' },
       { id: 'rep_lunes', t: 'Reporte de los lunes andando', quien: 'Claude arma, Budy manda', como: 'Plantilla R1, cinco líneas por WhatsApp.', servicio: 'todos' },
       { id: 'rep_mes', t: 'Reporte mensual', quien: 'Claude arma, Budy manda', como: 'Plantilla R2, con el paso del embudo que falla.', servicio: 'todos' },
     ]},
     { id: 'crecer', n: 9, nombre: 'Crecer', cuenta: false, para: 'Después del 100 %: que se quede y que sea caso de éxito.', tareas: [
-      { id: 'renov', t: 'Revisión de renovación del día 20', quien: 'Claude', como: '¿Subieron las ventas?, ¿contesta rápido?, ¿aprueba a tiempo?', servicio: 'todos' },
-      { id: 'caso', t: 'Caso de éxito con permiso escrito', quien: 'Budy', como: '2 meses, mejora medida y «Sí, autorizo» guardado.', servicio: 'todos' },
+      { id: 'renov', t: 'Revisión antes de que renueve (día 20 de cada mes)', quien: 'Claude', como: 'Antes de que se le cobre el mes siguiente se revisa si subieron sus ventas, si el Boti contesta rápido y si el dueño aprueba a tiempo. Si algo anda mal, se arregla antes de que piense en darse de baja.', servicio: 'todos' },
+      { id: 'caso', t: 'Caso de éxito para mostrar a otros clientes', quien: 'Budy', como: 'Con 2 meses de servicio y una mejora medida, el dueño autorizó por escrito («Sí, autorizo») que contemos su caso en nuestras redes y propuestas.', servicio: 'todos' },
     ]},
   ],
 };
