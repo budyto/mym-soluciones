@@ -713,12 +713,23 @@
   // Lista de charlas
   // =====================================================================================
   let pidiendoLista = false;
-  async function refrescarLista() {
+  // Leer menos (22/12/2026, auditoría): la vuelta de cada 20 segundos pide sólo las charlas que cambiaron desde la vez
+  // anterior (con la marca «hasta» que manda el servidor) y las suma a la lista. La lista entera se pide al entrar, cada
+  // 10 vueltas y cuando la persona hace algo (archivar, tomar, contestar), así también llega lo que cambia sin mensajes.
+  let marcaLista = null;
+  const ordenCharlas = (a, b) => (b.esperaPersona - a.esperaPersona) || String(b.ultimo).localeCompare(String(a.ultimo));
+  async function refrescarLista(soloCambios = false) {
     const cli = cliente(); if (!cli || pidiendoLista) return;
     pidiendoLista = true;
     try {
-      const r = await api('/api/panel/charlas', { cliente: cli });
-      if (cli === cliente()) { charlas = Array.isArray(r.charlas) ? r.charlas : []; accionesCharla = Array.isArray(r.acciones) ? r.acciones : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(esperanAhora()); }
+      const parcial = soloCambios && marcaLista && marcaLista.cli === cli;
+      const r = await api('/api/panel/charlas', parcial ? { cliente: cli, desde: marcaLista.hasta } : { cliente: cli });
+      if (cli === cliente()) {
+        const llegaron = Array.isArray(r.charlas) ? r.charlas : [];
+        if (r.parcial) { const m = new Map(charlas.map((c) => [c.id, c])); for (const c of llegaron) m.set(c.id, c); charlas = [...m.values()].sort(ordenCharlas); }
+        else charlas = llegaron;
+        marcaLista = r.hasta ? { cli, hasta: r.hasta } : null;
+        accionesCharla = Array.isArray(r.acciones) ? r.acciones : []; $('#lista-error').textContent = ''; pintarLista(); pintarEspera(esperanAhora()); }
     } catch (e) { if (S) $('#lista-error').textContent = charlas.length ? 'No pudimos actualizar las charlas. Seguimos probando…' : e.message; }
     pidiendoLista = false;
   }
@@ -1488,7 +1499,7 @@
   // =====================================================================================
   const aLaVista = () => document.visibilityState === 'visible';
   let vueltas = 0;
-  setInterval(() => { if (!S || !aLaVista()) return; refrescarLista(); if (++vueltas % 3 === 0) refrescarResumen(); }, 20000);
+  setInterval(() => { if (!S || !aLaVista()) return; vueltas++; refrescarLista(vueltas % 10 !== 0); if (vueltas % 3 === 0) refrescarResumen(); }, 20000);
   setInterval(() => { if (S && aLaVista() && abierta) refrescarCharla(); }, 10000);
   document.addEventListener('visibilitychange', () => { if (S && aLaVista()) { refrescarLista(); refrescarResumen(); if (abierta) refrescarCharla(); } });
 
