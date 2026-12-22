@@ -57,9 +57,9 @@ window.PROCESO = {
     { id: 'ventas', n: 8, nombre: 'Ventas y reportes', para: 'Que el dueño vea con números lo que le deja el servicio.', tareas: [
       { id: 'ventas_boti', t: 'Ventas anotadas desde las charlas', quien: 'Boti y Claude', como: 'Sección Ventas del panel. Nunca se le pregunta al cliente si vendió.', servicio: 'todos' },
       { id: 'demora', t: 'Cuánto tarda en llegar el precio', quien: 'Claude', como: 'Se midió cuánto espera un cliente desde que pregunta un precio hasta que lo recibe (del Boti o del dueño). La meta es menos de 15 minutos: si tarda más, la consulta se enfría y no compra.', servicio: 'todos' },
-      { id: 'rep_sem1', t: 'Reporte de la primera semana', quien: 'Claude arma, Budy manda', como: 'Plantilla P7: atendió, dio precio, pasó al dueño, ventas.', servicio: 'todos' },
-      { id: 'rep_lunes', t: 'Reporte de los lunes andando', quien: 'Claude arma, Budy manda', como: 'Plantilla R1, cinco líneas por WhatsApp.', servicio: 'todos' },
-      { id: 'rep_mes', t: 'Reporte mensual', quien: 'Claude arma, Budy manda', como: 'Plantilla R2, con el paso del embudo que falla.', servicio: 'todos' },
+      { id: 'rep_sem1', t: 'Reporte de la primera semana', quien: 'Sale solo, Budy manda', como: 'A los 7 días de prendido el Boti la plataforma genera el reporte online: consultas, precios, demora y ventas. Budy le manda el link al cliente.', servicio: 'todos' },
+      { id: 'rep_lunes', t: 'Reporte de los lunes', quien: 'Sale solo, Budy manda', como: 'Cada lunes sale solo el reporte de la semana anterior, con su link online y cinco líneas para WhatsApp.', servicio: 'todos' },
+      { id: 'rep_mes', t: 'Reporte mensual', quien: 'Sale solo, Budy manda', como: 'El día 1 sale solo el reporte del mes anterior, con el paso del camino consulta → precio → venta que más falla.', servicio: 'todos' },
     ]},
     { id: 'crecer', n: 9, nombre: 'Crecer', cuenta: false, para: 'Después del 100 %: que se quede y que sea caso de éxito.', tareas: [
       { id: 'renov', t: 'Revisión antes de que renueve (día 20 de cada mes)', quien: 'Claude', como: 'Antes de que se le cobre el mes siguiente se revisa si subieron sus ventas, si el Boti contesta rápido y si el dueño aprueba a tiempo. Si algo anda mal, se arregla antes de que piense en darse de baja.', servicio: 'todos' },

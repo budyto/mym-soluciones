@@ -299,28 +299,25 @@ window.PASOS = {
     "En esta hoja de ruta, tocá el estado de la tarea hasta que diga Hecho."
   ],
   "rep_sem1": [
-    "Al día 7 desde que se prendió el Boti, juntá los números del panel: consultas atendidas, precios dados, charlas pasadas al dueño y ventas anotadas.",
-    "Armá el mensaje con la plantilla P7 y una cosa para mejorar la semana siguiente.",
-    "Sin emojis y en lenguaje de empresa. Sin nombres ni números de sus clientes.",
-    "Budy lo revisa y lo manda por WhatsApp. Si hay cobro cerca, va antes del cobro.",
-    "Anotá en el Historial de esta hoja que se mandó, con la fecha.",
-    "En esta hoja de ruta, tocá el estado de la tarea hasta que diga Hecho."
+    "No hay que armarlo: la plataforma lo genera sola a los 7 días de prendido el Boti, desde las 9 de la mañana.",
+    "Te llega un mail «Reporte listo» con las cinco líneas y el link online. También está en el admin → «Reportes de clientes».",
+    "Abrí el link y revisá que los números tengan sentido (si una venta no se anotó en la charla, no aparece: anotala y sacalo de nuevo a mano).",
+    "Budy lo manda por WhatsApp con el botón «Mandar por WhatsApp» del admin. Si hay cobro cerca, va antes del cobro.",
+    "La tarea se marca sola como Hecha cuando sale el reporte."
   ],
   "rep_lunes": [
-    "Cada lunes, juntá los números de la semana: consultas (y cuántas de anuncios), precios dados y ventas anotadas en las charlas.",
-    "Si tiene pauta, sumá la inversión en Meta, el costo por consulta y el costo por venta (del Tablero de pautas).",
-    "Armalo con la plantilla R1: cinco líneas, con qué se cambió y qué se prueba esta semana.",
-    "Budy lo revisa y lo manda por WhatsApp.",
-    "La tarea queda hecha cuando ya salieron al menos dos lunes seguidos. Anotá cada envío en el Historial.",
-    "En esta hoja de ruta, tocá el estado de la tarea hasta que diga Hecho."
+    "No hay que armarlo: cada lunes desde las 9 la plataforma genera el de la semana anterior (lunes a domingo), con consultas, precios, demora, ventas y, si tiene pauta, la inversión y el costo por consulta y por venta.",
+    "Te llega un mail «Reporte listo» con el link. Revisá en el reporte online el bloque «Lo que hay que mejorar».",
+    "Budy lo manda por WhatsApp desde el admin → «Reportes de clientes» → «Mandar por WhatsApp».",
+    "Si querés otro período (por ejemplo, desde que arrancó una pauta), sacalo a mano en esa misma pantalla.",
+    "La tarea se marca sola como Hecha cuando sale el primer reporte de los lunes."
   ],
   "rep_mes": [
-    "Entre el día 1 y el 3 del mes, Claude arma el reporte con la plantilla R2 (PDF o página).",
-    "Lleva: el número que manda contra el mes anterior y el arranque, el embudo (inversión, consultas, precio dado, ventas, cobro) con el paso que falla en rojo, los mejores anuncios y qué enseñaron, el contenido publicado contra el plan y lo que hizo el Boti.",
-    "Cierra con la decisión del mes que viene (presupuesto = meta × costo por venta, y una prueba) y lo que necesitamos del cliente.",
-    "Budy lo revisa y lo manda. En el plan Premium, Budy hace además una reunión de 30 minutos.",
-    "Anotá en el Historial de esta hoja que se mandó, con la fecha.",
-    "En esta hoja de ruta, tocá el estado de la tarea hasta que diga Hecho."
+    "No hay que armarlo: el día 1 desde las 9 la plataforma genera el del mes anterior completo.",
+    "Lleva el camino consulta → precio → venta, la demora, la inversión en anuncios y el paso que más falla, dicho con palabras.",
+    "Antes de mandarlo, sumá la decisión del mes que viene (presupuesto = meta × costo por venta, y una prueba) en el mensaje de WhatsApp.",
+    "Budy lo manda desde el admin. En el plan Premium, Budy hace además una reunión de 30 minutos.",
+    "La tarea se marca sola como Hecha cuando sale el reporte."
   ],
 
   // 9 · Crecer
