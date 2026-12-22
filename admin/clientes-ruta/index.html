@@ -148,6 +148,15 @@ form.nueva .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .datos-grid .ancho{grid-column:1/-1}
   .tarea .tq{display:inline;margin-left:8px}
 }
+/* Links (Budy, 22/12: «todo con link») */
+.links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.bloque .links{margin:4px 0 12px}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:#eef3ff;color:var(--azul-t);text-decoration:none;border:1px solid #d3e0fb}
+a.lnk::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:1px}
+a.lnk:hover{background:#e0e9ff}
+.lnk.sin{background:#fff0f2;color:var(--rojo);border-color:#f6d0d6;font-weight:600}
+.enlace{margin-top:6px}
+.nota a,.bloque dd a,.alertas a{color:var(--azul-t);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.ruta .avance{transition:width .5s ease}}
 </style>
 </head>
