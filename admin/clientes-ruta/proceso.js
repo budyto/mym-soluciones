@@ -67,3 +67,11 @@ window.PROCESO = {
     ]},
   ],
 };
+// Lo que se puede adelantar sin llamar al cliente (Budy, 23/12): las tareas que hacemos nosotros solos y, si dependen de
+// otra, cuál tiene que estar empezada antes.
+window.PROCESO.solos = {
+  demo: [], panel: ['alta'], botmyms: ['portfolio'], estandar: [], boti_armado: ['ficha', 'precios'], avisos: ['wa'],
+  web_pub: ['demo'], perfil: ['portfolio'], destacadas: ['fotos'], identidad: [], crm: ['portfolio'], semana1: [], plan_mes: [],
+  comenta: ['crm'], campana: ['cuenta_pub'], apagado: ['cuenta_pub'], tablero: ['cuenta_pub'],
+  ventas_boti: ['wa'], demora: ['wa'], rep_sem1: ['wa'], rep_lunes: ['wa'], rep_mes: ['wa'],
+};

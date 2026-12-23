@@ -1,7 +1,8 @@
 // Paso a paso de cada tarea de la hoja de ruta (Budy, 22 y 23/12/2026: «más sencilla, con su paso a paso en cada
 // punto»). Mismos ids que proceso.js. Reglas para escribirlos: una acción por paso, corta, que la entienda alguien que
 // entra hoy al equipo; el último paso es comprobar que quedó. Lo que no se puede olvidar va en OJO, uno por tarea.
-// El detalle largo y las plantillas (P3 a P9) están en grupo-mym: docs/soluciones/Hoja-de-ruta-del-cliente.md.
+// Un {nombre} al final de un paso pone ahí mismo el mensaje listo de MENSAJES, para copiar o abrir en WhatsApp.
+// El detalle largo está en grupo-mym: docs/soluciones/Hoja-de-ruta-del-cliente.md.
 window.PASOS = {
   // 1 · Venta
   diag: [
@@ -16,8 +17,8 @@ window.PASOS = {
   ],
   propuesta: [
     'Pedile a Claude el PDF: el problema del dueño, la solución, qué incluye y el precio final con IVA.',
-    'Budy la revisa y la manda por WhatsApp (plantilla P3).',
-    'Si no contesta, escribile a los 2, 5 y 10 días, cada vez con algo nuevo (plantilla P4).',
+    'Budy la revisa y la manda por WhatsApp. {propuesta}',
+    'Si no contesta, escribile a los 2, 5 y 10 días, cada vez con algo nuevo. {sigo1} {sigo2} {sigo3}',
     'Cuando dice que sí, anotalo en el Historial con la fecha.',
   ],
 
@@ -31,11 +32,11 @@ window.PASOS = {
     'Abrí su ficha en mymsoluciones.online/admin → «Clientes».',
     'Mirá qué día vence el primer pago. Con prueba gratis, está en «Días de prueba».',
     'En «Facturación» elegí el monto y «Pedir transferencia al alias».',
-    'Budy le avisa la fecha al cliente antes de que venza (plantilla P5).',
+    'Budy le avisa la fecha al cliente antes de que venza. {pago}',
   ],
   factura: [
     'Abrí su ficha en el admin: si le faltan los datos para la factura, lo avisa.',
-    'Pedile al cliente que los cargue en su panel: condición frente al IVA, CUIT o DNI y razón social.',
+    'Pedile al cliente que los cargue en su panel: condición frente al IVA, CUIT o DNI y razón social. {factura}',
     'Revisá en admin → «Facturación» que la factura salga con el primer pago.',
   ],
   panel: [
@@ -47,19 +48,19 @@ window.PASOS = {
   // 3 · Datos y accesos
   ficha: [
     'Abrí admin → «Cuestionarios del Boti», buscá al cliente y tocá «Mandar cuestionario».',
-    'Pasale el link por WhatsApp, o llenalo con el dueño por teléfono («Lo llenamos juntos»).',
+    'Pasale el link por WhatsApp, o llenalo con el dueño por teléfono («Lo llenamos juntos»). {ficha}',
     'Revisá que no falte nada: horarios, zona, formas de pago, envíos y a quién se le pasa una charla.',
     'Tocá «Pasar a la ficha del Boti».',
   ],
   precios: [
-    'Pedile al dueño la lista de lo que vende, con el precio final con IVA.',
+    'Pedile al dueño la lista de lo que vende, con el precio final con IVA. {precios}',
     'Cargala en su panel → «Lo que dice tu bot» → «Tus precios»: uno por renglón, con «$» y la fecha.',
     'Tocá «Guardar y probar mi bot» y fijate que pase las pruebas.',
   ],
   portfolio: [
     'Fijate que su Instagram sea profesional y esté unido a su página de Facebook.',
     'Pedile a Budy que mande el pedido de acceso desde el portfolio MYM Soluciones.',
-    'Avisale al dueño que le llega y que toque Aceptar, con acceso total (plantilla P5).',
+    'Avisale al dueño que le llega y que toque Aceptar, con acceso total. {acceso}',
     'Revisá en business.facebook.com que aparezcan su página y su Instagram.',
   ],
   botmyms: [
@@ -70,7 +71,7 @@ window.PASOS = {
   ],
   fotos: [
     'Abrí admin → «Cuestionarios del Boti» → el cliente → «Armar la carpeta ahora».',
-    'Mandale el link para que suba fotos y videos reales del local, los productos y los trabajos.',
+    'Mandale el link para que suba fotos y videos reales del local, los productos y los trabajos. {fotos}',
     'Mirá cada foto ampliada y tapá alias, CBU, patentes y teléfonos ajenos.',
   ],
   estandar: [
@@ -100,7 +101,7 @@ window.PASOS = {
     'Hacele 10 preguntas como cliente en «Probalo»: precio, horario, envío, pago.',
   ],
   boti_ok: [
-    'Pedile al dueño que lo pruebe desde su celular, en «Probalo vos».',
+    'Pedile al dueño que lo pruebe desde su celular, en «Probalo vos». {probar}',
     'Corregí lo que no le guste.',
     'El dueño toca «Me gusta: aprobar mi bot».',
     'Budy lo prende en admin → «Clientes» → su ficha → «Prender el bot».',
@@ -112,7 +113,7 @@ window.PASOS = {
   ],
   sin_precio: [
     'Durante una semana, leé las charlas en su panel y anotá qué precio no supo dar el Boti.',
-    'Pedile al dueño todo lo que falta en un solo mensaje (plantilla P6).',
+    'Pedile al dueño todo lo que falta en un solo mensaje. Una vez por semana, nunca de a uno. {faltan}',
     'Cargá esos precios en «Lo que dice tu bot» → «Tus precios».',
     'Repetilo hasta que pase una semana entera sin que falte ninguno.',
   ],
@@ -133,7 +134,7 @@ window.PASOS = {
   ],
   maps: [
     'Buscá el negocio en Google Maps y fijate si ya tiene perfil.',
-    'Pedile al dueño que nos agregue como administradores. Budy te dice con qué cuenta.',
+    'Pedile al dueño que nos agregue como administradores. Budy te dice con qué cuenta. {maps}',
     'Corregí nombre, rubro, horario, teléfono del Boti y web.',
     'Si no está verificado, verificalo con el dueño: el código le llega a él.',
   ],
@@ -234,14 +235,14 @@ window.PASOS = {
   // 9 · Crecer
   renov: [
     'El día 20 mirá si subieron las ventas y si el dueño contesta y aprueba a tiempo.',
-    'Si algo anda mal, Budy le escribe con un cambio concreto (plantilla P8).',
+    'Si algo anda mal, Budy le escribe con un cambio concreto. {riesgo}',
     'Si anda bien, ofrecele el paso que le falta. Con 3 meses de resultados, el pago anual.',
     'Anotá la revisión en el Historial.',
   ],
   caso: [
     'Fijate que lleve 2 meses, tenga una mejora medida y esté conforme.',
     'Claude arma el antes y el después, con números y fechas.',
-    'Budy le pide el permiso por escrito (plantilla P9).',
+    'Budy le pide el permiso por escrito. {permiso}',
     'Con el «Sí, autorizo», se publica.',
   ],
 };
@@ -264,4 +265,24 @@ window.OJO = {
   tablero: 'Cada anuncio se juzga a los 4 o 5 días, no antes.',
   ventas_boti: 'Nunca se le pregunta al cliente si vendió.',
   caso: 'Sin permiso por escrito no se publica.',
+};
+
+// Mensajes listos para mandarle al cliente. Salen de las plantillas de la hoja de ruta de grupo-mym (P3 a P9) y de lo
+// que se pide en cada tarea. Sin emojis. {nombre} se completa solo; lo que va entre [corchetes] lo completa quien manda.
+window.MENSAJES = {
+  propuesta: ['Mensaje para mandar la propuesta', '{nombre}, te paso la propuesta que armamos con lo que hablamos. Vos nos dijiste que [su problema, con sus palabras]. La solución es [plan], por $ [instalación] de instalación y $ [abono] por mes, precios finales con IVA. Queda funcionando entre 5 y 10 días hábiles desde que nos pasás los accesos. Cualquier duda, la vemos.'],
+  sigo1: ['Mensaje de los 2 días', '{nombre}, te muestro cómo contestaría el Boti una consulta típica de tu negocio: [captura de la demo].'],
+  sigo2: ['Mensaje de los 5 días', '{nombre}, te dejo un dato que vimos en comercios de tu rubro: [dato real y medido]. Si te sirve, lo vemos.'],
+  sigo3: ['Mensaje de los 10 días', '{nombre}, no te escribo más por este tema para no molestarte. Si más adelante lo querés retomar, la propuesta sigue en pie.'],
+  pago: ['Mensaje para avisar el primer pago', '{nombre}, te aviso con tiempo que el primer pago vence el [fecha]. Son $ [monto], precio final con IVA. Podés pagarlo por transferencia al alias [alias]. Cualquier duda, me decís.'],
+  factura: ['Mensaje para pedir los datos de la factura', '{nombre}, para hacerte la factura necesitamos tres datos: tu condición frente al IVA, tu CUIT o DNI y la razón social como figura en ARCA. Los podés cargar vos en tu panel: mymsoluciones.online/panel'],
+  ficha: ['Mensaje para mandar el cuestionario', '{nombre}, para que el Boti conteste bien a tus clientes necesitamos algunos datos del negocio: horarios, zona, formas de pago y envíos. Los completás en este link: [link del cuestionario]. Si preferís, lo llenamos juntos por teléfono. ¿Qué te queda mejor?'],
+  precios: ['Mensaje para pedir los precios', '{nombre}, ¿nos pasás la lista de lo que vendés con el precio final, con IVA incluido? Puede ser una foto, un audio o un Excel. Si algo se cotiza a medida, decinos qué datos necesitás para dar el precio. Con eso, el Boti lo contesta al instante.'],
+  acceso: ['Mensaje para pedir el acceso a sus redes', '{nombre}, te va a llegar un aviso de Facebook que dice «MYM Soluciones solicitó acceso a tu página». Tocá Aceptar y elegí acceso total, así podemos publicar y contestar por vos. No necesitamos ninguna contraseña. Si no te aparece, avisame y lo vemos juntos.'],
+  fotos: ['Mensaje para pedir fotos y videos', '{nombre}, necesitamos fotos y videos reales del negocio: el local, los productos y los trabajos. Subilos en este link: [link de la carpeta]. Sirven tal como salen del celular; nosotros los editamos.'],
+  probar: ['Mensaje para que pruebe el Boti', '{nombre}, tu Boti ya está listo para que lo pruebes. Entrá a mymsoluciones.online/panel, tocá «Probalo vos» y escribile como si fueras un cliente. Si algo no te gusta, decímelo y lo corregimos. Si está bien, tocá «Me gusta: aprobar mi bot».'],
+  faltan: ['Mensaje para pedir los precios que faltan', '{nombre}, esta semana entraron [cantidad] consultas que el Boti no pudo cotizar porque no tenemos el precio de: [lista]. Si nos pasás un precio o un rango para cada uno, el Boti los contesta al instante y no se pierde ninguna.'],
+  maps: ['Mensaje para pedir el acceso a Google', '{nombre}, para corregir tus datos en Google Maps necesitamos que nos agregues como administradores. Desde tu perfil de negocio en Google: Configuración, Personas y acceso, Agregar, y poné este mail: [cuenta de MyM]. No necesitamos tu contraseña.'],
+  riesgo: ['Mensaje para proponer un cambio', '{nombre}, revisando el mes vimos que [problema concreto]. Te proponemos [cambio concreto] para el mes que viene. ¿Lo vemos 10 minutos esta semana?'],
+  permiso: ['Mensaje para pedir el permiso', '{nombre}, en estos [cantidad] meses [resultado medido, con fecha]. Nos gustaría contarlo como caso en nuestras redes y en la web. Mostraríamos el nombre del negocio, [qué se mostraría] y, si querés, unas palabras tuyas sobre cómo te fue. No mostramos datos de tus clientes ni montos de tus ventas. ¿Nos das el permiso por escrito respondiendo «Sí, autorizo» a este mensaje? Si preferís que no, no pasa nada.'],
 };

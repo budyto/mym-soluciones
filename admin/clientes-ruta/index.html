@@ -116,14 +116,31 @@ form.nueva .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .datos-grid .bloque{margin-top:0}
   .datos-grid .ancho{grid-column:1/-1}
 }
-/* Links (Budy, 22/12: «todo con link») */
-.links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
-.bloque .links{margin:4px 0 12px}
-.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:#eef3ff;color:var(--azul-t);text-decoration:none;border:1px solid #d3e0fb}
-a.lnk::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:1px}
-a.lnk:hover{background:#e0e9ff}
-.lnk.nota-lnk{background:#f1f3f8;color:#55607a;border-color:#dde2ec;font-weight:500}
-    .lnk.sin{background:#fff0f2;color:var(--rojo);border-color:#f6d0d6;font-weight:600}
+/* Links con su logo, juntos por tema (Budy, 22 y 23/12) */
+.grupo h4{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--gris)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.bloque .grupo:last-child{margin-bottom:12px}
+.lnk{display:flex;align-items:center;gap:10px;min-height:48px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid var(--borde);font-size:14.5px;font-weight:700;line-height:1.2;color:var(--ink);text-decoration:none}
+a.lnk:hover{border-color:var(--azul);background:#f7f9ff}
+.ico{flex:none;width:24px;height:24px;display:block}
+.ico svg,.ico img{display:block;width:24px;height:24px;border-radius:5px}
+.lnk small{display:block;font-size:12.5px;font-weight:500;color:var(--gris)}
+.lnk.sin{border-style:dashed}.lnk.sin small{color:var(--rojo)}
+.lnk.sin .ico,.lnk.nota-lnk .ico{opacity:.45}
+.enlace .lnk{display:inline-flex}
+.abrir-claves{gap:10px;margin:8px 0;text-decoration:none;background:#e6f4ea;color:#0d5c2b;border:1px solid #b9dfc5}
+.msj{margin-top:8px;border:1px solid #bfe5cc;border-radius:12px;background:#f3fbf5}
+.msj>summary{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:46px;padding:8px 12px;font-size:15px;font-weight:700;color:#0d5c2b}
+.punto .msj>summary{padding:8px 12px}.msj .acciones .btn{flex:0 1 auto}
+.msj>:not(summary){margin-left:12px;margin-right:12px}
+.msj textarea{display:block;width:calc(100% - 24px);font:inherit;font-size:16px;line-height:1.4;border:1px solid #bfe5cc;border-radius:10px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+.msj .acciones{margin-top:8px;margin-bottom:12px}
+.btn.wa{background:#0b7a45;color:#fff;gap:8px}.btn.wa .ico,.btn.wa .ico svg{width:20px;height:20px}
+.solos{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:#e3f6ef;color:#0b5c47;font-weight:700;font-size:12.5px}
+.adelantar{display:grid;gap:8px}
+.adelantar a{display:block;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;text-decoration:none}
+.adelantar a:hover{border-color:var(--azul)}
+.adelantar b{display:block}.adelantar span{font-size:14px;color:var(--gris)}
 .enlace{margin-top:6px}
 .nota a,.bloque dd a,.alertas a{color:var(--azul-t);font-weight:600}
 .aviso.ok{background:#eaf8f3;border-color:#bfe8da;color:#0d6b53}
@@ -200,8 +217,9 @@ details[open]>summary>.abrir{transform:rotate(-135deg);margin-bottom:-4px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
 <script src="../acceso.js?v=202612221800"></script>
-<script src="proceso.js?v=202612231200"></script>
-<script src="pasos.js?v=202612231200"></script>
-<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js?v=202612221800" onerror="void 0"><\/script>');</script>
-<script src="app.js?v=202612231200"></script>
+<script src="proceso.js?v=202612231300"></script>
+<script src="pasos.js?v=202612231300"></script>
+<script src="iconos.js?v=202612231300"></script>
+<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js?v=202612231300" onerror="void 0"><\/script>');</script>
+<script src="app.js?v=202612231300"></script>
 </body></html>
