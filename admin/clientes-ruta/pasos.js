@@ -148,8 +148,9 @@ window.PASOS = {
   ],
   destacadas: [
     'En Instagram, prendé Configuración → Archivo → «Guardar la historia en el archivo».',
-    'Armá una destacada por tema, con fotos y videos reales.',
-    'Pedile a Budy el OK y que ponga las tapas desde el celular.',
+    'Dejá abierta la cuenta del cliente en el Chrome de la PC. La contraseña la pone Budy.',
+    'Pedile a Claude que arme una destacada por tema, con fotos y videos reales.',
+    'Budy pone las tapas desde el celular: Editar destacada → Editar portada.',
     'Desde ahí, cada historia nueva va el mismo día a su destacada.',
   ],
   identidad: [
