@@ -241,7 +241,7 @@
       const aplican = tr.tareas.filter((t) => estadoDe(cli, t).e !== 'n');
       const fuera = tr.tareas.filter((t) => estadoDe(cli, t).e === 'n');
       const estado = !a.total && !suyos.length ? 'No aplica' : tr.cuenta === false && faltan ? 'Para después' : !faltan ? 'Lista' : faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan;
-      const clase = !a.total && !suyos.length ? 'na' : !faltan ? 'lista' : tr.cuenta === false ? 'na' : '';
+      const clase = !a.total && !suyos.length ? 'na' : !faltan ? 'completa' : tr.cuenta === false ? 'na' : '';
       const abierta = (sig && sig.tramo.id === tr.id) || etapasAbiertas.has(tr.id);
       return `<details class="etapa ${clase}" data-etapa="${tr.id}" ${abierta ? 'open' : ''}>
         <summary><span class="num">${tr.n}</span><span class="tn">${esc(tr.nombre)}</span><span class="cuanto">${estado}</span><span class="abrir" aria-hidden="true"></span></summary>

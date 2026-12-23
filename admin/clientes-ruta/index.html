@@ -142,13 +142,12 @@ summary::-webkit-details-marker{display:none}
 details[open]>summary>.abrir{transform:rotate(-135deg);margin-bottom:-4px}
 .todo-listo{background:#e3f6ef;color:#0b5c47;border-radius:14px;padding:12px 14px;margin:12px 0}
 .etapa{background:#fff;border:1px solid var(--borde);border-radius:18px;margin-top:10px}
-.etapa:not([open])>:not(summary){display:none}
 .etapa>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px}
 .etapa .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2.5px solid var(--azul);color:var(--azul-t)}
 .etapa .tn{flex:1;min-width:0;font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em}
 .etapa .cuanto{flex:none;font-size:14px;font-weight:700;color:var(--rojo)}
-.etapa.lista .num{background:var(--verde);border-color:var(--verde);color:#fff}
-.etapa.lista .cuanto{color:#0b7a5d}
+.etapa.completa .num{background:var(--verde);border-color:var(--verde);color:#fff}
+.etapa.completa .cuanto{color:#0b7a5d}
 .etapa.na .num{border:2px dashed var(--via);color:var(--gris)}
 .etapa.na .cuanto,.etapa.na .tn{color:var(--gris)}
 .puntos{list-style:none;margin:0;padding:0 8px 8px}
