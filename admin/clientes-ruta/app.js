@@ -7,9 +7,11 @@
 (function () {
   const P = window.PROCESO;
   const PASOS = window.PASOS || {};
+  const OJO = window.OJO || {};
+  const MENSAJES = window.MENSAJES || {};
+  const ICONOS = window.ICONOS || {};
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]servidor/.test(location.search) && !!(window.CLIENTES && window.CLIENTES.length);
   let CLIENTES = LOCAL ? window.CLIENTES : [];
-  const conDatosReales = true;
   // Prueba en la compu contra la plataforma en modo MEMORIA (puerto 8099): localhost/...?servidor&prueba=mail.
   // El servidor real no acepta esos pases: sólo los acepta la plataforma corriendo con MEMORIA=1.
   const PRUEBA = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.match(/[?&]prueba=([^&]+)/) || [])[1];
@@ -27,8 +29,6 @@
   const app = document.getElementById('app');
   const volver = document.getElementById('volver');
 
-  const NOMBRE_ESTADO = { h: 'Hecho', c: 'En curso', f: 'Falta', n: 'No aplica' };
-  const SIGUIENTE = { f: 'c', c: 'h', h: 'n', n: 'f' };
 
   // ---- Cambios guardados en este navegador ----
   function leerCambios() { if (!LOCAL) return {}; try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { return {}; } }
@@ -43,14 +43,29 @@
   const sinPunto = (u) => u.replace(/[.]+$/, '');
   const txt = (s) => esc(s)
     .replace(/\[FALTA\]([^.;]*)/g, '<span class="falta">[FALTA]$1</span>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(DOMINIOS, (m, antes, u) => { const l = sinPunto(u); return `${antes}<a href="https://${l}" target="_blank" rel="noopener">${l}</a>${u.slice(l.length)}`; })
     .replace(/(^|[\s(])((?:demos|propuestas)\/[a-z0-9._\/-]+)/g, (m, antes, u) => { const l = sinPunto(u); return `${antes}<a href="https://mymsoluciones.online/${l}" target="_blank" rel="noopener">${l}</a>${u.slice(l.length)}`; });
   // Links de cada cliente: [clave, nombre, url o null]. Sin url → se muestra como [FALTA].
   const linkDe = (cli, clave) => (cli.links || []).find((l) => l[0] === clave);
   // Sin link: si la tarea ya está hecha o el link trae una nota (cuarto dato), no es algo que falte: se muestra en gris.
-  const botonLink = (l, hecha) => l[2] ? `<a class="lnk" href="${esc(l[2])}" target="_blank" rel="noopener">${esc(l[1])}</a>`
-    : (l[3] || hecha) ? `<span class="lnk nota-lnk">${esc(l[1])}: ${esc(l[3] || 'sin archivo cargado acá')}</span>`
-    : `<span class="lnk sin">[FALTA] ${esc(l[1])}</span>`;
+  // Los degradés y recortes llevan un id propio cada vez: si se repite, el logo no se dibuja.
+  let nIcono = 0;
+  const icono = (clave) => { nIcono++; return `<span class="ico">${(ICONOS[clave] || ICONOS.otro || '').replace(/id="(\w+)"/g, `id="$1${nIcono}"`).replace(/url\(#(\w+)\)/g, `url(#$1${nIcono})`)}</span>`; };
+  const NOMBRE_LINK = { cuestionario: 'Cuestionario', panel: 'Panel del Boti', maps: 'Google Maps', pdf: 'Propuesta', qr: 'Carteles QR', estandar: 'Estándar', claves: 'Planilla de claves', anuncios: 'Anuncios de Meta', drive: 'Fotos en Drive' };
+  const nombreLink = (l) => NOMBRE_LINK[l[0]] || l[1];
+  const botonLink = (l, hecha) => l[2] ? `<a class="lnk" href="${esc(l[2])}" target="_blank" rel="noopener">${icono(l[0])}<span>${esc(nombreLink(l))}</span></a>`
+    : `<span class="lnk ${l[3] || hecha ? 'nota-lnk' : 'sin'}">${icono(l[0])}<span>${esc(nombreLink(l))}<small>${esc(l[3] || (hecha ? 'sin archivo cargado' : 'falta el link'))}</small></span></span>`;
+  // Los links, juntos por tema (Budy, 23/12: «acomodar mejor los links, que tengan logo»).
+  const GRUPOS = [['Lo que ve la gente', ['propia', 'demo', 'instagram', 'facebook', 'tiktok', 'maps']], ['Para trabajar', ['claves', 'crm', 'panel', 'anuncios', 'cuestionario', 'drive', 'estandar']], ['Archivos y sistemas', ['pdf', 'qr', 'central']]];
+  function linksHTML(cli, soloRedes) {
+    const lista = (cli.links || []).filter((l) => soloRedes || l[2]);
+    const puestos = GRUPOS.flatMap((g) => g[1]);
+    return GRUPOS.slice(0, soloRedes ? 1 : 3).map(([titulo, claves], i) => {
+      const suyos = claves.map((k) => lista.find((l) => l[0] === k)).filter(Boolean).concat(i === 2 ? lista.filter((l) => !puestos.includes(l[0])) : []);
+      return suyos.length ? `<div class="grupo">${soloRedes ? '' : `<h4>${titulo}</h4>`}<div class="links">${suyos.map((l) => botonLink(l)).join('')}</div></div>` : '';
+    }).join('');
+  }
   const plata = (n) => '$ ' + Number(n).toLocaleString('es-AR');
   const hoy = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
   const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -83,18 +98,17 @@
   }
 
   // ---- Piezas ----
-  function rutaHTML(cli, grande) {
+  function rutaHTML(cli) {
     const tramos = P.tramos.filter((tr) => tr.cuenta !== false);
     let ultimoLleno = -1;
     const est = tramos.map((tr, i) => {
       const a = avanceTramo(cli, tr);
       const clase = a.total === 0 ? 'na' : a.p === 100 ? 'lleno' : '';
-      if (a.p === 100 || a.total === 0) { if (ultimoLleno === i - 1) ultimoLleno = i; }
+      if ((a.p === 100 || a.total === 0) && ultimoLleno === i - 1) ultimoLleno = i;
       return `<span class="est ${clase}" title="${esc(tr.nombre)}: ${a.total ? a.hechas + ' de ' + a.total : 'no aplica'}" style="--p:${a.p}"><i></i><b>${tr.n}</b></span>`;
     }).join('');
     const ancho = ultimoLleno < 0 ? 0 : ultimoLleno / (tramos.length - 1);
-    const nombres = grande ? `<div class="nombres" aria-hidden="true">${tramos.map((t) => `<span>${esc(t.nombre)}</span>`).join('')}</div>` : '';
-    return `<div class="ruta ${grande ? 'grande' : ''}" role="img" aria-label="Avance por tramo"><span class="avance" style="width:calc((100% - ${grande ? 34 : 20}px) * ${ancho})"></span>${est}</div>${nombres}`;
+    return `<div class="ruta" role="img" aria-label="Avance por etapa"><span class="avance" style="width:calc((100% - 20px) * ${ancho})"></span>${est}</div>`;
   }
 
   function avisoDemo() {
@@ -121,7 +135,7 @@
       return `<a class="cli" href="#${esc(c.id)}">
         <div class="l1"><h3>${esc(c.nombre)}</h3><span class="pct">${a.p}<small> %</small></span></div>
         <p class="rub">${esc(c.rubro)}, ${esc(c.zona)}</p>
-        ${rutaHTML(c, false)}
+        ${rutaHTML(c)}
         <p class="sigue"><span>Lo que sigue:</span> ${sig ? esc(sig.tarea.t) + (sig.s.e === 'c' ? ' (en curso)' : '') : 'nada, está al 100 %'}</p>
         <div class="pie"><span class="tag">${precio}</span>${(c.alertas || []).length ? `<span class="tag rojo">${c.alertas.length} ${c.alertas.length === 1 ? 'alerta' : 'alertas'}</span>` : ''}</div>
       </a>`;
@@ -137,7 +151,7 @@
 
     app.innerHTML = `${avisoDemo()}
       <h1>Hoja de ruta de clientes</h1>
-      <p class="sub">Todos los clientes pasan por los mismos 8 tramos. Cada uno muestra qué tiene hecho, qué le falta para estar 100 % funcional y todo lo que se le fue haciendo.</p>
+      <p class="sub">Tocá un cliente para ver qué le falta y cómo se hace, paso a paso.</p>
       <div class="resumen">
         <div><b>${activos.length}</b><span>clientes activos</span></div>
         <div><b>${prom} %</b><span>avance promedio</span></div>
@@ -150,9 +164,12 @@
         <div><label for="cr">Rubro y zona</label><input id="cr" maxlength="120" placeholder="Taller de chapa, Laferrere"></div></div>
         <fieldset class="servs"><legend>Qué contrató</legend>${[['boti', 'Boti de WhatsApp'], ['web', 'Web'], ['redes', 'Redes'], ['pauta', 'Pauta en Meta']].map(([v, n]) => `<label><input type="checkbox" name="serv" value="${v}"> ${n}</label>`).join('')}</fieldset>
         <div><button class="btn" type="submit">Crear su hoja de ruta</button></div></form>`}
+      <h2>Se puede adelantar sin llamar al cliente</h2>
+      <p class="sub">Tareas que hacemos nosotros con lo que ya tenemos.</p>
+      <div class="adelantar">${activos.map((c) => { const suyas = P.tramos.filter((tr) => tr.cuenta !== false).flatMap((tr) => tr.tareas).filter((t) => ['f', 'c'].includes(estadoDe(c, t).e) && sinLlamar(c, t)); return suyas.length ? `<a href="#${esc(c.id)}"><b>${esc(c.nombre)}</b><span>${suyas.map((t) => esc(t.t)).join(', ')}</span></a>` : ''; }).join('')}</div>
       <h2>Lo que más falta</h2>
       <p class="sub">Tareas que todavía no están hechas en 3 clientes o más.</p>
-      <div class="pendientes"><ul>${cuenta.slice(0, 10).map((x) => `<li><b>${x.quienes.length}</b><span>${esc(x.t.t)}<small>Tramo ${x.tr.n}, ${esc(x.tr.nombre)}: ${x.quienes.length === activos.length ? "todos los clientes" : x.quienes.map((c) => esc(c.nombre)).join(", ")}</small></span></li>`).join('') || '<li><span>Nada se repite en 3 clientes o más.</span></li>'}</ul></div>
+      <div class="pendientes"><ul>${cuenta.slice(0, 10).map((x) => `<li><b>${x.quienes.length}</b><span>${esc(x.t.t)}<small>Etapa ${x.tr.n}, ${esc(x.tr.nombre)}: ${x.quienes.length === activos.length ? "todos los clientes" : x.quienes.map((c) => esc(c.nombre)).join(", ")}</small></span></li>`).join('') || '<li><span>Nada se repite en 3 clientes o más.</span></li>'}</ul></div>
       ${bajas.length ? `<h2>Bajas</h2><p class="bajas">${bajas.map((c) => `<a href="#${esc(c.id)}">${esc(c.nombre)}</a>, desde el ${esc(c.baja)}`).join('<br>')}</p>` : ''}`;
   }
 
@@ -163,12 +180,14 @@
     document.title = cli.nombre + ' · Hoja de ruta';
     const a = avance(cli);
     const baja = cli.situacion === 'baja';
+    const nt = a.total - a.hechas, nd = datosSueltos(cli).length;
+    const falta = [nt && (nt === 1 ? '1 tarea' : nt + ' tareas'), nd && (nd === 1 ? '1 dato' : nd + ' datos')].filter(Boolean).join(' y ');
     const cab = `<section class="cab">
       <p class="meta">${baja ? 'Baja desde el ' + esc(cli.baja) : 'Cliente desde el ' + esc(cli.alta)}${cli.vendedor ? ', vendió ' + esc(cli.vendedor) : ''}</p>
       <h1>${esc(cli.nombre)}</h1>
       <p class="meta">${esc(cli.rubro)}${cli.zona ? ', ' + esc(cli.zona) : ''}</p>
-      ${(cli.links || []).some((x) => x[2]) ? `<div class="links">${cli.links.filter((x) => x[2]).map((x) => botonLink(x)).join('')}</div>` : ''}
-      ${baja ? '' : `<div class="gran"><b>${a.p} %</b><span>hacia 100 % funcional<br>${a.hechas} de ${a.total} tareas hechas</span></div>${rutaHTML(cli, true)}`}
+      ${baja ? '' : `<div class="gran"><b>${a.p} %</b><span>${falta ? (nt + nd === 1 ? 'Falta ' : 'Faltan ') + falta : 'Está todo hecho'}</span></div><div class="barra" aria-hidden="true"><i style="width:${a.p}%"></i></div>`}
+      ${(cli.links || []).some((x) => x[2]) ? `<details class="sus-links"><summary>Sus links <span class="abrir" aria-hidden="true"></span></summary>${linksHTML(cli)}</details>` : ''}
       ${(cli.alertas || []).length ? `<ul class="alertas">${cli.alertas.map((x) => `<li>${txt(x)}</li>`).join('')}</ul>` : ''}
     </section>`;
     if (baja) pestana = pestana === 'ruta' ? 'historial' : pestana;
@@ -178,8 +197,8 @@
       <div id="cuerpo">${pestana === 'ruta' ? panelRuta(cli) : pestana === 'datos' ? panelDatos(cli) : panelHistorial(cli)}</div>`;
   }
 
-  // ---- Lo que falta (Budy, 22/12: «que se vea el paso a paso de principio a fin con lo que falta también definido
-  // en un paso a paso»). Tareas sin hacer, en el orden del proceso, más los datos y links que faltan en la ficha. ----
+  // ---- La hoja de ruta (Budy, 23/12: «más sencilla, con su paso a paso en cada punto»). Una sola lista: las etapas
+  // de principio a fin y, adentro de cada tarea, sus pasos y el botón. Los datos que faltan en la ficha van en su etapa. ----
   const DONDE = {
     contacto: 'Preguntáselo al dueño por WhatsApp, o miralo en el alta de la plataforma (admin → Clientes).',
     redes: 'Buscalo en Meta Business Suite del cliente o en su perfil (Instagram, Facebook, Google).',
@@ -188,77 +207,79 @@
   function datosQueFaltan(cli) {
     const out = [];
     const pr = cli.precio || {};
-    if (cli.situacion !== 'baja' && !pr.monto) out.push({ id: 'precio', t: 'Precio mensual', donde: 'Sale de la propuesta aceptada o de lo que acordó Budy. Siempre final, con IVA incluido.', nota: pr.nota || '', ej: '650000', num: true });
+    if (cli.situacion !== 'baja' && !pr.monto) out.push({ id: 'precio', etapa: 'alta', t: 'Precio mensual', donde: 'Sale de la propuesta aceptada o de lo que acordó Budy. Siempre final, con IVA incluido.', nota: pr.nota || '', ej: '650000', num: true });
     ['contacto', 'redes', 'accesos'].forEach((sec) => (cli[sec] || []).forEach((f, i) => {
-      if (/\[FALTA\]/.test(String(f[1] || ''))) out.push({ id: sec + ':' + i, t: f[0], donde: DONDE[sec], nota: String(f[1]).replace(/\[FALTA\]\s*/g, '').trim(), ej: '' });
+      if (/\[FALTA\]/.test(String(f[1] || ''))) out.push({ id: sec + ':' + i, etapa: sec === 'redes' ? 'redes' : 'datos', t: f[0], donde: DONDE[sec], nota: String(f[1]).replace(/\[FALTA\]\s*/g, '').trim(), ej: '' });
     }));
     const tareaHecha = (clave) => P.tramos.some((tr) => tr.tareas.some((t) => t.link === clave && ['h', 'n'].includes(estadoDe(cli, t).e)));
     (cli.links || []).forEach((l, i) => {
-      if (!l[2] && !l[3] && !tareaHecha(l[0])) out.push({ id: 'link:' + i, t: 'Link: ' + l[1], donde: 'Abrí la página y copiá la dirección de la barra de arriba del navegador (empieza con https://).', nota: '', ej: 'https://' });
+      if (!l[2] && !l[3] && !tareaHecha(l[0])) out.push({ id: 'link:' + i, link: l[0], etapa: 'datos', t: 'Link: ' + l[1], donde: 'Abrí la página y copiá la dirección de la barra de arriba del navegador (empieza con https://).', nota: '', ej: 'https://' });
     });
     return out;
   }
-  function pendientes(cli) {
-    const out = [];
-    P.tramos.forEach((tr) => tr.tareas.forEach((t) => { const s = estadoDe(cli, t); if (s.e === 'f' || s.e === 'c') out.push({ tr, t, s }); }));
-    // Lo que cuenta para el 100 % primero; lo de «Crecer» al final.
-    return out.filter((x) => x.tr.cuenta !== false).concat(out.filter((x) => x.tr.cuenta === false));
-  }
-  const pasosDe = (t) => `<ol class="pasos-lista">${(PASOS[t.id] || []).filter((x) => !/^En esta hoja de ruta, tocá el estado/.test(x)).map((x) => `<li>${txt(x)}</li>`).join('')}</ol>
-    <p class="hecha"><b>Está hecha cuando:</b> ${esc(t.como)}</p>`;
-  const botones = (t, e) => `<div class="acciones">
-    <button type="button" class="btn ok" data-marcar="${t.id}" data-estado="h">Ya está hecha</button>
-    ${e === 'f' ? `<button type="button" class="btn suave" data-marcar="${t.id}" data-estado="c">La empecé</button>` : ''}
-    <button type="button" class="btn suave" data-marcar="${t.id}" data-estado="n">No aplica a este cliente</button></div>`;
   const enlaceDe = (cli, t, s) => { const l = t.link ? linkDe(cli, t.link) : null; return l && (l[2] || l[3]) ? `<div class="enlace">${botonLink(l, s.e === 'h')}</div>` : ''; };
+  // El mensaje listo va en el mismo paso: se completa, se copia o se abre en WhatsApp (Budy, 23/12).
+  function mensajeHTML(cli, clave) {
+    const m = MENSAJES[clave]; if (!m) return '';
+    const nombre = /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/.exec(cli.dueno || '');
+    return `<details class="msj"><summary>${esc(m[0])}<span class="abrir" aria-hidden="true"></span></summary>
+      <textarea rows="9" aria-label="${esc(m[0])}">${esc(m[1].replace('{nombre}', nombre ? nombre[0] : '[nombre]'))}</textarea>
+      <p class="tq">Completá lo que está entre [corchetes] antes de mandarlo.</p>
+      <div class="acciones"><button type="button" class="btn wa" data-msj="wa">${icono('whatsapp')}Abrir en WhatsApp</button><button type="button" class="btn suave" data-msj="copiar">Copiar</button></div></details>`;
+  }
+  const lista = (pasos, cli) => `<ol class="pasos-lista">${pasos.map((x) => { const ms = []; const t = x.replace(/\s*\{(\w+)\}/g, (m, k) => { ms.push(k); return ''; }); return `<li>${txt(t)}${ms.map((k) => mensajeHTML(cli, k)).join('')}</li>`; }).join('')}</ol>`;
+  // ¿Se puede hacer sin llamar al cliente? Está en la lista y lo que necesita antes ya está hecho o empezado.
+  const sinLlamar = (cli, t) => { const antes = P.solos[t.id]; const tareas = P.tramos.flatMap((x) => x.tareas); return !!antes && !(cli.esperaCliente || []).includes(t.id) && antes.every((id) => ['h', 'c'].includes(estadoDe(cli, tareas.find((x) => x.id === id)).e)); };
+  const boton = (t, estado, texto, clase) => `<button type="button" class="btn ${clase}" data-marcar="${t.id}" data-estado="${estado}">${texto}</button>`;
 
+  const formDato = (d) => `<form class="completar" data-dato="${esc(d.id)}"><input name="v" ${d.num ? 'inputmode="numeric" pattern="[0-9.]*"' : ''} placeholder="${esc(d.ej)}" aria-label="${esc(d.t)}" required maxlength="300"><button class="btn suave" type="submit">Guardar</button></form>`;
+  // Las tareas que dejan un link (la demo, la web, el panel…) lo piden ahí mismo, no como un punto aparte.
+  function filaTarea(cli, t, sigue, link) {
+    const s = estadoDe(cli, t);
+    const pie = s.e === 'h' ? 'Hecha' + (s.fecha ? ' el ' + esc(s.fecha) : '') : s.e === 'n' ? 'No aplica' : (s.e === 'c' ? 'En curso. ' : '') + 'Lo hace: ' + esc(t.quien) + (sinLlamar(cli, t) ? '<span class="solos">Sin llamar al cliente</span>' : '');
+    const acciones = s.e === 'h' ? boton(t, 'f', 'Todavía no está hecha', 'suave')
+      : s.e === 'n' ? boton(t, 'f', 'Sí aplica a este cliente', 'suave')
+      : boton(t, 'h', 'Ya está hecha', 'ok') + (s.e === 'f' ? boton(t, 'c', 'La empecé', 'suave') : '') + boton(t, 'n', 'No aplica', 'suave');
+    return `<li class="punto ${s.e}${sigue ? ' sigue' : ''}"><details name="punto" ${sigue ? 'open' : ''}>
+        <summary><span class="marca" aria-hidden="true"></span><span class="txt">${sigue ? '<span class="aca">Seguí por acá</span>' : ''}<b>${esc(t.t)}</b><span class="tq">${pie}</span></span><span class="abrir" aria-hidden="true"></span></summary>
+        <div class="dentro">${s.nota ? `<p class="nota"><b>En este cliente:</b> ${txt(s.nota)}</p>` : ''}${enlaceDe(cli, t, s)}
+          ${lista(PASOS[t.id] || [], cli)}
+          ${OJO[t.id] ? `<p class="ojo"><b>Ojo:</b> ${txt(OJO[t.id])}</p>` : ''}
+          <p class="hecha"><b>Está lista cuando:</b> ${esc(t.como)}</p>
+          ${link ? `<div class="pegar"><b>Cuando lo tengas, pegá el link acá</b>${formDato(link)}</div>` : ''}
+          <div class="acciones">${acciones}</div></div>
+      </details></li>`;
+  }
+  const filaDato = (d) => `<li class="punto dato"><details name="punto">
+      <summary><span class="marca" aria-hidden="true"></span><span class="txt"><b>Falta un dato: ${esc(d.t)}</b>${d.nota ? `<span class="tq">${esc(d.nota)}</span>` : ''}</span><span class="abrir" aria-hidden="true"></span></summary>
+      <div class="dentro">${lista([d.donde, 'Escribilo acá abajo y tocá Guardar.'])}
+        ${formDato(d)}</div>
+    </details></li>`;
+
+  // Etapas que la persona abrió a mano: siguen abiertas cuando se vuelve a dibujar.
+  const etapasAbiertas = new Set();
+  const conTarea = (clave) => P.tramos.some((tr) => tr.tareas.some((t) => t.link === clave));
+  const datosSueltos = (cli) => datosQueFaltan(cli).filter((d) => !d.link || !conTarea(d.link));
   function panelRuta(cli) {
-    const lista = pendientes(cli);
-    const datos = datosQueFaltan(cli);
-    const sig = lista[0];
-    const resto = lista.slice(1);
-    const cuantos = lista.length + datos.length;
-    const etapa = (x) => `<span class="etapa">Etapa ${x.tr.n} · ${esc(x.tr.nombre)}</span>`;
-    const quienFecha = (x) => `<span class="tq">Lo hace: ${esc(x.t.quien)}${x.s.e === 'c' && x.s.fecha ? '. Empezada el ' + esc(x.s.fecha) : ''}</span>`;
-
-    const ahora = sig ? `<section class="ahora" aria-labelledby="t-ahora">
-        <p class="rotulo" id="t-ahora">${sig.s.e === 'c' ? 'En curso: terminá esto' : 'Lo próximo que hay que hacer'}</p>
-        ${etapa(sig)}<h2>${esc(sig.t.t)}</h2>${quienFecha(sig)}
-        ${sig.s.nota ? `<div class="nota">${txt(sig.s.nota)}</div>` : ''}${enlaceDe(cli, sig.t, sig.s)}
-        ${pasosDe(sig.t)}${botones(sig.t, sig.s.e)}
-      </section>` : `<section class="ahora listo"><p class="rotulo">Está al 100 %</p><h2>No falta ninguna tarea</h2><p class="tq">Lo que sigue es la etapa «Crecer»: renovación y caso de éxito.</p></section>`;
-
-    const filaPend = (x, i) => `<li class="pend ${x.s.e}">
-        <details>
-          <summary><span class="n">${i + 2}</span><span class="txt">${etapa(x)}<b>${esc(x.t.t)}</b>${x.s.e === 'c' ? '<span class="chip curso">En curso</span>' : ''}<span class="tq">${esc(x.t.quien)}</span></span><span class="abrir" aria-hidden="true"></span></summary>
-          <div class="dentro">${x.s.nota ? `<div class="nota">${txt(x.s.nota)}</div>` : ''}${enlaceDe(cli, x.t, x.s)}${pasosDe(x.t)}${botones(x.t, x.s.e)}</div>
-        </details></li>`;
-
-    const filaDato = (d) => `<li class="pend dato">
-        <details>
-          <summary><span class="n d" aria-hidden="true">+</span><span class="txt"><span class="etapa">Dato de la ficha</span><b>${esc(d.t)}</b>${d.nota ? `<span class="tq">${esc(d.nota)}</span>` : ''}</span><span class="abrir" aria-hidden="true"></span></summary>
-          <div class="dentro"><ol class="pasos-lista"><li>${txt(d.donde)}</li><li>Escribilo acá abajo y tocá Guardar. Queda en la ficha para todo el equipo.</li></ol>
-            <form class="completar" data-dato="${esc(d.id)}"><input name="v" ${d.num ? 'inputmode="numeric" pattern="[0-9.]*"' : ''} placeholder="${esc(d.ej)}" aria-label="${esc(d.t)}" required maxlength="300"><button class="btn ok" type="submit">Guardar</button></form>
-          </div></details></li>`;
-
-    const recorrido = P.tramos.map((tr) => {
+    const sig = loQueSigue(cli);
+    const datos = datosSueltos(cli);
+    const links = datosQueFaltan(cli).filter((d) => d.link);
+    const listo = sig ? '' : '<p class="todo-listo"><b>Está al 100 %.</b> Lo que queda es la etapa 9, «Crecer».</p>';
+    return listo + P.tramos.map((tr) => {
       const a = avanceTramo(cli, tr);
-      const clase = tr.cuenta === false ? 'fuera' : a.total && a.p === 100 ? 'lleno' : a.hechas || a.curso ? 'parcial' : '';
-      const tareas = tr.tareas.map((t) => {
-        const s = estadoDe(cli, t);
-        return `<li class="t ${s.e}"><button type="button" class="estado ${s.e}" data-tarea="${t.id}" aria-label="${esc(t.t)}: ${NOMBRE_ESTADO[s.e]}. Tocá para cambiar.">${NOMBRE_ESTADO[s.e]}</button>
-          <span class="cuerpo"><span class="tt">${esc(t.t)}</span><span class="tq">${esc(t.quien)}${s.fecha ? ', ' + esc(s.fecha) : ''}</span>${s.nota && s.e === 'h' ? `<span class="nota chica">${txt(s.nota)}</span>` : ''}</span></li>`;
-      }).join('');
-      return `<details class="tramo ${clase}"><summary><span class="num">${tr.n}</span><span class="tn">${esc(tr.nombre)}<small>${a.total ? a.hechas + ' de ' + a.total + ' hechas' : 'no aplica'}${tr.cuenta === false ? ', no suma al 100 %' : ''}</small></span><span class="abrir" aria-hidden="true"></span></summary>
-        <p class="para">${esc(tr.para)}</p><ul class="tareas">${tareas}</ul></details>`;
+      const suyos = datos.filter((d) => d.etapa === tr.id);
+      const faltan = a.total - a.hechas + suyos.length;
+      const aplican = tr.tareas.filter((t) => estadoDe(cli, t).e !== 'n');
+      const fuera = tr.tareas.filter((t) => estadoDe(cli, t).e === 'n');
+      const estado = !a.total && !suyos.length ? 'No aplica' : tr.cuenta === false && faltan ? 'Para después' : !faltan ? 'Lista' : faltan === 1 ? 'Falta 1' : 'Faltan ' + faltan;
+      const clase = !a.total && !suyos.length ? 'na' : !faltan ? 'completa' : tr.cuenta === false ? 'na' : '';
+      const abierta = (sig && sig.tramo.id === tr.id) || etapasAbiertas.has(tr.id);
+      return `<details class="etapa ${clase}" data-etapa="${tr.id}" ${abierta ? 'open' : ''}>
+        <summary><span class="num">${tr.n}</span><span class="tn">${esc(tr.nombre)}</span><span class="cuanto">${estado}</span><span class="abrir" aria-hidden="true"></span></summary>
+        <ol class="puntos">${aplican.map((t) => filaTarea(cli, t, !!sig && sig.tarea.id === t.id, t.link && links.find((d) => d.link === t.link))).join('')}${suyos.map(filaDato).join('')}</ol>
+        ${fuera.length ? `<details class="no-aplican"><summary>No ${fuera.length === 1 ? 'aplica' : 'aplican'} a este cliente (${fuera.length})</summary><ol class="puntos">${fuera.map((t) => filaTarea(cli, t, false)).join('')}</ol></details>` : ''}
+      </details>`;
     }).join('');
-
-    return `${ahora}
-      ${cuantos > 1 ? `<section class="falta-todo" aria-labelledby="t-falta"><h2 id="t-falta">Lo que falta, en orden <small>${lista.length} ${lista.length === 1 ? 'tarea' : 'tareas'}${datos.length ? ` y ${datos.length} ${datos.length === 1 ? 'dato' : 'datos'}` : ''}</small></h2>
-        <p class="sub">Tocá cada una para ver cómo se hace. Hacelas de arriba hacia abajo.</p>
-        <ol class="pendientes-lista">${resto.map(filaPend).join('')}${datos.map(filaDato).join('')}</ol></section>` : ''}
-      <section class="recorrido" aria-labelledby="t-rec"><h2 id="t-rec">Todo el recorrido</h2>
-        <p class="sub">Las ${P.tramos.length} etapas de principio a fin, con lo hecho y lo que falta. Tocá el estado de una tarea para cambiarlo.</p>${recorrido}</section>`;
   }
 
   // Completar un dato de la ficha (precio, contacto, redes, accesos o un link).
@@ -270,15 +291,27 @@
     return f;
   }
 
+  // Mail y celular del dueño: se leen del alta en la plataforma, así hay un solo lugar donde corregirlos.
+  let ALTAS = {};
+  async function traerAltas() {
+    const llano = (x) => String(x || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const altas = (await pedir('/api/admin/clientes')).clientes || [];
+    CLIENTES.forEach((c) => { const a = altas.find((x) => (c.plataformaId ? x.id === c.plataformaId : llano(x.negocio) === llano(c.nombre))); if (a) ALTAS[c.id] = { celular: a.celular, email: a.email }; });
+  }
+
   function filas(lista) { return (lista || []).map(([k, v]) => `<div class="fila"><dt>${esc(k)}</dt><dd>${txt(v)}</dd></div>`).join(''); }
   function panelDatos(cli) {
     const pr = cli.precio || {};
+    const claves = linkDe(cli, 'claves');
+    const alta = ALTAS[cli.id] || {};
+    const cargados = JSON.stringify(cli.contacto || []);
+    const delAlta = [['Celular del dueño', alta.celular], ['Mail del dueño', alta.email]].filter((x) => x[1] && !cargados.includes(x[1]));
     const precio = pr.monto ? `<div class="precio">${plata(pr.monto)}${pr.iva === 'mas' ? ' + IVA' : ''}</div><div class="tq">por mes${pr.iva === 'mas' ? ' (' + plata(Math.round(pr.monto * 1.21)) + ' con IVA)' : ', final con IVA'}${pr.instalacion ? '. Instalación: ' + plata(pr.instalacion) : ''}</div>` : '<div class="precio falta">[FALTA]</div>';
     return `<div class="datos-grid">
       <div class="bloque"><h3>Plan y precio</h3>${precio}<dl>${filas([['Qué contrató', cli.plan], ['Nota', pr.nota]].concat(cli.pautaCliente ? [['Pauta', cli.pautaCliente]] : []))}</dl></div>
-      <div class="bloque"><h3>Contacto</h3><dl>${filas([['Dueño', cli.dueno]].concat(cli.contacto || []))}</dl></div>
-      <div class="bloque"><h3>Redes y web</h3><dl>${filas(cli.redes)}</dl>${(cli.links || []).length ? `<div class="links">${cli.links.map((x) => botonLink(x)).join('')}</div>` : ''}</div>
-      <div class="bloque"><h3>Cuentas y accesos</h3><p class="tq">Sólo dónde está cada acceso. Las claves nunca se guardan acá.</p><dl>${filas(cli.accesos)}</dl></div>
+      <div class="bloque"><h3>Contacto</h3><dl>${filas([['Dueño', cli.dueno]].concat(delAlta, cli.contacto || []))}</dl></div>
+      <div class="bloque"><h3>Redes y web</h3><dl>${filas(cli.redes)}</dl>${linksHTML(cli, true)}</div>
+      <div class="bloque"><h3>Cuentas y accesos</h3>${claves ? `<a class="btn abrir-claves" href="${esc(claves[2])}" target="_blank" rel="noopener">${icono('claves')}Abrir la planilla de claves</a>` : ''}<dl>${filas(cli.accesos)}</dl></div>
       <div class="bloque ancho"><h3>Lo que tiene instalado</h3><div class="chips">${(cli.instalado || []).map((x) => `<span class="tag">${esc(x)}</span>`).join('') || '<span class="tag gris">Nada todavía</span>'}</div></div>
     </div>`;
   }
@@ -307,20 +340,32 @@
       if (confirm('¿Deshacer todos los cambios que hiciste en este navegador?')) { cambios = {}; guardarCambios(cambios); mostrar(); }
       return;
     }
+    if (b.dataset.msj) {
+      const texto = b.closest('.msj').querySelector('textarea').value;
+      if (/\[[^\]]+\]/.test(texto) && !confirm('Todavía hay datos entre [corchetes] sin completar. ¿Seguir igual?')) return;
+      if (b.dataset.msj === 'wa') {
+        // Con el celular del alta se abre su chat; sin él, WhatsApp pregunta a quién mandárselo.
+        let n = String((ALTAS[cliActual().id] || {}).celular || '').replace(/\D/g, '');
+        if (n.length === 10) n = '549' + n;
+        window.open('https://wa.me/' + (n.length >= 12 ? n : '') + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      } else navigator.clipboard.writeText(texto).then(() => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1800); }, () => alert('No se pudo copiar. Seleccioná el texto y copialo a mano.'));
+      return;
+    }
     if (b.dataset.pestana) { pestana = b.dataset.pestana; mostrar(); return; }
-    if (b.dataset.tarea || b.dataset.marcar) {
+    if (b.dataset.marcar) {
       const cli = cliActual(); if (!cli) return;
-      const tarea = P.tramos.flatMap((t) => t.tareas).find((t) => t.id === (b.dataset.tarea || b.dataset.marcar));
-      const nuevo = b.dataset.estado || SIGUIENTE[estadoDe(cli, tarea).e];
-      cambiarEstado(cli, tarea, nuevo, b);
+      const tarea = P.tramos.flatMap((t) => t.tareas).find((t) => t.id === b.dataset.marcar);
+      cambiarEstado(cli, tarea, b.dataset.estado, b);
     }
   });
 
-  // Cambia el estado de una tarea y vuelve a dibujar sin mover la pantalla.
+  // Cambia el estado de una tarea, vuelve a dibujar y deja a la vista la que sigue.
   function cambiarEstado(cli, tarea, nuevo, b) {
+    const etapa = b.closest('[data-etapa]'); if (etapa) etapasAbiertas.add(etapa.dataset.etapa);
     const redibujar = () => {
       const y = window.scrollY; mostrar(); window.scrollTo(0, y);
-      const v = app.querySelector(`[data-tarea="${tarea.id}"]`); if (v && !b.dataset.marcar) v.focus({ preventScroll: true });
+      const sigue = app.querySelector('.punto.sigue');
+      if (sigue) { sigue.querySelector('summary').focus({ preventScroll: true }); sigue.scrollIntoView({ block: 'nearest' }); }
     };
     if (!LOCAL) {
       b.disabled = true; b.textContent = 'Guardando…';
@@ -337,6 +382,11 @@
     guardarCambios(cambios);
     redibujar();
   }
+
+  app.addEventListener('toggle', (ev) => {
+    const id = ev.target.dataset && ev.target.dataset.etapa; if (!id) return;
+    if (ev.target.open) etapasAbiertas.add(id); else etapasAbiertas.delete(id);
+  }, true);
 
   app.addEventListener('submit', (ev) => {
     if (ev.target.classList.contains('completar')) {
@@ -377,7 +427,7 @@
   });
 
   volver.addEventListener('click', (ev) => { ev.preventDefault(); location.hash = ''; });
-  window.addEventListener('hashchange', () => { pestana = 'ruta'; if (LOCAL || quien) mostrar(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { pestana = 'ruta'; etapasAbiertas.clear(); if (LOCAL || quien) mostrar(); window.scrollTo(0, 0); });
   if (LOCAL) { mostrar(); return; }
   // Publicada: primero la puerta de Google.
   function puerta(m) {
@@ -386,11 +436,11 @@
     document.getElementById('entrar').onclick = () => ACCESO.entrar();
   }
   puerta('');
-  if (PRUEBA) { quien = decodeURIComponent(PRUEBA); pedir('/api/admin/ruta').then((d) => { CLIENTES = d.clientes || []; mostrar(); }).catch((e) => { app.innerHTML = esc(e.message); }); return; }
+  if (PRUEBA) { quien = decodeURIComponent(PRUEBA); pedir('/api/admin/ruta').then(async (d) => { CLIENTES = d.clientes || []; await traerAltas().catch(() => {}); mostrar(); }).catch((e) => { app.innerHTML = esc(e.message); }); return; }
   ACCESO.iniciar({
     async alEntrar(u) {
       quien = u.email; app.innerHTML = '<p class="sub">Cargando los clientes…</p>';
-      try { CLIENTES = (await pedir('/api/admin/ruta')).clientes || []; mostrar(); }
+      try { CLIENTES = (await pedir('/api/admin/ruta')).clientes || []; await traerAltas().catch(() => {}); mostrar(); }
       catch (e) { app.innerHTML = `<p class="sub">No se pudieron traer los clientes: ${esc(e.message)}</p>`; }
     },
     alSalir(m) { puerta(m); }

@@ -41,12 +41,8 @@ h2{font:800 19px/1.2 "Archivo",sans-serif;letter-spacing:-.01em;margin:30px 0 10
 .est.lleno i::after{background:transparent}
 .est.na i{background:#fff;border:2px dashed var(--via);padding:0}
 .est.na i::after{display:none}
-.ruta.grande .est i{width:34px;height:34px;padding:5px}
-.ruta.grande::before,.ruta.grande .avance{left:17px;right:17px}
 .est b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 11px "Archivo";color:var(--gris)}
-.ruta.grande .est b{font-size:13px}
 .est.lleno b{color:#fff}
-.nombres{display:none}
 /* Tarjetas de clientes */
 .lista{display:grid;gap:12px}
 .cli{display:block;background:#fff;border:1px solid var(--borde);border-radius:20px;padding:16px 16px 14px;text-decoration:none}
@@ -85,32 +81,7 @@ h2{font:800 19px/1.2 "Archivo",sans-serif;letter-spacing:-.01em;margin:30px 0 10
 .pestanas{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:#f4f7ffee;backdrop-filter:blur(6px);padding:12px 0;margin:6px 0 4px}
 .pestanas button{flex:1;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:9px 6px;font-weight:700;font-size:14px;cursor:pointer}
 .pestanas button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-/* Tramos y tareas */
-.tramo{position:relative;padding-left:40px;margin-top:22px}
-.tramo::before{content:"";position:absolute;left:14px;top:38px;bottom:-22px;width:3px;background:var(--via);border-radius:3px}
-.tramo:last-child::before{display:none}
-.tramo .num{position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font:800 15px "Archivo";background:#fff;border:3px solid var(--via);color:var(--gris)}
-.tramo.lleno .num{background:var(--deg);border-color:transparent;color:#fff}
-.tramo.parcial .num{border-color:var(--azul);color:var(--azul-t)}
-.tramo h3{margin:4px 0 0;font:800 18px/1.2 "Archivo",sans-serif;display:flex;gap:10px;align-items:baseline}
-.tramo h3 small{font-size:13px;font-weight:600;color:var(--gris)}
-.tramo .para{color:var(--gris);font-size:13px;margin:2px 0 8px}
-.tramo.fuera .num{border-style:dashed}
-.tarea{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:10px 12px;margin-top:6px}
-.tarea.n{background:transparent;border-style:dashed}
-.tarea.n .tt{color:var(--gris2)}
-.estado{flex:none;min-width:74px;border:0;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
-.estado.h{background:#e3f6ef;color:#0b7a5d}
-.estado.c{background:#fff1dc;color:#9a5c06}
-.estado.f{background:#fff0f2;color:var(--rojo)}
-.estado.n{background:#f0f2f7;color:var(--gris)}
-.tarea .cuerpo{flex:1;min-width:0}
-.tt{font-weight:700;line-height:1.3}
-.tq{display:block;font-size:12px;color:var(--gris);margin-top:2px}
-.nota{font-size:13px;margin-top:4px}
-.tarea details{margin-top:4px;font-size:13px;color:var(--gris)}
-.tarea summary{cursor:pointer;color:var(--azul-t);font-weight:600;font-size:12px;list-style:none}
-.tarea summary::-webkit-details-marker{display:none}
+.tq{display:block;font-size:13px;color:var(--gris);margin-top:1px}
 /* Datos */
 .bloque{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:6px 16px;margin-top:12px}
 .bloque h3{font:800 15px "Archivo";margin:10px 0 4px}
@@ -139,84 +110,100 @@ form.nueva .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   main{padding-top:20px}
   .resumen{grid-template-columns:repeat(4,1fr)}
   .lista{grid-template-columns:1fr 1fr}
-  .nombres{display:flex;margin-top:8px}
-  .nombres span{flex:1;text-align:center;font-size:12px;color:var(--gris);font-weight:600;line-height:1.2;padding:0 2px}
   .cab{padding:24px 26px 18px}
   .cab .gran b{font-size:72px}
   .datos-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   .datos-grid .bloque{margin-top:0}
   .datos-grid .ancho{grid-column:1/-1}
-  .tarea .tq{display:inline;margin-left:8px}
 }
-/* Links (Budy, 22/12: «todo con link») */
-.links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
-.bloque .links{margin:4px 0 12px}
-.lnk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:#eef3ff;color:var(--azul-t);text-decoration:none;border:1px solid #d3e0fb}
-a.lnk::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:1px}
-a.lnk:hover{background:#e0e9ff}
-.lnk.nota-lnk{background:#f1f3f8;color:#55607a;border-color:#dde2ec;font-weight:500}
-    .lnk.sin{background:#fff0f2;color:var(--rojo);border-color:#f6d0d6;font-weight:600}
+/* Links con su logo, juntos por tema (Budy, 22 y 23/12) */
+.grupo h4{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--gris)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.bloque .grupo:last-child{margin-bottom:12px}
+.lnk{display:flex;align-items:center;gap:10px;min-height:48px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid var(--borde);font-size:14.5px;font-weight:700;line-height:1.2;color:var(--ink);text-decoration:none}
+a.lnk:hover{border-color:var(--azul);background:#f7f9ff}
+.ico{flex:none;width:24px;height:24px;display:block}
+.ico svg,.ico img{display:block;width:24px;height:24px;border-radius:5px}
+.lnk small{display:block;font-size:12.5px;font-weight:500;color:var(--gris)}
+.lnk.sin{border-style:dashed}.lnk.sin small{color:var(--rojo)}
+.lnk.sin .ico,.lnk.nota-lnk .ico{opacity:.45}
+.enlace .lnk{display:inline-flex}
+.abrir-claves{gap:10px;margin:8px 0;text-decoration:none;background:#e6f4ea;color:#0d5c2b;border:1px solid #b9dfc5}
+.msj{margin-top:8px;border:1px solid #bfe5cc;border-radius:12px;background:#f3fbf5}
+.msj>summary{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:46px;padding:8px 12px;font-size:15px;font-weight:700;color:#0d5c2b}
+.punto .msj>summary{padding:8px 12px}.msj .acciones .btn{flex:0 1 auto}
+.msj>:not(summary){margin-left:12px;margin-right:12px}
+.msj textarea{display:block;width:calc(100% - 24px);font:inherit;font-size:16px;line-height:1.4;border:1px solid #bfe5cc;border-radius:10px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+.msj .acciones{margin-top:8px;margin-bottom:12px}
+.btn.wa{background:#0b7a45;color:#fff;gap:8px}.btn.wa .ico,.btn.wa .ico svg{width:20px;height:20px}
+.solos{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:#e3f6ef;color:#0b5c47;font-weight:700;font-size:12.5px}
+.adelantar{display:grid;gap:8px}
+.adelantar a{display:block;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;text-decoration:none}
+.adelantar a:hover{border-color:var(--azul)}
+.adelantar b{display:block}.adelantar span{font-size:14px;color:var(--gris)}
 .enlace{margin-top:6px}
 .nota a,.bloque dd a,.alertas a{color:var(--azul-t);font-weight:600}
-.pasos summary{font-weight:700;color:var(--azul-t)}
-.pasos ol{margin:8px 0 6px;padding-left:22px}.pasos li{margin:5px 0;line-height:1.45}
-.pasos .hecha{margin:8px 0 2px;font-size:13px;color:var(--gris)}
 .aviso.ok{background:#eaf8f3;border-color:#bfe8da;color:#0d6b53}
 .puerta{max-width:420px;margin:12vh auto 0;text-align:center}.puerta .btn{margin-top:8px}.puerta .msj{color:var(--rojo);min-height:1.5em}
 #nuevo-cli{margin-top:28px}.servs{border:1px solid var(--borde);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px}.servs legend{font-weight:700;padding:0 4px}#nuevo-cli .servs label{display:flex!important;flex-direction:row;gap:8px;align-items:center;min-height:36px;margin:0;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}#nuevo-cli .servs input{width:18px;height:18px;margin:0;padding:0;flex:none}#nuevo-cli h2{margin-top:0}
 @media (prefers-reduced-motion:no-preference){.ruta .avance{transition:width .5s ease}}
 
-/* Ficha ordenada (Budy, 22/12): primero lo próximo, después lo que falta en orden y al final todo el recorrido */
-.ahora{background:#fff;border:2px solid var(--azul);border-radius:20px;padding:18px 18px 16px;margin-top:18px;box-shadow:0 12px 28px -16px rgba(36,88,230,.45)}
-.ahora.listo{border-color:var(--verde)}
-.ahora .rotulo{margin:0 0 6px;font-weight:800;color:var(--azul-t);font-size:14px}
-.ahora.listo .rotulo{color:#0b7a5d}
-.ahora h2{margin:2px 0 2px;font:900 24px/1.15 "Archivo",sans-serif;letter-spacing:-.02em}
-.etapa{display:block;font-size:12.5px;font-weight:700;color:var(--gris)}
-.pasos-lista{counter-reset:p;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-.pasos-lista li{counter-increment:p;position:relative;padding-left:36px;font-size:15px;line-height:1.45}
+/* La hoja de ruta (Budy, 23/12): una sola lista de etapas; cada tarea se abre y muestra sus pasos */
+.barra{height:8px;border-radius:8px;background:#e7edfb;margin-top:12px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--deg);border-radius:8px}
+.sus-links{margin-top:12px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.sus-links summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--azul-t)}
+.abrir{flex:none;width:10px;height:10px;border-right:2.5px solid var(--gris2);border-bottom:2.5px solid var(--gris2);transform:rotate(45deg);margin:0 4px 4px}
+details[open]>summary>.abrir{transform:rotate(-135deg);margin-bottom:-4px}
+.todo-listo{background:#e3f6ef;color:#0b5c47;border-radius:14px;padding:12px 14px;margin:12px 0}
+.etapa{background:#fff;border:1px solid var(--borde);border-radius:18px;margin-top:10px}
+.etapa>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px}
+.etapa .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2.5px solid var(--azul);color:var(--azul-t)}
+.etapa .tn{flex:1;min-width:0;font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.etapa .cuanto{flex:none;font-size:14px;font-weight:700;color:var(--rojo)}
+.etapa.completa .num{background:var(--verde);border-color:var(--verde);color:#fff}
+.etapa.completa .cuanto{color:#0b7a5d}
+.etapa.na .num{border:2px dashed var(--via);color:var(--gris)}
+.etapa.na .cuanto,.etapa.na .tn{color:var(--gris)}
+.puntos{list-style:none;margin:0;padding:0 8px 8px}
+.punto{border-top:1px solid #eaeffa;scroll-margin:76px 0 16px}
+.punto summary{display:flex;align-items:center;gap:12px;padding:11px 6px;min-height:56px}
+.punto .txt{flex:1;min-width:0}
+.punto .txt b{display:block;font-size:16px;line-height:1.3}
+.punto .marca{flex:none;width:26px;height:26px;margin:0 4px;border-radius:50%;border:2.5px solid var(--via);position:relative}
+.punto.c .marca{border-color:var(--naranja);background:linear-gradient(90deg,var(--naranja) 50%,transparent 50%)}
+.punto.h .marca{background:var(--verde);border-color:var(--verde)}
+.punto.h .marca::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:11px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(42deg)}
+.punto.h .txt b{font-weight:600;color:var(--gris)}
+.punto.n .marca,.punto.dato .marca{border-style:dashed}
+.punto.n .txt b{font-weight:600;color:var(--gris)}
+.punto.sigue{border:2px solid var(--azul);border-radius:14px;background:#fbfcff;margin:2px 0 6px}
+.punto.sigue+.punto{border-top-color:transparent}
+.aca{display:block;font-size:13px;font-weight:800;color:var(--azul-t)}
+.punto .dentro{padding:2px 8px 16px 46px}
+.punto .nota{margin:0 0 10px;font-size:15px}
+.pasos-lista{counter-reset:p;list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.pasos-lista li{counter-increment:p;position:relative;padding-left:36px;font-size:16px;line-height:1.4}
 .pasos-lista li::before{content:counter(p);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e9efff;color:var(--azul-t);font-weight:800;font-size:13px}
-.pasos-lista a,.ahora .nota a{color:var(--azul-t);font-weight:600}
-.hecha{margin:12px 0 0;font-size:14px;color:var(--gris);background:#f6f8fd;border-radius:10px;padding:8px 10px}
+.pasos-lista a{color:var(--azul-t);font-weight:600}
+.pasos-lista li{overflow-wrap:anywhere}
+.ojo,.hecha{margin:12px 0 0;font-size:14.5px;border-radius:10px;padding:8px 11px}
+.ojo{background:#fff8ec;color:#6b4a12}
+.hecha{background:#eef8f4;color:#0b5c47}
+.ojo+.hecha{margin-top:6px}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.acciones .btn,.completar .btn{min-height:44px;padding:10px 16px;font-size:14.5px}
-.btn.ok{background:var(--deg);color:#fff}
+.acciones .btn,.completar .btn{min-height:46px;padding:10px 18px;font-size:15px}
 .btn.suave{background:#eef3ff;color:var(--azul-t)}
 .btn[disabled]{opacity:.6;cursor:wait}
-.falta-todo,.recorrido{margin-top:28px}
-.falta-todo h2,.recorrido h2{margin:0;font:800 20px/1.2 "Archivo",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.falta-todo h2 small{font-size:13.5px;font-weight:600;color:var(--gris)}
-.falta-todo .sub,.recorrido .sub{margin:2px 0 10px;color:var(--gris);font-size:14px}
-.pendientes-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pend details{background:#fff;border:1px solid var(--borde);border-radius:14px}
-.pend.c details{border-color:#f1cf98}
-.pend.dato details{border-style:dashed}
-.pend summary,.tramo summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:56px}
-.pend summary::-webkit-details-marker,.tramo summary::-webkit-details-marker{display:none}
-.pend .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--via);font-weight:800;font-size:14px;color:var(--gris)}
-.pend .n.d{border-style:dashed}
-.pend .txt{flex:1;min-width:0}
-.pend .txt b{display:block;font-size:15.5px;line-height:1.3}
-.chip{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
-.chip.curso{background:#fff1dc;color:#9a5c06}
-.abrir{flex:none;width:10px;height:10px;border-right:2.5px solid var(--gris2);border-bottom:2.5px solid var(--gris2);transform:rotate(45deg);margin:0 4px 4px}
-details[open]>summary .abrir{transform:rotate(-135deg);margin-bottom:-4px}
-.pend .dentro{padding:0 14px 14px 56px}
+.no-aplican{border-top:1px solid #eaeffa;margin:0 8px 6px}
+.no-aplican>summary{padding:12px 10px;font-size:14px;font-weight:600;color:var(--gris);text-decoration:underline;text-underline-offset:3px}
+.no-aplican .puntos{padding:0}
+.pegar{margin-top:14px;font-size:15px}.pegar .completar{margin-top:6px}
 .completar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.completar input{flex:1 1 220px;font:inherit;font-size:16px;border:1.5px solid var(--borde);border-radius:10px;padding:9px 11px;min-height:44px}
-/* Todo el recorrido: cada etapa se abre */
-.recorrido details.tramo{position:static;padding:0;margin:0 0 8px;background:#fff;border:1px solid var(--borde);border-radius:14px}
-.recorrido details.tramo::before{display:none}
-.recorrido .tramo .num{position:static;flex:none}
-.recorrido .tramo .tn{flex:1;font-weight:800;font-size:16px;line-height:1.25}
-.recorrido .tramo .tn small{display:block;font-size:13px;font-weight:600;color:var(--gris)}
-.recorrido .tramo .para{margin:-4px 14px 8px 58px;color:var(--gris);font-size:13.5px}
-.tareas{list-style:none;margin:0;padding:0 14px 12px}
-.tareas .t{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef2fa}
-.tareas .t .cuerpo{flex:1;min-width:0}
-.tareas .t.n .tt{color:var(--gris2)}
-.nota.chica{display:block;font-size:12.5px;color:var(--gris)}
-@media (max-width:600px){.pend .dentro{padding-left:14px}.recorrido .tramo .para{margin-left:14px}.ahora{padding:16px 14px}.ahora h2{font-size:21px}}
+.completar input{flex:1 1 200px;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--borde);border-radius:10px;padding:9px 11px;min-height:46px}
+@media (max-width:600px){.punto .dentro{padding-left:8px}.acciones .btn.ok{flex:1 1 100%}.acciones .btn.suave{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -230,8 +217,9 @@ details[open]>summary .abrir{transform:rotate(-135deg);margin-bottom:-4px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
 <script src="../acceso.js?v=202612221800"></script>
-<script src="proceso.js?v=20261222"></script>
-<script src="pasos.js?v=20261222"></script>
-<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js?v=202612221800" onerror="void 0"><\/script>');</script>
-<script src="app.js?v=202612221930"></script>
+<script src="proceso.js?v=202612231500"></script>
+<script src="pasos.js?v=202612231500"></script>
+<script src="iconos.js?v=202612231500"></script>
+<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="clientes.local.js?v=202612231500" onerror="void 0"><\/script>');</script>
+<script src="app.js?v=202612231500"></script>
 </body></html>
