@@ -25,6 +25,7 @@
       { href: '../propuesta/', ext: true, ic: '📄', t: 'Propuesta comercial', d: 'Planes y precios' },
     ] },
     { g: 'Clientes', items: [
+      { href: 'informes.html', ic: '📰', t: 'Informe de la mañana', d: 'Estado de resultados y plan fijo' },
       { href: 'bots.html', ic: '🤖', t: 'Clientes', d: 'Bots, servicios y cobros' },
       { href: 'cuestionarios.html', ic: '📝', t: 'Cuestionarios del Boti', d: 'Respuestas de cada cliente' },
       { href: 'avisos-whatsapp.html', ic: '💬', t: 'Avisos por WhatsApp', d: 'Plantillas y lo que salió a los dueños' },
