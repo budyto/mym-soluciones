@@ -134,6 +134,28 @@ details.cliente[open]>summary::after{content:"Cerrar"}
 .avance div{font-size:14px}
 .avance .barra{height:7px;border-radius:9px;background:var(--suave);overflow:hidden;margin-top:3px}
 .avance .barra i{display:block;height:100%;background:var(--deg)}
+/* Dónde se pierde gente: los 6 pasos del embudo, en orden. */
+.embudo{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;counter-reset:paso}
+.embudo li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px 10px;border-radius:12px;background:#f8faff;counter-increment:paso}
+.embudo li::before{content:counter(paso);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Archivo;background:var(--suave);color:var(--azul-t)}
+.embudo li.falla{background:var(--mal-f)}.embudo li.falla::before{background:var(--mal);color:#fff}
+.embudo li.mejorar{background:var(--ojo-f)}.embudo li.mejorar::before{background:#d08a00;color:#fff}
+.embudo li.bien::before{background:var(--ok);color:#fff}
+.embudo li.falta{opacity:.8}
+.embudo b{font-size:15px}.embudo .est{font-size:12px;font-weight:800;margin-left:6px}
+.embudo .dato{display:block;font-size:13.5px;color:var(--ink);margin-top:2px}
+.embudo .prop{display:block;font-size:13.5px;margin-top:4px;padding-left:10px;border-left:3px solid var(--azul);color:var(--ink)}
+.embudo .prop::before{content:"Proponemos: ";font-weight:800;color:var(--azul-t)}
+.ten td.vs{font-size:12.5px;font-weight:700}
+.reels{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.reels li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid #edf1fb;font-size:14px}
+.reels li:first-child{border-top:0}
+.reels .t{font-weight:600}.reels .sal{font:800 16px Archivo;text-align:right}
+.sal.bien{color:var(--ok)}.sal.mejorar{color:var(--ojo)}.sal.falla{color:var(--mal)}
+.aprendido{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.aprendido li{font-size:14px;padding-left:2px}
+.aprendido .dat{display:block;color:var(--gris);font-size:12.5px}
+@media (min-width:820px){ .embudo{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:820px){ .forms{grid-template-columns:1fr 1fr} .eerr-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px} }
 
 /* Revisiones del plan que tocan hoy. */
@@ -250,7 +272,7 @@ html{scroll-behavior:smooth}
       <ul class="reglas">
         <li><b>De lunes a sábados, 9 de la mañana:</b> este informe, sobre el día anterior.</li>
         <li><b>Lunes:</b> suma la semana cerrada contra la anterior y se propone la semana que viene para aprobar.</li>
-        <li><b>Jueves:</b> cada sesión de cliente manda la semana siguiente armada al CRM de Redes, como borrador.</li>
+        <li><b>Jueves:</b> nosotros armamos la semana siguiente de cada cliente y Budy la aprueba. El cliente no arma nada; queda en el CRM de Redes como borrador.</li>
         <li><b>Días 1 y 16:</b> revisión de la pauta de la quincena: qué anuncio apagar y cuál escalar, el tope de IA y las charlas sin contestar.</li>
         <li><b>Día 1:</b> cierre del mes de cada cliente y sus 3 metas para el mes que empieza.</li>
       </ul>
@@ -311,7 +333,7 @@ html{scroll-behavior:smooth}
     return { ayer: a, mes: `${nombreMes(vs.mes[0])} al ${Number(vs.mes[1].slice(8))}`, mesAnterior: nombreMes(vs.mesAnterior[0]) };
   };
   const clientesOk = () => (D.informe.clientes || []).filter((c) => !c.error);
-  const TIPOS_REV = { diario: 'Informe del día', semana: 'Semana cerrada', jueves: 'Semana siguiente al CRM', quincena: 'Pauta de la quincena', mes: 'Cierre del mes' };
+  const TIPOS_REV = { diario: 'Informe del día', semana: 'Semana cerrada', jueves: 'Armar la semana siguiente', quincena: 'Pauta de la quincena', mes: 'Cierre del mes' };
   const hechaHoy = (tipo, dia) => { const d = (D.plan || []).find((x) => x.dia === dia); const t = d && d.tareas.find((x) => x.tipo === tipo); return !!(t && t.hecha); };
   const botonRev = (tipo, dia) => hechaHoy(tipo, dia)
     ? `<button class="btn chico hecha" type="button" data-rev="${tipo}" data-dia="${dia}" data-hecha="false" aria-pressed="true">Hecha</button>`
@@ -349,6 +371,12 @@ html{scroll-behavior:smooth}
     if (!e.cantidad) return '0';
     return `<b style="color:var(--mal)">${e.cantidad}</b><span class="sub">${e.dias ? `la más vieja, ${e.dias} ${e.dias === 1 ? 'día' : 'días'}` : 'de hoy'}</span>`;
   }
+  function fallaCorta(c) {
+    if (!c.embudo) return '<span class="gris">—</span>';
+    const f = c.embudo.filter((p) => p.estado === 'falla');
+    if (!f.length) return c.embudo.some((p) => p.estado === 'mejorar') ? '<span class="pill ojo">Se puede mejorar</span>' : '<span class="pill ok">Sin fallas</span>';
+    return f.map((p) => `<span class="pill mal">${esc(p.titulo)}</span>`).join(' ');
+  }
   function resumen() {
     const et = etiquetas(D.informe);
     $('#periodo').innerHTML = ['ayer', 'mes', 'mesAnterior'].map((k) => `<button type="button" data-periodo="${k}" aria-pressed="${k === periodoSel}">${esc(et[k])}</button>`).join('');
@@ -365,9 +393,10 @@ html{scroll-behavior:smooth}
         <td data-l="Por venta">${v(p.costoVenta, pesos)}</td>
         <td data-l="Esperan a una persona">${esperaCelda(c.esperando)}</td>
         <td data-l="IA del Boti">${iaCelda(c.ia)}</td>
+        <td class="abono" data-l="Dónde falla">${fallaCorta(c)}</td>
       </tr>`;
     }).join('');
-    $('#resumen').innerHTML = `<table class="resumen"><thead><tr><th class="cli">Cliente</th><th style="text-align:left">Abono del mes</th><th>Pauta</th><th>Consultas</th><th>Ventas</th><th>Costo por consulta</th><th>Costo por venta</th><th>Esperan</th><th>IA</th></tr></thead><tbody>${filas || '<tr><td class="cli">No hay clientes activos.</td></tr>'}</tbody></table>`;
+    $('#resumen').innerHTML = `<table class="resumen"><thead><tr><th class="cli">Cliente</th><th style="text-align:left">Abono del mes</th><th>Pauta</th><th>Consultas</th><th>Ventas</th><th>Costo por consulta</th><th>Costo por venta</th><th>Esperan</th><th>IA</th><th style="text-align:left">Dónde falla</th></tr></thead><tbody>${filas || '<tr><td class="cli">No hay clientes activos.</td></tr>'}</tbody></table>`;
   }
 
   // ---------- Estado de resultados de cada cliente ----------
@@ -405,6 +434,39 @@ html{scroll-behavior:smooth}
       <label>Id de la página de Facebook<input name="pagina" inputmode="numeric" autocomplete="off" value="${esc((c.redesIds || {}).pagina || '')}"></label>
       <button class="btn chico" type="submit">Guardar los ids</button><p class="error" role="alert"></p></form>`;
   }
+  const EST = { falla: 'falla', mejorar: 'se puede mejorar', bien: 'bien', falta: 'falta' };
+  function embudoHtml(c) {
+    if (!c.embudo) return '<p class="gris chico-t">Este informe se armó antes de que existiera el análisis del embudo: armalo de nuevo para verlo.</p>';
+    return `<ol class="embudo" aria-label="Los 6 pasos en que se pierde gente">${c.embudo.map((p) => `<li class="${p.estado}"><div><b>${esc(p.titulo)}</b><span class="est">${esc(EST[p.estado] || p.estado)}</span>
+      ${p.dato ? `<span class="dato">${esc(p.dato)}</span>` : ''}${p.falta ? `<span class="dato gris">${faltaDe(null, p.falta)} ${esc(p.falta)}</span>` : ''}
+      ${p.propuesta && p.estado !== 'bien' ? `<span class="prop">${esc(p.propuesta)}</span>` : ''}</div></li>`).join('')}</ol>`;
+  }
+  const vsTxt = (n) => (n == null ? '' : n === 0 ? '=' : `<span class="${n >= 0 ? 'sube' : 'baja'}">${n > 0 ? '+' : ''}${n} %</span>`);
+  function tendenciasHtml(c) {
+    const t = c.tendencias; if (!t) return '';
+    const ks = ['alcanceIg', 'vistasIg', 'vistasFb', 'seguidoresIg', 'nuevosIg', 'seguidoresFb', 'nuevosFb', 'consultas', 'conversaciones'];
+    const fila = (k) => { const x = t[k]; if (!x) return ''; const fmt = (n) => (n == null ? '<span class="gris">—</span>' : esc(n % 1 ? n.toLocaleString('es-AR') : ent(n)));
+      return x.falta ? `<tr><td>${esc(x.titulo)}</td><td colspan="3" class="una">${faltaDe(x)}</td></tr>`
+        : `<tr><td>${esc(x.titulo)}${x.porDia ? ' <span class="gris chico-t">por día</span>' : ''}</td><td>${fmt(x.valor)}</td><td class="vs">${x.ayer == null ? '<span class="gris">—</span>' : vsTxt(x.vsAyer) || '='}</td><td class="vs">${x.mediana == null ? `<span class="falta" title="${esc(x.sinMediana || '')}">falta</span>` : vsTxt(x.vsMediana) || '='}</td></tr>`; };
+    return `<div class="banda atrae"><h3>Alcance y seguidores <small>contra ayer y contra su mediana</small></h3><table class="renglones ten"><tr><th></th><th>Hoy</th><th>Vs. ayer</th><th>Vs. mediana</th></tr>${ks.map(fila).join('')}</table></div>`;
+  }
+  const salCl = (x) => (x == null ? '' : x <= 35 ? 'bien' : x <= 50 ? 'mejorar' : 'falla');
+  function retencionHtml(c) {
+    const r = c.retencion; if (!r) return '';
+    if (r.falta && !(r.reels || []).length) return `<div class="banda vende"><h3>Retención de los reels <small>a las 48 h</small></h3><p class="chico-t" style="margin:0">${faltaDe(null, r.falta)} ${esc(r.falta)}</p></div>`;
+    return `<div class="banda vende"><h3>Retención de los reels <small>a las 48 h; salteo bueno abajo del 35 %, malo arriba del 50 %</small></h3>
+      ${r.medianaSalteo != null ? `<p class="chico-t" style="margin:0 0 6px">Salteo mediano: <b>${esc(r.medianaSalteo.toLocaleString('es-AR'))} %</b>${r.medianaTiempo != null ? `; tiempo visto mediano: <b>${esc(r.medianaTiempo.toLocaleString('es-AR'))} s</b>` : ''}.</p>` : ''}
+      <ul class="reels">${(r.reels || []).map((x) => `<li><span class="t">${x.permalink ? `<a href="${esc(x.permalink)}" target="_blank" rel="noopener">${esc(x.titulo)}</a>` : esc(x.titulo)}</span><span class="sal ${salCl(x.salteo)}">${x.salteo == null ? faltaDe(null, 'Meta no devolvió el salteo de este reel.') : esc(x.salteo.toLocaleString('es-AR')) + ' %'}</span>
+        <span class="gris chico-t">${esc(dm(new Date(Date.parse(x.fecha) - 3 * 3600e3).toISOString().slice(0, 10)))}${x.tiempoVisto != null ? `, ${esc(x.tiempoVisto.toLocaleString('es-AR'))} s vistos` : ''}${x.vistas != null ? `, ${esc(ent(x.vistas))} vistas` : ''}${x.guardados != null ? `, ${esc(ent(x.guardados))} guardados` : ''}${x.compartidos != null ? `, ${esc(ent(x.compartidos))} compartidos` : ''}${x.horas > 72 ? `. Medido a los ${Math.round(x.horas / 24)} días` : ''}</span><span class="gris chico-t" style="text-align:right">salteo</span></li>`).join('')}
+      ${(r.pendientes || []).map((x) => `<li><span class="t">${esc(x.titulo)}</span><span class="gris chico-t">se mide el ${esc(dm(new Date(Date.parse(x.seMide) - 3 * 3600e3).toISOString().slice(0, 10)))}</span></li>`).join('')}</ul></div>`;
+  }
+  const APR = { confirmado: 'ok', 'probándose': 'ojo', 'se cayó': '' };
+  function aprendidoHtml(c) {
+    const a = c.aprendido; if (!a) return '';
+    return `<div class="banda cuesta"><h3>Lo que aprendimos <small>se confirma con 3 días; se cae si pasan 3 sin repetirse</small></h3>
+      ${a.length ? `<ul class="aprendido">${a.map((x) => `<li><span class="pill ${APR[x.estado]}">${esc(mayus(x.estado))}</span> ${esc(x.texto)}<span class="dat">${esc(x.dato || '')} Visto ${x.vecesVisto} ${x.vecesVisto === 1 ? 'día' : 'días'}, desde el ${esc(dm(x.primera))}${x.estado === 'se cayó' ? `; no se repite desde el ${esc(dm(x.ultima))}` : ''}.</span></li>`).join('')}</ul>
+      <p class="gris chico-t" style="margin:8px 0 0">Lo confirmado se suma al estandar.md del cliente desde su sesión; lo que vale para todos, a estandar-mym.md.</p>` : '<p class="gris chico-t" style="margin:0">Todavía no hay aprendizajes: se suman con cada informe.</p>'}</div>`;
+  }
   function detalle() {
     const et = etiquetas(D.informe);
     $('#clientes').innerHTML = clientesOk().map((c) => {
@@ -414,6 +476,9 @@ html{scroll-behavior:smooth}
       return `<details class="cliente" id="cli-${esc(c.id)}"><summary><span class="nom">${esc(c.negocio)}</span>${sumario}</summary>
       <div class="eerr">
         <div class="linea-abono"><span class="gris chico-t">Abono del mes con IVA</span><span class="cifra">${c.cobro.abonoFinal ? esc(pesos(c.cobro.abonoFinal)) : faltaDe(null, 'Sin precio cargado en Clientes.')}</span><span class="pill ${cobroPill(c.cobro)}">${esc(c.cobro.texto)}</span></div>
+        <div class="banda pierde"><h3>Dónde se pierde gente <small>y qué proponemos</small></h3>${embudoHtml(c)}</div>
+        <div class="eerr-cols">${tendenciasHtml(c)}${retencionHtml(c)}</div>
+        ${aprendidoHtml(c)}
         <div class="eerr-cols">
         <div class="banda invierte"><h3>Lo que invierte</h3><table class="renglones">${cabeza(et)}${renglon('Pauta gastada', c, dePauta('gasto'), pesos)}</table></div>
         <div class="banda atrae"><h3>Lo que atrae <small>alcance y consultas</small></h3><table class="renglones">${cabeza(et)}
@@ -428,8 +493,7 @@ html{scroll-behavior:smooth}
         <div class="banda pierde"><h3>Lo que se puede perder</h3><table class="renglones">
           <tr><td>Charlas que esperan a una persona</td><td class="una">${esperaCelda(c.esperando)}</td></tr>
           <tr><td>IA del Boti contra el tope</td><td class="una">${c.ia && c.ia.porciento != null ? `${c.ia.porciento} % (${esc(pesos(c.ia.gastado))} de ${esc(pesos(c.ia.tope))})` : faltaDe(c.ia)}</td></tr>
-          ${c.noContesta ? `<tr><td>El Boti no contesta</td><td class="una" style="color:var(--mal)">${esc(c.noContesta)}</td></tr>` : ''}
-          <tr><td>Salteo, tiempo visto, guardados</td><td class="una">${faltaDe(null, 'Salen de numeros.mjs.')}<span class="sub">Salen de numeros.mjs, en el informe de cada cliente en grupo-mym.</span></td></tr></table></div>
+          ${c.noContesta ? `<tr><td>El Boti no contesta</td><td class="una" style="color:var(--mal)">${esc(c.noContesta)}</td></tr>` : ''}</table></div>
         ${motivos.length ? `<p class="gris chico-t" style="margin:6px 0 0">De dónde sale lo que falta:</p><ul class="motivos">${motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
         <div class="forms">${metasHtml(c)}${redesForm(c)}</div>
       </div></details>`;
@@ -446,7 +510,7 @@ html{scroll-behavior:smooth}
       const s = inf.ventanas.semana;
       partes.push(`<div class="revision"><div class="cab"><b>Semana del ${dm(s[0])} al ${dm(s[1])}</b><span class="gris chico-t">contra la anterior</span>${botonRev('semana', inf.dia)}</div>
         <div class="desliza"><table class="mini"><tr><th>Cliente</th><th>Consultas</th><th>Ventas</th><th>Monto</th><th>Pauta</th><th>Conversaciones</th></tr>
-        ${ex.semana.map((c) => { const a = c.semana; const b = c.previa; return `<tr><td>${esc(c.negocio)}</td>
+        ${ex.semana.map((c) => { const a = c.semana; const b = c.previa; const reel = (r, t) => (r ? `<span class="sub">${t}: «${esc(r.titulo)}», salteo ${esc(String(r.salteo).replace('.', ','))} %</span>` : ''); return `<tr><td>${esc(c.negocio)}${reel(c.mejorReel, 'Mejor reel')}${reel(c.peorReel, 'Peor reel')}${c.sinReels ? `<span class="sub gris">${esc(c.sinReels)}</span>` : ''}</td>
           <td>${v(num(a.boti, 'consultas') ?? a.boti)}${delta(num(a.boti, 'consultas'), num(b.boti, 'consultas'))}</td>
           <td>${v(num(a.boti, 'ventas') ?? a.boti)}${delta(num(a.boti, 'ventas'), num(b.boti, 'ventas'))}</td>
           <td>${v(num(a.boti, 'monto') ?? a.boti, pesos)}</td>
@@ -473,7 +537,7 @@ html{scroll-behavior:smooth}
           <td style="text-align:left">${c.metas ? c.metas.map((m) => `${esc(m.titulo)}: ${m.real == null ? faltaDe(m) : esc(m.porciento + ' %')}`).join('<br>') : '<span class="gris">No tenía metas</span>'}<span class="sub">${c.metasNuevas === 3 ? 'Las 3 del mes nuevo, cargadas' : 'Faltan las 3 del mes nuevo'}</span></td></tr>`; }).join('')}</table></div>
         <p class="chico-t" style="margin:8px 0 0">Las metas del mes nuevo se cargan en el detalle de cada cliente. Con esto se arma el informe para mandarle a cada uno (Reportes de clientes).</p></div>`);
     }
-    if (inf.toca.includes('jueves')) partes.push(`<div class="revision"><div class="cab"><b>La semana siguiente de cada cliente</b>${botonRev('jueves', inf.dia)}</div><p class="chico-t" style="margin:0">Cada sesión de cliente manda la semana armada (reels, carruseles e historias) al CRM de Redes como borrador, para que Budy la apruebe en su chat. ${faltaDe(null, 'El CRM de Redes no le pasa al servidor si ya está cargada.')} El informe no ve el CRM: marcala hecha cuando estén las de todos.</p></div>`);
+    if (inf.toca.includes('jueves')) partes.push(`<div class="revision"><div class="cab"><b>La semana siguiente de cada cliente</b>${botonRev('jueves', inf.dia)}</div><p class="chico-t" style="margin:0">La armamos nosotros (reels, carruseles e historias, con lo que dice el embudo de cada cliente) y Budy la aprueba. El cliente no arma nada. Queda en el CRM de Redes como borrador. ${faltaDe(null, 'El CRM de Redes no le pasa al servidor si ya está cargada.')} Marcala hecha cuando Budy apruebe las de todos.</p></div>`);
     if (inf.toca.includes('diario')) partes.push(`<div class="revision"><div class="cab"><b>Leer este informe</b>${botonRev('diario', inf.dia)}</div><p class="chico-t gris" style="margin:0">Marcalo cuando lo hayas leído y respondido las alertas.</p></div>`);
     $('#s-toca').hidden = !partes.length; $('#salto-toca').hidden = !partes.length;
     $('#toca-bajada').textContent = ex.semana || ex.quincena || ex.mes ? 'Hoy el informe suma una revisión del plan fijo.' : 'Lo que toca hoy del plan fijo.';
