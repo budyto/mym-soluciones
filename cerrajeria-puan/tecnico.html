@@ -4,20 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
+<link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
 <title>Puán · Técnico</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=4">
 <link rel="manifest" href="/cerrajeria-puan/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/cerrajeria-puan/static/icono-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141414">
 <style>
-body{max-width:520px;margin:0 auto;background:var(--gris)}
-.hd{background:var(--negro);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-.pad{padding:14px;display:flex;flex-direction:column;gap:14px}
-.big{width:100%;min-height:56px;font-size:17px}
-.oferta{border:2px solid var(--dorado);background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.sw{min-height:40px;border-radius:999px;border:0;padding:0 14px;font-weight:700}
+body{max-width:520px;margin:0 auto}
+.hd{background:var(--negro);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.hd .nom{font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:21px;line-height:1.2}
+.hd .em{font-size:13px;color:#c9ccd3}
+.pad{padding:14px 14px 40px;display:flex;flex-direction:column;gap:16px}
+.big{width:100%;min-height:58px;font-size:18px}
+.sw{min-height:48px;border-radius:999px;border:0;padding:0 16px 0 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;background:#3a3e47;color:#fff}
+.sw::before{content:"";width:14px;height:14px;border-radius:50%;background:#9aa0ab}
+.sw.si{background:#fff;color:var(--negro)}.sw.si::before{background:#1c8f4b}
+.oferta{background:var(--dorado);color:var(--negro);border-radius:14px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.oferta h1{font-size:34px;line-height:1.1}
+.oferta .dir{font-size:18px;font-weight:600}
+.queda{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:17px}
+.reloj{height:10px;border-radius:5px;background:rgba(21,23,28,.18);overflow:hidden}.reloj i{display:block;height:100%;background:var(--negro)}
+.mins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mins button{border:0;border-radius:10px;background:var(--negro);color:#fff;min-height:74px;font-size:14px;line-height:1.15;padding:4px}.mins b{display:block;font-family:Oswald,Archivo,sans-serif;font-size:30px;font-weight:600}
+.oferta .paso{background:none;border:2px solid var(--negro);color:var(--negro);border-radius:10px;font-weight:700}
+.trab{background:#fff;border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.trab h1{font-size:28px;line-height:1.15}.trab .dir{font-size:18px;font-weight:600}.trab .llave{width:190px;height:33px}
+.check{flex-direction:row;align-items:center;gap:12px;font-size:16px;color:var(--texto);min-height:52px}
+.fotob{flex-direction:row;align-items:center;justify-content:space-between;min-height:54px;border:2px dashed #8b909a;border-radius:10px;padding:0 14px;font-size:16px;font-weight:600;color:var(--texto);cursor:pointer;position:relative}
+.fotob input{position:absolute;inset:0;opacity:0;cursor:pointer}.fotob:focus-within{outline:3px solid #1d4ed8;outline-offset:2px}
+.pesos{font-size:16px;font-weight:600;color:var(--texto)}.pesos input{font-family:Oswald,Archivo,sans-serif;font-size:28px;min-height:58px}
+.ef{font-style:normal;font-size:14px;color:var(--suave);white-space:nowrap}.ef.ok{color:var(--verde);font-weight:700}.ef.error{color:var(--rojo);font-weight:700}
 </style>
 </head>
 <body>
@@ -43,32 +62,50 @@ async function api(ruta, cuerpo) {
   if (!r.ok) { alert(d.error || 'No se pudo'); throw new Error(d.error); }
   return d;
 }
-async function cargar() { D = await api(''); avisar(); pintar(); }
+async function cargar() { D = await api(''); avisar(); if (!(document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName))) pintar(); }
 async function acc(id, cuerpo) { D = await api('/u/' + id, cuerpo); pintar(); }
 function avisar() {
   D.ofrecidas.forEach((u) => { if (!ofertasVistas.has(u.id)) { ofertasVistas.add(u.id); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => o.stop(), 600); } catch (_) {} } });
 }
+// La llave: un diente por paso (igual que en la central).
+function llave(estado) {
+  const n = { ofrecida: 1, asignada: 2, en_camino: 3, en_lugar: 4, presupuestada: 4, cerrada: 5 }[estado] || 0;
+  return '<svg class="llave" viewBox="0 0 150 26" role="img" aria-label="Paso ' + n + ' de 5"><circle class="si" cx="11" cy="11" r="8"/><path class="' + (n >= 5 ? 'si' : 'no') + '" d="M19 11H146"/><path class="si" d="M19 11H' + (24 + n * 24) + '"/>' +
+    [1, 2, 3, 4, 5].map((i) => '<path class="' + (i <= n ? 'si' : 'no') + '" d="M' + (24 + i * 24 - 8) + ' 11v' + (i % 2 ? 10 : 7) + '"/>').join('') + '</svg>';
+}
 function restante(u) { return Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(u.ofrecida_en)) / 1000)); }
 
+// Lo que el técnico escribió y todavía no mandó se guarda antes de repintar y se vuelve a poner.
+document.addEventListener('input', (e) => { if (e.target.name && e.target.form) e.target.dataset.sucio = '1'; });
+const claveF = (f) => f.className + f.dataset.id;
 function pintar() {
-  if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+  const sucios = [...document.querySelectorAll('form [data-sucio]')].map((el) => ({ f: claveF(el.form), n: el.name, v: el.type === 'checkbox' ? el.checked : el.value }));
+  dibujar();
+  document.querySelectorAll('form').forEach((f) => sucios.filter((x) => x.f === claveF(f)).forEach(({ n, v }) => { const el = f.elements[n]; if (!el) return; if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dataset.sucio = '1'; }));
+}
+const FOTO = {};   // estado de cada foto: subiendo, ok o error
+const TXT_FOTO = { subiendo: 'Subiendo…', ok: 'Foto subida', error: 'No subió, probá de nuevo' };
+const estFoto = (id, que) => { const e = FOTO[id + que]; return '<em class="ef ' + (e || '') + '" data-f="' + id + que + '">' + (e ? TXT_FOTO[e] : 'Sacar foto') + '</em>'; };
+function marcarFoto(k, e) { FOTO[k] = e; document.querySelectorAll('.ef').forEach((el) => { if (el.dataset.f === k) { el.className = 'ef ' + e; el.textContent = TXT_FOTO[e]; } }); }
+function dibujar() {
   const t = D.tecnico;
-  let h = '<div class="hd"><div><div style="font-weight:700;font-size:17px">' + esc(t.nombre) + '</div><div style="font-size:12px;color:#c4c4c4">' + esc(t.zona) + ' · ' + esc(D.config.empresa) + '</div></div><button class="sw" id="disp" style="background:' + (t.disponible ? '#1e6b40' : '#555') + ';color:#fff">' + (t.disponible ? 'De guardia' : 'No disponible') + '</button></div><div class="pad">';
+  let h = '<div class="hd"><div><div class="nom">' + esc(t.nombre) + '</div><div class="em">' + esc(D.config.empresa) + '</div></div><button class="sw' + (t.disponible ? ' si' : '') + '" id="disp" aria-pressed="' + !!t.disponible + '">' + (t.disponible ? 'De guardia' : 'No disponible') + '</button></div><div class="pad">';
   D.ofrecidas.forEach((u) => {
-    h += '<div class="oferta"><div style="font-size:12px;font-weight:700;color:var(--dorado-t)">NUEVA URGENCIA · ' + u.id + '</div><div style="font-family:Space Grotesk;font-size:24px;font-weight:700">' + esc(tipoN(u.tipo)) + '</div><div>' + esc(u.zona) + ' · ' + esc(u.direccion) + '</div><div class="muted">' + esc(u.detalle) + '</div>' +
-      '<div style="font-weight:700">Acepto y llego en… <span class="muted">(quedan <span class="seg" data-o="' + u.ofrecida_en + '">' + restante(u) + '</span> s)</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' + [15, 30, 45, 60].map((n) => '<button class="btn big" data-ac="aceptar" data-min="' + n + '" data-id="' + u.id + '">' + n + ' min</button>').join('') + '</div><button class="btn b big" data-ac="rechazar" data-id="' + u.id + '">No puedo, pasala</button></div>';
+    h += '<div class="oferta"><h1>' + esc(tipoN(u.tipo)) + '</h1><div class="dir">' + esc(u.direccion) + ', ' + esc(u.zona) + '</div><div>' + esc(u.detalle) + '</div>' +
+      '<div><div class="queda"><span>Quedan</span><span><span class="seg" data-o="' + u.ofrecida_en + '">' + restante(u) + '</span> s</span></div><div class="reloj"><i data-r="' + u.ofrecida_en + '" style="width:' + restante(u) / D.config.oferta_seg * 100 + '%"></i></div></div>' +
+      '<b style="font-size:17px">La tomo y llego en</b><div class="mins">' + [15, 30, 45, 60].map((n) => '<button data-ac="aceptar" data-min="' + n + '" data-id="' + u.id + '"><b>' + n + '</b>min</button>').join('') + '</div><button class="paso big" data-ac="rechazar" data-id="' + u.id + '">No puedo, pasala</button></div>';
   });
   D.activas.forEach((u) => {
-    h += '<div class="caja"><div class="fila entre"><b>' + u.id + ' · ' + esc(tipoN(u.tipo)) + '</b><span class="est e-' + u.estado + '">' + { asignada: 'Asignada', en_camino: 'En camino', en_lugar: 'En el lugar', presupuestada: 'Presupuestada' }[u.estado] + '</span></div>' +
-      '<div>' + esc(u.direccion) + ' · ' + esc(u.zona) + '</div><div class="muted">' + esc(u.cliente.nombre) + ' · ' + esc(u.detalle) + '</div>' +
+    h += '<div class="trab"><div class="fila entre">' + llave(u.estado) + '<span class="est e-' + u.estado + '">' + { asignada: 'Asignada', en_camino: 'En camino', en_lugar: 'En el lugar', presupuestada: 'Presupuestada' }[u.estado] + '</span></div><h1>' + esc(tipoN(u.tipo)) + '</h1>' +
+      '<div><div class="dir">' + esc(u.direccion) + ', ' + esc(u.zona) + '</div><div style="margin-top:4px">' + esc(u.cliente.nombre) + ': ' + esc(u.detalle) + '</div><div class="muted" style="margin-top:4px">' + u.id + '</div></div>' +
       '<a class="btn b big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(u.direccion) + '">Abrir en el mapa</a>';
-    if (u.estado === 'asignada') h += '<button class="btn n big" data-ac="en_camino" data-id="' + u.id + '">Salgo para allá</button>';
-    if (u.estado === 'en_camino') h += '<button class="btn n big" data-ac="llegue" data-id="' + u.id + '">Llegué</button>';
-    if (u.estado === 'en_lugar') h += '<form class="fp" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label class="fila" style="flex-direction:row;font-size:15px;color:#1a1a1a;min-height:44px"><input type="checkbox" name="titularidad" style="width:22px;height:22px" required> Vi el DNI con este domicilio (o la cédula del auto)</label><label>Foto del DNI o la cédula<input type="file" accept="image/*" capture="environment" class="foto" data-que="DNI"></label><label>Foto antes<input type="file" accept="image/*" capture="environment" class="foto" data-que="antes"></label><label>Presupuesto final (trabajo + material)<input name="monto" inputmode="numeric" required></label><button class="btn n big">Mandar presupuesto</button></form>';
+    if (u.estado === 'asignada') h += '<button class="btn big" data-ac="en_camino" data-id="' + u.id + '">Salgo para allá</button>';
+    if (u.estado === 'en_camino') h += '<button class="btn big" data-ac="llegue" data-id="' + u.id + '">Llegué</button>';
+    if (u.estado === 'en_lugar') h += '<form class="fp" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label class="check"><input type="checkbox" name="titularidad" required> Vi el DNI con este domicilio (o la cédula del auto)</label><label class="fotob"><span>Foto del DNI o la cédula</span>' + estFoto(u.id, 'DNI') + '<input type="file" accept="image/*" capture="environment" class="foto" data-que="DNI"></label><label class="fotob"><span>Foto de cómo estaba</span>' + estFoto(u.id, 'antes') + '<input type="file" accept="image/*" capture="environment" class="foto" data-que="antes"></label><label class="pesos">Presupuesto final, con material ($)<input name="monto" inputmode="numeric" required></label><button class="btn big">Mandar presupuesto</button></form>';
     if (u.estado === 'presupuestada') {
       h += '<div>Presupuesto: <b>' + plata(u.presupuesto) + '</b>' + (u.fuera_de_rango && !u.precio_aprobado ? ' · <b class="neg">fuera de la lista: esperando el OK de la central</b>' : '') + '</div>' +
         (u.cliente_aprobo ? '<div class="pos">El cliente lo aprobó</div>' : '<button class="btn b big" data-ac="cliente_aprueba" data-id="' + u.id + '">El cliente lo aprobó</button>') +
-        '<form class="fc" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label>Cobrado<input name="precio" inputmode="numeric" value="' + (u.presupuesto || '') + '" required></label><label>Material<input name="material" inputmode="numeric" value="0"></label><label>Cómo pagó<select name="metodo">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label><label class="fila" style="flex-direction:row;color:#1a1a1a;min-height:44px"><input type="checkbox" name="material_tecnico" style="width:22px;height:22px"> El material lo compré yo</label><label>Foto del trabajo terminado<input type="file" accept="image/*" capture="environment" class="foto" data-que="después"></label><button class="btn big"' + (u.fuera_de_rango && !u.precio_aprobado ? ' disabled style="opacity:.5"' : '') + '>Cerrar trabajo</button></form>';
+        '<form class="fc" data-id="' + u.id + '" style="display:flex;flex-direction:column;gap:12px"><label class="pesos">Cobrado ($)<input name="precio" inputmode="numeric" value="' + (u.presupuesto || '') + '" required></label><label>Material<input name="material" inputmode="numeric" value="0"></label><label>Cómo pagó<select name="metodo">' + Object.entries(METODOS).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label><label class="check"><input type="checkbox" name="material_tecnico"> El material lo compré yo</label><label class="fotob"><span>Foto del trabajo terminado</span>' + estFoto(u.id, 'después') + '<input type="file" accept="image/*" capture="environment" class="foto" data-que="después"></label><button class="btn big"' + (u.fuera_de_rango && !u.precio_aprobado ? ' disabled style="opacity:.5"' : '') + '>Cerrar trabajo</button></form>';
     }
     h += '</div>';
   });
@@ -111,15 +148,20 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register(BASE + '/sw.j
 // Achica la foto en el celular antes de subirla
 function subirFoto(id, inp) {
   const file = inp.files[0]; if (!file) return;
-  const img = new Image(); img.onload = async () => {
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-    c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    await fetch(API + '/api/t/' + TOKEN + '/u/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'foto', que: inp.dataset.que, dataUrl: c.toDataURL('image/jpeg', 0.8) }) });
-    inp.insertAdjacentHTML('afterend', '<div class="pos">Foto subida</div>');
+  const que = inp.dataset.que, k = id + que, img = new Image();
+  marcarFoto(k, 'subiendo'); inp.blur();
+  img.onerror = () => marcarFoto(k, 'error');
+  img.onload = async () => {
+    try {
+      const e = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * e; c.height = img.height * e; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const r = await fetch(API + '/api/t/' + TOKEN + '/u/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'foto', que, dataUrl: c.toDataURL('image/jpeg', 0.8) }) });
+      marcarFoto(k, r.ok ? 'ok' : 'error');
+    } catch (_) { marcarFoto(k, 'error'); }
   };
   img.src = URL.createObjectURL(file);
 }
-setInterval(() => document.querySelectorAll('.seg').forEach((s) => { s.textContent = Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(s.dataset.o)) / 1000)); }), 1000);
+setInterval(() => document.querySelectorAll('.seg').forEach((s) => { s.textContent = Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(s.dataset.o)) / 1000)); document.querySelectorAll('[data-r]').forEach((i) => { i.style.width = Math.max(0, 100 - (Date.now() - Date.parse(i.dataset.r)) / 10 / D.config.oferta_seg) + '%'; }); }), 1000);
 setInterval(() => cargar().catch(() => {}), 8000);
 cargar().then(estadoPush).catch(() => { $('#app').innerHTML = '<div class="pad"><b>' + (TOKEN ? 'Este link no anda.' : 'Abrí tu link personal una vez.') + '</b><div class="muted">' + (TOKEN ? 'Pedile uno nuevo a la central.' : 'Te lo pasa la central por WhatsApp.') + '</div></div>'; });
 </script>
