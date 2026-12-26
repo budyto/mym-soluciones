@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Julián Torres, abogado penalista</title>
-<meta name="description" content="Julián Torres, abogado penalista. Defensa en detenciones, allanamientos, citaciones, denuncias, juicios y recursos.">
+<title>Julián Torres, abogado penal económico en Buenos Aires</title>
+<meta name="description" content="Abogado penalista dedicado a causas económicas: penal tributario, cambiario, aduanero, lavado y fraudes en la empresa. Defensa de empresas, directivos y profesionales.">
 <!-- Muestra: sacar esta línea recién cuando estén los datos reales y se publique -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#051c1b">
-<meta property="og:title" content="Julián Torres, abogado penalista">
+<meta property="og:title" content="Julián Torres, abogado penal económico">
 <meta property="og:image" content="https://mymsoluciones.online/demos/julian-torres/marca/logo/png/compartir-1200x630.png">
 <link rel="icon" href="marca/logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marca/logo/png/icono-180.png">
@@ -153,6 +153,17 @@ html:not(.mueve) .segundo{display:none}
 .delitos b{display:block;font-size:1.4rem;line-height:1.2}
 .delitos span{color:#dcc3b8}
 
+.delitos .otras{font-size:1rem;padding-top:1.2rem;border-top:1px solid rgb(243 233 226/.22)}
+
+/* A quién defiendo: tres lugares del mismo tablero */
+.defiendo{padding:var(--aire) var(--margen)}
+.defiendo h2{max-width:14em}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3rem}
+.roles div{padding:clamp(1.5rem,2.600vw,2.6rem);min-height:17rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;background:var(--piedra)}
+.roles div:nth-child(2){background:var(--verdin);color:var(--piedra)}
+.roles h3{font-size:1.6rem;line-height:1.1}
+.defiendo .norma{margin-top:1.4rem;color:var(--suave);font-size:1rem}
+
 /* Quién soy */
 .quien{padding:var(--aire) var(--margen);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.500rem clamp(2rem,6vw,6rem)}
 .quien dl{margin-top:2rem}
@@ -228,20 +239,21 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 .aviso{position:fixed;left:50%;bottom:6rem;translate:-50% 0;z-index:30;background:var(--laton-claro);color:#1a1206;padding:.8rem 1.2rem;border-radius:.6rem;width:max-content;max-width:calc(100vw - 2rem)}
 .aviso:empty{display:none}
 
-@media (max-width:1240px){.arriba nav{display:none}}
+@media (max-width:1320px){.arriba nav{display:none}}
 @media (max-width:1080px){
   .causa ol{grid-template-columns:minmax(0,1fr);margin-top:2.500rem}
   .causa li{display:block;padding:.2rem 0 2.200rem 3.800rem;max-width:40rem}
   .causa li:not(:last-child)::after{left:1.150rem;right:auto;top:0;bottom:0;width:2px;height:auto}
   .causa li p{margin-top:.5rem}
   .juego,.prevencion,.delitos,.quien,.preguntas{grid-template-columns:minmax(0,1fr)}
+  .roles{grid-template-columns:minmax(0,1fr)}.roles div{min-height:0}
   .pie{grid-template-columns:1fr 1fr}
 }
 /* Pantallas verticales: texto arriba, escritorio abajo */
 @media (max-width:700px),(orientation:portrait){
   .mundo{top:auto;bottom:0;width:max(100%,78svh);transform:none}
   .velo{background:linear-gradient(var(--hondo) 44%,rgb(5 28 27/0) 66%)}
-  .dicho{top:calc(var(--alto-menu) + 2.2rem);translate:none}
+  .dicho{top:calc(var(--alto-menu) + 1.5rem);translate:none}
   .dicho h1{font-size:clamp(2.500rem,12vw,5rem)}
   .dicho p{font-size:1.12rem;margin-top:1rem}
 }
@@ -293,10 +305,10 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 <header class="arriba">
   <a class="marca" href="#contenido">
     <svg class="torre" viewBox="0 0 216 324" aria-hidden="true"><use href="#torre"/></svg>
-    <span><b>Julián Torres</b><small>Abogado penalista</small></span>
+    <span><b>Julián Torres</b><small>Penal económico</small></span>
   </a>
   <nav aria-label="Secciones">
-    <a href="#situacion">Tu situación</a><a href="#prevencion">Prevención</a><a href="#causa">La causa</a><a href="#delitos">Delitos</a><a href="#quien">Quién soy</a><a href="#preguntas">Preguntas</a><a href="#ubicacion">Ubicación</a>
+    <a href="#situacion">Tu situación</a><a href="#prevencion">Antes de la denuncia</a><a href="#delitos">Causas</a><a href="#causa">Cómo trabajo</a><a href="#quien">Quién soy</a><a href="#preguntas">Preguntas</a><a href="#ubicacion">Ubicación</a>
   </nav>
   <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
 </header>
@@ -307,85 +319,85 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
     <div class="mundo"><img class="fondo" src="img/portada.webp" width="1536" height="1024" alt="Escritorio con expedientes y, por la ventana, la cúpula del Congreso" fetchpriority="high"></div>
     <div class="velo"></div>
     <div class="dicho primero">
-      <h1>Tu defensa empieza antes de declarar</h1>
-      <p>Soy Julián Torres, abogado penalista. Defiendo a personas detenidas, citadas o denunciadas, y le explico cada paso a su familia.</p>
+      <h1>Defensa penal para empresas y sus directivos</h1>
+      <p>Soy Julián Torres, penalista. Trabajo en causas tributarias, cambiarias, aduaneras y de lavado de activos.</p>
       <div class="acciones">
-        <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por WhatsApp</a>
+        <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Pedir una consulta reservada</a>
         <a class="boton linea" data-tel><svg class="icono" aria-hidden="true"><use href="#tel"/></svg>Llamar</a>
       </div>
     </div>
-    <p class="dicho segundo"><span>En ajedrez, la torre protege al rey.</span><span>En tu causa, ese lugar lo ocupo yo.</span></p>
+    <p class="dicho segundo"><span>En ajedrez, la torre protege al rey.</span><span>En una causa económica, cuido a quien dirige.</span></p>
     <div class="mundo"><img class="pieza" src="img/torre.webp" alt="Torre de ajedrez de latón"></div>
   </div>
 </section>
 
 <section class="situacion" id="situacion">
   <h2>¿Qué está pasando?</h2>
-  <p>Elegí el casillero que más se parece a tu situación y leé qué hacer mientras te comunicás con un abogado.</p>
+  <p>Elegí el casillero que más se parece a lo que pasa en tu empresa y leé qué hacer mientras te comunicás con un abogado.</p>
   <div class="juego">
     <div class="tablero" role="tablist" aria-label="Situaciones">
-      <button class="casillero" role="tab" id="t0" aria-controls="p0" aria-selected="true"><img src="img/detencion.webp" width="506" height="506" alt="" loading="lazy"><span>Detuvieron a un familiar</span></button>
-      <button class="casillero" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex=-1><img src="img/allanamiento.webp" width="506" height="506" alt="" loading="lazy"><span>Están allanando mi casa</span></button>
-      <button class="casillero" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex=-1><img src="img/citacion.webp" width="506" height="506" alt="" loading="lazy"><span>Me llegó una citación</span></button>
-      <button class="casillero" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex=-1><img src="img/denuncia.webp" width="506" height="506" alt="" loading="lazy"><span>Me denunciaron</span></button>
-      <button class="casillero" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex=-1><img src="img/denunciar.webp" width="506" height="506" alt="" loading="lazy"><span>Quiero denunciar</span></button>
-      <button class="casillero" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex=-1><img src="img/condena.webp" width="506" height="506" alt="" loading="lazy"><span>Hay una condena</span></button>
+      <button class="casillero" role="tab" id="t0" aria-controls="p0" aria-selected="true"><img src="img/arca.webp" width="506" height="506" alt="" loading="lazy"><span>Me está fiscalizando ARCA</span></button>
+      <button class="casillero" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex=-1><img src="img/allanamiento.webp" width="506" height="506" alt="" loading="lazy"><span>Están allanando la empresa</span></button>
+      <button class="casillero" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex=-1><img src="img/citacion.webp" width="506" height="506" alt="" loading="lazy"><span>Me citaron en una causa</span></button>
+      <button class="casillero" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex=-1><img src="img/bcra.webp" width="506" height="506" alt="" loading="lazy"><span>El Banco Central me abrió un sumario</span></button>
+      <button class="casillero" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex=-1><img src="img/embargo.webp" width="506" height="506" alt="" loading="lazy"><span>Embargaron las cuentas</span></button>
+      <button class="casillero" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex=-1><img src="img/fraude.webp" width="506" height="506" alt="" loading="lazy"><span>Alguien defraudó a la empresa</span></button>
       <span class="ficha" aria-hidden="true"><img src="img/torre-chica.webp" alt=""></span>
     </div>
     <div class="paneles">
       <div class="panel activo" role="tabpanel" id="p0" aria-labelledby="t0">
-        <h3>Ubicá dónde está y quién interviene</h3>
+        <h3>Que una sola persona conteste</h3>
         <ol>
-          <li>Preguntá en qué comisaría o dependencia está, y qué fiscalía o juzgado lleva la causa.</li>
-          <li>Si podés hablarle, recordale que puede guardar silencio. Callarse no cuenta como admisión.</li>
-          <li>Podés proponer vos un abogado de confianza; después la persona detenida lo confirma.</li>
+          <li>Reuní la orden de intervención y todos los requerimientos, con sus fechas de vencimiento.</li>
+          <li>No contestes de apuro ni por partes: lo que se presenta ahí puede terminar en una causa penal.</li>
+          <li>Juntá en una misma mesa a tu contador y a un penalista antes de la próxima respuesta.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, detuvieron a un familiar. Está en: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una detención</a>
+        <a class="boton laton" data-wa="Hola Julián, ARCA está fiscalizando a mi empresa. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una fiscalización</a>
       </div>
       <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
-        <h3>Pedí la orden y mantené la calma</h3>
+        <h3>Pedí la orden y acompañá el procedimiento</h3>
         <ol>
-          <li>Pedí la copia de la orden y fijate que el domicilio sea el tuyo.</li>
-          <li>No te resistas ni muevas nada. No hace falta que contestes sobre el hecho.</li>
-          <li>Leé el acta completa antes de firmar y pedí que anoten lo que no coincida.</li>
+          <li>Leé qué lugares y qué cosas autoriza a revisar y a llevarse, y pedí una copia.</li>
+          <li>No borres, escondas ni muevas nada. Pediles a los empleados lo mismo.</li>
+          <li>Anotá qué equipos y documentos se llevan, y leé el acta entera antes de firmar.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, hay un allanamiento en: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un allanamiento</a>
+        <a class="boton laton" data-wa="Hola Julián, hay un allanamiento en la empresa, en: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un allanamiento</a>
       </div>
       <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2">
         <h3>Mirá en qué carácter te citan</h3>
         <ol>
           <li>Buscá si dice imputado o testigo: tus derechos y obligaciones cambian.</li>
-          <li>Sacale una foto entera al papel, con el número de causa y la fecha.</li>
+          <li>Fijate si te citan a vos, a la sociedad o a los dos. Puede haber intereses distintos.</li>
           <li>No faltes sin avisar. Si sos imputado, hablá con un abogado antes de ir.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, me llegó una citación para el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una citación</a>
+        <a class="boton laton" data-wa="Hola Julián, me citaron para el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una citación</a>
       </div>
       <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3">
-        <h3>No contactes a quien te denunció</h3>
+        <h3>Anotá la fecha en que te notificaron</h3>
         <ol>
-          <li>Ni en persona, ni por mensaje, ni a través de otros. Puede complicar tu situación.</li>
-          <li>Conservá chats, fotos y archivos como están. Pueden servir para tu defensa.</li>
-          <li>Anotá fechas, lugares y quiénes estaban mientras lo tenés fresco.</li>
+          <li>En los sumarios cambiarios se suele dar un plazo de diez días hábiles bancarios para presentarse y hacer el descargo.</li>
+          <li>Separá las operaciones cuestionadas, con sus boletos, facturas y despachos.</li>
+          <li>No des explicaciones por teléfono ni por correo antes de ver el expediente.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, hay una denuncia en mi contra. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una denuncia</a>
+        <a class="boton laton" data-wa="Hola Julián, el Banco Central me abrió un sumario. Me notificaron el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un sumario</a>
       </div>
       <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4">
-        <h3>Primero, que estés a salvo</h3>
+        <h3>Averiguá quién lo ordenó y por qué</h3>
         <ol>
-          <li>Si hay peligro en este momento, llamá al 911.</li>
-          <li>Guardá mensajes, audios y comprobantes completos, sin recortarlos.</li>
-          <li>Si hubo lesiones, hacete atender y pedí la constancia médica.</li>
+          <li>Pedile al banco el número de expediente, el juzgado y el monto.</li>
+          <li>Anotá qué pagos quedan frenados: sueldos, proveedores e impuestos.</li>
+          <li>No pases plata ni bienes a otro nombre. Puede traer un problema penal nuevo.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, quiero hacer una denuncia. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir para denunciar</a>
+        <a class="boton laton" data-wa="Hola Julián, embargaron las cuentas de la empresa. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un embargo</a>
       </div>
       <div class="panel" role="tabpanel" id="p5" aria-labelledby="t5">
-        <h3>Buscá la fecha de notificación</h3>
+        <h3>Conservá la prueba antes de enfrentarlo</h3>
         <ol>
-          <li>Los plazos para recurrir son cortos y se cuentan desde que se notifica la sentencia.</li>
-          <li>Consultá con lo que tengas. Los papeles que falten se piden después.</li>
-          <li>Si la persona está presa, anotá en qué unidad y desde cuándo.</li>
+          <li>Guardá correos, accesos, movimientos y comprobantes completos, sin modificarlos.</li>
+          <li>No entres a cuentas ni dispositivos personales de nadie.</li>
+          <li>Definí con un abogado si conviene denunciar y pedir ser querellante, o reclamar por otra vía.</li>
         </ol>
-        <a class="boton laton" data-wa="Hola Julián, hay una condena notificada el día: "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por una condena</a>
+        <a class="boton laton" data-wa="Hola Julián, creo que defraudaron a mi empresa. "><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por un fraude</a>
       </div>
     </div>
   </div>
@@ -393,16 +405,46 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 
 <section class="prevencion" id="prevencion">
   <div>
-    <h2>Si creés que te investigan, no esperes la citación</h2>
-    <p>Antes de una detención o un allanamiento también hay trabajo para hacer. Vemos juntos qué riesgo hay y armamos un plan.</p>
-    <p class="norma">Una persona imputada puede pedir la exención de prisión hasta que se dicte la prisión preventiva. Decide un juez, según el caso. Código Procesal Penal de la Nación, artículo 316. En otras jurisdicciones rigen otras reglas.</p>
+    <h2>Una inspección no es una causa penal. Todavía</h2>
+    <p>Entre el primer requerimiento y una denuncia hay tiempo para trabajar. Me sumo a tu contador y a tus asesores para medir el riesgo y ordenar las respuestas.</p>
+    <p class="norma">En evasión, pagar toda la deuda y los intereses antes de la denuncia evita que ARCA la formule, una sola vez por persona o empresa. Con la causa iniciada, se puede cancelar dentro de los 30 días hábiles de notificada la imputación, con un 50 % más. Régimen Penal Tributario, artículo 16, según la Ley 27.799.</p>
   </div>
   <ul class="plan">
-    <li><svg class="icono" aria-hidden="true"><use href="#lupa"/></svg><b>Averiguar</b><span>Si existe una causa, dónde está y de qué se trata.</span></li>
-    <li><svg class="icono" aria-hidden="true"><use href="#carpeta"/></svg><b>Resguardar</b><span>Los documentos y mensajes que te sirven, sin alterarlos.</span></li>
-    <li><svg class="icono" viewBox="0 0 216 324" aria-hidden="true"><use href="#torre"/></svg><b>Planificar</b><span>Qué hacer si te citan, te allanan o te detienen.</span></li>
-    <li><svg class="icono" aria-hidden="true"><use href="#hoja"/></svg><b>Presentarse</b><span>Pedir acceso al expediente y lo que corresponda a tu caso.</span></li>
+    <li><svg class="icono" aria-hidden="true"><use href="#lupa"/></svg><b>Averiguar</b><span>Si ya hay una denuncia, dónde está y a quién nombra.</span></li>
+    <li><svg class="icono" aria-hidden="true"><use href="#carpeta"/></svg><b>Resguardar</b><span>Balances, contratos y correos, completos y sin alterarlos.</span></li>
+    <li><svg class="icono" viewBox="0 0 216 324" aria-hidden="true"><use href="#torre"/></svg><b>Preparar</b><span>Quién recibe un allanamiento y quién contesta en la empresa.</span></li>
+    <li><svg class="icono" aria-hidden="true"><use href="#hoja"/></svg><b>Decidir</b><span>Discutir el ajuste, pagarlo o presentarse. Con los números a la vista.</span></li>
   </ul>
+</section>
+
+<section class="delitos" id="delitos">
+  <div class="intro">
+    <h2>Causas que defiendo</h2>
+    <p>Defiendo a quien está acusado y represento a empresas que sufrieron un fraude.</p>
+    <p class="otras">También tomo otras causas penales: detenciones, estafas, accidentes y delitos informáticos. Escribime y te digo si puedo tomar la tuya.</p>
+  </div>
+  <ul>
+    <li><b>Penal tributario</b><span>Evasión, facturas apócrifas, retenciones y aportes no depositados</span></li>
+    <li><b>Penal cambiario</b><span>Sumarios del Banco Central y operaciones de cambio observadas</span></li>
+    <li><b>Aduana y contrabando</b><span>Importaciones, exportaciones y mercadería retenida</span></li>
+    <li><b>Lavado de activos</b><span>Origen de los fondos, cuentas y bienes embargados</span></li>
+    <li><b>Administración fraudulenta</b><span>Conflictos entre socios, directores y gerentes</span></li>
+    <li><b>Balances e informes falsos</b><span>Responsabilidad de directores, síndicos y contadores</span></li>
+    <li><b>Mercado y finanzas</b><span>Intermediación financiera no autorizada y mercado de capitales</span></li>
+    <li><b>Corrupción y contrataciones</b><span>Cohecho y responsabilidad penal de la empresa</span></li>
+    <li><b>Quiebras e insolvencia</b><span>Maniobras denunciadas por acreedores</span></li>
+    <li><b>Fraudes contra la empresa</b><span>Querella por estafas y desvíos de fondos</span></li>
+  </ul>
+</section>
+
+<section class="defiendo" id="defiendo">
+  <h2>Una causa, varios lugares en el tablero</h2>
+  <div class="roles">
+    <div><h3>La empresa</h3><p>Puede recibir sanciones propias, como la suspensión de actividades o quedar afuera de licitaciones.</p></div>
+    <div><h3>Quien la dirige</h3><p>Directores, gerentes, síndicos y apoderados responden si intervinieron en el hecho. El cargo solo no alcanza.</p></div>
+    <div><h3>Quien asesora o certifica</h3><p>Contadores y otros profesionales pueden quedar imputados por lo que firmaron a sabiendas.</p></div>
+  </div>
+  <p class="norma">Régimen Penal Tributario, artículos 13 y 15. Si los intereses se cruzan, cada uno necesita su propia defensa.</p>
 </section>
 
 <section class="articulo" aria-label="Constitución Nacional, artículo 18">
@@ -414,45 +456,26 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 
 <section class="causa" id="causa">
   <div>
-    <h2>Cómo es una causa penal</h2>
-    <p>Los nombres y los plazos cambian según la jurisdicción, pero el recorrido suele ser este.</p>
+    <h2>Cómo es una causa económica</h2>
+    <p>Los pasos cambian según el organismo y el juzgado, pero el recorrido suele ser este.</p>
   </div>
   <ol>
-    <li><h3>El inicio</h3><p>Hay una denuncia, una detención o un allanamiento.</p><p class="hago"><b>Qué hago yo</b>Reviso si se hizo como marca la ley.</p></li>
-    <li><h3>La investigación</h3><p>La fiscalía junta pruebas.</p><p class="hago"><b>Qué hago yo</b>Pido el expediente, controlo esas pruebas y propongo las nuestras.</p></li>
+    <li><h3>La inspección</h3><p>ARCA, la Aduana o el Banco Central piden información y hacen un ajuste o un sumario.</p><p class="hago"><b>Qué hago yo</b>Trabajo con tu contador y cuido qué se contesta.</p></li>
+    <li><h3>La denuncia</h3><p>El organismo, un socio o un banco llevan el caso a la justicia.</p><p class="hago"><b>Qué hago yo</b>Busco la causa, pido verla y reviso si hay delito o una diferencia de criterio.</p></li>
+    <li><h3>La investigación</h3><p>Se piden cuentas, correos y pericias contables. Puede haber embargos.</p><p class="hago"><b>Qué hago yo</b>Controlo la prueba, propongo peritos y discuto las medidas sobre los bienes.</p></li>
     <li><h3>La declaración</h3><p>Te citan para escucharte. Podés declarar o guardar silencio.</p><p class="hago"><b>Qué hago yo</b>Decidimos juntos qué conviene y lo preparamos antes.</p></li>
-    <li><h3>El juicio</h3><p>Se discute la prueba ante el tribunal.</p><p class="hago"><b>Qué hago yo</b>Evalúo antes si hay otra salida y, si no, te defiendo en la audiencia.</p></li>
-    <li><h3>Los recursos</h3><p>Otro tribunal puede revisar la sentencia, dentro de un plazo.</p><p class="hago"><b>Qué hago yo</b>Si es desfavorable, preparo el recurso a tiempo.</p></li>
+    <li><h3>La salida o el juicio</h3><p>Puede cerrarse antes, acordarse o llegar a juicio.</p><p class="hago"><b>Qué hago yo</b>Te muestro qué opciones hay, cuánto cuestan y qué riesgo tiene cada una.</p></li>
   </ol>
 </section>
 
-<section class="delitos" id="delitos">
-  <div class="intro">
-    <h2>Causas que defiendo</h2>
-    <p>Si la tuya no está en la lista, escribime igual y te digo si puedo tomarla.</p>
-  </div>
-  <ul>
-    <li><b>Estafas y defraudaciones</b><span>Virtuales, con cheques, administración fraudulenta</span></li>
-    <li><b>Robos y hurtos</b><span>Tentativa, robo agravado, encubrimiento</span></li>
-    <li><b>Lesiones y homicidios</b><span>Peleas, legítima defensa, hechos culposos</span></li>
-    <li><b>Accidentes de tránsito</b><span>Con personas heridas o fallecidas</span></li>
-    <li><b>Drogas</b><span>Tenencia, comercio y transporte</span></li>
-    <li><b>Armas</b><span>Tenencia y portación</span></li>
-    <li><b>Delitos sexuales</b><span>Defensa o representación de la víctima</span></li>
-    <li><b>Violencia familiar y de género</b><span>Amenazas, lesiones y restricciones</span></li>
-    <li><b>Delitos informáticos</b><span>Accesos indebidos, difusión de imágenes</span></li>
-    <li><b>Delitos económicos</b><span>Causas tributarias, aduaneras y societarias</span></li>
-  </ul>
-</section>
-
 <section class="quien" id="quien">
-  <h2>Que entiendas tu causa también es parte de la defensa</h2>
+  <h2>Hablo con tu contador en su idioma y con vos en el tuyo</h2>
   <div>
-    <p>Para la mayoría es la primera vez frente a un juzgado. Te cuento qué puede pasar, qué opciones hay y qué riesgos tiene cada una, sin palabras difíciles. No prometo resultados: nadie puede hacerlo.</p>
+    <p>En una causa económica hay balances, pericias y resoluciones. Leo los números con tus asesores y después te explico qué puede pasar, sin palabras difíciles. Atiendo yo cada caso, de principio a fin. No prometo resultados: nadie puede hacerlo.</p>
     <dl>
       <div><dt>Matrícula</dt><dd>T° 000 F° 000, CPACF</dd></div>
-      <div><dt>Formación</dt><dd>Universidad de Buenos Aires</dd></div>
-      <div><dt>Dónde trabajo</dt><dd>CABA, Provincia de Buenos Aires y justicia federal</dd></div>
+      <div><dt>Formación</dt><dd>Universidad de Buenos Aires. Posgrado: a completar</dd></div>
+      <div><dt>Dónde trabajo</dt><dd>Fuero penal económico, justicia federal, CABA y Provincia de Buenos Aires</dd></div>
     </dl>
   </div>
 </section>
@@ -468,8 +491,8 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
     </div>
   </div></div></div>
   <ol>
-    <li class="ahora"><div><h3>Nos sentamos y me contás qué pasó</h3><p>A solas y sin apuro. Lo que hablás con tu defensor es confidencial.</p></div></li>
-    <li><div><h3>Abrimos el expediente</h3><p>Reviso qué dice la causa y cómo se consiguió cada prueba.</p></div></li>
+    <li class="ahora"><div><h3>Nos sentamos y me contás qué pasó</h3><p>Con reserva y sin apuro. Podés venir con tu contador. Lo que hablás con tu defensor es confidencial.</p></div></li>
+    <li><div><h3>Abrimos el expediente</h3><p>Reviso la inspección o la causa, los números y cómo se consiguió cada prueba.</p></div></li>
     <li><div><h3>Te llevás el plan por escrito</h3><p>Los pasos que siguen, las opciones que tenés y los honorarios.</p></div></li>
   </ol>
 </section>
@@ -477,11 +500,13 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
 <section class="preguntas" id="preguntas">
   <h2>Preguntas frecuentes</h2>
   <div>
-    <details open><summary>¿Tengo que declarar si me citan como imputado?</summary><p>No estás obligado. Podés guardar silencio y eso no puede tomarse como admisión ni como indicio de culpabilidad. Si conviene declarar o no se decide después de ver la causa.</p></details>
-    <details><summary>¿Puedo hablar a solas con mi abogado antes?</summary><p>Sí. La entrevista con tu defensor es libre, privada y confidencial.</p></details>
-    <details><summary>¿Pueden allanar una casa de noche?</summary><p>En la justicia federal la regla para una vivienda es el horario diurno. La excepción es que haya peligro en la demora, y la orden tiene que explicarlo. Cada provincia tiene su propio código.</p></details>
-    <details><summary>Ya tengo defensor oficial, ¿puedo cambiar?</summary><p>Sí. Podés elegir un abogado de tu confianza aunque la causa ya haya empezado.</p></details>
-    <details><summary>¿Cuánto cuesta?</summary><p>Depende de la etapa y de la complejidad de la causa. Los honorarios se acuerdan por escrito antes de empezar.</p></details>
+    <details open><summary>¿Toda deuda con ARCA es un delito?</summary><p>No. Para que haya evasión tiene que haber un engaño y superarse un monto: más de $ 100 millones por cada tributo y por año. Es el valor que fijó la Ley 27.799 para 2026, y se actualiza todos los años. Deber no es lo mismo que evadir.</p></details>
+    <details><summary>¿Y si la empresa retuvo impuestos o aportes y no los depositó?</summary><p>Ahí las reglas son otras. No hace falta un engaño: alcanza con no depositarlos dentro de los 30 días corridos del vencimiento y superar el monto mensual. Son $ 10 millones en tributos y $ 3,5 millones en aportes, según la misma ley.</p></details>
+    <details><summary>Soy director, ¿puedo quedar imputado por algo que hizo la empresa?</summary><p>Sí, si interviniste en el hecho. Por eso importa probar quién decidía qué: actas, poderes, correos y firmas.</p></details>
+    <details><summary>¿Cuándo conviene llamar a un penalista?</summary><p>Cuando llega el primer requerimiento, no cuando llega la citación. En esa etapa todavía se puede elegir qué contestar y cómo.</p></details>
+    <details><summary>¿Trabajás con mi contador y mis abogados?</summary><p>Sí. Ellos conocen la empresa y yo sumo la mirada penal. Coordinamos una sola respuesta.</p></details>
+    <details><summary>¿Tengo que declarar si me citan como imputado?</summary><p>No estás obligado. Podés guardar silencio y eso no puede tomarse como admisión ni como indicio de culpabilidad.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Depende de la etapa y de la complejidad. Los honorarios se acuerdan por escrito antes de empezar.</p></details>
   </div>
 </section>
 
@@ -489,7 +514,7 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
   <img class="guardia" src="img/torre.webp" alt="" loading="lazy">
   <div>
     <h2>Contame qué está pasando</h2>
-    <p>Por mensaje no hace falta que des detalles del hecho. Eso lo hablamos en privado.</p>
+    <p>Alcanza con tu nombre y qué papel te llegó. No mandes detalles ni documentos por mensaje: eso lo vemos en privado.</p>
     <div class="acciones">
       <a class="boton laton" data-wa="Hola Julián, te escribo desde la web. Necesito hacerte una consulta."><svg class="icono" aria-hidden="true"><use href="#wa"/></svg>Escribir por WhatsApp</a>
       <a class="boton linea" data-tel><svg class="icono" aria-hidden="true"><use href="#tel"/></svg>Llamar</a>
@@ -515,10 +540,10 @@ footer{--foco:var(--laton-claro);background:var(--hondo);color:var(--suave-osc);
   <div class="pie">
     <div>
       <img src="marca/logo/logo-horizontal-sobre-oscuro.svg" alt="Julián Torres, abogado penalista">
-      <p>Defensa penal en CABA, Provincia de Buenos Aires y justicia federal.</p>
+      <p>Defensa penal económica de empresas, directivos y profesionales, en CABA y Provincia de Buenos Aires.</p>
     </div>
-    <nav aria-label="Pie de página"><h3>Secciones</h3><ul><li><a href="#situacion">Tu situación</a></li><li><a href="#prevencion">Prevención</a></li><li><a href="#causa">La causa</a></li><li><a href="#delitos">Delitos</a></li><li><a href="#quien">Quién soy</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#ubicacion">Ubicación</a></li></ul></nav>
-    <div><h3>Situaciones</h3><ul><li><a href="#situacion" data-ir="0">Detuvieron a un familiar</a></li><li><a href="#situacion" data-ir="1">Están allanando mi casa</a></li><li><a href="#situacion" data-ir="2">Me llegó una citación</a></li><li><a href="#situacion" data-ir="3">Me denunciaron</a></li><li><a href="#situacion" data-ir="4">Quiero denunciar</a></li><li><a href="#situacion" data-ir="5">Hay una condena</a></li></ul></div>
+    <nav aria-label="Pie de página"><h3>Secciones</h3><ul><li><a href="#situacion">Tu situación</a></li><li><a href="#prevencion">Antes de la denuncia</a></li><li><a href="#delitos">Causas</a></li><li><a href="#causa">Cómo trabajo</a></li><li><a href="#quien">Quién soy</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#ubicacion">Ubicación</a></li></ul></nav>
+    <div><h3>Situaciones</h3><ul><li><a href="#situacion" data-ir="0">Me está fiscalizando ARCA</a></li><li><a href="#situacion" data-ir="1">Están allanando la empresa</a></li><li><a href="#situacion" data-ir="2">Me citaron en una causa</a></li><li><a href="#situacion" data-ir="3">El Banco Central me abrió un sumario</a></li><li><a href="#situacion" data-ir="4">Embargaron las cuentas</a></li><li><a href="#situacion" data-ir="5">Alguien defraudó a la empresa</a></li></ul></div>
     <div><h3>Contacto</h3><ul>
       <li>11 5555-0142</li><li>consultas@ejemplo.com.ar</li><li>Talcahuano 500, piso 4, CABA</li><li>Lunes a viernes, de 9 a 18</li>
     </ul></div>
