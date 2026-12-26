@@ -261,4 +261,11 @@
     });
     armarHogar();
   }
+  // 8. Respetar preferencia de reducir movimiento en videos de portada
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(function (v) {
+      v.pause();
+      v.removeAttribute('autoplay');
+    });
+  }
 })();
