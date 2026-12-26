@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#15171c">
 <title>Puán · Urgencias</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=5">
 <link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
 <style>
 body{max-width:520px;margin:0 auto;font-size:16px}
-.hd{background:var(--negro);color:#fff;padding:16px}
-.pad{padding:14px;display:flex;flex-direction:column;gap:14px}
-.u{background:#fff;border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
-.u.abierta{border:2px solid var(--dorado)}
-.u h2{font-size:21px;line-height:1.25}
-.u p{margin:0;line-height:1.45}
-.pr{background:var(--rojo);color:#fff;font-weight:700;padding:10px 12px;border-radius:8px}
+.hd{background:var(--negro);color:#fff;padding:14px 16px}.hd .em{font-size:14px;color:#c9ccd3;margin-top:8px}
+.pad{padding:14px 14px 40px;display:flex;flex-direction:column;gap:16px}
+.u{background:#fff;border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.u.abierta{border:3px solid var(--dorado)}
+.u h2{font-size:26px;line-height:1.2}.u p{margin:0;line-height:1.45}.u .dir{font-size:18px;font-weight:600}
+.pr{background:var(--rojo);color:#fff;font-weight:700;padding:12px 14px;border-radius:10px}
 fieldset{border:0;margin:0;padding:0;min-width:0}
-legend{padding:0;margin-bottom:8px;font-weight:700}
+legend{padding:0;margin-bottom:8px;font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:19px}
 .op{position:relative;display:block;font-size:16px;color:var(--texto)}
 .op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .op span{display:block;padding:13px 14px;border:2px solid var(--borde);border-radius:10px;font-weight:600}
@@ -29,13 +28,13 @@ legend{padding:0;margin-bottom:8px;font-weight:700}
 .op input:focus-visible+span{outline:3px solid var(--azul);outline-offset:2px}
 .quien{display:grid;gap:8px}
 .mins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.mins .op span{text-align:center;padding:13px 2px}
-.b{min-height:54px;border-radius:10px;font-size:17px;font-weight:700;border:2px solid var(--negro);width:100%}
+.mins .op span{text-align:center;padding:8px 2px;font-family:Oswald,Archivo,sans-serif;font-size:26px}
+.b{min-height:58px;border-radius:10px;font-size:18px;font-weight:700;border:2px solid var(--negro);width:100%}
 .b.si{background:var(--dorado);border-color:var(--dorado);color:var(--negro)}
-.b.no{background:#fff;color:var(--texto);border-color:#8a8a8a}
+.b.no{background:#fff;color:var(--texto)}
 .b:disabled{opacity:.5}
-.tel{font-weight:700;font-size:17px}
-.err{color:var(--rojo);font-weight:600}
+.tel{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--borde);border-radius:10px;font-weight:700;font-size:17px;color:var(--texto);text-decoration:none;text-align:center}
+.err{color:var(--rojo);font-weight:600}.err:empty{display:none}
 </style>
 </head>
 <body>
@@ -61,8 +60,8 @@ const hace = (t) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(
 function tarjeta(u) {
   const tel = String(u.cliente.telefono || '').replace(/\D/g, '');
   const datos = (u.prioridad ? '<div class="pr">Hay una persona en riesgo. Que llame al 911 si no lo hizo.</div>' : '') +
-    '<div><h2>' + esc(u.detalle) + '</h2><p class="muted">' + esc(u.tipo) + ' · entró ' + hace(u.creada) + ' · ' + esc(u.id) + '</p></div>' +
-    '<p>' + (u.falta_direccion ? '<b>Todavía no pasó la dirección.</b>' : '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.direccion) + '" target="_blank" rel="noopener">' + esc(u.direccion) + '</a>') + '<br>' + esc(u.cliente.nombre || 'Sin nombre') + (tel ? ' · <a class="tel" href="tel:+' + tel + '">Llamar al cliente</a>' : '') + '</p>';
+    '<div><h2>' + esc(u.detalle) + '</h2><p class="muted">' + esc(u.tipo) + ', entró ' + hace(u.creada) + ' (' + esc(u.id) + ')' + '</p></div>' +
+    '<p>' + (u.falta_direccion ? '<b>Todavía no pasó la dirección.</b>' : '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u.direccion) + '" class="dir" target="_blank" rel="noopener">' + esc(u.direccion) + '</a>') + '<br>' + esc(u.cliente.nombre || 'Sin nombre') + '</p>' + (tel ? '<a class="tel" href="tel:+' + tel + '">Llamar al cliente</a>' : '');
   if (!u.abierta) return '<section class="u">' + datos + '<p><b>' + esc(ESTADOS[u.estado] || u.estado) + '</b>' + (u.tecnico ? ': va ' + esc(u.tecnico) + (u.estado === 'en_camino' && u.eta_min ? ', dijo ' + u.eta_min + ' minutos' : '') : '') + '</p>' + (u.mia ? '<a class="tel" href="' + BASE + u.mia + '">Abrir el trabajo para cobrarlo y cerrarlo</a>' : '') + '</section>';
   return '<form class="u abierta" data-u="' + esc(u.id) + '">' + datos +
     (u.no_puedo ? '<p>Dijiste que no podés. Si cambió, elegí quién va.</p>' : '') +
@@ -74,7 +73,7 @@ function tarjeta(u) {
 }
 function pintar() {
   const us = D.urgencias.slice().sort((a, b) => b.abierta - a.abierta || (b.id === FOCO) - (a.id === FOCO));
-  $('#app').innerHTML = '<header class="hd"><b>' + esc(D.empresa) + '</b><div>Urgencias de ' + esc(D.nombre) + '</div></header><main class="pad">' + (us.length ? us.map(tarjeta).join('') : '<p>No hay urgencias. Cuando entre una, te llega por WhatsApp.</p>') + '</main>';
+  $('#app').innerHTML = '<header class="hd"><span class="marca"><i>Cerrajería</i><b>Puán</b></span><div class="em">Urgencias de ' + esc(D.nombre) + '</div></header><main class="pad">' + (us.length ? us.map(tarjeta).join('') : '<p>No hay urgencias. Cuando entre una, te llega por WhatsApp.</p>') + '</main>';
 }
 async function mandar(f, cuerpo) {
   const bs = f.querySelectorAll('button'); bs.forEach((b) => (b.disabled = true));
@@ -87,6 +86,7 @@ document.addEventListener('submit', (e) => {
   mandar(f, { decision: d.quien === 'yo' ? 'voy' : 'va', tecnico: d.quien, minutos: d.min, direccion: d.direccion });
 });
 document.addEventListener('click', (e) => { if (e.target.matches('.b.no')) mandar(e.target.closest('form'), { decision: 'no_puedo' }); });
+document.addEventListener('change', (e) => { const er = e.target.form && e.target.form.querySelector('.err'); if (er) er.textContent = ''; });
 const cargar = () => api('').then((d) => { D = d; pintar(); });
 cargar().catch((e) => { $('#app').innerHTML = '<div class="pad"><p class="err">' + esc(e.message) + '</p></div>'; });
 // Se refresca solo, salvo que esté eligiendo.
