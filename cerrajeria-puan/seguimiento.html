@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
 <title>Seguimiento de su urgencia</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=1">
-<style>body{max-width:480px;margin:0 auto}.paso{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:16px}.dot{width:22px;height:22px;border-radius:50%;background:#ddd;flex:none}.dot.on{background:var(--dorado)}.stars button{font-size:28px;background:none;border:0;min-width:48px;min-height:48px}</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=4">
+<style>body{max-width:480px;margin:0 auto}.top{display:flex}#app.wrap{margin:0;padding:16px 14px 40px}.seg{background:#fff;border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:16px}.seg h1{font-size:30px}
+.llave{width:100%;height:auto;max-width:330px}.paso{display:flex;gap:14px;align-items:center;padding:8px 0;font-size:17px;color:#6a6e77}.dot{width:14px;height:14px;border-radius:50%;border:2px solid #b9bcc3;flex:none;margin:0 4px}.paso.on{color:var(--texto)}.paso.on .dot{background:var(--negro);border-color:var(--negro)}.paso.ya{font-weight:700;font-size:19px}.paso.ya .dot{background:var(--dorado);width:22px;height:22px;margin:0;border:5px solid var(--negro)}
+.lleg{background:var(--dorado);border-radius:12px;padding:14px 16px;font-weight:600}.lleg b{display:block;font-family:Oswald,Archivo,sans-serif;font-size:40px;line-height:1.1;font-weight:600}.stars{display:flex}.stars button{font-size:38px;line-height:1;color:#b98500;background:none;border:0;flex:1;min-height:56px;padding:0}</style>
 </head>
 <body>
-<div class="top"><span class="marca" id="emp">Cerrajería</span></div>
+<div class="top"><span class="nomemp" id="emp">Cerrajería</span></div>
 <div class="wrap" id="app">Cargando…</div>
 <script src="/cerrajeria-puan/static/config.js?v=1"></script>
 <script>
@@ -23,9 +26,13 @@ async function cargar() {
   const d = await r.json(); document.getElementById('emp').textContent = d.empresa;
   if (d.estado === 'cancelada') { document.getElementById('app').innerHTML = '<div class="caja"><b>Este pedido se canceló.</b><div class="muted">Si necesita ayuda, escríbanos por WhatsApp.</div></div>'; return; }
   const n = ORDEN[d.estado];
-  let h = '<div class="caja"><h2>Pedido ' + d.id + '</h2>' + (d.tecnico ? '<div>Lo atiende <b>' + d.tecnico.replace(/[<>&]/g, '') + '</b>.</div>' : '<div class="muted">Estamos buscando al técnico más cercano.</div>') +
-    PASOS.map(([, l], i) => '<div class="paso"><span class="dot' + (i <= n ? ' on' : '') + '"></span>' + l + '</div>').join('') + (d.llega_aprox ? '<div style="font-size:18px;margin-top:6px">Llega aprox. a las <b>' + new Date(d.llega_aprox).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + '</b></div>' : '') + '<div class="muted">El horario de llegada depende del tránsito. Esta página se actualiza sola.</div></div>';
-  if (d.estado === 'cerrada') h += d.calificacion ? '<div class="caja">Gracias por su calificación.</div>' : '<div class="caja"><b>¿Cómo lo atendimos?</b><div class="stars">' + [1, 2, 3, 4, 5].map((i) => '<button aria-label="' + i + ' de 5" data-n="' + i + '">★</button>').join('') + '</div></div>';
+  const dientes = [1, 2, 3, 4, 5], p = n + 1;
+  const llave = '<svg class="llave" viewBox="0 0 150 26" aria-hidden="true"><circle class="si" cx="11" cy="11" r="8"/><path class="' + (p >= 5 ? 'si' : 'no') + '" d="M19 11H146"/><path class="si" d="M19 11H' + (24 + p * 24) + '"/>' + dientes.map((i) => '<path class="' + (i <= p ? 'si' : 'no') + '" d="M' + (24 + i * 24 - 8) + ' 11v' + (i % 2 ? 10 : 7) + '"/>').join('') + '</svg>';
+  let h = '<div class="seg"><div><h1>' + PASOS[n][1] + '</h1><div class="muted">Pedido ' + d.id + '</div></div>' + llave +
+    (d.llega_aprox ? '<div class="lleg">Llega aproximadamente a las<b>' + new Date(d.llega_aprox).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + '</b></div>' : '') +
+    (d.tecnico ? '<div style="font-size:17px">Lo atiende <b>' + d.tecnico.replace(/[<>&]/g, '') + '</b>.</div>' : '<div>Estamos buscando al técnico más cercano.</div>') +
+    '<div>' + PASOS.map(([, l], i) => '<div class="paso' + (i <= n ? ' on' : '') + (i === n ? ' ya' : '') + '"' + (i === n ? ' aria-current="step"' : '') + '><span class="dot"></span>' + l + '</div>').join('') + '</div><div class="muted">' + (d.estado === 'cerrada' ? 'Gracias por elegirnos.' : 'El horario de llegada depende del tránsito. Esta página se actualiza sola.') + '</div></div>';
+  if (d.estado === 'cerrada') h += d.calificacion ? '<div class="seg">Gracias por su calificación.</div>' : '<div class="seg"><h2>¿Cómo lo atendimos?</h2><div class="stars">' + [1, 2, 3, 4, 5].map((i) => '<button aria-label="' + i + ' de 5" data-n="' + i + '">★</button>').join('') + '</div></div>';
   document.getElementById('app').innerHTML = h;
   document.querySelectorAll('[data-n]').forEach((b) => b.onclick = async () => { await fetch(API + '/api/s/' + ID + '/' + CL + '/calificar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: b.dataset.n }) }); cargar(); });
 }
