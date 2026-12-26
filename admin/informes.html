@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f7ff">
+<title>Informe de la mañana · Panel · MyM Soluciones</title>
+<link rel="icon" href="../img/favicon-2.png" type="image/png">
+<!-- Informe de la mañana de todos los clientes (24/12/2026, Budy: «Necesito un reporte diario todas las mañanas de
+     lunes a sábados, que me traiga el estado de resultados de los clientes, todo bien detallado. Y seguir un plan
+     fijo, semanal, quincenal y mensual» y «todo tendría que estar en la página de mym soluciones»).
+     Lo arma la plataforma (plataforma-bots/servidor/informes.js) de lunes a sábados a las 9, sobre el día anterior
+     (el lunes, sábado y domingo). El plan escrito: grupo-mym/docs/clientes/plan-fijo.md.
+     Sólo números: nunca nombres, teléfonos ni textos de charlas. Lo que no se puede leer dice «falta» y de dónde sale.
+     Mobile first: Budy lo lee en el celular. En la compu, para probar: ?api=http://localhost:8099&prueba=mail. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#2f6bff;--azul-t:#1f57e6;--deg:linear-gradient(120deg,#2458e6,#007a6a);--ink:#0e1a33;--gris:#4a5878;--borde:#dbe4f7;--suave:#eef3ff;
+  --mal:#c2364e;--mal-f:#fdecef;--ok:#0f7a55;--ok-f:#e8f7ef;--ojo:#8a5200;--ojo-f:#fff4e0;--verde:#007a6a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#f4f7ff,#e6eeff) fixed;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 80px}
+.num,td,.cifra{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:16px 0 4px}
+header h1{font:900 25px/1.1 Archivo;margin:0;letter-spacing:-.02em}
+header a{color:var(--gris);text-decoration:none;font-weight:600;font-size:15px}
+.der{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--gris);font-size:13.5px}
+.btn{border:0;border-radius:11px;padding:10px 15px;min-height:44px;font:700 15px Archivo;cursor:pointer;background:var(--suave);color:var(--azul-t);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.principal{background:var(--deg);color:#fff}
+.btn.chico{min-height:38px;padding:7px 12px;font-size:14px}
+.btn.hecha{background:var(--ok-f);color:var(--ok)}
+.btn[disabled]{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.puerta{max-width:420px;margin:12vh auto;text-align:center;background:#fff;border-radius:20px;padding:24px}
+.gris{color:var(--gris)}
+.chico-t{font-size:13.5px}
+.error{color:var(--mal);font-size:14.5px;margin:6px 0 0}.error:empty{display:none}
+
+/* La portada del informe: qué día es, qué cubre y el selector. */
+.portada{background:#fff;border-radius:20px;padding:16px 16px 14px;margin:10px 0 14px;box-shadow:0 1px 2px rgba(23,48,120,.06),0 12px 30px -14px rgba(23,48,120,.22)}
+.portada .dia{font:900 30px/1.05 Archivo;letter-spacing:-.03em;margin:0}
+.portada .cubre{margin:4px 0 0;color:var(--gris);font-size:15px}
+.portada .controles{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.portada select{font:600 15px Archivo;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px;min-height:44px;background:#fff;color:var(--ink)}
+.portada .toca{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--suave);color:var(--azul-t);white-space:nowrap}
+.pill.mal{background:var(--mal-f);color:var(--mal)}.pill.ok{background:var(--ok-f);color:var(--ok)}.pill.ojo{background:var(--ojo-f);color:var(--ojo)}
+
+nav.saltos{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#f1f5ff 70%,rgba(241,245,255,0))}
+nav.saltos::-webkit-scrollbar{display:none}
+nav.saltos a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--borde);border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px}
+
+.hoja{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(23,48,120,.06),0 10px 26px -12px rgba(23,48,120,.18);padding:16px 14px;margin-bottom:14px;scroll-margin-top:56px}
+.hoja>h2{font:900 21px/1.2 Archivo;margin:0 0 2px;letter-spacing:-.01em}
+.hoja>.bajada{margin:0 0 12px;color:var(--gris);font-size:14.5px;max-width:68ch}
+
+/* Alertas: la raya de la izquierda dice cuánto apura. */
+.alertas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.alertas li{border-left:4px solid var(--ojo);background:var(--ojo-f);border-radius:4px 12px 12px 4px;padding:9px 12px;font-size:15px}
+.alertas li.alta{border-color:var(--mal);background:var(--mal-f)}
+.alertas li b{display:block;font-size:13px;color:var(--gris);font-weight:700}
+.sin-alertas{background:var(--ok-f);color:var(--ok);border-radius:12px;padding:10px 12px;font-weight:600}
+
+/* Período del resumen. */
+.periodo{display:inline-flex;background:var(--suave);border-radius:12px;padding:3px;gap:2px;margin:0 0 12px;flex-wrap:wrap}
+.periodo button{border:0;background:transparent;border-radius:9px;padding:8px 12px;min-height:40px;font:700 14px Archivo;color:var(--gris);cursor:pointer}
+.periodo button[aria-pressed=true]{background:#fff;color:var(--azul-t);box-shadow:0 1px 3px rgba(23,48,120,.15)}
+
+/* Tabla resumen: en el celular, una ficha por cliente; desde 820 px, tabla. */
+table{border-collapse:collapse;width:100%}
+.resumen thead{display:none}
+.resumen tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;border-top:1px solid var(--borde);padding:12px 0}
+.resumen tr:first-child{border-top:0;padding-top:2px}
+.resumen td{display:block;padding:0;font-size:15px}
+.resumen td::before{content:attr(data-l);display:block;font-size:12px;color:var(--gris);font-weight:600}
+.resumen td.cli{grid-column:1/-1;font-weight:800;font-size:17px}
+.resumen td.cli::before{display:none}
+.resumen td.cli button{all:unset;cursor:pointer;color:var(--ink)}
+.resumen td.cli button:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:4px}
+.resumen td.abono{grid-column:1/-1}
+.sub{display:block;font-size:12.5px;color:var(--gris);font-weight:500}
+@media (min-width:820px){
+  .resumen thead{display:table-header-group}
+  .resumen tr{display:table-row;padding:0}
+  .resumen td,.resumen th{display:table-cell;padding:9px 8px;text-align:right;vertical-align:top;border-top:1px solid var(--borde)}
+  .resumen th{font-size:12.5px;color:var(--gris);font-weight:700;border-top:0;line-height:1.25}
+  .resumen td::before{display:none}
+  .resumen td.cli,.resumen th.cli{text-align:left;font-size:15.5px}
+  .resumen td{white-space:nowrap}.resumen td.cli,.resumen td.abono{white-space:normal}.resumen .sub{white-space:nowrap}
+  .resumen td.abono{text-align:left}
+}
+.falta{display:inline-block;font-size:12.5px;font-weight:700;color:var(--ojo);background:var(--ojo-f);border-radius:6px;padding:0 6px;cursor:help}
+.ia-barra{display:block;height:5px;border-radius:9px;background:var(--suave);margin-top:4px;overflow:hidden;max-width:90px}
+.ia-barra i{display:block;height:100%;background:var(--verde)}
+.ia-barra.ojo i{background:#d08a00}.ia-barra.mal i{background:var(--mal)}
+@media (min-width:820px){ .ia-barra{margin-left:auto} }
+
+/* Estado de resultados de un cliente: cuatro bandas, del dinero que entra a lo que cuesta cada resultado. */
+details.cliente{border-top:1px solid var(--borde)}
+details.cliente:first-of-type{border-top:0}
+details.cliente>summary{list-style:none;cursor:pointer;padding:14px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.cliente>summary::-webkit-details-marker{display:none}
+details.cliente>summary .nom{font:800 18px Archivo;letter-spacing:-.01em}
+details.cliente>summary::after{content:"Ver";margin-left:auto;font-size:13px;font-weight:700;color:var(--azul-t)}
+details.cliente[open]>summary::after{content:"Cerrar"}
+.eerr{margin:0 0 14px}
+.eerr .linea-abono{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;background:var(--suave);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.eerr .linea-abono .pill{white-space:normal;line-height:1.35}
+.eerr .linea-abono .cifra{font:900 22px Archivo;letter-spacing:-.02em}
+.banda{position:relative;padding-left:14px;margin:0 0 12px}
+.banda::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:4px;border-radius:4px;background:var(--c,#2f6bff)}
+.banda h3{font:800 15px Archivo;margin:0 0 4px;color:var(--ink)}
+.banda h3 small{font-weight:500;color:var(--gris);font-size:13px}
+.banda.invierte{--c:#2458e6}.banda.atrae{--c:#3d8bd9}.banda.vende{--c:#007a6a}.banda.cuesta{--c:#7a5bd1}.banda.pierde{--c:#c2364e}
+.renglones{width:100%;font-size:14.5px}
+.renglones th{font-size:12px;color:var(--gris);font-weight:700;text-align:right;padding:2px 0 4px 8px;line-height:1.2}
+.renglones th:first-child{text-align:left;padding-left:0}
+.renglones td{text-align:right;padding:5px 0 5px 8px;border-top:1px solid #edf1fb;vertical-align:top;white-space:nowrap}
+.renglones td:first-child{text-align:left;padding-left:0;white-space:normal;color:var(--ink)}
+.renglones td.una{text-align:left;white-space:normal}
+.motivos{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ojo)}
+.motivos li{margin:2px 0}
+.forms{display:grid;gap:12px;margin-top:6px}
+.form-chico{background:#f8faff;border:1px solid var(--borde);border-radius:14px;padding:12px}
+.form-chico h4{margin:0 0 6px;font:800 15px Archivo}
+.form-chico .fila{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px}
+.form-chico label{display:grid;gap:3px;font-size:13px;color:var(--gris);font-weight:600;margin-bottom:8px}
+.form-chico select,.form-chico input{font:16px Archivo;border:1.5px solid var(--borde);border-radius:10px;padding:7px 9px;min-height:42px;width:100%;background:#fff;color:var(--ink)}
+.avance{display:grid;gap:6px;margin:0 0 10px}
+.avance div{font-size:14px}
+.avance .barra{height:7px;border-radius:9px;background:var(--suave);overflow:hidden;margin-top:3px}
+.avance .barra i{display:block;height:100%;background:var(--deg)}
+/* Dónde se pierde gente: los 6 pasos del embudo, en orden. */
+.embudo{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;counter-reset:paso}
+.embudo li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px 10px;border-radius:12px;background:#f8faff;counter-increment:paso}
+.embudo li::before{content:counter(paso);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Archivo;background:var(--suave);color:var(--azul-t)}
+.embudo li.falla{background:var(--mal-f)}.embudo li.falla::before{background:var(--mal);color:#fff}
+.embudo li.mejorar{background:var(--ojo-f)}.embudo li.mejorar::before{background:#d08a00;color:#fff}
+.embudo li.bien::before{background:var(--ok);color:#fff}
+.embudo li.falta{opacity:.8}
+.embudo b{font-size:15px}.embudo .est{font-size:12px;font-weight:800;margin-left:6px}
+.embudo .dato{display:block;font-size:13.5px;color:var(--ink);margin-top:2px}
+.embudo .prop{display:block;font-size:13.5px;margin-top:4px;padding-left:10px;border-left:3px solid var(--azul);color:var(--ink)}
+.embudo .prop::before{content:"Proponemos: ";font-weight:800;color:var(--azul-t)}
+.ten td.vs{font-size:12.5px;font-weight:700}
+.reels{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.reels li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid #edf1fb;font-size:14px}
+.reels li:first-child{border-top:0}
+.reels .t{font-weight:600}.reels .sal{font:800 16px Archivo;text-align:right}
+.sal.bien{color:var(--ok)}.sal.mejorar{color:var(--ojo)}.sal.falla{color:var(--mal)}
+.aprendido{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.aprendido li{font-size:14px;padding-left:2px}
+.aprendido .dat{display:block;color:var(--gris);font-size:12.5px}
+@media (min-width:820px){ .embudo{grid-template-columns:repeat(3,1fr)} }
+@media (min-width:820px){ .forms{grid-template-columns:1fr 1fr} .eerr-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 26px} }
+
+/* Revisiones del plan que tocan hoy. */
+.revision{border-top:1px solid var(--borde);padding:12px 0}
+.revision:first-of-type{border-top:0;padding-top:0}
+.revision .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.revision .cab b{font-size:16px}
+.revision .cab .btn{margin-left:auto}
+.mini{font-size:14px;width:100%}
+.mini th{font-size:12px;color:var(--gris);text-align:right;font-weight:700;padding:3px 0 3px 8px}
+.mini th:first-child,.mini td:first-child{text-align:left;padding-left:0}
+.mini td{text-align:right;padding:6px 0 6px 8px;border-top:1px solid #edf1fb;vertical-align:top}
+.mini td+td{white-space:nowrap}
+.sube{color:var(--ok);font-size:12.5px;font-weight:700}.baja{color:var(--mal);font-size:12.5px;font-weight:700}
+.sug{list-style:none;padding:0;margin:4px 0 0;font-size:13.5px}
+.sug li{margin:3px 0}
+.dec{font-weight:800}.dec.apagar{color:var(--mal)}.dec.escalar{color:var(--ok)}
+.desliza{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Plan fijo: dos semanas, hoy marcado. */
+.dias{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dias li{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:8px 10px;border-radius:12px;background:#f8faff}
+.dias li.hoy{background:var(--suave);box-shadow:inset 0 0 0 2px var(--azul)}
+.dias li.domingo{opacity:.6}
+.dias .fecha{font-weight:800;font-size:14px;line-height:1.2}
+.dias .fecha small{display:block;font-weight:500;color:var(--gris);font-size:12px}
+.tareas{display:grid;gap:4px;font-size:14px}
+.tarea{display:flex;gap:8px;align-items:flex-start}
+.tarea .estado{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-top:2px}
+.estado.hecha{background:var(--ok-f);color:var(--ok)}.estado.pend{background:var(--suave);color:var(--azul-t)}.estado.no{background:var(--mal-f);color:var(--mal)}
+.reglas{margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--gris)}
+.reglas li{margin:3px 0}
+
+/* Histórico por día. */
+.hist{font-size:14px;min-width:620px}
+.hist th{font-size:12px;color:var(--gris);font-weight:700;text-align:right;padding:4px 6px;line-height:1.2;white-space:nowrap}
+.hist td{text-align:right;padding:6px;border-top:1px solid #edf1fb;white-space:nowrap}
+.hist th:first-child,.hist td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+.hist .barrita{display:inline-block;height:8px;border-radius:4px;background:#9db8ff;vertical-align:middle;margin-left:6px}
+.hist-cab{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hist-cab select{font:600 15px Archivo;border:1.5px solid var(--borde);border-radius:10px;padding:8px 10px;min-height:44px;background:#fff;color:var(--ink);max-width:100%}
+.faltas-gen{margin:0;padding-left:18px;font-size:14px;color:var(--gris)}
+@media (max-width:420px){ .portada .dia{font-size:26px} header h1{font-size:21px} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="puerta" class="puerta" hidden>
+    <h1 style="font:900 22px Archivo;margin:0 0 6px">Informe de la mañana</h1>
+    <p class="gris">Entrá con tu cuenta de Google autorizada.</p>
+    <p class="error" id="msj-puerta"></p>
+    <button class="btn principal" id="entrar">Entrar con Google</button>
+  </div>
+
+  <div id="panel" hidden>
+    <header><a href="./">← Inicio del panel</a><h1>Informe de la mañana</h1>
+      <div class="der"><span id="quien"></span><button class="btn chico" id="salir">Salir</button></div></header>
+    <p class="error" id="error-gral" role="alert"></p>
+
+    <section class="portada" aria-live="polite">
+      <p class="dia" id="p-dia">Cargando…</p>
+      <p class="cubre" id="p-cubre"></p>
+      <div class="toca" id="p-toca"></div>
+      <div class="controles">
+        <label class="gris chico-t" for="sel-dia">Otro día</label>
+        <select id="sel-dia"></select>
+        <button class="btn chico" id="armar" type="button">Armar de nuevo</button>
+      </div>
+      <p class="error" id="armar-error" role="alert"></p>
+    </section>
+
+    <nav class="saltos" aria-label="Partes del informe">
+      <a href="#s-alertas">Alertas</a><a href="#s-resumen">Resumen</a><a href="#s-toca" id="salto-toca">Revisión de hoy</a><a href="#s-clientes">Cada cliente</a><a href="#s-historico">Por día</a><a href="#s-plan">Plan fijo</a>
+    </nav>
+
+    <section class="hoja" id="s-alertas" aria-labelledby="t-alertas">
+      <h2 id="t-alertas">Alertas</h2>
+      <p class="bajada">Lo que no puede esperar: abonos vencidos, el Boti sin contestar o cerca del tope de IA, charlas que esperan a una persona y pauta que gasta sin traer charlas.</p>
+      <div id="alertas"></div>
+    </section>
+
+    <section class="hoja" id="s-resumen" aria-labelledby="t-resumen">
+      <h2 id="t-resumen">Todos los clientes</h2>
+      <p class="bajada">Tocá un cliente para ver su estado de resultados completo.</p>
+      <div class="periodo" role="group" aria-label="Período del resumen" id="periodo"></div>
+      <div id="resumen"></div>
+    </section>
+
+    <section class="hoja" id="s-toca" aria-labelledby="t-toca" hidden>
+      <h2 id="t-toca">Revisión de hoy</h2>
+      <p class="bajada" id="toca-bajada"></p>
+      <div id="toca"></div>
+    </section>
+
+    <section class="hoja" id="s-clientes" aria-labelledby="t-clientes">
+      <h2 id="t-clientes">Estado de resultados de cada cliente</h2>
+      <p class="bajada">Es la cuenta del cliente con nosotros: lo que paga, lo que le trajimos y cuánto costó cada consulta y cada venta. Los precios van con IVA.</p>
+      <div id="clientes"></div>
+    </section>
+
+    <section class="hoja" id="s-historico" aria-labelledby="t-historico">
+      <h2 id="t-historico">Día por día</h2>
+      <p class="bajada">Lo que trajo cada informe. El lunes junta sábado y domingo.</p>
+      <div class="hist-cab"><label class="gris chico-t" for="sel-hist">Cliente</label><select id="sel-hist"></select></div>
+      <div class="desliza" id="historico"></div>
+    </section>
+
+    <section class="hoja" id="s-plan" aria-labelledby="t-plan">
+      <h2 id="t-plan">Plan fijo</h2>
+      <p class="bajada">Qué toca cada día y si ya se hizo. Lo que propone cualquier revisión sale como pregunta para Budy: ninguna tarea cambia nada sola.</p>
+      <ul class="dias" id="plan"></ul>
+      <ul class="reglas">
+        <li><b>De lunes a sábados, 9 de la mañana:</b> este informe, sobre el día anterior.</li>
+        <li><b>Lunes:</b> suma la semana cerrada contra la anterior y se propone la semana que viene para aprobar.</li>
+        <li><b>Jueves:</b> nosotros armamos la semana siguiente de cada cliente y Budy la aprueba. El cliente no arma nada; queda en el CRM de Redes como borrador.</li>
+        <li><b>Días 1 y 16:</b> revisión de la pauta de la quincena: qué anuncio apagar y cuál escalar, el tope de IA y las charlas sin contestar.</li>
+        <li><b>Día 1:</b> cierre del mes de cada cliente y sus 3 metas para el mes que empieza.</li>
+      </ul>
+    </section>
+
+    <section class="hoja" aria-labelledby="t-faltas">
+      <h2 id="t-faltas">Lo que este informe todavía no lee</h2>
+      <ul class="faltas-gen" id="faltas"></ul>
+    </section>
+  </div>
+</div>
+<script src="../config.js?v=202611260020"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="acceso.js?v=202612241200"></script>
+<script>
+(function () {
+  'use strict';
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const q = new URLSearchParams(location.search);
+  const API = String((LOCAL && q.get('api')) || (window.SITE || {}).plataformaApi || '').replace(/\/+$/, '');
+  const PRUEBA = LOCAL && q.get('api') && q.get('prueba') ? q.get('prueba') : '';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const dow = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
+  const dm = (d) => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+  const largo = (d) => `${DIAS[dow(d)]} ${Number(d.slice(8, 10))} de ${MESES[Number(d.slice(5, 7)) - 1]}`;
+  const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const nombreMes = (d) => mayus(MESES[Number(d.slice(5, 7)) - 1]);
+  const pesos = (n) => '$ ' + Math.round(n).toLocaleString('es-AR');
+  const ent = (n) => Math.round(n).toLocaleString('es-AR');
+
+  // Un número o su falta. `x` puede ser un número, null o { falta: 'de dónde sale' }.
+  const faltaDe = (x, motivo) => `<span class="falta" title="${esc((x && x.falta) || motivo || 'Sin el dato')}">falta</span>`;
+  const esFalta = (x) => x == null || (typeof x === 'object' && 'falta' in x);
+  // { nada: 'sin gasto' }: se leyó y no hay costo que calcular; no es una falta.
+  const esNada = (x) => x != null && typeof x === 'object' && 'nada' in x;
+  const v = (x, fmt = ent, motivo) => (esNada(x) ? `<span class="gris">${esc(x.nada)}</span>` : esFalta(x) || !isFinite(x) ? faltaDe(x, motivo) : esc(fmt(x)));
+
+  async function pedir(ruta, cuerpo) {
+    let r;
+    const tk = PRUEBA ? 'prueba:' + PRUEBA : await ACCESO.token();
+    try { r = await fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify(cuerpo || {}) }); }
+    catch (e) { throw new Error('No se pudo hablar con la plataforma. Revisá la conexión.'); }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 && !PRUEBA) { ACCESO.salir('Tu sesión venció o esa cuenta no tiene acceso.'); throw new Error('sin acceso'); }
+    if (!r.ok) throw new Error(d.error || 'La plataforma no pudo hacerlo.');
+    return d;
+  }
+
+  let D = null; // la respuesta del servidor
+  let periodoSel = 'ayer';
+  const etiquetas = (inf) => {
+    const vs = inf.ventanas;
+    const a = vs.ayer[0] === vs.ayer[1] ? 'Ayer' : 'Sáb. y dom.';
+    return { ayer: a, mes: `${nombreMes(vs.mes[0])} al ${Number(vs.mes[1].slice(8))}`, mesAnterior: nombreMes(vs.mesAnterior[0]) };
+  };
+  const clientesOk = () => (D.informe.clientes || []).filter((c) => !c.error);
+  const TIPOS_REV = { diario: 'Informe del día', semana: 'Semana cerrada', jueves: 'Armar la semana siguiente', quincena: 'Pauta de la quincena', mes: 'Cierre del mes' };
+  const hechaHoy = (tipo, dia) => { const d = (D.plan || []).find((x) => x.dia === dia); const t = d && d.tareas.find((x) => x.tipo === tipo); return !!(t && t.hecha); };
+  const botonRev = (tipo, dia) => hechaHoy(tipo, dia)
+    ? `<button class="btn chico hecha" type="button" data-rev="${tipo}" data-dia="${dia}" data-hecha="false" aria-pressed="true">Hecha</button>`
+    : `<button class="btn chico" type="button" data-rev="${tipo}" data-dia="${dia}" data-hecha="true" aria-pressed="false">Marcar hecha</button>`;
+
+  // ---------- Portada ----------
+  function portada() {
+    const inf = D.informe;
+    $('#p-dia').textContent = mayus(largo(inf.dia));
+    const c = inf.cubre;
+    $('#p-cubre').textContent = `Cubre ${c[0] === c[1] ? 'el ' + largo(c[0]) : `del ${largo(c[0])} al ${largo(c[1])}`}. ${inf.por === 'plataforma' ? 'Salió solo' : 'Lo armó ' + inf.por} a las ${new Date(inf.creado).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires', hour12: false })} h.`;
+    $('#p-toca').innerHTML = inf.toca.map((t) => `<span class="pill ${hechaHoy(t, inf.dia) ? 'ok' : ''}">${esc(TIPOS_REV[t])}${hechaHoy(t, inf.dia) ? ', hecha' : ''}</span>`).join('') + (inf.dia === D.hoy ? '' : '<span class="pill ojo">No es el de hoy</span>');
+    $('#sel-dia').innerHTML = (D.dias || []).map((d) => `<option value="${d}" ${d === inf.dia ? 'selected' : ''}>${esc(mayus(largo(d)))}</option>`).join('');
+  }
+
+  // ---------- Alertas ----------
+  function alertas() {
+    const a = D.informe.alertas || [];
+    const errores = (D.informe.clientes || []).filter((c) => c.error);
+    $('#alertas').innerHTML = (a.length || errores.length)
+      ? `<ul class="alertas">${errores.map((c) => `<li class="alta"><b>${esc(c.negocio)}</b>No se pudo armar su parte del informe (${esc(c.error)}).</li>`).join('')}${a.map((x) => `<li class="${x.nivel === 'alta' ? 'alta' : ''}"><b>${esc(x.negocio)}</b>${esc(x.texto)}</li>`).join('')}</ul>`
+      : '<p class="sin-alertas">Sin alertas: abonos al día, el Boti contestando y nadie esperando a una persona.</p>';
+  }
+
+  // ---------- Resumen ----------
+  const cobroPill = (co) => ({ pago: 'ok', 'por vencer': 'ojo', vencido: 'mal', pendiente: 'ojo', falta: 'ojo' }[co.estado] || '');
+  const COBRO_T = { pago: 'Pago', 'por vencer': 'Por vencer', vencido: 'Vencido', pendiente: 'Sin primer pago', falta: 'Falta' };
+  function iaCelda(ia) {
+    if (!ia || ia.porciento == null) return v(ia, ent, ia && ia.falta);
+    const cl = ia.porciento >= 100 ? 'mal' : ia.porciento >= 80 ? 'ojo' : '';
+    return `${ia.porciento} %<span class="ia-barra ${cl}"><i style="width:${Math.min(100, ia.porciento)}%"></i></span>`;
+  }
+  function esperaCelda(e) {
+    if (esFalta(e)) return faltaDe(e);
+    if (!e.cantidad) return '0';
+    return `<b style="color:var(--mal)">${e.cantidad}</b><span class="sub">${e.dias ? `la más vieja, ${e.dias} ${e.dias === 1 ? 'día' : 'días'}` : 'de hoy'}</span>`;
+  }
+  function fallaCorta(c) {
+    if (!c.embudo) return '<span class="gris">—</span>';
+    const f = c.embudo.filter((p) => p.estado === 'falla');
+    if (!f.length) return c.embudo.some((p) => p.estado === 'mejorar') ? '<span class="pill ojo">Se puede mejorar</span>' : '<span class="pill ok">Sin fallas</span>';
+    return f.map((p) => `<span class="pill mal">${esc(p.titulo)}</span>`).join(' ');
+  }
+  function resumen() {
+    const et = etiquetas(D.informe);
+    $('#periodo').innerHTML = ['ayer', 'mes', 'mesAnterior'].map((k) => `<button type="button" data-periodo="${k}" aria-pressed="${k === periodoSel}">${esc(et[k])}</button>`).join('');
+    const filas = clientesOk().map((c) => {
+      const p = c.periodos[periodoSel]; const b = p.boti; const pa = p.pauta;
+      const ventas = esFalta(b) ? faltaDe(b) : `${ent(b.ventas)}${b.monto ? `<span class="sub">${esc(pesos(b.monto))}</span>` : ''}`;
+      return `<tr>
+        <td class="cli"><button type="button" data-ir="${esc(c.id)}">${esc(c.negocio)}</button></td>
+        <td class="abono" data-l="Abono del mes con IVA">${c.cobro.abonoFinal ? esc(pesos(c.cobro.abonoFinal)) : faltaDe(null, c.cobro.texto || 'Sin precio cargado en Clientes.')}${c.cobro.estado === 'falta' ? '' : ` <span class="pill ${cobroPill(c.cobro)}" title="${esc(c.cobro.texto)}">${esc(COBRO_T[c.cobro.estado] || c.cobro.estado)}</span>`}</td>
+        <td data-l="Pauta">${v(esFalta(pa) ? pa : pa.gasto, pesos)}</td>
+        <td data-l="Consultas">${v(esFalta(b) ? b : b.consultas)}${!esFalta(pa) ? `<span class="sub">${ent(pa.conversaciones)} de la pauta</span>` : ''}</td>
+        <td data-l="Ventas">${ventas}</td>
+        <td data-l="Por consulta">${v(p.costoConsulta, pesos)}</td>
+        <td data-l="Por venta">${v(p.costoVenta, pesos)}</td>
+        <td data-l="Esperan a una persona">${esperaCelda(c.esperando)}</td>
+        <td data-l="IA del Boti">${iaCelda(c.ia)}</td>
+        <td class="abono" data-l="Dónde falla">${fallaCorta(c)}</td>
+      </tr>`;
+    }).join('');
+    $('#resumen').innerHTML = `<table class="resumen"><thead><tr><th class="cli">Cliente</th><th style="text-align:left">Abono del mes</th><th>Pauta</th><th>Consultas</th><th>Ventas</th><th>Costo por consulta</th><th>Costo por venta</th><th>Esperan</th><th>IA</th><th style="text-align:left">Dónde falla</th></tr></thead><tbody>${filas || '<tr><td class="cli">No hay clientes activos.</td></tr>'}</tbody></table>`;
+  }
+
+  // ---------- Estado de resultados de cada cliente ----------
+  function renglon(titulo, c, fn, fmt = ent) {
+    const ks = ['ayer', 'mes', 'mesAnterior'];
+    return `<tr><td>${esc(titulo)}</td>${ks.map((k) => `<td>${v(fn(c.periodos[k]), fmt)}</td>`).join('')}</tr>`;
+  }
+  const deBoti = (campo) => (p) => (esFalta(p.boti) ? p.boti : p.boti[campo]);
+  const dePauta = (campo) => (p) => (esFalta(p.pauta) ? p.pauta : p.pauta[campo]);
+  const deRed = (red, campo) => (p) => { const r = p.redes && p.redes[red]; return !r ? { falta: 'Sin datos de redes para este período.' } : esFalta(r) ? r : r[campo]; };
+  function motivosDe(c) {
+    const set = new Set();
+    const mirar = (x) => { if (x && typeof x === 'object') { if (typeof x.falta === 'string') set.add(x.falta); else Object.values(x).forEach(mirar); } };
+    mirar(c.periodos.ayer); mirar(c.seguidores); mirar(c.ia); mirar(c.esperando);
+    return [...set];
+  }
+  function cabeza(et) { return `<tr><th></th><th>${esc(et.ayer)}</th><th>${esc(et.mes)}</th><th>${esc(et.mesAnterior)}</th></tr>`; }
+  function metasHtml(c) {
+    if (String(c.id).startsWith('cuenta-')) return '';
+    const mes = D.hoy.slice(0, 7);
+    const metas = (c.metas || {})[mes] || [];
+    const pm = c.periodos.mes;
+    const real = (m) => { const b = pm.boti; const pa = pm.pauta; if (m.que === 'consultas') return esFalta(b) ? null : b.consultas; if (m.que === 'ventas') return esFalta(b) ? null : b.ventas; if (m.que === 'monto') return esFalta(b) ? null : b.monto; if (m.que === 'conversaciones') return esFalta(pa) ? null : pa.conversaciones; return null; };
+    const avance = metas.length ? `<div class="avance">${metas.map((m) => { const r = real(m); const pc = r != null && m.numero ? Math.round((r / m.numero) * 100) : null; return `<div>${esc((D.metasQue || {})[m.que] || m.que)}: ${r == null ? faltaDe(null, m.que === 'seguidores' ? 'Los seguidores nuevos del mes salen de numeros.mjs.' : 'Sin el dato de esa fuente.') : esc(m.que === 'monto' ? pesos(r) : ent(r))} de ${esc(m.que === 'monto' ? pesos(m.numero) : ent(m.numero))}${pc != null ? ` (${pc} %)` : ''}${pc != null ? `<div class="barra"><i style="width:${Math.min(100, pc)}%"></i></div>` : ''}</div>`; }).join('')}</div>`
+      : `<p class="gris chico-t" style="margin:0 0 8px">Todavía no tiene las 3 metas de ${esc(MESES[Number(mes.slice(5)) - 1])}.</p>`;
+    const ops = Object.entries(D.metasQue || {});
+    const fila = (i) => { const m = metas[i] || { que: ['consultas', 'ventas', 'conversaciones'][i] }; return `<div class="fila"><select aria-label="Meta ${i + 1}" name="que${i}">${ops.map(([k, t]) => `<option value="${k}" ${m.que === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><input aria-label="Número de la meta ${i + 1}" name="num${i}" inputmode="numeric" value="${m.numero ? esc(m.numero) : ''}" placeholder="Número"></div>`; };
+    return `<form class="form-chico" data-metas="${esc(c.id)}" data-mes="${mes}"><h4>Metas de ${esc(MESES[Number(mes.slice(5)) - 1])}</h4>${avance}${[0, 1, 2].map(fila).join('')}<button class="btn chico principal" type="submit">Guardar las 3 metas</button><p class="error" role="alert"></p></form>`;
+  }
+  function redesForm(c) {
+    if (String(c.id).startsWith('cuenta-')) return '';
+    return `<form class="form-chico" data-redes="${esc(c.id)}"><h4>Conectar sus redes al informe</h4>
+      <p class="gris chico-t" style="margin:0 0 8px">Con los ids, el informe lee vistas y seguidores. Están en Meta Business Suite, en la configuración de la página y de la cuenta de Instagram.</p>
+      <label>Id de la cuenta de Instagram<input name="instagram" inputmode="numeric" autocomplete="off" value="${esc((c.redesIds || {}).instagram || '')}"></label>
+      <label>Id de la página de Facebook<input name="pagina" inputmode="numeric" autocomplete="off" value="${esc((c.redesIds || {}).pagina || '')}"></label>
+      <button class="btn chico" type="submit">Guardar los ids</button><p class="error" role="alert"></p></form>`;
+  }
+  const EST = { falla: 'falla', mejorar: 'se puede mejorar', bien: 'bien', falta: 'falta' };
+  function embudoHtml(c) {
+    if (!c.embudo) return '<p class="gris chico-t">Este informe se armó antes de que existiera el análisis del embudo: armalo de nuevo para verlo.</p>';
+    return `<ol class="embudo" aria-label="Los 6 pasos en que se pierde gente">${c.embudo.map((p) => `<li class="${p.estado}"><div><b>${esc(p.titulo)}</b><span class="est">${esc(EST[p.estado] || p.estado)}</span>
+      ${p.dato ? `<span class="dato">${esc(p.dato)}</span>` : ''}${p.falta ? `<span class="dato gris">${faltaDe(null, p.falta)} ${esc(p.falta)}</span>` : ''}
+      ${p.propuesta && p.estado !== 'bien' ? `<span class="prop">${esc(p.propuesta)}</span>` : ''}</div></li>`).join('')}</ol>`;
+  }
+  const vsTxt = (n) => (n == null ? '' : n === 0 ? '=' : `<span class="${n >= 0 ? 'sube' : 'baja'}">${n > 0 ? '+' : ''}${n} %</span>`);
+  function tendenciasHtml(c) {
+    const t = c.tendencias; if (!t) return '';
+    const ks = ['alcanceIg', 'vistasIg', 'vistasFb', 'seguidoresIg', 'nuevosIg', 'seguidoresFb', 'nuevosFb', 'consultas', 'conversaciones'];
+    const fila = (k) => { const x = t[k]; if (!x) return ''; const fmt = (n) => (n == null ? '<span class="gris">—</span>' : esc(n % 1 ? n.toLocaleString('es-AR') : ent(n)));
+      return x.falta ? `<tr><td>${esc(x.titulo)}</td><td colspan="3" class="una">${faltaDe(x)}</td></tr>`
+        : `<tr><td>${esc(x.titulo)}${x.porDia ? ' <span class="gris chico-t">por día</span>' : ''}</td><td>${fmt(x.valor)}</td><td class="vs">${x.ayer == null ? '<span class="gris">—</span>' : vsTxt(x.vsAyer) || '='}</td><td class="vs">${x.mediana == null ? `<span class="falta" title="${esc(x.sinMediana || '')}">falta</span>` : vsTxt(x.vsMediana) || '='}</td></tr>`; };
+    return `<div class="banda atrae"><h3>Alcance y seguidores <small>contra ayer y contra su mediana</small></h3><table class="renglones ten"><tr><th></th><th>Hoy</th><th>Vs. ayer</th><th>Vs. mediana</th></tr>${ks.map(fila).join('')}</table></div>`;
+  }
+  const salCl = (x) => (x == null ? '' : x <= 35 ? 'bien' : x <= 50 ? 'mejorar' : 'falla');
+  function retencionHtml(c) {
+    const r = c.retencion; if (!r) return '';
+    if (r.falta && !(r.reels || []).length) return `<div class="banda vende"><h3>Retención de los reels <small>a las 48 h</small></h3><p class="chico-t" style="margin:0">${faltaDe(null, r.falta)} ${esc(r.falta)}</p></div>`;
+    return `<div class="banda vende"><h3>Retención de los reels <small>a las 48 h; salteo bueno abajo del 35 %, malo arriba del 50 %</small></h3>
+      ${r.medianaSalteo != null ? `<p class="chico-t" style="margin:0 0 6px">Salteo mediano: <b>${esc(r.medianaSalteo.toLocaleString('es-AR'))} %</b>${r.medianaTiempo != null ? `; tiempo visto mediano: <b>${esc(r.medianaTiempo.toLocaleString('es-AR'))} s</b>` : ''}.</p>` : ''}
+      <ul class="reels">${(r.reels || []).map((x) => `<li><span class="t">${x.permalink ? `<a href="${esc(x.permalink)}" target="_blank" rel="noopener">${esc(x.titulo)}</a>` : esc(x.titulo)}</span><span class="sal ${salCl(x.salteo)}">${x.salteo == null ? faltaDe(null, 'Meta no devolvió el salteo de este reel.') : esc(x.salteo.toLocaleString('es-AR')) + ' %'}</span>
+        <span class="gris chico-t">${esc(dm(new Date(Date.parse(x.fecha) - 3 * 3600e3).toISOString().slice(0, 10)))}${x.tiempoVisto != null ? `, ${esc(x.tiempoVisto.toLocaleString('es-AR'))} s vistos` : ''}${x.vistas != null ? `, ${esc(ent(x.vistas))} vistas` : ''}${x.guardados != null ? `, ${esc(ent(x.guardados))} guardados` : ''}${x.compartidos != null ? `, ${esc(ent(x.compartidos))} compartidos` : ''}${x.horas > 72 ? `. Medido a los ${Math.round(x.horas / 24)} días` : ''}</span><span class="gris chico-t" style="text-align:right">salteo</span></li>`).join('')}
+      ${(r.pendientes || []).map((x) => `<li><span class="t">${esc(x.titulo)}</span><span class="gris chico-t">se mide el ${esc(dm(new Date(Date.parse(x.seMide) - 3 * 3600e3).toISOString().slice(0, 10)))}</span></li>`).join('')}</ul></div>`;
+  }
+  const APR = { confirmado: 'ok', 'probándose': 'ojo', 'se cayó': '' };
+  function aprendidoHtml(c) {
+    const a = c.aprendido; if (!a) return '';
+    return `<div class="banda cuesta"><h3>Lo que aprendimos <small>se confirma con 3 días; se cae si pasan 3 sin repetirse</small></h3>
+      ${a.length ? `<ul class="aprendido">${a.map((x) => `<li><span class="pill ${APR[x.estado]}">${esc(mayus(x.estado))}</span> ${esc(x.texto)}<span class="dat">${esc(x.dato || '')} Visto ${x.vecesVisto} ${x.vecesVisto === 1 ? 'día' : 'días'}, desde el ${esc(dm(x.primera))}${x.estado === 'se cayó' ? `; no se repite desde el ${esc(dm(x.ultima))}` : ''}.</span></li>`).join('')}</ul>
+      <p class="gris chico-t" style="margin:8px 0 0">Lo confirmado se suma al estandar.md del cliente desde su sesión; lo que vale para todos, a estandar-mym.md.</p>` : '<p class="gris chico-t" style="margin:0">Todavía no hay aprendizajes: se suman con cada informe.</p>'}</div>`;
+  }
+  function detalle() {
+    const et = etiquetas(D.informe);
+    $('#clientes').innerHTML = clientesOk().map((c) => {
+      const sumario = [c.cobro.estado === 'vencido' ? '<span class="pill mal">Abono vencido</span>' : '', c.esperando && c.esperando.cantidad ? `<span class="pill mal">${c.esperando.cantidad} esperan</span>` : '', c.ia && c.ia.porciento >= 80 ? `<span class="pill ojo">IA ${c.ia.porciento} %</span>` : '', !c.conBoti ? '<span class="pill">Sin Boti</span>' : '', !c.conPauta ? '<span class="pill">Sin pauta conectada</span>' : ''].join('');
+      const seg = (s) => (esFalta(s) ? faltaDe(s) : esc(ent(s.valor)));
+      const motivos = motivosDe(c);
+      return `<details class="cliente" id="cli-${esc(c.id)}"><summary><span class="nom">${esc(c.negocio)}</span>${sumario}</summary>
+      <div class="eerr">
+        <div class="linea-abono"><span class="gris chico-t">Abono del mes con IVA</span><span class="cifra">${c.cobro.abonoFinal ? esc(pesos(c.cobro.abonoFinal)) : faltaDe(null, 'Sin precio cargado en Clientes.')}</span><span class="pill ${cobroPill(c.cobro)}">${esc(c.cobro.texto)}</span></div>
+        <div class="banda pierde"><h3>Dónde se pierde gente <small>y qué proponemos</small></h3>${embudoHtml(c)}</div>
+        <div class="eerr-cols">${tendenciasHtml(c)}${retencionHtml(c)}</div>
+        ${aprendidoHtml(c)}
+        <div class="eerr-cols">
+        <div class="banda invierte"><h3>Lo que invierte</h3><table class="renglones">${cabeza(et)}${renglon('Pauta gastada', c, dePauta('gasto'), pesos)}</table></div>
+        <div class="banda atrae"><h3>Lo que atrae <small>alcance y consultas</small></h3><table class="renglones">${cabeza(et)}
+          ${renglon('Vistas de Instagram', c, deRed('instagram', 'vistas'))}${renglon('Alcance de Instagram', c, deRed('instagram', 'alcance'))}${renglon('Vistas de Facebook', c, deRed('facebook', 'vistas'))}
+          ${renglon('Conversaciones de la pauta', c, dePauta('conversaciones'))}${renglon('Charlas del Boti', c, deBoti('consultas'))}${renglon('Recibieron precio', c, deBoti('conPrecio'))}${renglon('Pasadas a una persona', c, deBoti('pasadas'))}
+          <tr><td>Seguidores hoy</td><td class="una" colspan="3">Instagram ${seg(c.seguidores && c.seguidores.instagram)}, Facebook ${seg(c.seguidores && c.seguidores.facebook)}</td></tr></table></div>
+        <div class="banda vende"><h3>Lo que vende <small>detectado en las charlas</small></h3><table class="renglones">${cabeza(et)}
+          ${renglon('Ventas detectadas', c, deBoti('ventas'))}${renglon('Monto que dice la charla', c, deBoti('monto'), pesos)}${renglon('Ventas sin monto', c, deBoti('ventasSinMonto'))}${renglon('Vinieron de un anuncio', c, deBoti('ventasDeAnuncio'))}</table></div>
+        <div class="banda cuesta"><h3>Lo que cuesta cada resultado</h3><table class="renglones">${cabeza(et)}
+          ${renglon('Costo por conversación', c, (p) => p.costoConsulta, pesos)}${renglon('Costo por venta', c, (p) => p.costoVenta, pesos)}</table></div>
+        </div>
+        <div class="banda pierde"><h3>Lo que se puede perder</h3><table class="renglones">
+          <tr><td>Charlas que esperan a una persona</td><td class="una">${esperaCelda(c.esperando)}</td></tr>
+          <tr><td>IA del Boti contra el tope</td><td class="una">${c.ia && c.ia.porciento != null ? `${c.ia.porciento} % (${esc(pesos(c.ia.gastado))} de ${esc(pesos(c.ia.tope))})` : faltaDe(c.ia)}</td></tr>
+          ${c.noContesta ? `<tr><td>El Boti no contesta</td><td class="una" style="color:var(--mal)">${esc(c.noContesta)}</td></tr>` : ''}</table></div>
+        ${motivos.length ? `<p class="gris chico-t" style="margin:6px 0 0">De dónde sale lo que falta:</p><ul class="motivos">${motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+        <div class="forms">${metasHtml(c)}${redesForm(c)}</div>
+      </div></details>`;
+    }).join('') || '<p class="gris">No hay clientes activos.</p>';
+  }
+
+  // ---------- Revisión de hoy (semana, quincena, mes) ----------
+  const delta = (a, b) => { if (a == null || b == null || !isFinite(a) || !isFinite(b)) return ''; if (a === b) return ''; return a > b ? `<span class="sube"> +${ent(a - b)}</span>` : `<span class="baja"> ${ent(a - b)}</span>`; };
+  const num = (x, campo) => (esFalta(x) ? null : x[campo]);
+  function revisionHoy() {
+    const inf = D.informe; const ex = inf.extras || {};
+    const partes = [];
+    if (ex.semana) {
+      const s = inf.ventanas.semana;
+      partes.push(`<div class="revision"><div class="cab"><b>Semana del ${dm(s[0])} al ${dm(s[1])}</b><span class="gris chico-t">contra la anterior</span>${botonRev('semana', inf.dia)}</div>
+        <div class="desliza"><table class="mini"><tr><th>Cliente</th><th>Consultas</th><th>Ventas</th><th>Monto</th><th>Pauta</th><th>Conversaciones</th></tr>
+        ${ex.semana.map((c) => { const a = c.semana; const b = c.previa; const reel = (r, t) => (r ? `<span class="sub">${t}: «${esc(r.titulo)}», salteo ${esc(String(r.salteo).replace('.', ','))} %</span>` : ''); return `<tr><td>${esc(c.negocio)}${reel(c.mejorReel, 'Mejor reel')}${reel(c.peorReel, 'Peor reel')}${c.sinReels ? `<span class="sub gris">${esc(c.sinReels)}</span>` : ''}</td>
+          <td>${v(num(a.boti, 'consultas') ?? a.boti)}${delta(num(a.boti, 'consultas'), num(b.boti, 'consultas'))}</td>
+          <td>${v(num(a.boti, 'ventas') ?? a.boti)}${delta(num(a.boti, 'ventas'), num(b.boti, 'ventas'))}</td>
+          <td>${v(num(a.boti, 'monto') ?? a.boti, pesos)}</td>
+          <td>${v(num(a.pauta, 'gasto') ?? a.pauta, pesos)}</td>
+          <td>${v(num(a.pauta, 'conversaciones') ?? a.pauta)}${delta(num(a.pauta, 'conversaciones'), num(b.pauta, 'conversaciones'))}</td></tr>`; }).join('')}</table></div>
+        ${(ex.semanaFaltas || []).map((f) => `<p class="gris chico-t" style="margin:8px 0 0">${faltaDe(null, f)} ${esc(f)}</p>`).join('')}
+        <p class="chico-t" style="margin:8px 0 0">Después: proponer la semana que viene de cada cliente para que Budy la apruebe.</p></div>`);
+    }
+    if (ex.quincena) {
+      const qv = inf.ventanas.quincena;
+      partes.push(`<div class="revision"><div class="cab"><b>Pauta del ${dm(qv[0])} al ${dm(qv[1])}</b>${botonRev('quincena', inf.dia)}</div>
+        <div class="desliza"><table class="mini"><tr><th>Cliente</th><th>Gasto</th><th>Conversaciones</th><th>Por conversación</th><th>Ventas</th><th>Por venta</th></tr>
+        ${ex.quincena.map((c) => { const p = c.periodo; return `<tr><td>${esc(c.negocio)}${c.sugerencias && c.sugerencias.length ? `<ul class="sug">${c.sugerencias.map((s) => `<li><span class="dec ${s.decision}">${s.decision === 'apagar' ? 'Apagar' : 'Escalar'}</span> ${esc(s.anuncio || 'anuncio sin nombre')}: ${esc(s.motivo)}</li>`).join('')}</ul>` : ''}</td>
+          <td>${v(num(p.pauta, 'gasto') ?? p.pauta, pesos)}</td><td>${v(num(p.pauta, 'conversaciones') ?? p.pauta)}</td><td>${v(p.costoConsulta, pesos)}</td><td>${v(num(p.boti, 'ventas') ?? p.boti)}</td><td>${v(p.costoVenta, pesos)}</td></tr>`; }).join('')}</table></div>
+        <p class="chico-t" style="margin:8px 0 0">Apagar o escalar lo decide Budy en el Administrador de anuncios; acá sólo se aconseja. También: el tope de IA y las charlas sin contestar (están en las alertas) y el presupuesto de la quincena que empieza.</p></div>`);
+    }
+    if (ex.mes) {
+      const mes = ex.mes[0] ? ex.mes[0].mes : '';
+      partes.push(`<div class="revision"><div class="cab"><b>Cierre de ${esc(mes ? MESES[Number(mes.slice(5)) - 1] : 'mes')}</b>${botonRev('mes', inf.dia)}</div>
+        <div class="desliza"><table class="mini"><tr><th>Cliente</th><th>Pagó (abono y pauta)</th><th>Consultas</th><th>Ventas</th><th>Por venta</th><th>Metas</th></tr>
+        ${ex.mes.map((c) => { const n = c.numeros; const cli = clientesOk().find((x) => x.id === c.id) || {}; const ab = cli.cobro && cli.cobro.abonoFinal; const g = num(n.pauta, 'gasto');
+          return `<tr><td>${esc(c.negocio)}</td><td>${ab != null || g != null ? esc(pesos((ab || 0) + (g || 0))) : faltaDe(null)}<span class="sub">${ab != null ? 'abono ' + esc(pesos(ab)) : 'abono: falta'}${g != null ? ', pauta ' + esc(pesos(g)) : ''}</span></td>
+          <td>${v(num(n.boti, 'consultas') ?? n.boti)}</td><td>${v(num(n.boti, 'ventas') ?? n.boti)}</td><td>${v(n.costoVenta, pesos)}</td>
+          <td style="text-align:left">${c.metas ? c.metas.map((m) => `${esc(m.titulo)}: ${m.real == null ? faltaDe(m) : esc(m.porciento + ' %')}`).join('<br>') : '<span class="gris">No tenía metas</span>'}<span class="sub">${c.metasNuevas === 3 ? 'Las 3 del mes nuevo, cargadas' : 'Faltan las 3 del mes nuevo'}</span></td></tr>`; }).join('')}</table></div>
+        <p class="chico-t" style="margin:8px 0 0">Las metas del mes nuevo se cargan en el detalle de cada cliente. Con esto se arma el informe para mandarle a cada uno (Reportes de clientes).</p></div>`);
+    }
+    if (inf.toca.includes('jueves')) partes.push(`<div class="revision"><div class="cab"><b>La semana siguiente de cada cliente</b>${botonRev('jueves', inf.dia)}</div><p class="chico-t" style="margin:0">La armamos nosotros (reels, carruseles e historias, con lo que dice el embudo de cada cliente) y Budy la aprueba. El cliente no arma nada. Queda en el CRM de Redes como borrador. ${faltaDe(null, 'El CRM de Redes no le pasa al servidor si ya está cargada.')} Marcala hecha cuando Budy apruebe las de todos.</p></div>`);
+    if (inf.toca.includes('diario')) partes.push(`<div class="revision"><div class="cab"><b>Leer este informe</b>${botonRev('diario', inf.dia)}</div><p class="chico-t gris" style="margin:0">Marcalo cuando lo hayas leído y respondido las alertas.</p></div>`);
+    $('#s-toca').hidden = !partes.length; $('#salto-toca').hidden = !partes.length;
+    $('#toca-bajada').textContent = ex.semana || ex.quincena || ex.mes ? 'Hoy el informe suma una revisión del plan fijo.' : 'Lo que toca hoy del plan fijo.';
+    $('#toca').innerHTML = partes.join('');
+  }
+
+  // ---------- Histórico ----------
+  function historico() {
+    const cs = clientesOk();
+    const sel = $('#sel-hist');
+    const actual = sel.value || (cs[0] && cs[0].id);
+    sel.innerHTML = cs.map((c) => `<option value="${esc(c.id)}" ${c.id === actual ? 'selected' : ''}>${esc(c.negocio)}</option>`).join('');
+    const id = sel.value;
+    const filas = (D.historico || []).map((h) => ({ dia: h.dia, cubre: h.cubre, x: h.clientes[id] })).filter((h) => h.x);
+    const max = Math.max(1, ...filas.map((h) => h.x.consultas || 0));
+    const c = (x, fmt = ent) => (x == null ? '<span class="gris">—</span>' : esc(fmt(x)));
+    $('#historico').innerHTML = filas.length ? `<table class="hist"><tr><th>Día</th><th>Consultas</th><th>Ventas</th><th>Monto</th><th>Pauta</th><th>Conversaciones</th><th>Esperan</th><th>IA</th><th>Seguidores IG</th></tr>
+      ${filas.map((h) => `<tr><td>${h.cubre[0] === h.cubre[1] ? esc(DIAS[dow(h.cubre[0])].slice(0, 3) + ' ' + dm(h.cubre[0])) : esc('sáb y dom ' + dm(h.cubre[0]))}</td>
+        <td>${c(h.x.consultas)}${h.x.consultas ? `<span class="barrita" style="width:${Math.round((h.x.consultas / max) * 46)}px"></span>` : ''}</td><td>${c(h.x.ventas)}</td><td>${c(h.x.monto, pesos)}</td><td>${c(h.x.gasto, pesos)}</td><td>${c(h.x.conversaciones)}</td><td>${c(h.x.esperando)}</td><td>${h.x.ia == null ? c(null) : h.x.ia + ' %'}</td><td>${c(h.x.seguidoresIg)}</td></tr>`).join('')}</table>
+      <p class="gris chico-t" style="margin:8px 0 0">«—» es que ese día no se pudo leer ese dato.</p>`
+      : '<p class="gris">Todavía no hay informes guardados de este cliente.</p>';
+  }
+
+  // ---------- Plan ----------
+  function plan() {
+    $('#plan').innerHTML = (D.plan || []).map((d) => {
+      const pasado = d.dia < D.hoy; const hoy = d.dia === D.hoy;
+      return `<li class="${hoy ? 'hoy' : ''} ${d.tareas.length ? '' : 'domingo'}"><div class="fecha">${esc(mayus(DIAS[dow(d.dia)].slice(0, 3)))} ${dm(d.dia)}<small>${hoy ? 'hoy' : ''}</small></div>
+        <div class="tareas">${d.tareas.length ? d.tareas.map((t) => `<div class="tarea"><span class="estado ${t.hecha ? 'hecha' : pasado ? 'no' : 'pend'}">${t.hecha ? 'Hecha' : pasado ? 'No se marcó' : hoy ? 'Hoy' : 'Toca'}</span><span>${esc(t.titulo)}</span></div>`).join('') : '<span class="gris">Domingo: no sale informe.</span>'}</div></li>`;
+    }).join('');
+  }
+
+  function faltas() {
+    $('#faltas').innerHTML = (D.informe.faltas || []).map((f) => `<li>${esc(f)}</li>`).join('');
+  }
+
+  function pintar() {
+    if (!D.informe) {
+      $('#p-dia').textContent = 'Todavía no hay informes';
+      $('#p-cubre').textContent = 'Sale solo de lunes a sábados a las 9. También lo podés armar ahora con «Armar de nuevo».';
+      ['#alertas', '#resumen', '#clientes', '#historico', '#toca'].forEach((s) => { $(s).innerHTML = ''; });
+      plan(); return;
+    }
+    portada(); alertas(); resumen(); revisionHoy(); detalle(); historico(); plan(); faltas();
+  }
+
+  async function cargar(dia) {
+    try { D = await pedir('/api/admin/informes', dia ? { dia } : {}); pintar(); }
+    catch (e) { $('#error-gral').textContent = e.message; $('#p-dia').textContent = 'No se pudo cargar'; }
+  }
+
+  // ---------- Acciones ----------
+  document.addEventListener('click', async (ev) => {
+    const per = ev.target.closest('[data-periodo]');
+    if (per) { periodoSel = per.dataset.periodo; resumen(); return; }
+    const ir = ev.target.closest('[data-ir]');
+    if (ir) { const d = document.getElementById('cli-' + ir.dataset.ir); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus(); } return; }
+    const rev = ev.target.closest('[data-rev]');
+    if (rev) {
+      rev.disabled = true;
+      try {
+        await pedir('/api/admin/informes/revision', { tipo: rev.dataset.rev, dia: rev.dataset.dia, hecha: rev.dataset.hecha === 'true' });
+        const d = await pedir('/api/admin/informes', { dia: D.informe.dia }); D.plan = d.plan; portada(); revisionHoy(); plan();
+      } catch (e) { rev.disabled = false; rev.textContent = e.message; }
+    }
+  });
+  document.addEventListener('submit', async (ev) => {
+    const f = ev.target; const err = f.querySelector('.error');
+    if (!f.dataset.metas && !f.dataset.redes) return;
+    ev.preventDefault(); err.textContent = '';
+    const b = f.querySelector('button[type=submit]'); const txt = b.textContent; b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      if (f.dataset.metas) {
+        const metas = [0, 1, 2].map((i) => ({ que: f.elements['que' + i].value, numero: f.elements['num' + i].value }));
+        const r = await pedir('/api/admin/informes/metas', { cliente: f.dataset.metas, mes: f.dataset.mes, metas });
+        const c = clientesOk().find((x) => x.id === f.dataset.metas); c.metas = { ...(c.metas || {}), [f.dataset.mes]: r.metas };
+        const abierto = f.closest('details').id; detalle(); const d = document.getElementById(abierto); d.open = true;
+        d.querySelector('[data-metas] button[type=submit]').textContent = 'Metas guardadas';
+        return;
+      }
+      await pedir('/api/admin/informes/redes', { cliente: f.dataset.redes, instagram: f.elements.instagram.value, pagina: f.elements.pagina.value });
+      b.textContent = 'Guardados: entran en el próximo informe'; return;
+    } catch (e) { err.textContent = e.message; }
+    b.disabled = false; b.textContent = txt;
+  });
+  $('#sel-dia').addEventListener('change', (e) => cargar(e.target.value));
+  $('#sel-hist').addEventListener('change', historico);
+  $('#armar').addEventListener('click', async () => {
+    const b = $('#armar'); b.disabled = true; b.textContent = 'Armando… (puede tardar un minuto)'; $('#armar-error').textContent = '';
+    try { const dia = D && D.informe ? D.informe.dia : undefined; await pedir('/api/admin/informes/armar', dia ? { dia } : {}); await cargar(dia); }
+    catch (e) { $('#armar-error').textContent = e.message; }
+    b.disabled = false; b.textContent = 'Armar de nuevo';
+  });
+
+  $('#entrar').addEventListener('click', () => ACCESO.entrar());
+  $('#salir').addEventListener('click', () => ACCESO.salir(''));
+  const entrar = (email) => { $('#puerta').hidden = true; $('#panel').hidden = false; $('#quien').textContent = email; if (!API) { $('#error-gral').textContent = 'Falta configurar la dirección de la plataforma (config.js).'; return; } cargar(); };
+  if (PRUEBA) { entrar(PRUEBA + ' (prueba local)'); return; }
+  ACCESO.iniciar({
+    alEntrar(u) { entrar(u.email); },
+    alSalir(m) { $('#panel').hidden = true; $('#puerta').hidden = false; $('#msj-puerta').textContent = m || ''; },
+  });
+})();
+</script>
+</body>
+</html>
