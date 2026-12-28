@@ -53,14 +53,53 @@
 
   // Filtros de trabajos
   $$('input[name=tipo]').forEach((i) => i.addEventListener('change', () => {
-    const fichas = $$('.galeria li');
+    const fichas = $$('[data-tipo]');
     fichas.forEach((f) => { f.hidden = i.value !== 'todos' && f.dataset.tipo !== i.value; });
     const n = fichas.filter((f) => !f.hidden).length;
-    $('.cuenta').textContent = n === 1 ? '1 trabajo' : n + ' trabajos';
+    $('.cuenta').textContent = n === 1 ? '1 resultado' : n + ' resultados';
   }));
 
+  // Tienda: suma, resta y arma el pedido para WhatsApp. Queda anotado en este navegador.
+  const tp = $('.tu-pedido');
+  if (tp) {
+    const CLAVE = 'serviceluz-pedido', filas = $$('.catalogo li');
+    let carro = {};
+    try { carro = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { /* sin memoria, arranca vacío */ }
+    const plata = (n) => '$ ' + n.toLocaleString('es-AR');
+    const boton = (texto, rotulo, paso, nombre) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.setAttribute('aria-label', rotulo + ' ' + nombre); b.onclick = () => cambiar(nombre, paso, b.getAttribute('aria-label')); return b; };
+    const cambiar = (nombre, paso, rotulo) => {
+      carro[nombre] = Math.min(99, Math.max(0, (carro[nombre] || 0) + paso));
+      try { localStorage.setItem(CLAVE, JSON.stringify(carro)); } catch (e) { /* sigue sin memoria */ }
+      pintar();
+      const fila = filas.find((f) => f.dataset.nombre === nombre);
+      ($$('button', fila).find((b) => b.getAttribute('aria-label') === rotulo) || $$('button', fila).pop()).focus();
+    };
+    const pintar = () => {
+      const lineas = $('.lineas', tp); lineas.textContent = '';
+      let total = 0, todosConPrecio = true, cuantos = 0; const texto = [];
+      filas.forEach((f) => {
+        const n = f.dataset.nombre, c = Number(carro[n]) || 0, caja = $('.cantidad', f);
+        caja.textContent = '';
+        if (!c) { const b = boton('Agregar', 'Agregar', 1, n); b.className = 'agregar'; caja.append(b); return; }
+        const num = document.createElement('span'); num.textContent = c;
+        caja.append(boton('−', 'Sacar uno de', -1, n), num, boton('+', 'Sumar uno de', 1, n));
+        const li = document.createElement('li'); li.textContent = `${c} × ${n}`; lineas.append(li);
+        texto.push(`- ${c} x ${n}`); cuantos += c;
+        if (f.dataset.precio) total += c * f.dataset.precio; else todosConPrecio = false;
+      });
+      $('.vacio', tp).hidden = !!cuantos; $('.datos-pedido', tp).hidden = !cuantos;
+      const t = $('.total', tp); t.hidden = !(cuantos && todosConPrecio); t.textContent = 'Total: ' + plata(total);
+      $('.cuantos').textContent = cuantos ? ` (${cuantos})` : '';
+      const mat = $('input[name=materiales]:checked', tp), zona = $('input[name=zona]', tp).value.trim();
+      const msj = ['Hola, ServiceLuz. Quiero pedir:', ...texto, zona && 'Zona: ' + zona + '.', mat && mat.value, todosConPrecio ? 'Total: ' + plata(total) : '¿Me pasan el precio final?'].filter(Boolean).join('\n');
+      $('.boton', tp).href = WA + encodeURIComponent(msj);
+    };
+    tp.addEventListener('input', pintar);
+    pintar();
+  }
+
   // Botón fijo del celular: aparece cuando no hay otro botón de WhatsApp a la vista
-  const fijo = $('.fijo'), otros = $$('main .boton, .pedido');
+  const fijo = $('.fijo'), otros = $$('main .boton, .pedido, .tu-pedido');
   if ('IntersectionObserver' in window) {
     const vistos = new Set();
     const o = new IntersectionObserver((es) => { es.forEach((e) => vistos[e.isIntersecting ? 'add' : 'delete'](e.target)); fijo.classList.toggle('ver', !vistos.size); });
