@@ -38,6 +38,10 @@
     }
   }
 
+  // Antes y después del tablero
+  const comparar = $('.comparar');
+  if (comparar) $('input', comparar).addEventListener('input', (e) => comparar.style.setProperty('--x', e.target.value + '%'));
+
   // Pedido: arma el mensaje con lo que la persona elige
   const pedido = $('.pedido');
   if (pedido) {
