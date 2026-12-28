@@ -10,11 +10,11 @@
   abrir.addEventListener('click', () => mostrar(!menu.classList.contains('abierto')));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('abierto')) { mostrar(false); abrir.focus(); } });
 
-  // Portada: arranca a oscuras, la tira se enciende y después el ambiente
+  // Portada: arranca a oscuras y la luz sube por los estantes
   const escena = $('.escena');
   if (escena) {
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const foto = $('img', escena);
+    const foto = $('.luz.calida', escena);
     clearTimeout(window.respaldoLuz);
     void escena.offsetWidth;
     escena.classList.add('lista');
@@ -26,8 +26,9 @@
       if (venia === 'apagada' && luz !== 'apagada' && !quieto) {
         void escena.offsetWidth;
         escena.classList.add('prendiendo');
-        reloj = setTimeout(() => { escena.dataset.luz = luz; reloj = setTimeout(() => escena.classList.remove('prendiendo'), 500); }, 850);
-      } else escena.dataset.luz = luz;
+        reloj = setTimeout(() => escena.classList.remove('prendiendo'), 1400);
+      }
+      escena.dataset.luz = luz;
     };
     $$('input[name=luz]').forEach((i) => i.addEventListener('change', () => poner(i.value)));
     if (escena.dataset.luz === 'apagada') {

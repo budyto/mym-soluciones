@@ -15,8 +15,8 @@
 <link rel="icon" href="./img/icono.png">
 <link rel="apple-touch-icon" href="./img/icono.png">
 <link rel="preload" href="./letras/gabarito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="./img/cocina.webp" fetchpriority="high">
-<link rel="stylesheet" href="./estilo.css?v=3">
+<link rel="preload" as="image" href="./img/aida-calida.webp" fetchpriority="high">
+<link rel="stylesheet" href="./estilo.css?v=4">
 <script>document.documentElement.classList.remove('sin-js')</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Electrician","name":"ServiceLuz","description":"Iluminación LED y electricidad para casas y negocios","telephone":"+5491162852848","areaServed":["Ciudad Autónoma de Buenos Aires","Gran Buenos Aires"],"image":"https://mymsoluciones.online/demos/serviceluz/img/compartir.png"}</script>
 </head>
@@ -30,17 +30,17 @@
 <main id="contenido">
 <section class="portada">
 <div class="escena" data-luz="calida">
-<img src="./img/cocina.webp" width="620" height="752" alt="Cocina con una tira LED encendida debajo de la alacena" fetchpriority="high">
-<div class="tono"></div><div class="velo"></div>
-<svg viewBox="0 0 620 752" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><mask id="paso" maskUnits="userSpaceOnUse" x="-60" y="-60" width="740" height="870"><path class="trazo" pathLength="1" d="M24-20 148 471 590 497"/></mask></defs>
-<path class="tira" d="M8-4H48L153 466 578 488V502L146 480Z"/><g mask="url(#paso)"><path class="encendida" d="M11-4H45L152 467 573 490V500L147 478Z"/></g></svg>
+<img src="./img/aida-apagada.webp" width="1000" height="1000" alt="">
+<img class="luz calida" src="./img/aida-calida.webp" width="1000" height="1000" alt="Pared alta con estantes, macetas y el cartel AIDA, iluminada con LED en cada estante" fetchpriority="high">
+<img class="luz neutra" src="./img/aida-neutra.webp" width="1000" height="1000" alt="" fetchpriority="low">
+<img class="luz fria" src="./img/aida-fria.webp" width="1000" height="1000" alt="" fetchpriority="low">
 <fieldset class="llave"><legend class="oculto">Probá la luz</legend><label><input type="radio" name="luz" value="apagada"><span>Apagada</span></label><label><input type="radio" name="luz" value="calida" checked><span>Cálida</span></label><label><input type="radio" name="luz" value="neutra"><span>Neutra</span></label><label><input type="radio" name="luz" value="fria"><span>Fría</span></label></fieldset>
 </div>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const e=document.querySelector('.escena');e.dataset.luz='apagada';window.respaldoLuz=setTimeout(()=>{e.dataset.luz='calida'},4000)}</script>
 <p class="aclara">Los tonos son una simulación sobre la foto de un trabajo nuestro.</p>
 <div class="dicho"><h1>Iluminá tus espacios con LED</h1><p>Colocamos la iluminación y hacemos la instalación eléctrica de tu casa o tu negocio. Más de 10 años de experiencia.</p><a class="boton" href="https://wa.me/5491162852848?text=Hola%2C%20ServiceLuz.%20Quiero%20pedir%20un%20presupuesto.">Pedir presupuesto por WhatsApp</a><p class="chica">Presupuesto sin cargo en la Ciudad de Buenos Aires.</p></div>
 </section>
-<section class="bloque resumen"><div><h2>Trabajos que hicimos</h2><p>En comercios, gimnasios y casas como la de la foto de arriba.</p><a class="enlace" href="./trabajos/">Ver todos los trabajos</a></div><ul class="galeria corta"><li data-tipo="comercio"><img src="./img/kiosco.webp" width="265" height="318" alt="Kiosco con una línea de LED violeta en el borde del mostrador" loading="lazy"><h3>Kiosco</h3><p>LED en el borde del mostrador.</p></li><li data-tipo="gimnasio"><img src="./img/gimnasio.webp" width="252" height="318" alt="Gimnasio de boxeo con una línea de LED azul y otra cálida en la pared" loading="lazy"><h3>Gimnasio</h3><p>Dos líneas de LED en la pared.</p></li></ul></section>
+<section class="bloque resumen"><div><h2>Trabajos que hicimos</h2><p>En casas, gimnasios y comercios, como la pared de la foto de arriba.</p><a class="enlace" href="./trabajos/">Ver todos los trabajos</a></div><ul class="galeria corta"><li data-tipo="comercio"><img src="./img/kiosco.webp" width="800" height="960" alt="Kiosco con una línea de LED azul en el borde del mostrador" loading="lazy"><h3>Kiosco</h3><p>LED en el borde del mostrador.</p></li><li data-tipo="gimnasio"><img src="./img/gimnasio.webp" width="800" height="960" alt="Gimnasio de boxeo con una línea de LED azul y otra cálida en la pared" loading="lazy"><h3>Gimnasio</h3><p>Dos líneas de LED en la pared.</p></li></ul></section>
 <section class="bloque frio"><h2>Contanos qué necesitás</h2><p>Elegí y armamos el mensaje para que lo mandes por WhatsApp.</p><form class="pedido" onsubmit="return false">
 <fieldset><legend>¿Dónde es?</legend><div class="opciones"><label><input type="radio" name="donde" value="casa"><span>Casa</span></label><label><input type="radio" name="donde" value="comercio"><span>Comercio</span></label><label><input type="radio" name="donde" value="gimnasio"><span>Gimnasio</span></label><label><input type="radio" name="donde" value="oficina"><span>Oficina</span></label><label><input type="radio" name="donde" value="galpón"><span>Galpón</span></label></div></fieldset>
 <fieldset><legend>¿Qué necesitás?</legend><div class="opciones"><label><input type="radio" name="que" value="poner luces LED"><span>Poner luces LED</span></label><label><input type="radio" name="que" value="colocar un artefacto"><span>Colocar un artefacto</span></label><label><input type="radio" name="que" value="hacer una instalación eléctrica"><span>Hacer una instalación</span></label><label><input type="radio" name="que" value="colocar un ventilador de techo"><span>Ventilador de techo</span></label><label><input type="radio" name="que" value="reparar algo"><span>Reparar algo</span></label></div></fieldset>
@@ -55,9 +55,9 @@
 <a class="marca" href="./"><img src="./img/simbolo-blanco.webp" width="258" height="180" alt=""><img class="nombre" src="./img/nombre-blanco.webp" width="552" height="90" alt="ServiceLuz"></a>
 <p>Iluminación LED y electricidad para casas y negocios.<br><a class="tel" href="tel:+5491162852848">11 6285-2848</a></p>
 <nav aria-label="Pie"><a href="./tienda/">Tienda</a><a href="./iluminacion-led/">Iluminación LED</a><a href="./electricidad/">Electricidad</a><a href="./trabajos/">Trabajos</a><a href="./contacto/">Contacto</a><a href="./legales/">Privacidad</a></nav>
-<p class="muestra">Muestra de diseño de MyM Soluciones, con fotos provisorias.</p>
+<p class="muestra">Muestra de diseño de MyM Soluciones.</p>
 </footer>
 <div class="fijo"><a class="boton" href="https://wa.me/5491162852848?text=Hola%2C%20ServiceLuz.%20Quiero%20pedir%20un%20presupuesto.">Pedir presupuesto por WhatsApp</a></div>
-<script src="./sitio.js?v=3" defer></script>
+<script src="./sitio.js?v=4" defer></script>
 </body>
 </html>

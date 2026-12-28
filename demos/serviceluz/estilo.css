@@ -44,23 +44,17 @@ img{display:block;max-width:100%;height:auto}
 /* Portada que se prende */
 .portada{display:grid}
 .escena{position:relative;height:min(50svh,440px);min-height:300px;overflow:hidden;background:var(--profundo)}
-.escena>img,.escena>svg,.velo,.tono{position:absolute;inset:0;width:100%;height:100%}
-.escena>img{object-fit:cover;height:100%}
-.velo{background:rgba(4,20,26,.88);opacity:0}
-.escena.lista .velo{transition:opacity .75s ease-out}
-.tono{mix-blend-mode:soft-light;opacity:0;transition:opacity .4s,background-color .4s}
-.escena[data-luz=calida] .tono{background:#FF9A2E;opacity:.55}
-.escena[data-luz=fria] .tono{background:#4FA6FF;opacity:.62}
-.escena[data-luz=apagada] .velo{opacity:1}
-.tira{fill:#191F1D;opacity:0}
-.escena.lista .tira{transition:opacity .2s}
-.escena[data-luz=apagada] .tira{opacity:1}
-.encendida{fill:#FFF3D4;filter:drop-shadow(0 0 14px #FFC83D);opacity:0;transition:opacity .5s .5s}
-.trazo{fill:none;stroke:#fff;stroke-width:56;stroke-dasharray:1;stroke-dashoffset:1}
-.escena.prendiendo .encendida{opacity:1;transition:none}
-.escena.prendiendo .trazo{animation:recorrer .95s cubic-bezier(.4,0,.3,1) forwards}
-@keyframes recorrer{to{stroke-dashoffset:0}}
-.llave{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:4px;border:0;border-radius:10px;background:#fff;display:flex;max-width:380px}
+.escena>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 0}
+/* Una foto por tono: la elegida aparece encima de la anterior, sin pasar por la oscura */
+.luz{opacity:0;z-index:1}
+.escena.lista .luz{transition:opacity 0s .45s}
+.escena[data-luz=calida] .calida,.escena[data-luz=neutra] .neutra,.escena[data-luz=fria] .fria{opacity:1;z-index:2}
+.escena.lista[data-luz=calida] .calida,.escena.lista[data-luz=neutra] .neutra,.escena.lista[data-luz=fria] .fria{transition:opacity .45s}
+.escena.lista[data-luz=apagada] .luz{transition:opacity .5s}
+/* Al prender, la luz sube estante por estante */
+.escena.prendiendo .luz{transition:none!important;-webkit-mask:linear-gradient(to top,#000 40%,transparent 60%) 0 0/100% 250%;mask:linear-gradient(to top,#000 40%,transparent 60%) 0 0/100% 250%;animation:subir 1.3s cubic-bezier(.35,0,.3,1) both}
+@keyframes subir{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:0 100%;mask-position:0 100%}}
+.llave{position:absolute;z-index:3;left:12px;right:12px;bottom:12px;margin:0;padding:4px;border:0;border-radius:10px;background:#fff;display:flex;max-width:380px}
 .llave label{flex:1;position:relative;cursor:pointer}
 .llave input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .llave span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:7px;font-weight:600;font-size:.98rem;color:var(--petroleo)}
@@ -178,3 +172,4 @@ img{display:block;max-width:100%;height:auto}
 .fijo.ver{transform:none;visibility:visible}
 @media(min-width:860px){.fijo{display:none}.pie{padding-bottom:48px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.cuantos:not(:empty){margin-left:.3em}
