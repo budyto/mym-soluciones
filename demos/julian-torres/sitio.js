@@ -11,14 +11,18 @@ const area = () => {
 };
 addEventListener('hashchange', area); area();
 
-// Formulario: mientras no esté el correo del estudio avisa y no simula un envío
-document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
+// Formulario: se envía al servidor sin salir de la página
+const llegada = Date.now();
+document.querySelectorAll('form').forEach(f => { f.noValidate = true; f.addEventListener('submit', async e => {
   e.preventDefault();
-  const aviso = f.querySelector('.aviso'), mal = f.querySelector(':invalid');
+  const aviso = f.querySelector('.aviso'), mal = f.querySelector(':invalid'), boton = f.querySelector('button');
   if (mal) { aviso.textContent = mal.type === 'email' && mal.value ? 'El correo electrónico no parece completo.' : 'Falta completar: ' + mal.closest('label').firstChild.textContent.trim().toLowerCase() + '.'; mal.focus(); return; }
-  const d = new FormData(f);
-  if (!f.dataset.correo) { aviso.textContent = 'El formulario todavía no envía: falta el correo del estudio. Teléfono: 11 3165-8223.'; return; }
-  location.href = 'mailto:' + f.dataset.correo + '?subject=' + encodeURIComponent('Consulta de ' + d.get('nombre')) +
-    '&body=' + encodeURIComponent(d.get('mensaje') + '\n\n' + d.get('nombre') + '\n' + d.get('correo') + '\n' + d.get('telefono'));
-  aviso.textContent = 'Se abrió el programa de correo con el mensaje listo para enviar.';
-}));
+  f.demora.value = Date.now() - llegada;
+  boton.disabled = true; aviso.textContent = 'Enviando…';
+  try {
+    const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } }), d = await r.json();
+    aviso.textContent = d.texto;
+    if (d.ok) f.reset();
+  } catch { aviso.textContent = 'No se pudo enviar el mensaje. Se puede llamar o escribir por WhatsApp al 11 3165-8223.'; }
+  boton.disabled = false;
+}); });

@@ -134,3 +134,6 @@ footer .logo,footer .logo small{color:#fff}footer a{color:#fff}footer a:hover{co
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .contacto.blanco{background:#fff}
 .contacto.solo .pareja{margin-top:0}
+
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.boton:disabled{opacity:.6;cursor:default}
