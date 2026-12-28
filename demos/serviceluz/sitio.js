@@ -54,7 +54,7 @@
     const armar = () => {
       const donde = $('input[name=donde]:checked', pedido), que = $('input[name=que]:checked', pedido);
       const lugar = donde ? ' en mi ' + donde.value : '';
-      const texto = que ? `Hola, ServiceLuz. Necesito ${que.value}${lugar}. ¿Me pasan un presupuesto?` : `Hola, ServiceLuz. Quiero pedir un presupuesto${donde ? ' para un trabajo' + lugar : ''}.`;
+      const texto = que ? `Hola, ServiceLuz. Necesito ${que.value}${lugar}. ¿Me pasás un presupuesto?` : `Hola, ServiceLuz. Quiero pedir un presupuesto${donde ? ' para un trabajo' + lugar : ''}.`;
       $('.texto', pedido).textContent = texto;
       $('.boton', pedido).href = WA + encodeURIComponent(texto);
     };
@@ -104,7 +104,7 @@
       $('.materiales', tp).hidden = !servicios;
       $('.cuantos').textContent = cuantos ? ` (${cuantos})` : '';
       const mat = $('input[name=materiales]:checked', tp), zona = $('input[name=zona]', tp).value.trim();
-      const msj = ['Hola, ServiceLuz. Quiero pedir:', ...texto, zona && 'Zona: ' + zona + '.', servicios && mat && mat.value, total && t.textContent, servicios ? '¿Me pasan el precio ' + (total ? 'de la colocación?' : 'final?') : '¿Me confirman el pedido?'].filter(Boolean).join('\n');
+      const msj = ['Hola, ServiceLuz. Quiero pedir:', ...texto, zona && 'Zona: ' + zona + '.', servicios && mat && mat.value, total && t.textContent, servicios ? '¿Me pasás el precio ' + (total ? 'de la colocación?' : 'final?') : '¿Me confirmás el pedido?'].filter(Boolean).join('\n');
       $('.boton', tp).href = WA + encodeURIComponent(msj);
     };
     tp.addEventListener('input', pintar);
