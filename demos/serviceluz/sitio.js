@@ -76,22 +76,24 @@
     };
     const pintar = () => {
       const lineas = $('.lineas', tp); lineas.textContent = '';
-      let total = 0, todosConPrecio = true, cuantos = 0; const texto = [];
+      let total = 0, servicios = 0, cuantos = 0; const texto = [];
       filas.forEach((f) => {
         const n = f.dataset.nombre, c = Number(carro[n]) || 0, caja = $('.cantidad', f);
         caja.textContent = '';
         if (!c) { const b = boton('Agregar', 'Agregar', 1, n); b.className = 'agregar'; caja.append(b); return; }
         const num = document.createElement('span'); num.textContent = c;
         caja.append(boton('−', 'Sacar uno de', -1, n), num, boton('+', 'Sumar uno de', 1, n));
-        const li = document.createElement('li'); li.textContent = `${c} × ${n}`; lineas.append(li);
-        texto.push(`- ${c} x ${n}`); cuantos += c;
-        if (f.dataset.precio) total += c * f.dataset.precio; else todosConPrecio = false;
+        const li = document.createElement('li'); const precio = Number(f.dataset.precio) || 0; li.textContent = `${c} × ${n}`;
+        if (precio) { const s = document.createElement('span'); s.textContent = plata(c * precio); li.append(' ', s); } lineas.append(li);
+        texto.push(`- ${c} x ${n}` + (precio ? ': ' + plata(c * precio) : '')); cuantos += c;
+        if (precio) total += c * precio; else servicios += c;
       });
       $('.vacio', tp).hidden = !!cuantos; $('.datos-pedido', tp).hidden = !cuantos;
-      const t = $('.total', tp); t.hidden = !(cuantos && todosConPrecio); t.textContent = 'Total: ' + plata(total);
+      const t = $('.total', tp); t.hidden = !total; t.textContent = (servicios ? 'Total de productos: ' : 'Total: ') + plata(total);
+      $('.materiales', tp).hidden = !servicios;
       $('.cuantos').textContent = cuantos ? ` (${cuantos})` : '';
       const mat = $('input[name=materiales]:checked', tp), zona = $('input[name=zona]', tp).value.trim();
-      const msj = ['Hola, ServiceLuz. Quiero pedir:', ...texto, zona && 'Zona: ' + zona + '.', mat && mat.value, todosConPrecio ? 'Total: ' + plata(total) : '¿Me pasan el precio final?'].filter(Boolean).join('\n');
+      const msj = ['Hola, ServiceLuz. Quiero pedir:', ...texto, zona && 'Zona: ' + zona + '.', servicios && mat && mat.value, total && t.textContent, servicios ? '¿Me pasan el precio ' + (total ? 'de la colocación?' : 'final?') : '¿Me confirman el pedido?'].filter(Boolean).join('\n');
       $('.boton', tp).href = WA + encodeURIComponent(msj);
     };
     tp.addEventListener('input', pintar);

@@ -145,6 +145,9 @@ img{display:block;max-width:100%;height:auto}
 .catalogo,.lineas{list-style:none;margin:14px 0 0;padding:0}
 .catalogo li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--linea)}
 .catalogo h2{font-size:1.2rem;letter-spacing:0;line-height:1.2}.catalogo h2+p{margin-top:4px;color:var(--suave);line-height:1.4}.catalogo .precio{font-weight:700;margin-top:6px}
+.catalogo img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:6px;background:var(--claro)}.catalogo .info{flex:1}
+@media(max-width:480px){.catalogo li:has(img){flex-wrap:wrap}.catalogo li:has(img) .info{flex-basis:calc(100% - 100px)}.catalogo li:has(img) .cantidad{margin-left:100px}}
+.lineas li{display:flex;justify-content:space-between;gap:14px}.lineas span{white-space:nowrap}
 .cantidad{flex:none;display:flex;align-items:center}
 .cantidad button{min-width:46px;min-height:46px;border:0;border-radius:8px;background:var(--petroleo);color:#fff;font:700 1.3rem/1 Figtree,sans-serif;cursor:pointer}
 .cantidad button:hover{background:var(--profundo)}
