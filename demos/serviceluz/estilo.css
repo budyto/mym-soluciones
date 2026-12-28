@@ -77,12 +77,12 @@ img{display:block;max-width:100%;height:auto}
   /* La foto ocupa todo el ancho y el texto va encima, del lado oscuro */
   .portada{display:grid;grid-template-rows:1fr auto auto;min-height:min(820px,calc(100svh - 76px))}
   .escena{position:absolute;inset:0 0 auto;height:calc(100% - 82px)}
-  .escena>img{object-position:50% 40%;left:10%;width:90%}
-  .escena:after{inset:0;height:auto;background:linear-gradient(90deg,var(--profundo) 10.2%,rgba(8,48,58,.88) 34%,rgba(8,48,58,.35) 50%,transparent 62%)}
+  .escena>img{object-position:50% 40%;width:113%;max-width:none}
+  .escena:after{inset:0;height:auto;background:linear-gradient(90deg,rgba(8,48,58,.7),rgba(8,48,58,.74) 38%,rgba(8,48,58,.3) 54%,transparent 66%)}
   .dicho{position:relative;z-index:3;align-self:center;padding:72px var(--lado) 40px;pointer-events:none}.dicho a{pointer-events:auto}
   .dicho h1{max-width:9.5em}
   .dicho p{font-size:1.25rem;margin-top:20px;max-width:32ch}
-  .aclara{position:relative;z-index:3;padding:0 var(--lado) 26px;max-width:none;pointer-events:none}
+  .aclara{color:#fff;position:relative;z-index:3;padding:0 var(--lado) 26px;max-width:none;pointer-events:none}
   .llave{left:auto;right:var(--lado);bottom:22px;width:380px}
   .franja{position:relative;z-index:3;grid-template-columns:repeat(4,1fr);padding:0 var(--lado);background:var(--profundo)}
   .franja div{padding:16px 20px 16px 0;height:81px}
