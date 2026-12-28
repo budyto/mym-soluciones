@@ -38,6 +38,12 @@
     }
   }
 
+  // Las fotos arrancan a oscuras y se prenden al llegar a la vista
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const luz = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); luz.unobserve(e.target); } }), { threshold: 0.35 });
+    $$('.mosaico img, .ambiente img, .galeria img, .persona img').forEach((i) => { i.classList.add('prende'); luz.observe(i); });
+  }
+
   // Antes y después del tablero
   const comparar = $('.comparar');
   if (comparar) $('input', comparar).addEventListener('input', (e) => comparar.style.setProperty('--x', e.target.value + '%'));
