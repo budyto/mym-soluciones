@@ -15,7 +15,7 @@
 <link rel="icon" href="../img/icono.png">
 <link rel="apple-touch-icon" href="../img/icono.png">
 <link rel="preload" href="../letras/work-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../estilo.css?v=1">
+<link rel="stylesheet" href="../estilo.css?v=2">
 <script>document.documentElement.classList.remove('sin-js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LegalService", "name": "Julián Torres", "description": "Derecho penal · Penal económico", "telephone": "+5491131658223", "address": {"@type": "PostalAddress", "streetAddress": "Montevideo 418, 5° «B»", "addressLocality": "Ciudad Autónoma de Buenos Aires", "addressCountry": "AR"}, "knowsAbout": ["Lavado de activos", "Derecho penal económico", "Criptoactivos y trazabilidad blockchain", "Narcotráfico", "Litigación penal y juicio oral", "Ejecución penal"], "sameAs": ["https://www.linkedin.com/in/juli%C3%A1n-torres-3511b9148"]}</script>
 </head>
@@ -28,14 +28,15 @@
 <main id="contenido">
 <section class="titulo"><div class="ancho"><h1 class="raya">Publicaciones</h1><p>Trabajos de doctrina publicados por el titular del estudio.</p></div></section>
 <section><div class="ancho">
-<article class="obra"><h2>«La criminalización de “las mulas” en la represión penal del narcotráfico y el imperativo categórico de Immanuel Kant»</h2><cite>Revista de Derecho Penal, Rubinzal-Culzoni</cite><p>Analiza los límites éticos de la criminalización de las «mulas» del narcotráfico a partir del imperativo categórico de Kant.</p></article>
-<article class="obra"><h2>«La pena como venganza y el caso de “los rugbiers”»</h2><cite>Revista de Derecho Penal, Rubinzal-Culzoni</cite><p>Examina la relación entre pena y venganza en el caso de «los rugbiers» a partir de la concepción hegeliana de la pena.</p></article>
+<article class="obra"><h2>«La criminalización de “las mulas” en la represión penal del narcotráfico y el imperativo categórico de Immanuel Kant»</h2><cite>Revista de Derecho Penal, Rubinzal-Culzoni, 2023-2, p. 539</cite><p>Analiza los límites éticos de la criminalización de las «mulas» del narcotráfico a partir del imperativo categórico de Kant.</p></article>
+<article class="obra"><h2>«La pena como venganza y el caso de “los rugbiers”»</h2><cite>Revista de Derecho Penal, Rubinzal-Culzoni, 2024-2, p. 737</cite><p>Examina la relación entre pena y venganza en el caso de «los rugbiers» a partir de la concepción hegeliana de la pena.</p></article>
 </div></section><section class="contacto" id="contacto"><div class="ancho"><h2 class="raya">Contacto</h2>
-<div class="pareja"><form data-correo="" novalidate>
-<label>Nombre y apellido<input name="nombre" autocomplete="name" required></label>
-<label>Teléfono<input name="telefono" type="tel" autocomplete="tel"></label>
-<label class="todo">Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
-<label class="todo">Mensaje<textarea name="mensaje" rows="5" required></textarea></label>
+<div class="pareja"><form method="post" action="../enviar.php">
+<p class="trampa" aria-hidden="true"><label>Dejar este campo vacío<input name="dejar_vacio" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="demora">
+<label>Nombre y apellido<input name="nombre" autocomplete="name" maxlength="100" required></label>
+<label>Teléfono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="todo">Correo electrónico<input name="correo" type="email" maxlength="150" autocomplete="email" required></label>
+<label class="todo">Mensaje<textarea name="mensaje" rows="5" maxlength="5000" required></textarea></label>
 <p class="leyenda todo">Se recomienda no incluir datos sensibles en este formulario. <a href="../legales/#privacidad">Privacidad</a></p>
 <div class="todo"><button class="boton">Enviar</button></div>
 <p class="aviso todo" role="status"></p>
@@ -50,6 +51,6 @@
 <div><p>CPACF T° 137 F° 742</p><p>CFASM T° 136 F° 271</p><p>CASI T° 53 F° 467</p></div></div>
 <div class="legal"><p>La información de este sitio es de carácter general y no constituye asesoramiento jurídico. El contacto por este medio no genera por sí solo una relación profesional.</p><a href="../legales/">Aviso legal y privacidad</a></div>
 </div></footer>
-<script src="../sitio.js?v=1" defer></script>
+<script src="../sitio.js?v=2" defer></script>
 </body>
 </html>

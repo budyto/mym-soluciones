@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="./img/icono.png">
 <link rel="preload" href="./letras/work-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/tribunales.webp" media="(min-width:761px)"><link rel="preload" as="image" href="img/tribunales-celular.webp" media="(max-width:760px)">
-<link rel="stylesheet" href="./estilo.css?v=1">
+<link rel="stylesheet" href="./estilo.css?v=2">
 <script>document.documentElement.classList.remove('sin-js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LegalService", "name": "Julián Torres", "description": "Derecho penal · Penal económico", "telephone": "+5491131658223", "address": {"@type": "PostalAddress", "streetAddress": "Montevideo 418, 5° «B»", "addressLocality": "Ciudad Autónoma de Buenos Aires", "addressCountry": "AR"}, "knowsAbout": ["Lavado de activos", "Derecho penal económico", "Criptoactivos y trazabilidad blockchain", "Narcotráfico", "Litigación penal y juicio oral", "Ejecución penal"], "sameAs": ["https://www.linkedin.com/in/juli%C3%A1n-torres-3511b9148"]}</script>
 </head>
@@ -28,7 +28,7 @@
 <nav class="menu" id="menu" aria-label="Principal"><a href="./estudio/">El estudio</a><a href="./areas-de-practica/">Áreas de práctica</a><a href="./julian-torres/">Profesional</a><a href="./publicaciones/">Publicaciones</a><a href="./contacto/">Contacto</a></nav></div></header>
 <main id="contenido">
 <section class="portada"><picture><source media="(max-width:760px)" srcset="img/tribunales-celular.webp"><img src="img/tribunales.webp" width="2000" height="1125" alt="Frente del Palacio de Justicia, en Buenos Aires" fetchpriority="high"></picture>
-<div class="ancho"><h1 class="raya">Derecho penal y criminalidad económica</h1><p>Defensa penal y litigación federal en todo el país.</p><a class="boton" href="contacto/">Contacto profesional</a></div></section>
+<div class="ancho"><h1 class="raya">Derecho penal y criminalidad económica</h1><p>Defensa penal y litigación federal en todo el país.</p><a class="boton" href="contacto/">Contacto</a></div></section>
 <section><div class="ancho dos"><h2 class="raya">El estudio</h2><div class="lectura"><p class="destacado">El estudio se dedica al litigio penal, con foco en criminalidad económica y compleja: lavado de activos, delitos económicos, narcotráfico y causas con criptoactivos.</p>
 <p>Litiga ante la justicia federal de todo el país y ante la justicia nacional y de la Provincia de Buenos Aires, en la defensa o en la querella.</p><p><a class="ir" href="estudio/">El estudio</a></p></div></div></section>
 <section class="noche"><div class="ancho pilares">
@@ -39,11 +39,12 @@
 <section class="niebla"><div class="ancho pareja"><div><h2 class="raya">Julián Torres</h2><p>Abogado. Especialista en Derecho Penal (UBA).</p><a class="ir" href="julian-torres/">Perfil profesional</a></div>
 <div><h2 class="raya">Publicaciones</h2><p>Trabajos de doctrina publicados en la Revista de Derecho Penal de Rubinzal-Culzoni.</p><a class="ir" href="publicaciones/">Publicaciones</a></div></div></section>
 <section class="contacto blanco" id="contacto"><div class="ancho"><h2 class="raya">Contacto</h2>
-<div class="pareja"><form data-correo="" novalidate>
-<label>Nombre y apellido<input name="nombre" autocomplete="name" required></label>
-<label>Teléfono<input name="telefono" type="tel" autocomplete="tel"></label>
-<label class="todo">Correo electrónico<input name="correo" type="email" autocomplete="email" required></label>
-<label class="todo">Mensaje<textarea name="mensaje" rows="5" required></textarea></label>
+<div class="pareja"><form method="post" action="./enviar.php">
+<p class="trampa" aria-hidden="true"><label>Dejar este campo vacío<input name="dejar_vacio" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="demora">
+<label>Nombre y apellido<input name="nombre" autocomplete="name" maxlength="100" required></label>
+<label>Teléfono<input name="telefono" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="todo">Correo electrónico<input name="correo" type="email" maxlength="150" autocomplete="email" required></label>
+<label class="todo">Mensaje<textarea name="mensaje" rows="5" maxlength="5000" required></textarea></label>
 <p class="leyenda todo">Se recomienda no incluir datos sensibles en este formulario. <a href="./legales/#privacidad">Privacidad</a></p>
 <div class="todo"><button class="boton">Enviar</button></div>
 <p class="aviso todo" role="status"></p>
@@ -58,6 +59,6 @@
 <div><p>CPACF T° 137 F° 742</p><p>CFASM T° 136 F° 271</p><p>CASI T° 53 F° 467</p></div></div>
 <div class="legal"><p>La información de este sitio es de carácter general y no constituye asesoramiento jurídico. El contacto por este medio no genera por sí solo una relación profesional.</p><a href="./legales/">Aviso legal y privacidad</a></div>
 </div></footer>
-<script src="./sitio.js?v=1" defer></script>
+<script src="./sitio.js?v=2" defer></script>
 </body>
 </html>
