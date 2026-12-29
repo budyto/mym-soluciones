@@ -56,7 +56,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fff8e1}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--negro);color:#fff;padding:12px 18px;border-radius:10px;z-index:30;font-weight:600}
 .muted{color:var(--suave);font-size:13px}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--negro)}
-.login form{background:#fff;padding:28px;border-radius:14px;width:340px;display:flex;flex-direction:column;gap:14px}
+.login form{background:#fff;padding:28px;border-radius:14px;width:340px;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:14px}
+.login .olvide{font-size:14px;line-height:1.45;color:var(--suave);border-top:1px solid var(--borde);padding-top:14px}
 code{background:#f1f1f1;padding:2px 6px;border-radius:5px;font-size:13px;word-break:break-all}
 /* Local: venta rápida y carrito */
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
