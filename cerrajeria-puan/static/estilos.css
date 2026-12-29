@@ -180,3 +180,5 @@ button.card:hover{box-shadow:none;background:#fffaea}
 /* El aviso no tapa los toques de lo que tiene abajo */
 .toast{pointer-events:none;width:max-content;max-width:calc(100vw - 28px)}
 @media (max-width:700px){.cards>.muted{padding:12px 16px}.modal div.grid2{grid-template-columns:1fr 1fr}}
+/* Configuración: responsables de cada urgencia, un renglón por persona también en el celular */
+@media (max-width:700px){.fic.resp tr{grid-template-columns:1fr 1fr}.fic.resp td:nth-child(2){grid-column:1/-1}.fic.resp td:first-child{font-size:15px}.fic.resp td:first-child::before{display:block}}
