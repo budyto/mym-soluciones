@@ -3,21 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141414">
-<link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
+<meta name="theme-color" content="#15171c">
+<link rel="icon" href="/cerrajeria-puan/static/icono-192.png?v=2">
 <title>Puán · Técnico</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=5">
-<link rel="manifest" href="/cerrajeria-puan/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/cerrajeria-puan/static/icono-180.png">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=7">
+<link rel="manifest" href="/cerrajeria-puan/manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="/cerrajeria-puan/static/icono-180.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#141414">
 <style>
 body{max-width:520px;margin:0 auto}
-.hd{background:var(--negro);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-.hd .nom{font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:21px;line-height:1.2}
-.hd .em{font-size:13px;color:#c9ccd3}
-.pad{padding:14px 14px 40px;display:flex;flex-direction:column;gap:16px}
+.hd{background:var(--negro);padding:14px 16px 10px;margin-bottom:-1px}.hd img{display:block;width:176px;height:auto}
+.pad{padding:16px 14px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.pad.corta{padding-bottom:16px}.fin{height:calc(62px + env(safe-area-inset-bottom));background:var(--negro)}
+.guardia{background:var(--negro);color:#fff;padding:18px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.guardia h1{font-size:34px;line-height:1.15}.guardia p{margin:4px 0 0;font-size:16px;line-height:1.45;color:#d3d6dc}
+/* La perilla de guardia: la llave del logo entra en la cerradura */
+.perilla{position:relative;display:block;width:100%;height:96px;border:0;border-radius:20px;padding:0;background:#33373f;color:#fff;overflow:hidden;transition:background .35s}
+.perilla img{position:absolute;left:14px;top:50%;width:132px;transform:translateY(-50%);transition:left .35s cubic-bezier(.3,.8,.3,1)}
+.perilla .ojo{position:absolute;right:22px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--negro)}
+.perilla .ojo::before{content:"";position:absolute;left:17px;top:9px;width:10px;height:26px;border-radius:5px;background:#6a707c}
+.perilla span{position:absolute;top:50%;transform:translateY(-50%);left:160px;right:76px;font-weight:700;font-size:17px;line-height:1.2;text-align:left}
+.perilla.si{background:var(--dorado);color:var(--negro)}.perilla.si img{left:calc(100% - 154px)}.perilla.si .ojo{opacity:0}
+.perilla.si span{left:18px;right:164px}
+.guardia .corto{background:none;border:2px solid #565b66;color:#fff;border-radius:10px;min-height:48px;font-weight:700;font-size:16px}
+.op{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-top:1px solid var(--borde);background:none;color:inherit;font-size:17px;font-weight:600;text-align:left;padding:10px 2px;text-decoration:none}.op:first-child{border-top:0}
+.op small{display:block;font-size:14px;font-weight:400;color:var(--suave);margin-top:2px}
+.op::after{content:"";width:8px;height:8px;border:solid #8b909a;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
+.op b{margin-left:auto;font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:20px;white-space:nowrap}
+.lista{padding:4px 16px}.tit{padding:2px 2px 0}.tit h1{font-size:30px}.tit p{margin:4px 0 0;color:var(--suave);line-height:1.45}
+.total{background:var(--negro);color:#fff;border:0;border-radius:14px;padding:18px 16px;text-align:left;width:100%;font-size:16px}.total b{display:block;font-family:Oswald,Archivo,sans-serif;font-weight:600;font-size:44px;line-height:1.2;color:var(--dorado)}
+.dato{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--borde);font-size:16px}.dato:first-child{border-top:0}.dato b{text-align:right}
+.pie{max-width:520px;margin:0 auto}
+.demo{background:#1e3a8a;color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}.demo button{border:0;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700;background:#fff;color:#1e3a8a}
+.modal .in{max-width:520px}
+@media (prefers-reduced-motion:reduce){.perilla,.perilla img{transition:none}}
 .big{width:100%;min-height:58px;font-size:18px}
 .sw{min-height:48px;border-radius:999px;border:0;padding:0 16px 0 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;background:#3a3e47;color:#fff}
 .sw::before{content:"";width:14px;height:14px;border-radius:50%;background:#9aa0ab}
@@ -53,7 +73,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plata = (n) => (n < 0 ? '−$ ' : '$ ') + Math.round(Math.abs(n || 0)).toLocaleString('es-AR');
 const METODOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'Mercado Pago', tarjeta: 'Tarjeta' };
-let D = null, ofertasVistas = new Set();
+let D = null, TAB = 'inicio', DIAS = 7, HOJA = null, DEMO = null, ULTIMO = '', ofertasVistas = new Set();
 const tipoN = (id) => ((D.config.tipos.find((t) => t.id === id)) || {}).nombre || id;
 
 async function api(ruta, cuerpo) {
@@ -62,8 +82,10 @@ async function api(ruta, cuerpo) {
   if (!r.ok) { alert(d.error || 'No se pudo'); throw new Error(d.error); }
   return d;
 }
-async function cargar() { D = await api(''); avisar(); if (!(document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName))) pintar(); }
-async function acc(id, cuerpo) { D = await api('/u/' + id, cuerpo); pintar(); }
+async function cargar() { D = await api(''); if (D.ofrecidas.length || D.activas.length) { if (DEMO || D.ofrecidas.some((u) => !ofertasVistas.has(u.id))) { TAB = 'inicio'; HOJA = null; } DEMO = null; } avisar(); if (!(document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName))) pintar(); }
+async function acc(id, cuerpo) {
+  if (DEMO && id === DEMO.id) return accDemo(cuerpo);
+  D = await api('/u/' + id, cuerpo); pintar(); }
 function avisar() {
   D.ofrecidas.forEach((u) => { if (!ofertasVistas.has(u.id)) { ofertasVistas.add(u.id); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => o.stop(), 600); } catch (_) {} } });
 }
@@ -81,21 +103,95 @@ const claveF = (f) => f.className + f.dataset.id;
 function pintar() {
   const sucios = [...document.querySelectorAll('form [data-sucio]')].map((el) => ({ f: claveF(el.form), n: el.name, v: el.type === 'checkbox' ? el.checked : el.value }));
   dibujar();
+  if (!ULTIMO_NUEVO) return;
   document.querySelectorAll('form').forEach((f) => sucios.filter((x) => x.f === claveF(f)).forEach(({ n, v }) => { const el = f.elements[n]; if (!el) return; if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dataset.sucio = '1'; }));
 }
 const FOTO = {};   // estado de cada foto: subiendo, ok o error
 const TXT_FOTO = { subiendo: 'Subiendo…', ok: 'Foto subida', error: 'No subió, probá de nuevo' };
 const estFoto = (id, que) => { const e = FOTO[id + que]; return '<em class="ef ' + (e || '') + '" data-f="' + id + que + '">' + (e ? TXT_FOTO[e] : 'Sacar foto') + '</em>'; };
 function marcarFoto(k, e) { FOTO[k] = e; document.querySelectorAll('.ef').forEach((el) => { if (el.dataset.f === k) { el.className = 'ef ' + e; el.textContent = TXT_FOTO[e]; } }); }
-function dibujar() {
-  const t = D.tecnico;
-  let h = '<div class="hd"><div><div class="nom">' + esc(t.nombre) + '</div><div class="em">' + esc(D.config.empresa) + '</div></div><button class="sw' + (t.disponible ? ' si' : '') + '" id="disp" aria-pressed="' + !!t.disponible + '">' + (t.disponible ? 'De guardia' : 'No disponible') + '</button></div><div class="pad">';
-  D.ofrecidas.forEach((u) => {
+let ULTIMO_NUEVO = false;
+const llegaALas = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' });
+const dia = (iso) => new Date(iso).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' });
+const NDIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const horario = (t) => t.desde === t.hasta || (t.desde === 0 && t.hasta === 24) ? 'las 24 horas' : 'de ' + t.desde + ' a ' + t.hasta + ' h';
+const diasDe = (t) => !t.dias.length || t.dias.length === 7 ? 'Todos los días' : t.dias.slice().sort((a, b) => (a || 7) - (b || 7)).map((d) => NDIAS[d]).join(', ');
+const enPeriodo = (n) => D.cerradas.filter((u) => Date.parse(u.cerrada_en) > Date.now() - n * 864e5).reverse();
+const suma = (us, k) => us.reduce((s, u) => s + u.cuentas[k], 0);
+const op = (go, l, sub, v) => '<button class="op" data-go="' + go + '"><span>' + l + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (v ? '<b>' + v + '</b>' : '') + '</button>';
+const dato = (l, v) => '<div class="dato"><span>' + l + '</span><b>' + v + '</b></div>';
+const renT = (u, v) => op('t:' + u.id, esc(tipoN(u.tipo)), dia(u.cerrada_en) + ', ' + esc(u.zona), v || plata(u.cuentas.parte_tecnico));
+const ico = (d) => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const PIE = [['inicio', 'Inicio', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ['trabajos', 'Trabajos', '<circle cx="7" cy="12" r="4"/><path d="M11 12h10v4M17 12v3"/>'], ['plata', 'Mi plata', '<path d="M3 7h18v11H3zM3 7l12-3v3"/><circle cx="16.5" cy="12.5" r="1"/>'], ['precios', 'Precios', '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>'], ['yo', 'Mi ficha', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>']];
+
+// ---------- Urgencia de práctica: vive sólo en este celular, no toca el servidor ----------
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+function practicar() {
+  const tp = D.config.tipos[0];
+  DEMO = { id: 'PRACTICA', estado: 'ofrecida', tipo: tp.id, zona: 'Caballito', direccion: 'Av. Rivadavia 5000', detalle: 'Se me cerró la puerta y quedaron las llaves adentro.', cliente: { nombre: 'Cliente de ejemplo' }, ofrecida_en: new Date().toISOString() };
+  TAB = 'inicio'; HOJA = null; pintar(); window.scrollTo(0, 0);
+}
+function accDemo(c) {
+  const fin = (t) => { DEMO = null; ['DNI', 'antes', 'después'].forEach((q) => delete FOTO['PRACTICA' + q]); toast(t); };
+  if (c.accion === 'aceptar') DEMO.estado = 'asignada';
+  if (c.accion === 'en_camino') DEMO.estado = 'en_camino';
+  if (c.accion === 'llegue') DEMO.estado = 'en_lugar';
+  if (c.accion === 'presupuesto') {
+    DEMO.presupuesto = Number(String(c.monto).replace(/\D/g, '')) || 0; DEMO.estado = 'presupuestada';
+    const tp = D.config.tipos.find((t) => t.id === DEMO.tipo); if (tp.max && (DEMO.presupuesto < tp.min || DEMO.presupuesto > tp.max)) toast('Está fuera de la lista: en una urgencia real esperás el OK de la central.');
+  }
+  if (c.accion === 'cliente_aprueba') DEMO.cliente_aprobo = true;
+  if (c.accion === 'rechazar') fin('Práctica terminada. En una real, pasa al siguiente técnico.');
+  if (c.accion === 'cerrar') fin('Práctica terminada. No quedó nada guardado.');
+  document.activeElement && document.activeElement.blur(); pintar();
+}
+
+// ---------- Hojas: el detalle de lo que se toca ----------
+function hoja(k) {
+  const [q, id] = k.split(':'), t = D.tecnico;
+  if (q === 'pausa') {
+    const min = Math.ceil(((h) => { const a = new Date(Date.now() - 3 * 36e5), m = a.getUTCHours() * 60 + a.getUTCMinutes(); return ((h * 60 - m + 1440) % 1440) || 1440; })(8));
+    return ['Dejar la guardia', '<p style="margin:0">Mientras tanto las urgencias les llegan a los demás.</p><div>' + [[60, 'Una hora'], [180, 'Tres horas'], [min, 'Hasta las 8 de la mañana'], [0, 'Hasta que yo vuelva a prenderla']].map(([m, l]) => '<button class="op" data-pausa="' + m + '"><span>' + l + '</span></button>').join('') + '</div>'];
+  }
+  if (q === 't') {
+    const u = D.cerradas.find((x) => x.id === id); if (!u) return null; const c = u.cuentas;
+    return [esc(tipoN(u.tipo)), '<div>' + dato('Cuándo', dia(u.cerrada_en) + ', ' + llegaALas(u.cerrada_en)) + dato('Dónde', esc(u.direccion) + ', ' + esc(u.zona)) + dato('Cobraste', plata(u.precio) + ' (' + METODOS[u.metodo] + ')') +
+      dato('Material', plata(c.material)) + dato('Tu parte', plata(c.parte_tecnico)) + (c.reintegro_material ? dato('Material que pusiste', plata(c.reintegro_material)) : '') +
+      dato('Calificación del cliente', u.calificacion ? u.calificacion + ' de 5' : 'Todavía no calificó') + dato('Liquidación', u.liquidacion ? 'Incluido' : 'Entra en la próxima') + dato('Número', u.id) + '</div>'];
+  }
+  if (q === 'd') {
+    const us = id === 'pend' ? D.cerradas.filter((u) => !u.liquidacion).reverse() : enPeriodo(DIAS), clave = { parte: 'parte_tecnico', ef: 'efectivo_en_mano', mat: 'reintegro_material', pend: 'a_favor_tecnico' }[id];
+    const fs = us.filter((u) => u.cuentas[clave]);
+    return [{ parte: 'Tu parte', ef: 'Efectivo que cobraste', mat: 'Material que pusiste', pend: 'Próxima liquidación' }[id], (id === 'pend' ? '<p style="margin:0">Tu parte, más el material que pusiste, menos el efectivo que ya tenés.</p>' : '') + '<div>' + (fs.map((u) => renT(u, plata(u.cuentas[clave]))).join('') || '<p>No hay trabajos en este período.</p>') + '</div>'];
+  }
+  if (q === 'l') {
+    const l = D.liquidaciones.find((x) => x.id === id); if (!l) return null;
+    return ['Liquidación al ' + dia(l.hasta), '<div>' + dato('Estado', l.estado === 'saldada' ? 'Saldada' : 'Pendiente') + dato('Trabajos', l.trabajos.length) + dato('Tu parte', plata(l.parte)) + dato('Material que pusiste', plata(l.material)) + dato('Efectivo que ya tenías', '−' + plata(l.efectivo)) + dato(l.saldo >= 0 ? 'Para cobrar' : 'Para rendir', plata(Math.abs(l.saldo))) + '</div><div>' + D.cerradas.filter((u) => u.liquidacion === l.id).map((u) => renT(u)).join('') + '</div>'];
+  }
+  if (q === 'p') {
+    const tp = D.config.tipos.find((x) => x.id === id), us = D.cerradas.filter((u) => u.tipo === id).reverse();
+    return [esc(tp.nombre), '<div>' + dato('Desde', tp.min ? plata(tp.min) : 'Sin mínimo') + dato('Hasta', tp.max ? plata(tp.max) : 'Sin máximo') + (NIV[t.especialidades[id]] ? dato('En tu ficha', NIV[t.especialidades[id]]) : '') + '</div><p style="margin:0">Pasale al cliente el precio final, con material. Si se sale de estos valores, la central tiene que dar el OK antes de cerrar.</p>' + (us.length ? '<div>' + us.slice(0, 10).map((u) => renT(u, plata(u.precio))).join('') + '</div>' : '')];
+  }
+  if (q === 'instalar') return ['Instalar en el celular', /iPhone|iPad/.test(navigator.userAgent) ? '<p style="margin:0">En Safari tocá Compartir y después «Agregar a inicio». Abrila desde el ícono de Puán.</p>' : '<p style="margin:0">En Chrome tocá los tres puntos de arriba y después «Instalar app» o «Agregar a la pantalla principal».</p>'];
+  return null;
+}
+const NIV = { fuerte: 'Es tu fuerte', hace: 'Lo hacés', no: 'No lo hacés' };
+
+// ---------- Pantallas ----------
+function pInicio() {
+  const t = D.tecnico, hoy = enPeriodo(7), nom = t.nombre.split(' ')[0];
+  const tit = !t.disponible ? 'No estás de guardia' : t.en_horario ? 'Estás de guardia' : 'Fuera de tu horario';
+  const sub = !t.disponible ? (t.pausa_hasta ? 'Volvés solo a las ' + llegaALas(t.pausa_hasta) + '.' : 'No te llegan urgencias. Tocá la llave para volver.') : t.en_horario ? 'Hola, ' + esc(nom) + '. Tu horario: ' + horario(t) + '.' : 'Tenés la guardia prendida, y tu horario es ' + horario(t) + '.';
+  const guardia = '<section class="guardia"><div><h1>' + tit + '</h1><p>' + sub + '</p></div><button class="perilla' + (t.disponible ? ' si' : '') + '" id="disp" role="switch" aria-checked="' + !!t.disponible + '" aria-label="Guardia"><i class="ojo"></i><img src="/cerrajeria-puan/static/llave.webp" alt=""><span>' + (t.disponible ? 'Tocá para dejar la guardia' : 'Ponerme de guardia') + '</span></button></section>';
+  let h = '';
+  if (DEMO) h += '<div class="demo"><span>Urgencia de práctica</span><button data-ac="salir">Salir</button></div>';
+  const T = { ofrecidas: DEMO && DEMO.estado === 'ofrecida' ? [DEMO] : D.ofrecidas, activas: DEMO && DEMO.estado !== 'ofrecida' ? [DEMO] : D.activas };
+  T.ofrecidas.forEach((u) => {
     h += '<div class="oferta"><h1>' + esc(tipoN(u.tipo)) + '</h1><div class="dir">' + esc(u.direccion) + ', ' + esc(u.zona) + '</div><div>' + esc(u.detalle) + '</div>' +
       '<div><div class="queda"><span>Quedan</span><span><span class="seg" data-o="' + u.ofrecida_en + '">' + restante(u) + '</span> s</span></div><div class="reloj"><i data-r="' + u.ofrecida_en + '" style="width:' + restante(u) / D.config.oferta_seg * 100 + '%"></i></div></div>' +
       '<b style="font-size:17px">La tomo y llego en</b><div class="mins">' + [15, 30, 45, 60].map((n) => '<button data-ac="aceptar" data-min="' + n + '" data-id="' + u.id + '"><b>' + n + '</b>min</button>').join('') + '</div><button class="paso big" data-ac="rechazar" data-id="' + u.id + '">No puedo, pasala</button></div>';
   });
-  D.activas.forEach((u) => {
+  T.activas.forEach((u) => {
     h += '<div class="trab"><div class="fila entre">' + llave(u.estado) + '<span class="est e-' + u.estado + '">' + { asignada: 'Asignada', en_camino: 'En camino', en_lugar: 'En el lugar', presupuestada: 'Presupuestada' }[u.estado] + '</span></div><h1>' + esc(tipoN(u.tipo)) + '</h1>' +
       '<div><div class="dir">' + esc(u.direccion) + ', ' + esc(u.zona) + '</div><div style="margin-top:4px">' + esc(u.cliente.nombre) + ': ' + esc(u.detalle) + '</div><div class="muted" style="margin-top:4px">' + u.id + '</div></div>' +
       '<a class="btn b big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(u.direccion) + '">Abrir en el mapa</a>';
@@ -109,29 +205,75 @@ function dibujar() {
     }
     h += '</div>';
   });
-  if (!D.ofrecidas.length && !D.activas.length) h += '<div class="caja" style="text-align:center"><b>' + (t.disponible ? 'Estás de guardia.' : 'Estás como no disponible.') + '</b><div class="muted">' + (t.disponible ? 'Cuando haya una urgencia te llega el aviso al celular (y suena acá si tenés la página abierta).' : 'No te van a llegar urgencias hasta que te pongas de guardia.') + '</div></div>';
-  const parte = D.cerradas.reduce((s, u) => s + u.cuentas.parte_tecnico, 0), ef = D.cerradas.reduce((s, u) => s + u.cuentas.efectivo_en_mano, 0);
-  h += '<div class="caja"><b>Tus últimos 7 días</b><div class="fila entre"><span>Trabajos</span><b>' + D.cerradas.length + '</b></div><div class="fila entre"><span>Tu parte</span><b>' + plata(parte) + '</b></div><div class="fila entre"><span>Efectivo que cobraste</span><b>' + plata(ef) + '</b></div><div class="fila entre" style="border-top:1px solid var(--borde);padding-top:8px"><span>' + (D.pendiente >= 0 ? 'Te pagamos en la próxima liquidación' : 'Tenés que rendir') + '</span><b class="' + (D.pendiente >= 0 ? 'pos' : 'neg') + '">' + plata(Math.abs(D.pendiente)) + '</b></div>' +
-    D.cerradas.slice().reverse().map((u) => '<div class="muted">' + u.id + ' · ' + esc(tipoN(u.tipo)) + ' · ' + plata(u.precio) + ' (' + METODOS[u.metodo] + ') → tu parte ' + plata(u.cuentas.parte_tecnico) + '</div>').join('') + '</div></div>';
-  $('#app').innerHTML = h.replace('<div class="pad">', '<div class="pad"><div id="avisos"></div>');
-  $('#disp').onclick = async () => { D = await api('/disponible', { si: !t.disponible }); pintar(); };
-  document.querySelectorAll('[data-ac]').forEach((b) => b.onclick = () => acc(b.dataset.id, { accion: b.dataset.ac, minutos: b.dataset.min }));
-  pintarAvisos();
+  if (!T.ofrecidas.length && !T.activas.length) {
+    h += '<div class="lista">' + op('practicar', 'Practicar con una urgencia', 'Probá todos los pasos, sin cliente ni plata de verdad') + op('tab:precios', 'Ver la lista de precios', 'Cuánto cobrar cada trabajo') + (pushActivo ? op('probar', 'Probar el aviso', 'Te llega una notificación a este celular') : '') + '</div>' +
+      '<div class="lista">' + op('tab:trabajos', 'Trabajos de la semana', '', String(hoy.length)) + op('tab:plata', D.pendiente >= 0 ? 'Te tenemos que pagar' : 'Tenés que rendir', '', plata(Math.abs(D.pendiente))) + '</div>' + contactoHtml();
+  }
+  // Con una urgencia en curso, lo primero es la urgencia; la guardia queda abajo.
+  return T.ofrecidas.length || T.activas.length ? '<div class="pad corta">' + h + avisosHtml() + '</div>' + guardia + '<div class="fin"></div>' : guardia + '<div class="pad">' + avisosHtml() + h + '</div>';
+}
+const contactoHtml = () => D.contacto.length ? '<div class="lista">' + D.contacto.map((c) => '<a class="op" href="tel:+' + String(c.telefono).replace(/\D/g, '') + '"><span>Llamar a ' + esc(c.nombre) + '<small>Central de Cerrajería Puán</small></span></a>').join('') + '</div>' : '';
+const periodo = () => '<div class="fila">' + [[7, '7 días'], [30, '30 días'], [60, '60 días']].map(([n, l]) => '<button class="chip' + (DIAS === n ? ' on' : '') + '" aria-pressed="' + (DIAS === n) + '" data-dias="' + n + '">' + l + '</button>').join('') + '</div>';
+function pTrabajos() {
+  const us = enPeriodo(DIAS);
+  return '<div class="pad"><div class="tit"><h1>Tus trabajos</h1><p>El número es tu parte. Tocá uno para ver el detalle.</p></div>' + periodo() + (us.length ? '<div class="lista">' + us.map((u) => renT(u)).join('') + '</div>' : '<div class="vacio">Todavía no cerraste trabajos en este período. Cuando cierres uno, queda acá con lo que cobraste y tu parte.</div>') + '</div>';
+}
+function pPlata() {
+  const us = enPeriodo(DIAS);
+  return '<div class="pad"><div class="tit"><h1>Tu plata</h1></div><button class="total" data-go="d:pend">' + (D.pendiente >= 0 ? 'Te pagamos en la próxima liquidación' : 'Tenés que rendir') + '<b>' + plata(Math.abs(D.pendiente)) + '</b>Tocá para ver de qué trabajos sale</button>' + periodo() +
+    '<div class="lista">' + op('tab:trabajos', 'Trabajos', '', String(us.length)) + op('d:parte', 'Tu parte', '', plata(suma(us, 'parte_tecnico'))) + op('d:ef', 'Efectivo que cobraste', '', plata(suma(us, 'efectivo_en_mano'))) + op('d:mat', 'Material que pusiste', '', plata(suma(us, 'reintegro_material'))) + '</div>' +
+    '<h2>Liquidaciones</h2>' + (D.liquidaciones.length ? '<div class="lista">' + D.liquidaciones.slice().reverse().map((l) => op('l:' + l.id, 'Al ' + dia(l.hasta), l.estado === 'saldada' ? 'Saldada' : 'Pendiente', plata(l.saldo))).join('') + '</div>' : '<div class="vacio">Todavía no hay liquidaciones. La primera aparece acá cuando la central la cierre.</div>') + '</div>';
+}
+function pPrecios() {
+  return '<div class="pad"><div class="tit"><h1>Lista de precios</h1><p>Precio final al cliente, con material. Fuera de estos valores hace falta el OK de la central.</p></div><div class="lista">' + D.config.tipos.map((t) => op('p:' + t.id, esc(t.nombre), t.max ? plata(t.min) + ' a ' + plata(t.max) : 'A convenir con la central')).join('') + '</div></div>';
+}
+function pYo() {
+  const t = D.tecnico, inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return '<div class="pad"><div class="tit"><h1>' + esc(t.nombre) + '</h1><p>Si algo de tu ficha cambió, pedile a la central que lo corrija.</p></div>' + avisosHtml() +
+    '<div class="lista">' + dato('Horario', horario(t)) + dato('Días', diasDe(t)) + dato('Zonas complicadas', t.va_complicadas ? 'Vas' : 'No vas') + dato('Calificación', t.cal ? t.cal.toFixed(1).replace('.', ',') + ' de 5 (' + t.cal_n + ')' : 'Sin calificaciones') + '</div>' +
+    '<h2>Qué trabajos te llegan</h2><div class="lista">' + D.config.tipos.filter((x) => t.especialidades[x.id]).map((x) => op('p:' + x.id, esc(x.nombre), NIV[t.especialidades[x.id]])).join('') + '</div>' +
+    '<div class="lista">' + (pushActivo ? op('probar', 'Probar el aviso', 'Te llega una notificación a este celular') : '') + op('practicar', 'Practicar con una urgencia', 'Sin cliente ni plata de verdad') + (inst ? '' : op('instalar', 'Instalar en el celular', 'Para abrirla desde el ícono de Puán')) + '</div>' + contactoHtml() + '</div>';
+}
+async function guardiaA(cuerpo) { HOJA = null; const p = $('#disp'); if (p) p.classList.toggle('si', cuerpo.si); const [d] = await Promise.all([api('/disponible', cuerpo), new Promise((r) => setTimeout(r, 380))]); D = d; pintar(); }
+async function irA(k) {
+  if (k === 'practicar') return practicar();
+  if (k === 'probar') { await api('/probar-aviso', {}); return toast('Aviso mandado. Si no llega en un minuto, revisá las notificaciones del celular.'); }
+  if (k === 'instalar' && INSTALAR) { INSTALAR.prompt(); INSTALAR = null; return; }
+  if (k.startsWith('tab:')) { TAB = k.slice(4); HOJA = null; pintar(); return window.scrollTo(0, 0); }
+  HOJA = k; pintar(); const x = $('.modal .x'); if (x) x.focus();
+}
+let INSTALAR = null; window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); INSTALAR = e; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && HOJA) { HOJA = null; pintar(); } });
+function dibujar() {
+  const hj = HOJA && hoja(HOJA), n = D.ofrecidas.length + D.activas.length;
+  const h = '<header class="hd"><img src="/cerrajeria-puan/static/logo-nombre.webp" width="720" height="126" alt="Cerrajería Puán"></header>' + { inicio: pInicio, trabajos: pTrabajos, plata: pPlata, precios: pPrecios, yo: pYo }[TAB]() +
+    '<nav class="pie" aria-label="Secciones">' + PIE.map(([k, l, i]) => '<button class="' + (TAB === k ? 'on' : '') + '"' + (TAB === k ? ' aria-current="page"' : '') + ' data-go="tab:' + k + '">' + ico(i) + '<span>' + l + '</span>' + (k === 'inicio' && n ? '<em>' + n + '</em>' : '') + '</button>').join('') + '</nav>' +
+    (hj ? '<div class="modal" role="dialog" aria-modal="true" aria-label="' + hj[0] + '"><div class="in"><div class="mcab"><h2>' + hj[0] + '</h2><button class="x" aria-label="Cerrar">×</button></div>' + hj[1] + '</div></div>' : '');
+  // Se repinta sólo si algo cambió: el refresco no mueve la pantalla mientras la están usando.
+  const huella = h.replace(/(class="seg"[^>]*>)\d+/g, '$1').replace(/(data-r="[^"]*") style="[^"]*"/g, '$1');
+  ULTIMO_NUEVO = huella !== ULTIMO; if (!ULTIMO_NUEVO) return; ULTIMO = huella;
+  $('#app').innerHTML = h;
+  document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => irA(b.dataset.go));
+  document.querySelectorAll('[data-dias]').forEach((b) => b.onclick = () => { DIAS = +b.dataset.dias; pintar(); });
+  document.querySelectorAll('[data-pausa]').forEach((b) => b.onclick = () => guardiaA({ si: false, pausa_min: +b.dataset.pausa }));
+  const m = $('.modal'); if (m) m.onclick = (e) => { if (e.target === m || e.target.closest('.x')) { HOJA = null; pintar(); } };
+  const dp = $('#disp'); if (dp) dp.onclick = () => D.tecnico.disponible ? irA('pausa') : guardiaA({ si: true });
+  const bp = $('#bPush'); if (bp) bp.onclick = activarPush;
+  document.querySelectorAll('[data-ac]').forEach((b) => b.onclick = () => b.dataset.ac === 'salir' ? (DEMO = null, pintar()) : acc(b.dataset.id, { accion: b.dataset.ac, minutos: b.dataset.min }));
   document.querySelectorAll('.foto').forEach((inp) => inp.onchange = () => subirFoto(inp.closest('form').dataset.id, inp));
   document.querySelectorAll('.fp').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); acc(f.dataset.id, { accion: 'presupuesto', titularidad: f.titularidad.checked, monto: f.monto.value }); });
   document.querySelectorAll('.fc').forEach((f) => f.onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); d.material_tecnico = !!d.material_tecnico; d.accion = 'cerrar'; acc(f.dataset.id, d); });
 }
 // Avisos al celular (Web Push). En iPhone sólo andan con la app instalada (Compartir → Agregar a inicio).
 let pushActivo = null;
-async function estadoPush() { try { pushActivo = (await api('/push')).activo && Notification.permission === 'granted'; } catch (_) { pushActivo = false; } pintarAvisos(); }
-function pintarAvisos() {
-  const el = document.getElementById('avisos'); if (!el || pushActivo === null || pushActivo) { if (el) el.innerHTML = ''; return; }
+async function estadoPush() { try { pushActivo = (await api('/push')).activo && Notification.permission === 'granted'; } catch (_) { pushActivo = false; } pintar(); }
+function avisosHtml() {
+  if (pushActivo === null || pushActivo) return '';
   const ios = /iPhone|iPad/.test(navigator.userAgent), instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const puede = 'serviceWorker' in navigator && 'PushManager' in window;
-  el.innerHTML = '<div class="caja" style="border:2px solid var(--dorado)"><b>Prendé los avisos al celular</b><div class="muted">' +
+  return '<div class="caja" style="border:3px solid var(--dorado)"><h2>Falta prender los avisos</h2><div class="muted">' +
     (puede ? 'Así te enterás de cada urgencia aunque no tengas esta página abierta.' : ios && !instalada ? 'En iPhone primero instalala: tocá Compartir → «Agregar a inicio», abrila desde el ícono y prendé los avisos.' : 'Este navegador no permite avisos: abrí el link en Chrome.') +
     '</div>' + (puede ? '<button class="btn big" id="bPush">Prender avisos</button>' : '') + '</div>';
-  const b = document.getElementById('bPush'); if (b) b.onclick = activarPush;
 }
 async function activarPush() {
   try {
@@ -140,7 +282,7 @@ async function activarPush() {
     const { clave } = await api('/push');
     const b64 = (s) => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(clave) });
-    await api('/push', { suscripcion: sub.toJSON() }); pushActivo = true; pintarAvisos();
+    await api('/push', { suscripcion: sub.toJSON() }); pushActivo = true; pintar();
   } catch (e) { alert('No se pudieron prender los avisos: ' + e.message); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(BASE + '/sw.js').catch(() => {});
@@ -149,7 +291,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register(BASE + '/sw.j
 function subirFoto(id, inp) {
   const file = inp.files[0]; if (!file) return;
   const que = inp.dataset.que, k = id + que, img = new Image();
-  marcarFoto(k, 'subiendo'); inp.blur();
+  inp.blur(); if (DEMO && id === DEMO.id) return marcarFoto(k, 'ok');
+  marcarFoto(k, 'subiendo');
   img.onerror = () => marcarFoto(k, 'error');
   img.onload = async () => {
     try {
@@ -162,8 +305,9 @@ function subirFoto(id, inp) {
   img.src = URL.createObjectURL(file);
 }
 setInterval(() => document.querySelectorAll('.seg').forEach((s) => { s.textContent = Math.max(0, D.config.oferta_seg - Math.round((Date.now() - Date.parse(s.dataset.o)) / 1000)); document.querySelectorAll('[data-r]').forEach((i) => { i.style.width = Math.max(0, 100 - (Date.now() - Date.parse(i.dataset.r)) / 10 / D.config.oferta_seg) + '%'; }); }), 1000);
+setInterval(() => { if (DEMO && DEMO.estado === 'ofrecida' && !restante(DEMO)) { DEMO = null; pintar(); toast('Se terminó el tiempo. En una real, pasa al siguiente técnico.'); } }, 1000);
 setInterval(() => cargar().catch(() => {}), 8000);
-cargar().then(estadoPush).catch(() => { $('#app').innerHTML = '<div class="pad"><b>' + (TOKEN ? 'Este link no anda.' : 'Abrí tu link personal una vez.') + '</b><div class="muted">' + (TOKEN ? 'Pedile uno nuevo a la central.' : 'Te lo pasa la central por WhatsApp.') + '</div></div>'; });
+cargar().then(estadoPush).catch(() => { $('#app').innerHTML = '<header class="hd"><img src="' + BASE + '/static/logo-nombre.webp" width="720" height="126" alt="Cerrajería Puán"></header><div class="pad"><b>' + (TOKEN ? 'Este link no anda.' : 'Abrí tu link personal una vez.') + '</b><div class="muted">' + (TOKEN ? 'Pedile uno nuevo a la central.' : 'Te lo pasa la central por WhatsApp.') + '</div></div>'; });
 </script>
 </body>
 </html>
