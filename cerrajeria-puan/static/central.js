@@ -42,7 +42,7 @@ function cargarGoogle() {
   if (window.firebase && window.SITE) return Promise.resolve();
   const sumar = (src, sello) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; if (sello) { s.integrity = sello; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = () => mal(new Error('No cargó ' + src)); document.head.appendChild(s); });
   const F = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-  if (!cargaGoogle) cargaGoogle = Promise.all([sumar('/config.js'), sumar(F + 'app-compat.js', 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9').then(() => sumar(F + 'auth-compat.js', 'sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1'))]).catch((e) => { cargaGoogle = null; throw e; });
+  if (!cargaGoogle) cargaGoogle = Promise.all([sumar('/config.js?v=20261222'), sumar(F + 'app-compat.js', 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9').then(() => sumar(F + 'auth-compat.js', 'sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1'))]).catch((e) => { cargaGoogle = null; throw e; });
   return cargaGoogle;
 }
 async function tokenGoogle() {
