@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#15171c">
 <title>Puán · Urgencias</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=5">
-<link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=7">
+<link rel="icon" href="/cerrajeria-puan/static/icono-192.png?v=2">
 <style>
 body{max-width:520px;margin:0 auto;font-size:16px}
 .hd{background:var(--negro);color:#fff;padding:14px 16px}.hd .em{font-size:14px;color:#c9ccd3;margin-top:8px}
@@ -73,7 +73,7 @@ function tarjeta(u) {
 }
 function pintar() {
   const us = D.urgencias.slice().sort((a, b) => b.abierta - a.abierta || (b.id === FOCO) - (a.id === FOCO));
-  $('#app').innerHTML = '<header class="hd"><span class="marca"><i>Cerrajería</i><b>Puán</b></span><div class="em">Urgencias de ' + esc(D.nombre) + '</div></header><main class="pad">' + (us.length ? us.map(tarjeta).join('') : '<p>No hay urgencias. Cuando entre una, te llega por WhatsApp.</p>') + '</main>';
+  $('#app').innerHTML = '<header class="hd"><img class="logon" src="' + BASE + '/static/logo-nombre.webp" width="720" height="126" alt="Cerrajería Puán"><div class="em">Urgencias de ' + esc(D.nombre) + '</div></header><main class="pad">' + (us.length ? us.map(tarjeta).join('') : '<p>No hay urgencias. Cuando entre una, te llega por WhatsApp.</p>') + '</main>';
 }
 async function mandar(f, cuerpo) {
   const bs = f.querySelectorAll('button'); bs.forEach((b) => (b.disabled = true));

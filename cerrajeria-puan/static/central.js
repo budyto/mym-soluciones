@@ -42,7 +42,7 @@ function cargarGoogle() {
   if (window.firebase && window.SITE) return Promise.resolve();
   const sumar = (src, sello) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; if (sello) { s.integrity = sello; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = () => mal(new Error('No cargó ' + src)); document.head.appendChild(s); });
   const F = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-  if (!cargaGoogle) cargaGoogle = Promise.all([sumar('/config.js'), sumar(F + 'app-compat.js', 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9').then(() => sumar(F + 'auth-compat.js', 'sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1'))]).catch((e) => { cargaGoogle = null; throw e; });
+  if (!cargaGoogle) cargaGoogle = Promise.all([sumar('/config.js?v=20261222'), sumar(F + 'app-compat.js', 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9').then(() => sumar(F + 'auth-compat.js', 'sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1'))]).catch((e) => { cargaGoogle = null; throw e; });
   return cargaGoogle;
 }
 async function tokenGoogle() {
@@ -59,7 +59,7 @@ async function tokenGoogle() {
 }
 
 function login() {
-  $('#app').innerHTML = '<div class="login"><form id="fl">' + MARCA + '<h2>Central de urgencias</h2><label>Clave<input type="password" id="clave" autocomplete="current-password" required></label><button class="btn">Entrar</button>' +
+  $('#app').innerHTML = '<div class="login"><div class="lcab"><img src="' + LOGO + 'logo.webp" width="960" height="396" alt="Cerrajería Puán"></div><form id="fl"><h1>Central de urgencias</h1><label>Clave<input type="password" id="clave" autocomplete="current-password" required></label><button class="btn">Entrar</button>' +
     (HAY_GOOGLE ? '<div class="olvide">¿Te olvidaste la clave? Entrá con Google y poné una nueva en Configuración.</div><button type="button" class="btn b" id="cong">Entrar con Google</button>' : '') + '</form></div>';
   if (HAY_GOOGLE) {
     cargarGoogle().catch(() => {}); // antes del toque: si se carga al tocar, el navegador bloquea la ventana de Google
@@ -159,7 +159,8 @@ const GRUPOS = [['Día a día', ['inicio', 'urgencias', 'local', 'tecnicos']], [
 const PIE = [['inicio', 'Inicio'], ['urgencias', 'Urgencias'], ['local', 'Local'], ['tecnicos', 'Técnicos']];
 const ico = (d) => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICONO = { inicio: ico('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), urgencias: ico('<circle cx="7" cy="12" r="4"/><path d="M11 12h10v4M17 12v3"/>'), local: ico('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>'), tecnicos: ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>'), mas: ico('<path d="M4 6h16M4 12h16M4 18h16"/>') };
-const MARCA = '<span class="marca"><i>Cerrajería</i><b>Puán</b></span>';
+const LOGO = ((window.PUAN && PUAN.base) || '') + '/static/';
+const MARCA = '<img class="logon" src="' + LOGO + 'logo-nombre.webp" width="720" height="126" alt="Cerrajería Puán">';
 function render() {
   if (!S) return;
   ACC = [];
@@ -410,7 +411,7 @@ function tecnicos() {
   const r = rango('mes');
   const filas = S.tecnicos.map((t) => {
     const us = cerradas(r).filter((u) => u.tecnico === t.id), abierta = S.urgencias.find((u) => (u.tecnico === t.id && ['asignada', 'en_camino', 'en_lugar', 'presupuestada'].includes(u.estado)) || u.ofrecida_a === t.id);
-    const estado = !t.activo ? 'De baja' : abierta ? 'En ' + abierta.id : t.disponible ? 'Libre' : 'No disponible';
+    const estado = !t.activo ? 'De baja' : abierta ? 'En ' + abierta.id : t.disponible ? 'Libre' : t.pausa_hasta ? 'En pausa hasta ' + hora(t.pausa_hasta) : 'No disponible';
     const d = t.desempeno, dato = (l, v) => '<span><small>' + l + '</small><b>' + v + '</b></span>';
     return '<button class="tecn"' + on(() => verTec(t.id)) + '><span class="tn">' + esc(t.nombre) + '</span><span class="est ' + (estado === 'Libre' && t.en_horario ? 'e-cerrada' : abierta ? 'e-en_camino' : 'e-cancelada') + '">' + (estado === 'Libre' && !t.en_horario ? 'Fuera de horario' : estado) + '</span>' +
       '<span class="tl"><b>Fuerte en:</b> ' + esc(fuerteEn(t)) + '<br><b>Horario:</b> ' + esc(horarioT(t)) + '<br><b>Zonas complicadas:</b> ' + (t.va_complicadas === false ? 'no va' : 'va') + '</span>' +

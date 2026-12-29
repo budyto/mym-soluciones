@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/cerrajeria-puan/static/icono-192.png">
+<link rel="icon" href="/cerrajeria-puan/static/icono-192.png?v=2">
 <title>Seguimiento de su urgencia</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=5">
+<link rel="stylesheet" href="/cerrajeria-puan/static/estilos.css?v=7">
 <style>body{max-width:480px;margin:0 auto}.top{display:flex}#app.wrap{margin:0;padding:16px 14px 40px}.seg{background:#fff;border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;gap:16px}.seg h1{font-size:30px}
 .llave{width:100%;height:auto;max-width:330px}.paso{display:flex;gap:14px;align-items:center;padding:8px 0;font-size:17px;color:#6a6e77}.dot{width:14px;height:14px;border-radius:50%;border:2px solid #b9bcc3;flex:none;margin:0 4px}.paso.on{color:var(--texto)}.paso.on .dot{background:var(--negro);border-color:var(--negro)}.paso.ya{font-weight:700;font-size:19px}.paso.ya .dot{background:var(--dorado);width:22px;height:22px;margin:0;border:5px solid var(--negro)}
 .lleg{background:var(--dorado);border-radius:12px;padding:14px 16px;font-weight:600}.lleg b{display:block;font-family:Oswald,Archivo,sans-serif;font-size:40px;line-height:1.1;font-weight:600}.stars{display:flex}.stars button{font-size:38px;line-height:1;color:#b98500;background:none;border:0;flex:1;min-height:56px;padding:0}</style>
 </head>
 <body>
-<div class="top"><span class="nomemp" id="emp">Cerrajería</span></div>
+<div class="top"><img class="logon" src="/cerrajeria-puan/static/logo-nombre.webp" width="720" height="126" alt="Cerrajería Puán"></div>
 <div class="wrap" id="app">Cargando…</div>
 <script src="/cerrajeria-puan/static/config.js?v=1"></script>
 <script>
@@ -23,7 +23,7 @@ const PASOS = [['cola', 'Recibimos su pedido'], ['asignada', 'Técnico asignado'
 const ORDEN = { cola: 0, ofrecida: 0, asignada: 1, en_camino: 2, en_lugar: 3, presupuestada: 3, cerrada: 4 };
 async function cargar() {
   const r = await fetch(API + '/api/s/' + ID + '/' + CL); if (!r.ok) { document.getElementById('app').innerHTML = '<div class="caja">No encontramos este pedido.</div>'; return; }
-  const d = await r.json(); document.getElementById('emp').textContent = d.empresa;
+  const d = await r.json();
   if (d.estado === 'cancelada') { document.getElementById('app').innerHTML = '<div class="caja"><b>Este pedido se canceló.</b><div class="muted">Si necesita ayuda, escríbanos por WhatsApp.</div></div>'; return; }
   const n = ORDEN[d.estado];
   const dientes = [1, 2, 3, 4, 5], p = n + 1;
