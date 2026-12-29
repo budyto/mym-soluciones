@@ -34,8 +34,37 @@ async function refrescar() { S = await api('/api/estado'); render(); }
 async function hacer(ruta, cuerpo, msg) { S = await api(ruta, cuerpo); if (msg) toast(msg); render(); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 
+// ---------- Entrar con Google (29/12/2026) ----------
+// Usa el mismo acceso del panel de Soluciones (mismo sitio, config.js). Quién entra lo decide el servidor (acceso.js).
+const HAY_GOOGLE = !!(BASE || window.SITE);
+let cargaGoogle = null;
+function cargarGoogle() {
+  if (window.firebase && window.SITE) return Promise.resolve();
+  const sumar = (src, sello) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; if (sello) { s.integrity = sello; s.crossOrigin = 'anonymous'; } s.onload = ok; s.onerror = () => mal(new Error('No cargó ' + src)); document.head.appendChild(s); });
+  const F = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  if (!cargaGoogle) cargaGoogle = Promise.all([sumar('/config.js'), sumar(F + 'app-compat.js', 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9').then(() => sumar(F + 'auth-compat.js', 'sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1'))]).catch((e) => { cargaGoogle = null; throw e; });
+  return cargaGoogle;
+}
+async function tokenGoogle() {
+  try {
+    await cargarGoogle();
+    if (!firebase.apps.length) firebase.initializeApp(SITE.firebaseWeb);
+    const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    return await (await firebase.auth().signInWithPopup(p)).user.getIdToken(true);
+  } catch (e) {
+    const c = e && e.code;
+    if (c !== 'auth/popup-closed-by-user' && c !== 'auth/cancelled-popup-request') toast(c === 'auth/popup-blocked' ? 'El navegador bloqueó la ventana de Google: permitila y probá de nuevo' : 'No se pudo entrar con Google. Probá de nuevo.');
+    throw e;
+  }
+}
+
 function login() {
-  $('#app').innerHTML = '<div class="login"><form id="fl">' + MARCA + '<h2>Central de urgencias</h2><label>Clave<input type="password" id="clave" autocomplete="current-password" required></label><button class="btn">Entrar</button></form></div>';
+  $('#app').innerHTML = '<div class="login"><form id="fl">' + MARCA + '<h2>Central de urgencias</h2><label>Clave<input type="password" id="clave" autocomplete="current-password" required></label><button class="btn">Entrar</button>' +
+    (HAY_GOOGLE ? '<div class="olvide">¿Te olvidaste la clave? Entrá con Google y poné una nueva en Configuración.</div><button type="button" class="btn b" id="cong">Entrar con Google</button>' : '') + '</form></div>';
+  if (HAY_GOOGLE) {
+    cargarGoogle().catch(() => {}); // antes del toque: si se carga al tocar, el navegador bloquea la ventana de Google
+    $('#cong').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { const d = await api('/api/login', { google: await tokenGoogle() }); localStorage.setItem('puan_sesion', d.sesion); refrescar(); } catch (_) {} b.disabled = false; };
+  }
   $('#fl').onsubmit = async (e) => { e.preventDefault(); try { const d = await api('/api/login', { clave: $('#clave').value }); if (d.sesion) localStorage.setItem('puan_sesion', d.sesion); refrescar(); } catch (_) {} };
 }
 
@@ -521,6 +550,14 @@ function vigilante() {
 function config() {
   const c = S.config;
   UI.despues = () => {
+    if (HAY_GOOGLE) cargarGoogle().catch(() => {});
+    $('#fclave').onsubmit = async (e) => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), b = e.target.querySelector('button');
+      if (!f.actual && !HAY_GOOGLE) return toast('Escribí la clave actual');
+      b.disabled = true;
+      try { const d = await api('/api/clave', { nueva: f.nueva, ...(f.actual ? { actual: f.actual } : { google: await tokenGoogle() }) }); localStorage.setItem('puan_sesion', d.sesion); e.target.reset(); toast('Clave cambiada'); } catch (_) {}
+      b.disabled = false;
+    };
     $('#fcfg').onsubmit = (e) => {
       e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
       const tipos = c.tipos.map((t, i) => ({ id: t.id, nombre: f['tn' + i], min: f['tmin' + i], max: f['tmax' + i] }));
@@ -539,6 +576,8 @@ function config() {
     '<h2>Zonas complicadas</h2><label>Barrios, villas o calles donde no va cualquiera, uno por renglón (ej.: Villa 31, Fuerte Apache)<textarea name="zonas_complicadas" rows="6">' + esc((c.zonas_complicadas || []).join('\n')) + '</textarea></label><div class="muted">Si la dirección o lo que contó el cliente nombra alguna, la urgencia sólo se les ofrece a los técnicos que van a zonas complicadas. También se marca a mano en cada urgencia.</div>' +
     '<h2>Trabajos y lista de precios</h2><div class="muted">Si el técnico presupuesta fuera del rango, te pide el OK. Con 0 no se controla.</div><div class="scroll"><table><thead><tr><th>Trabajo</th><th>Desde $</th><th>Hasta $</th></tr></thead><tbody>' + c.tipos.map((t, i) => '<tr><td><input name="tn' + i + '" value="' + esc(t.nombre) + '"></td><td><input name="tmin' + i + '" value="' + t.min + '" inputmode="numeric"></td><td><input name="tmax' + i + '" value="' + t.max + '" inputmode="numeric"></td></tr>').join('') + '<tr><td><input name="tnuevo" placeholder="Sumar un trabajo"></td><td></td><td></td></tr></tbody></table></div>' +
     '<div class="guardar"><button class="btn">Guardar configuración</button></div></form>' +
+    '<form id="fclave" class="caja"><h2>Clave de la central</h2><div class="grid2"><label>Clave actual<input type="password" name="actual" autocomplete="current-password"></label><label>Clave nueva (10 caracteres o más)<input type="password" name="nueva" autocomplete="new-password" minlength="10" required></label></div>' +
+    '<div class="muted">' + (HAY_GOOGLE ? 'Si no te acordás la actual, dejala vacía y te pedimos confirmar con Google. ' : '') + 'Al cambiarla se cierra la sesión en los demás equipos.</div><div class="fila"><button class="btn n">Cambiar la clave</button></div></form>' +
     '<div class="caja"><h2>Conexión con el Boti</h2><div>Token: <code>' + esc(c.token_boti) + '</code></div><div class="muted">El Boti crea cada urgencia con <code>POST /api/boti/urgencias</code> y el encabezado <code>Authorization: Bearer &lt;token&gt;</code>, y consulta el estado con <code>GET /api/boti/urgencias/&lt;N°&gt;</code>.</div><div class="fila"><button class="btn r"' + on(async () => { if (confirm('El Boti deja de poder cargar urgencias hasta que le pongas el token nuevo. ¿Seguro?')) await hacer('/api/config', { nuevo_token_boti: true }, 'Token nuevo'); }) + '>Cambiar token</button></div></div>';
 }
 
