@@ -1,6 +1,9 @@
-# Pantallas de la central de urgencias de Cerrajería Puán (cliente de MyM Soluciones).
-# El código vive en el repo de Puán; esta carpeta la genera publicar-en-soluciones.sh. No editar a mano.
+# La central de Cerrajería Puán vive en cerrajeriapuan.com.ar/central (pedido de Budy, 30/12/2026).
+# Esta dirección lleva sola a la nueva, conservando el resto del link (/t/, /r/ y /s/).
+# static/ y sw.js quedan servidos acá para los celulares que tengan la pantalla vieja abierta.
 RewriteEngine On
-RewriteRule ^t(/[a-f0-9]*)?/?$ tecnico.html [L]
-RewriteRule ^r/[a-f0-9]+/?$ responsable.html [L]
-RewriteRule ^s/U-[0-9]+/[a-f0-9]+/?$ seguimiento.html [L]
+RewriteRule ^(?!static/|sw\.js$)(.*)$ https://cerrajeriapuan.com.ar/central/$1 [R=302,L]
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-cache"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
