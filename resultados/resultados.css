@@ -44,7 +44,7 @@ h1{font-weight:900;font-size:clamp(36px,10vw,58px);line-height:1;letter-spacing:
 .gota text{font:900 34px Gabarito,sans-serif;fill:var(--oscuro);text-anchor:middle}
 .cano-pie{font-weight:700;font-size:18px;margin-top:6px;text-align:center}
 @media (prefers-reduced-motion:no-preference){.gota{animation:caer .7s cubic-bezier(.3,1.5,.6,1) .15s both}}
-@keyframes caer{from{transform:translateY(-34px) scale(.4);opacity:0}}
+@keyframes caer{from{transform:translateY(-34px) scale(.4)}}
 
 /* Día por día */
 .dias{display:flex;align-items:flex-end;gap:6px;margin:18px -18px 0;padding:0 18px 4px;overflow-x:auto}
