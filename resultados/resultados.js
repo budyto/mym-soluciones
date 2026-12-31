@@ -36,7 +36,9 @@
   const nombre = (n) => String(n || 'Anuncio').split('|')[0].replace(/\s*[-–]\s*cop(y|ia)\b.*$/i, '').trim();
   const demora = (m) => (m < 2 ? 'en el momento' : m < 60 ? `a los ${m} minutos` : m < 2880 ? `a las ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `a los ${Math.floor(m / 1440)} días`);
 
-  let D = null; let periodo = 'inicio';
+  let D = null; let periodo = 'inicio'; let red = 'todas';
+  const NOMBRE = { instagram: 'Instagram', facebook: 'Facebook' };
+  const deRed = (filas) => (red === 'todas' ? filas : filas.filter((f) => f.red === red));
   const PERIODOS = [['inicio', 'Desde el inicio'], ['mes', 'Este mes'], ['7d', 'Últimos 7 días'], ['hoy', 'Hoy']];
   const desdeDe = (p) => { const d = p === 'hoy' ? D.hoy : p === '7d' ? sumarDias(D.hoy, -6) : p === 'mes' ? D.hoy.slice(0, 8) + '01' : D.desde; return d < D.desde ? D.desde : d; };
   const sumar = (filas) => filas.reduce((s, f) => ({ gasto: s.gasto + f.gasto, vistas: s.vistas + f.vistas, videos: s.videos + f.videos, consultas: s.consultas + f.consultas }), { gasto: 0, vistas: 0, videos: 0, consultas: 0 });
@@ -47,18 +49,33 @@
     return f;
   }
 
+  // El video se ve acá mismo, en una ventana. Si no se puede reproducir, queda la foto y el link a la red.
+  function verVideo({ titulo: t, archivo, tapa, link, r }) {
+    const v = archivo ? el('video', { src: archivo, poster: tapa, controls: true, playsinline: true, autoplay: true, referrerpolicy: 'no-referrer' }) : null;
+    const falla = el('p', { class: 'sub', hidden: !!v }, 'Este video no se puede reproducir acá.');
+    if (v) v.addEventListener('error', () => { falla.hidden = false; });
+    const d = el('dialog', { class: 'ventana', 'aria-label': t },
+      el('div', { class: 'ventana-tit' }, el('b', null, t), el('button', { type: 'button', class: 'cerrar', 'aria-label': 'Cerrar', onclick: () => d.close() }, '×')),
+      v || (tapa ? el('img', { src: tapa, alt: '', referrerpolicy: 'no-referrer' }) : null), falla,
+      link ? el('a', { class: 'ver', href: link, target: '_blank', rel: 'noopener noreferrer' }, logo(r), `Abrirlo en ${NOMBRE[r]}`) : null);
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => { if (v) v.pause(); d.remove(); document.documentElement.classList.remove('quieta'); });
+    document.body.append(d); document.documentElement.classList.add('quieta'); d.showModal();
+  }
+
   function lasCifras(t) {
     const dato = (titulo, valor, nota) => el('div', null, el('dt', null, titulo), valor == null ? el('dd', { class: 'sin' }, 'Sin datos', nota ? el('small', null, nota) : null) : el('dd', null, valor, nota ? el('small', null, nota) : null));
     return el('dl', { class: 'plata' },
       dato('Gastado', pesos(t.gasto), 'Lo que cobra Meta, sin impuestos'),
-      dato('Presupuesto por día', D.meta.porDia == null ? null : pesos(D.meta.porDia), D.meta.porDia == null ? 'No hay anuncios prendidos' : 'Es un promedio: un día se gasta más y otro menos'),
+      dato('Presupuesto por día', D.meta.porDia == null ? null : pesos(D.meta.porDia), D.meta.porDia == null ? 'No hay anuncios prendidos' : red !== 'todas' ? 'Es uno solo para Facebook e Instagram' : 'Es un promedio: un día se gasta más y otro menos'),
       dato('Consultas', num(t.consultas), 'Personas que tocaron un anuncio y te escribieron'),
       t.consultas ? dato('Cada consulta costó', pesos(t.gasto / t.consultas), 'Lo gastado, dividido por las consultas') : dato('Cada consulta costó', null, 'Se calcula cuando escriba alguien'));
   }
 
   function elCano(t) {
     const tramos = [['Se mostró', t.vistas, t.vistas === 1 ? 'vez' : 'veces', '100%', '36%', '150px']];
-    if (periodo === 'inicio' && D.meta.alcance != null) tramos.push([D.meta.alcance === 1 ? 'Lo vio' : 'Lo vieron', D.meta.alcance, D.meta.alcance === 1 ? 'persona' : 'personas', '74%', '28%', '128px']);
+    const alcance = red === 'todas' ? D.meta.alcance : (D.meta.alcanceRedes || {})[red];
+    if (periodo === 'inicio' && alcance != null) tramos.push([alcance === 1 ? 'Lo vio' : 'Lo vieron', alcance, alcance === 1 ? 'persona' : 'personas', '74%', '28%', '128px']);
     tramos.push(['Miraron el video', t.videos, t.videos === 1 ? 'vez' : 'veces', '54%', '26%', '106px']);
     const c = el('div', { class: 'cano' });
     for (const [antes, n, despues, ancho, w, h] of tramos) c.append(el('div', { class: 'tramo', style: `--a:${ancho};--w:${w};--h:${h}` }, el('span', null, antes), el('b', null, num(n)), el('span', null, despues)), el('div', { class: 'codo', style: `--a:${ancho};--h:${h}`, 'aria-hidden': 'true' }));
@@ -85,13 +102,13 @@
   }
 
   function losAnuncios(filas) {
-    const xs = D.meta.anuncios.map((a) => ({ ...a, t: sumar(filas.filter((f) => f.anuncio === a.id)) })).filter((a) => a.activo || a.enRevision || a.t.gasto).sort((a, b) => b.activo - a.activo || b.t.gasto - a.t.gasto);
+    const xs = D.meta.anuncios.map((a) => ({ ...a, t: sumar(filas.filter((f) => f.anuncio === a.id)) })).filter((a) => a.activo || a.enRevision || a.t.gasto).map((a) => { const r = red !== 'todas' ? red : a.links.facebook ? 'facebook' : 'instagram'; return { ...a, r, link: a.links[r] }; }).sort((a, b) => b.activo - a.activo || b.t.gasto - a.t.gasto);
     if (!xs.length) return null;
-    return el('section', null, titulo('Tus anuncios en Meta Ads', 'meta'), el('p', { class: 'sub' }, 'Meta Ads es el sistema con el que se anuncia en Facebook e Instagram. Reparte la plata solo: pone más en el anuncio que cree que va a traer más consultas.'),
-      el('ul', { class: 'anuncios' }, xs.map((a) => el('li', { class: 'anuncio' }, foto(a.tapa, a.video), el('div', null,
+    return el('section', null, red === 'todas' ? titulo('Tus anuncios en Meta Ads', 'meta') : titulo('Tus anuncios en ' + NOMBRE[red], red), el('p', { class: 'sub' }, 'Meta Ads es el sistema con el que se anuncia en Facebook e Instagram. Reparte la plata solo: pone más en el anuncio que cree que va a traer más consultas.'),
+      el('ul', { class: 'anuncios' }, xs.map((a) => el('li', { class: 'anuncio' }, a.archivo || a.link ? el('button', { type: 'button', class: 'tocar', 'aria-label': `Ver el anuncio ${nombre(a.nombre)}`, onclick: () => verVideo({ ...a, titulo: nombre(a.nombre) }) }, foto(a.tapa, a.video)) : foto(a.tapa, a.video), el('div', null,
         el('h3', null, nombre(a.nombre)), el('p', { class: 'estado' + (a.activo ? ' si' : '') }, a.activo ? 'Prendido' : a.enRevision ? 'Meta lo está revisando' : 'Apagado'),
         el('dl', null, el('dt', null, 'Gastado'), el('dd', null, pesos(a.t.gasto)), el('dt', null, 'Veces que se mostró'), el('dd', null, num(a.t.vistas)), el('dt', null, 'Consultas'), el('dd', null, num(a.t.consultas))),
-        a.link ? el('a', { class: 'ver', href: a.link, target: '_blank', rel: 'noopener noreferrer' }, logo(a.link.includes('instagram.com') ? 'instagram' : 'facebook'), 'Ver el anuncio') : null)))));
+        a.archivo || a.link ? el('button', { type: 'button', class: 'ver', onclick: () => verVideo({ ...a, titulo: nombre(a.nombre) }) }, logo(a.r), 'Ver el anuncio') : null)))));
   }
 
   function lasConsultas(desde) {
@@ -105,22 +122,22 @@
       s.append(el('ul', { class: 'consultas' }, xs.map((c) => el('li', null, el('b', null, nom.get(c.anuncio) || 'Desde un anuncio'), el('p', null, cuando(c.cuando)),
         el('p', null, c.boti == null ? 'El Boti no contestó.' : `El Boti contestó ${demora(c.boti)}.`, ' ', c.dueno == null ? el('span', { class: 'tarde' }, 'Falta que contestes vos.') : c.dueno > 60 ? el('span', { class: 'tarde' }, `Vos contestaste ${demora(c.dueno)}.`) : `Vos contestaste ${demora(c.dueno)}.`)))));
     }
-    s.append(el('p', { class: 'sub' }, 'Para leer y contestar las charlas, ', el('a', { href: '../panel/' }, 'entrá a tu panel'), '.'));
+    s.append(el('p', { class: 'sub' }, red === 'todas' ? '' : 'Acá van las de Facebook e Instagram juntas. ', 'Para leer y contestar las charlas, ', el('a', { href: '../panel/' }, 'entrá a tu panel'), '.'));
     return s;
   }
 
   function lasRedes() {
     const r = D.redes; if (!r || !(r.instagram || r.facebook)) return null;
-    const caja = el('div'); let red = r.instagram ? 'instagram' : 'facebook';
-    const pintar = () => {
-      const x = r[red]; const con = x.publicaciones.filter((p) => p.vistas != null); const total = con.reduce((s, p) => s + p.vistas, 0);
+    const caja = el('div'); let cual = red !== 'todas' && r[red] ? red : r.instagram ? 'instagram' : 'facebook';
+    const dibujar = () => {
+      const x = r[cual]; const con = x.publicaciones.filter((p) => p.vistas != null); const total = con.reduce((s, p) => s + p.vistas, 0);
       caja.replaceChildren(
-        r.instagram && r.facebook ? el('div', { class: 'periodo', role: 'group', 'aria-label': 'Red' }, [['instagram', 'Instagram'], ['facebook', 'Facebook']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === red), onclick: () => { red = k; pintar(); } }, logo(k), t))) : '',
-        el('p', { class: 'sub', style: 'margin-top:14px' }, r.instagram && r.facebook ? null : logo(red), `${x.seguidores != null ? uno(x.seguidores, 'seguidor', 'seguidores') + '. ' : ''}${con.length ? `${uno(con.length, 'publicación', 'publicaciones')} en los últimos 30 días, con ${uno(total, 'vista', 'vistas')} en total.` : 'Sin publicaciones con datos en los últimos 30 días.'}`),
-        el('div', { class: 'posts' }, x.publicaciones.map((p) => el(p.link ? 'a' : 'div', { class: 'post', href: p.link, target: p.link ? '_blank' : null, rel: p.link ? 'noopener noreferrer' : null }, foto(p.tapa, p.tipo === 'reel'),
+        r.instagram && r.facebook ? el('div', { class: 'periodo', role: 'group', 'aria-label': 'Red' }, [['instagram', 'Instagram'], ['facebook', 'Facebook']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === cual), onclick: () => { cual = k; dibujar(); } }, logo(k), t))) : '',
+        el('p', { class: 'sub', style: 'margin-top:14px' }, r.instagram && r.facebook ? null : logo(cual), `${x.seguidores != null ? uno(x.seguidores, 'seguidor', 'seguidores') + '. ' : ''}${con.length ? `${uno(con.length, 'publicación', 'publicaciones')} en los últimos 30 días, con ${uno(total, 'vista', 'vistas')} en total.` : 'Sin publicaciones con datos en los últimos 30 días.'}`),
+        el('div', { class: 'posts' }, x.publicaciones.map((p) => el(p.archivo ? 'button' : p.link ? 'a' : 'div', p.archivo ? { class: 'post tocar', type: 'button', onclick: () => verVideo({ titulo: p.titulo || p.tipo, archivo: p.archivo, tapa: p.tapa, link: p.link, r: cual }) } : { class: 'post', href: p.link, target: p.link ? '_blank' : null, rel: p.link ? 'noopener noreferrer' : null }, foto(p.tapa, p.tipo === 'reel'),
           el('b', null, p.vistas == null ? 'Sin datos' : uno(p.vistas, 'vista', 'vistas')), el('span', { class: 'tit' }, p.titulo || p.tipo), el('span', null, corta(new Date(Date.parse(p.cuando) - 108e5).toISOString()) + (p.meGusta != null ? `, ${num(p.meGusta)} me gusta` : ''))))));
     };
-    pintar();
+    dibujar();
     return el('section', null, el('h2', null, 'Lo que publicamos en tus redes'), el('p', { class: 'sub' }, 'Esto es aparte de los anuncios y no gasta plata.'), caja);
   }
 
@@ -131,13 +148,14 @@
     ['Miraron el video', 'Cuántas veces alguien dejó correr el video al menos 3 segundos.'],
     ['Consulta', 'Una persona que tocó el anuncio y te escribió por WhatsApp. La cuenta Meta.'],
     ['Gastado', 'Lo que cobra Meta por mostrar los anuncios, sin impuestos. Meta puede corregirlo un poco durante los días siguientes.'],
+    ['Meta Ads, Facebook e Instagram', 'Meta Ads es la suma de todo. Si tocás Facebook o Instagram, ves sólo lo de esa red. Meta también puede mostrar algo en Messenger o en otros lugares suyos: eso está sumado en Meta Ads.'],
     ['Cada cuánto se actualiza', 'Los números de Meta se leen cada 3 horas. Las consultas aparecen al momento.'],
   ].map(([t, p]) => el('details', null, el('summary', null, t), el('p', null, p)))));
 
   function pintar() {
     const caja = $('todo'); const chips = el('div', { class: 'periodo', role: 'group', 'aria-label': 'Período' });
     if (D.meta) {
-      const desde = desdeDe(periodo); const filas = D.meta.dias.filter((f) => f.dia >= desde); const t = sumar(filas);
+      const desde = desdeDe(periodo); const filas = deRed(D.meta.dias).filter((f) => f.dia >= desde); const t = sumar(filas);
       // Los períodos que dan lo mismo que «desde el inicio» no se muestran.
       for (const [k, n] of PERIODOS) if (k === 'inicio' || desdeDe(k) > D.desde) chips.append(el('button', { type: 'button', 'aria-pressed': String(k === periodo), onclick: () => { periodo = k; pintar(); } }, n));
       caja.replaceChildren(...[chips.children.length > 1 ? chips : null, lasCifras(t), elCano(t), diaPorDia(filas, desde), losAnuncios(filas), lasConsultas(desde), google(), lasRedes(), ayuda()].filter(Boolean));
@@ -146,12 +164,18 @@
   }
   function resumen() {
     if (!D.meta) { $('resumen').textContent = 'Ahora no pudimos leer los números de Meta. Volvé a entrar en un rato.'; return; }
-    const t = sumar(D.meta.dias); const n = D.meta.anuncios.filter((a) => a.activo).length;
-    $('resumen').textContent = `${n ? `Tenés ${uno(n, 'anuncio prendido', 'anuncios prendidos')} en Facebook e Instagram.` : 'Ahora no tenés anuncios prendidos.'} Desde el ${corta(D.desde)} se gastaron ${pesos(t.gasto)} y ${t.consultas ? `te ${t.consultas === 1 ? 'escribió' : 'escribieron'} ${uno(t.consultas, 'persona', 'personas')}` : 'todavía no te escribió nadie'}.`;
+    const t = sumar(deRed(D.meta.dias)); const n = D.meta.anuncios.filter((a) => a.activo).length;
+    $('resumen').textContent = `${n ? `Tenés ${uno(n, 'anuncio prendido', 'anuncios prendidos')} en ${NOMBRE[red] || 'Facebook e Instagram'}.` : 'Ahora no tenés anuncios prendidos.'} ${red === 'todas' ? 'Desde' : `Ahí, desde`} el ${corta(D.desde)} se gastaron ${pesos(t.gasto)} y ${t.consultas ? `te ${t.consultas === 1 ? 'escribió' : 'escribieron'} ${uno(t.consultas, 'persona', 'personas')}` : 'todavía no te escribió nadie'}.`;
     if (D.actualizado) $('hora').textContent = `Números de Meta leídos el ${cuando(D.actualizado).replace(/^./, (c) => c.toLowerCase())}.`;
   }
 
   for (const e of document.querySelectorAll('[data-logo]')) e.prepend(logo(e.dataset.logo));
+  const botones = [...document.querySelectorAll('[data-red]')];
+  for (const b of botones) b.addEventListener('click', () => {
+    if (!D || !D.meta) return;
+    red = b.dataset.red; botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); resumen(); pintar();
+    $('todo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
 
   (async function () {
     let k = decodeURIComponent(location.hash.slice(1));
