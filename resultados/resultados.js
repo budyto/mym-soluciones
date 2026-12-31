@@ -215,7 +215,7 @@
     caja.hidden = false;
   }
   function resumen() {
-    if (!D.meta) { $('resumen').textContent = 'Ahora no pudimos leer los números de Meta. Volvé a entrar en un rato.'; return; }
+    if (!D.meta) { $('resumen').textContent = D.redes ? 'Los números de los anuncios todavía no están. Abajo ya podés ver tus consultas y lo publicado en tus redes.' : 'Ahora no pudimos leer los números de Meta. Volvé a entrar en un rato.'; return; }
     const t = sumar(deRed(D.meta.dias)); const n = D.meta.anuncios.filter((a) => a.activo).length;
     $('resumen').textContent = `${n ? `Tenés ${uno(n, 'anuncio prendido', 'anuncios prendidos')} en ${NOMBRE[red] || 'Facebook e Instagram'}.` : 'Ahora no tenés anuncios prendidos.'} ${red === 'todas' ? 'Desde' : `Ahí, desde`} el ${corta(D.desde)} se gastaron ${pesos(t.gasto)} y ${t.consultas ? `te ${t.consultas === 1 ? 'escribió' : 'escribieron'} ${uno(t.consultas, 'persona', 'personas')}` : 'todavía no te escribió nadie'}.`;
     if (D.actualizado) $('hora').textContent = `Números de Meta leídos el ${cuando(D.actualizado).replace(/^./, (c) => c.toLowerCase())}.`;
@@ -224,9 +224,10 @@
   for (const e of document.querySelectorAll('[data-logo]')) e.prepend(logo(e.dataset.logo));
   const botones = [...document.querySelectorAll('[data-red]')];
   for (const b of botones) b.addEventListener('click', () => {
-    if (!D || !D.meta) return;
+    if (!D) return;
     red = b.dataset.red; botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); resumen(); pintar();
-    $('todo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    // Sin los números de los anuncios, tocar Facebook o Instagram lleva a lo publicado en esa red.
+    ((!D.meta && red !== 'todas' && $('redes')) || $('todo')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   (async function () {
