@@ -50,13 +50,14 @@
   }
 
   // El video se ve acá mismo, en una ventana. Si no se puede reproducir, queda la foto y el link a la red.
-  function verVideo({ titulo: t, archivo, tapa, link, r }) {
+  function verVideo({ titulo: t, archivo, tapa, link, r, datos }) {
     const v = archivo ? el('video', { src: archivo, poster: tapa, controls: true, playsinline: true, autoplay: true, referrerpolicy: 'no-referrer' }) : null;
-    const falla = el('p', { class: 'sub', hidden: !!v }, 'Este video no se puede reproducir acá.');
+    const falla = el('p', { class: 'sub', hidden: !!v || !!(datos && datos.tipo !== 'reel') }, 'Este video no se puede reproducir acá.');
     if (v) v.addEventListener('error', () => { falla.hidden = false; });
     const d = el('dialog', { class: 'ventana', 'aria-label': t },
       el('div', { class: 'ventana-tit' }, el('b', null, t), el('button', { type: 'button', class: 'cerrar', 'aria-label': 'Cerrar', onclick: () => d.close() }, '×')),
       v || (tapa ? el('img', { src: tapa, alt: '', referrerpolicy: 'no-referrer' }) : null), falla,
+      datos ? el('p', { class: 'pie-video' }, [cuando(datos.cuando), datos.vistas == null ? null : uno(datos.vistas, 'vista', 'vistas'), datos.meGusta == null ? null : `${num(datos.meGusta)} me gusta`, datos.comentarios == null ? null : uno(datos.comentarios, 'comentario', 'comentarios')].filter(Boolean).join('. ') + '.') : null,
       link ? el('a', { class: 'ver', href: link, target: '_blank', rel: 'noopener noreferrer' }, logo(r), `Abrirlo en ${NOMBRE[r]}`) : null);
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => { if (v) v.pause(); d.remove(); document.documentElement.classList.remove('quieta'); });
@@ -126,19 +127,45 @@
     return s;
   }
 
+  // El perfil de cada red como se ve en la red: foto, seguidores y la grilla con todo lo publicado.
   function lasRedes() {
     const r = D.redes; if (!r || !(r.instagram || r.facebook)) return null;
+    const ambas = !!(r.instagram && r.facebook);
+    const suma = (xs, k) => { const con = xs.filter((p) => p[k] != null); return con.length ? con.reduce((t, p) => t + p[k], 0) : null; };
     const caja = el('div'); let cual = red !== 'todas' && r[red] ? red : r.instagram ? 'instagram' : 'facebook';
+    let orden = 'nuevas'; let todas = false;
+    const cifra = (n, t) => el('div', null, el('dd', n == null ? { class: 'sin' } : null, n == null ? 'Sin datos' : num(n)), el('dt', null, t));
+    function ganados(k) {
+      const dias = Object.keys(D.seguidores || {}).filter((d) => D.seguidores[d][k] != null).sort();
+      if (!dias.length) return null;
+      if (dias.length < 2) return `Los seguidores nuevos se cuentan desde el ${corta(dias[0])}.`;
+      const dif = D.seguidores[dias[dias.length - 1]][k] - D.seguidores[dias[0]][k];
+      return dif > 0 ? `${uno(dif, 'seguidor nuevo', 'seguidores nuevos')} desde el ${corta(dias[0])}.` : dif < 0 ? `${uno(-dif, 'seguidor menos', 'seguidores menos')} que el ${corta(dias[0])}.` : `Los mismos seguidores que el ${corta(dias[0])}.`;
+    }
+    const pieza = (p) => {
+      const t = p.titulo || p.tipo;
+      return el('li', null, el('button', { type: 'button', class: 'tocar pieza', 'aria-label': `Ver ${p.tipo}: ${t}`, onclick: () => verVideo({ titulo: t, archivo: p.archivo, tapa: p.tapa, link: p.link, r: cual, datos: p }) },
+        foto(p.tapa, false), el('span', { class: 'vistas' }, p.vistas == null ? 'Sin datos' : uno(p.vistas, 'vista', 'vistas'))));
+    };
     const dibujar = () => {
-      const x = r[cual]; const con = x.publicaciones.filter((p) => p.vistas != null); const total = con.reduce((s, p) => s + p.vistas, 0);
-      caja.replaceChildren(
-        r.instagram && r.facebook ? el('div', { class: 'periodo', role: 'group', 'aria-label': 'Red' }, [['instagram', 'Instagram'], ['facebook', 'Facebook']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === cual), onclick: () => { cual = k; dibujar(); } }, logo(k), t))) : '',
-        el('p', { class: 'sub', style: 'margin-top:14px' }, r.instagram && r.facebook ? null : logo(cual), `${x.seguidores != null ? uno(x.seguidores, 'seguidor', 'seguidores') + '. ' : ''}${con.length ? `${uno(con.length, 'publicación', 'publicaciones')} en los últimos 30 días, con ${uno(total, 'vista', 'vistas')} en total.` : 'Sin publicaciones con datos en los últimos 30 días.'}`),
-        el('div', { class: 'posts' }, x.publicaciones.map((p) => el(p.archivo ? 'button' : p.link ? 'a' : 'div', p.archivo ? { class: 'post tocar', type: 'button', onclick: () => verVideo({ titulo: p.titulo || p.tipo, archivo: p.archivo, tapa: p.tapa, link: p.link, r: cual }) } : { class: 'post', href: p.link, target: p.link ? '_blank' : null, rel: p.link ? 'noopener noreferrer' : null }, foto(p.tapa, p.tipo === 'reel'),
-          el('b', null, p.vistas == null ? 'Sin datos' : uno(p.vistas, 'vista', 'vistas')), el('span', { class: 'tit' }, p.titulo || p.tipo), el('span', null, corta(new Date(Date.parse(p.cuando) - 108e5).toISOString()) + (p.meGusta != null ? `, ${num(p.meGusta)} me gusta` : ''))))));
+      const x = r[cual]; const xs = x.publicaciones.slice().sort((a, b) => (orden === 'vistas' ? (b.vistas ?? -1) - (a.vistas ?? -1) : 0) || String(b.cuando).localeCompare(String(a.cuando)));
+      const g = ganados(cual); const nombreRed = NOMBRE[cual];
+      caja.replaceChildren(...[
+        ambas ? el('div', { class: 'periodo', role: 'group', 'aria-label': 'Red' }, ['instagram', 'facebook'].map((k) => el('button', { type: 'button', 'aria-pressed': String(k === cual), onclick: () => { cual = k; todas = false; dibujar(); } }, logo(k), NOMBRE[k]))) : null,
+        el('div', { class: 'perfil' }, el('span', { class: 'cara' }, x.foto ? el('img', { src: x.foto, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null),
+          el('div', null, el('b', null, x.nombre || nombreRed), x.link ? el('a', { class: 'ver', href: x.link, target: '_blank', rel: 'noopener noreferrer' }, logo(cual), `Abrir ${nombreRed}`) : null)),
+        el('dl', { class: 'cifras' }, cifra(x.seguidores, x.seguidores === 1 ? 'seguidor' : 'seguidores'), cifra(suma(xs, 'vistas'), 'vistas'), cifra(suma(xs, 'meGusta'), 'me gusta'), cifra(suma(xs, 'comentarios'), 'comentarios')),
+        g ? el('p', { class: 'sub' }, g) : null,
+        xs.length ? el('div', { class: 'fila-orden' }, el('h3', null, uno(x.total ?? xs.length, 'publicación', 'publicaciones')), xs.length > 1 ? el('div', { role: 'group', 'aria-label': 'Orden' }, [['nuevas', 'Más nuevas'], ['vistas', 'Más vistas']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === orden), onclick: () => { orden = k; dibujar(); } }, t))) : null) : el('p', { class: 'sub' }, `Todavía no hay publicaciones en ${nombreRed}.`),
+        el('ul', { class: 'grilla' }, xs.slice(0, todas ? xs.length : 9).map(pieza)),
+        xs.length > 9 && !todas ? el('button', { type: 'button', class: 'mas', onclick: () => { todas = true; dibujar(); } }, `Ver las ${xs.length}`) : null,
+        x.total != null && x.total > xs.length && xs.length ? el('p', { class: 'sub' }, `Las vistas, los me gusta y los comentarios son de las últimas ${xs.length} publicaciones.`) : null,
+      ].filter(Boolean));
     };
     dibujar();
-    return el('section', null, el('h2', null, 'Lo que publicamos en tus redes'), el('p', { class: 'sub' }, 'Esto es aparte de los anuncios y no gasta plata.'), caja);
+    const juntas = [...(r.instagram ? r.instagram.publicaciones : []), ...(r.facebook ? r.facebook.publicaciones : [])]; const v = suma(juntas, 'vistas'); const m = suma(juntas, 'meGusta');
+    return el('section', { id: 'redes' }, el('h2', null, 'Tus redes'),
+      el('p', { class: 'sub' }, `Todo lo que se publicó en tus perfiles. Es aparte de los anuncios y no gasta plata.${ambas && v != null ? ` Entre las dos redes suma ${uno(v, 'vista', 'vistas')}${m != null ? ` y ${num(m)} me gusta` : ''}.` : ''}`), caja);
   }
 
   const google = () => (D.google === 'preparando' ? el('section', { class: 'google' }, titulo('Google Ads', 'googleads'), el('p', { class: 'sub' }, 'Los anuncios para quien busca «plomero» en Google se están preparando. Todavía no salieron ni gastaron nada.')) : null);
@@ -148,6 +175,8 @@
     ['Miraron el video', 'Cuántas veces alguien dejó correr el video al menos 3 segundos.'],
     ['Consulta', 'Una persona que tocó el anuncio y te escribió por WhatsApp. La cuenta Meta.'],
     ['Gastado', 'Lo que cobra Meta por mostrar los anuncios, sin impuestos. Meta puede corregirlo un poco durante los días siguientes.'],
+    ['Vistas de tus redes', 'Cuántas veces se vieron tus publicaciones. Las cuentan Instagram y Facebook, y pueden incluir las que vinieron de un anuncio.'],
+    ['Seguidores nuevos', 'La diferencia con el primer día que empezamos a anotarlos. Se anota una vez por día.'],
     ['Meta Ads, Facebook e Instagram', 'Meta Ads es la suma de todo. Si tocás Facebook o Instagram, ves sólo lo de esa red. Meta también puede mostrar algo en Messenger o en otros lugares suyos: eso está sumado en Meta Ads.'],
     ['Cada cuánto se actualiza', 'Los números de Meta se leen cada 3 horas. Las consultas aparecen al momento.'],
   ].map(([t, p]) => el('details', null, el('summary', null, t), el('p', null, p)))));
