@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#02303f">
+<title>Tus resultados · Plomería Mansilla</title>
+<link rel="icon" href="icono.png" type="image/png">
+<link rel="apple-touch-icon" href="icono.png">
+<!-- Resultados de los anuncios para el dueño (31/12/2026). Se abre con el link que trae su clave después del #.
+     Los números los arma la plataforma (plataforma-bots/servidor/resultados.js); la página la dibuja ../resultados/.
+     Para otro cliente: copiar esta carpeta y cambiar nombre, logo y colores. En la compu: ?api=http://localhost:8099 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../resultados/resultados.css?v=20261231d">
+</head>
+<body>
+<header class="tapa">
+  <div class="ancho">
+    <div class="marca"><img src="logo.webp" alt="" width="56" height="56"><span>Plomería Mansilla</span></div>
+    <h1>Tus resultados, al día</h1>
+    <p class="resumen" id="resumen">Cargando los números…</p>
+    <div class="canales" role="group" aria-label="Ver los números de">
+      <button type="button" data-logo="meta" data-red="todas" aria-pressed="true">Meta Ads</button>
+      <button type="button" data-logo="facebook" data-red="facebook" aria-pressed="false">Facebook</button>
+      <button type="button" data-logo="instagram" data-red="instagram" aria-pressed="false">Instagram</button>
+      <a data-logo="whatsapp" href="../panel/">WhatsApp</a>
+    </div>
+    <p class="hora">Tocá una red para ver sólo sus números. WhatsApp abre tu panel, con las charlas.</p>
+    <p class="hora" id="hora"></p>
+  </div>
+</header>
+<main class="ancho" id="todo" hidden></main>
+<footer class="ancho"><p>Los anuncios los maneja MyM Soluciones. Si algo no se entiende, <a data-logo="whatsapp" href="https://wa.me/5491133588684">escribinos por WhatsApp</a>.</p></footer>
+<script src="../config.js?v=20261222"></script>
+<script src="../resultados/resultados.js?v=20261231d"></script>
+</body>
+</html>

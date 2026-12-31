@@ -1,0 +1,179 @@
+/* Resultados de los anuncios para el dueño del negocio. Colores de la marca del cliente en :root. Primero celular. */
+:root{--oscuro:#02303f;--fuerte:#04a0e9;--fuerte-txt:#00679a;--acento:#d4161c;--claro:#e3f1f4;--linea:#cbe3e9;--tinta:#02303f;--gris:#44616c;--ok:#0b6b3a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:500 17px/1.5 Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
+.ancho{max-width:960px;margin:0 auto;padding:0 18px}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}ol,ul{list-style:none}
+a{color:var(--fuerte-txt)}
+:focus-visible{outline:3px solid var(--fuerte);outline-offset:3px;border-radius:6px}
+h2{font-weight:900;font-size:27px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--gris);margin-top:6px;max-width:60ch}
+section{margin-top:44px}
+.sin{color:var(--gris)}
+
+.tapa{background:var(--oscuro);color:#fff;padding:18px 0 26px}
+.marca{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px}
+.marca img{width:56px;height:56px}
+h1{font-weight:900;font-size:clamp(36px,10vw,58px);line-height:1;letter-spacing:-.02em;margin:22px 0 12px}
+.resumen{font-size:20px;line-height:1.4;max-width:34em;text-wrap:pretty}
+.hora{color:#a9cbd6;font-size:15px;margin-top:12px}
+
+/* Período */
+.periodo{display:flex;gap:6px;margin:20px -18px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none}
+.periodo::-webkit-scrollbar{display:none}
+.periodo button{flex:none;min-height:46px;padding:0 17px;border:2px solid var(--linea);border-radius:23px;background:#fff;color:var(--tinta);font:700 16px Gabarito,sans-serif;cursor:pointer}
+.periodo button[aria-pressed=true]{background:var(--oscuro);border-color:var(--oscuro);color:#fff}
+
+/* La plata */
+.plata{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.plata dt{color:var(--gris);font-size:16px}
+.plata dd{font-weight:900;font-size:clamp(26px,7.6vw,40px);line-height:1.1;letter-spacing:-.01em}
+.plata dd.sin{font-size:20px;font-weight:700;line-height:1.5}
+.plata small{display:block;font-weight:500;font-size:14.5px;line-height:1.35;color:var(--gris);letter-spacing:0;margin-top:3px}
+
+/* El caño: de la gente que lo ve a la que escribe. Cada tramo es más angosto. */
+.cano{margin-top:18px;display:flex;flex-direction:column;align-items:center}
+.tramo{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--fuerte);color:var(--oscuro);width:var(--a);padding:14px 8px;min-height:92px}
+.tramo b{font-weight:900;font-size:32px;line-height:1.05}
+.tramo span{font-size:16px;line-height:1.25;font-weight:700}
+.codo{width:calc(var(--a) + 22px);height:13px;background:var(--oscuro);border-radius:4px}
+.gota{margin-top:9px;width:104px;height:128px}
+.gota path{fill:var(--fuerte)}
+.gota text{font:900 34px Gabarito,sans-serif;fill:var(--oscuro);text-anchor:middle}
+.cano-pie{font-weight:700;font-size:18px;margin-top:6px;text-align:center}
+@media (prefers-reduced-motion:no-preference){.gota{animation:caer .7s cubic-bezier(.3,1.5,.6,1) .15s both}}
+@keyframes caer{from{transform:translateY(-34px) scale(.4)}}
+
+/* Día por día */
+.dias{display:flex;align-items:flex-end;gap:6px;margin:18px -18px 0;padding:0 18px 4px;overflow-x:auto}
+.dia{flex:1 0 52px;max-width:92px;text-align:center;font-size:14.5px;color:var(--gris)}
+.dia .tubo{height:150px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.dia .agua{background:var(--fuerte);border-radius:5px 5px 0 0;min-height:3px}
+.dia .monto{color:var(--tinta);font-weight:700;margin-bottom:4px;white-space:nowrap}
+.dia .cons{display:block;min-height:22px;color:var(--ok);font-weight:700;line-height:1.2}
+.dia .fecha{display:block;border-top:3px solid var(--oscuro);padding-top:5px}
+
+/* Anuncios */
+.anuncios{margin-top:16px;display:grid;gap:0}
+.anuncio{display:grid;grid-template-columns:104px 1fr;gap:15px;padding:18px 0;border-bottom:1px solid var(--linea)}
+.foto{position:relative;display:block;width:104px;aspect-ratio:9/16;background:var(--claro);border-radius:8px;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto.es-video::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:rgba(2,48,63,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/26px no-repeat}
+.anuncio h3{font-weight:900;font-size:20px;line-height:1.15}
+.estado{font-size:15.5px;font-weight:700;color:var(--gris)}
+.estado.si{color:var(--ok)}
+.anuncio dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin-top:7px;font-size:16px}
+.anuncio dt{color:var(--gris)}.anuncio dd{font-weight:700;text-align:right}
+.ver{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--fuerte-txt);font:700 16px Gabarito,sans-serif;text-decoration:underline;cursor:pointer}
+.tocar{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;align-self:start}
+
+/* Consultas */
+.consultas{margin-top:14px}
+.consultas li{padding:14px 0;border-bottom:1px solid var(--linea)}
+.consultas b{font-weight:900;font-size:18px}
+.consultas p{color:var(--gris)}
+.consultas .tarde{color:var(--acento);font-weight:700}
+
+/* Redes: el perfil y la grilla, como se ven en la red */
+.cifras{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:18px}
+.cifras div{display:flex;flex-direction:column}
+.cifras dd{font-weight:900;font-size:27px;line-height:1.1}
+.cifras dd.sin{font-size:16px;font-weight:700;line-height:1.7}
+.cifras dt{color:var(--gris);font-size:15px;order:1}
+.fila-orden{margin:10px 0 4px}
+.fila-orden button{min-height:44px;padding:0 18px 0 0;border:0;background:none;color:var(--gris);font:700 16px Gabarito,sans-serif;cursor:pointer}
+.fila-orden [aria-pressed=true]{color:var(--tinta);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--fuerte)}
+.cara{flex:none;display:block;width:80px;height:80px;border-radius:50%;background:var(--claro);overflow:hidden}
+.cara img{display:block;width:100%;height:100%;object-fit:cover}
+.pieza{position:relative;display:block;width:100%}
+.pieza .foto{width:100%;border-radius:0}
+.ico svg{display:block;width:100%;height:100%}
+.solo-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Estas dos copian a propósito la letra, los colores y el orden de cada red */
+.red-ig,.red-fb{max-width:470px;margin:0 -18px;border:solid #dbdbdb;border-width:1px 0;background:#fff;color:#0f1419;font:400 14.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+.red-ig b,.red-fb b{font-weight:600}
+.ir{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;font-weight:600;font-size:14.5px;text-decoration:none}
+.ig-usuario{padding:12px 16px 4px;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.ig-cabeza{display:flex;align-items:center;gap:20px;padding:8px 16px}
+.ig-numeros{flex:1;display:flex;justify-content:space-between;gap:6px;max-width:300px}
+.ig-numeros b{display:block;font-size:17px;line-height:1.25}
+.ig-numeros div{font-size:13.5px}
+.ig-bio{padding:0 16px 12px}
+.ig-bio b{display:block}
+.ig-bio p,.fb-texto{white-space:pre-line}
+.ig-bio a{color:#00376b;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.red-ig .ir{margin:0 16px 14px;background:#efefef;color:#0f1419}
+.grilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-top:1px solid #dbdbdb;padding-top:2px}
+.grilla .foto{aspect-ratio:3/4}
+.vistas{position:absolute;left:7px;bottom:6px;display:flex;align-items:center;gap:3px;color:#fff;font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-shadow:0 0 5px rgba(0,0,0,.85)}
+.vistas .ico{width:16px;height:16px;filter:drop-shadow(0 0 2px rgba(0,0,0,.7))}
+.fb-portada{aspect-ratio:820/312;background:var(--claro)}
+.fb-portada img{display:block;width:100%;height:100%;object-fit:cover}
+.red-fb>.cara{position:relative;width:112px;height:112px;margin:-56px 0 0 14px;border:4px solid #fff}
+.fb-datos{padding:8px 16px 16px}
+.fb-datos p{color:#65676b;font-size:15px}
+.red-fb .fb-nombre{display:block;font-weight:700;font-size:23px;line-height:1.2}
+.red-fb .ir{margin-top:12px;background:#0866ff;color:#fff}
+.fb-muro li{border-top:8px solid #e4e6eb;padding-top:12px}
+.fb-autor{display:flex;align-items:center;gap:10px;padding:0 16px}
+.fb-autor .cara{width:40px;height:40px}
+.fb-autor b{display:block;line-height:1.25}
+.fb-autor small{color:#65676b;font-size:13px}
+.fb-texto{margin:8px 16px 10px;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.fb-texto+.pieza,.fb-autor+.pieza{background:#000}
+.fb-muro .pieza .foto{width:100%;aspect-ratio:auto;background:none}
+.fb-muro .pieza .foto img{height:auto;max-height:620px;object-fit:contain}
+.fb-pie{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 16px 14px;color:#65676b}
+.fb-pie .ico{width:19px;height:19px;margin-right:-5px}
+.mas{width:100%;min-height:50px;margin-top:14px;border:2px solid var(--linea);border-radius:25px;background:#fff;color:var(--tinta);font:700 17px Gabarito,sans-serif;cursor:pointer}
+.pie-video{padding-top:10px;color:var(--gris);font-size:16px}
+
+.google{background:var(--claro);padding:20px 18px;margin-left:-18px;margin-right:-18px}
+details{border-bottom:1px solid var(--linea)}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;font-weight:500;color:var(--fuerte-txt)}
+details[open] summary::after{content:"–"}
+details p{color:var(--gris);padding:0 0 16px;max-width:62ch}
+footer{margin-top:44px!important;padding-bottom:44px!important;color:var(--gris)}
+
+@media (min-width:760px){
+  .ancho{padding:0 28px}
+  section{margin-top:60px}
+  h2{font-size:34px}
+  .tapa{padding:26px 0 38px}
+  .plata{grid-template-columns:repeat(4,1fr)}
+  .periodo,.dias{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+  .cano{flex-direction:row;justify-content:flex-start}
+  .tramo{width:auto;flex:0 1 var(--w);height:var(--h);min-height:0;padding:6px 14px}
+  .codo{width:13px;height:calc(var(--h) + 22px);flex:none}
+  .gota{margin:0 4px 0 14px;flex:none}
+  .cano-pie{margin:0;text-align:left}
+  .anuncios{grid-template-columns:1fr 1fr;column-gap:36px}
+  .red-ig,.red-fb{margin-left:0;margin-right:0;border-width:1px;border-radius:14px}
+  .mas{max-width:470px}
+  .google{margin-left:0;margin-right:0;border-radius:10px;padding:24px}
+}
+
+/* Logos originales. En lo oscuro van sobre blanco para que se vean con sus colores. */
+.logo{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.38em;flex:none}
+.logo svg{display:block;width:100%;height:100%}
+h2 .logo{width:1.2em}
+.periodo button{display:inline-flex;align-items:center}
+.canales{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:420px}
+.canales>*{display:flex;align-items:center;min-height:48px;padding:0 14px 0 12px;border:0;border-radius:24px;background:#fff;color:var(--tinta);font:700 17px Gabarito,sans-serif;text-decoration:none;cursor:pointer}
+.canales .logo{width:22px;height:22px;margin-right:9px}
+.canales [aria-pressed=true]{box-shadow:0 0 0 3px var(--oscuro),0 0 0 6px var(--fuerte)}
+.canales>:active{background:var(--claro)}
+@media (min-width:760px){.canales{display:flex;max-width:none}}
+
+/* La ventana con el video */
+.quieta{overflow:hidden}
+.ventana{width:min(94vw,420px);max-width:none;max-height:94dvh;margin:auto;padding:0 14px 6px;border:0;border-radius:14px;background:#fff;color:var(--tinta);overflow:auto}
+.ventana::backdrop{background:rgba(2,48,63,.82)}
+.ventana-tit{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:18px;line-height:1.2}
+.ventana-tit b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cerrar{flex:none;width:48px;height:48px;margin-right:-12px;border:0;background:none;color:var(--tinta);font:500 34px/1 Gabarito,sans-serif;cursor:pointer}
+.ventana video,.ventana>img{display:block;width:100%;max-height:calc(94dvh - 130px);object-fit:contain;background:var(--oscuro);border-radius:8px}
