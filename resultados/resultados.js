@@ -107,8 +107,12 @@
     return el('section', null, el('h2', null, 'Día por día'), el('p', { class: 'sub' }, 'Cuánto se gastó cada día y cuántas consultas entraron.' + (xs[xs.length - 1][0] === D.hoy ? ' El de hoy todavía está sumando.' : '')), caja);
   }
 
+  // Anuncios que se dieron de baja y el dueño no tiene que ver: van en <main data-ocultar="id id">. Lo que gastaron
+  // sigue sumado en el total, para que coincida con Meta.
+  const OCULTOS = ($('todo').dataset.ocultar || '').split(' ').filter(Boolean);
+
   function losAnuncios(filas) {
-    const xs = D.meta.anuncios.map((a) => ({ ...a, t: sumar(filas.filter((f) => f.anuncio === a.id)) })).filter((a) => a.activo || a.enRevision || a.t.gasto).map((a) => { const r = red !== 'todas' ? red : a.links.facebook ? 'facebook' : 'instagram'; return { ...a, r, link: a.links[r] }; }).sort((a, b) => b.activo - a.activo || b.t.gasto - a.t.gasto);
+    const xs = D.meta.anuncios.filter((a) => !OCULTOS.includes(a.id)).map((a) => ({ ...a, t: sumar(filas.filter((f) => f.anuncio === a.id)) })).filter((a) => a.activo || a.enRevision || a.t.gasto).map((a) => { const r = red !== 'todas' ? red : a.links.facebook ? 'facebook' : 'instagram'; return { ...a, r, link: a.links[r] }; }).sort((a, b) => b.activo - a.activo || b.t.gasto - a.t.gasto);
     if (!xs.length) return null;
     return el('section', null, red === 'todas' ? titulo('Tus anuncios en Meta Ads', 'meta') : titulo('Tus anuncios en ' + NOMBRE[red], red), el('p', { class: 'sub' }, 'Meta Ads es el sistema con el que se anuncia en Facebook e Instagram. Reparte la plata solo: pone más en el anuncio que cree que va a traer más consultas.'),
       el('ul', { class: 'anuncios' }, xs.map((a) => el('li', { class: 'anuncio' }, a.archivo || a.link ? el('button', { type: 'button', class: 'tocar', 'aria-label': `Ver el anuncio ${nombre(a.nombre)}`, onclick: () => verVideo({ ...a, titulo: nombre(a.nombre) }) }, foto(a.tapa, a.video)) : foto(a.tapa, a.video), el('div', null,
@@ -216,7 +220,7 @@
   }
   function resumen() {
     if (!D.meta) { $('resumen').textContent = D.redes ? 'Los números de los anuncios todavía no están. Abajo ya podés ver tus consultas y lo publicado en tus redes.' : 'Ahora no pudimos leer los números de Meta. Volvé a entrar en un rato.'; return; }
-    const t = sumar(deRed(D.meta.dias)); const n = D.meta.anuncios.filter((a) => a.activo).length;
+    const t = sumar(deRed(D.meta.dias)); const n = D.meta.anuncios.filter((a) => a.activo && !OCULTOS.includes(a.id)).length;
     $('resumen').textContent = `${n ? `Tenés ${uno(n, 'anuncio prendido', 'anuncios prendidos')} en ${NOMBRE[red] || 'Facebook e Instagram'}.` : 'Ahora no tenés anuncios prendidos.'} ${red === 'todas' ? 'Desde' : `Ahí, desde`} el ${corta(D.desde)} se gastaron ${pesos(t.gasto)} y ${t.consultas ? `te ${t.consultas === 1 ? 'escribió' : 'escribieron'} ${uno(t.consultas, 'persona', 'personas')}` : 'todavía no te escribió nadie'}.`;
     if (D.actualizado) $('hora').textContent = `Números de Meta leídos el ${cuando(D.actualizado).replace(/^./, (c) => c.toLowerCase())}.`;
   }
