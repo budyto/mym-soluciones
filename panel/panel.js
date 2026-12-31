@@ -173,6 +173,7 @@
     for (const c of S.clientes) sel.append(el('option', { value: c.id }, c.negocio || 'Mi negocio'));
     sel.value = cliente(); $('#caja-negocios').hidden = S.clientes.length < 2;
     $('#r-negocio').textContent = (S.clientes.find((c) => c.id === cliente()) || {}).negocio || 'Tu negocio';
+    aplicarSimple();
     verSeccion(charlaInicial ? 'charlas' : seccionDelLink || 'inicio'); seccionDelLink = null;
     refrescarResumen(); refrescarLista(); refrescarCuenta(); refrescarExtras();
     if (charlaInicial) abrirDesdeLink(charlaInicial);
@@ -183,6 +184,7 @@
     S.actual = id; guardar(CLAVE, S); $('#negocios').value = id;
     cerrarCharla(); quitarHashCharla();
     resumen = null; charlas = []; cuenta = null; fichaDe = null; avisosTocado = false; reiniciarEnsayo();
+    aplicarSimple();
     $('#r-negocio').textContent = (S.clientes.find((c) => c.id === id) || {}).negocio || 'Tu negocio';
     $('#r-numero').textContent = ''; $('#r-estado').hidden = true; $('#r-pausar').hidden = true; $('#r-prender').hidden = true; $('#r-pausa-pago').hidden = true;
     pintarLista(); pintarEspera(0);
@@ -204,6 +206,8 @@
   }
   function pintarResumen() {
     const r = resumen; if (!r) return;
+    const este = S.clientes.find((k) => k.id === cliente());
+    if (este && 'simple' in r && !!este.simple !== r.simple) { este.simple = r.simple; guardar(CLAVE, S); aplicarSimple(); }
     $('#r-error').textContent = '';
     $('#r-negocio').textContent = r.negocio || 'Tu negocio';
     $('#r-numero').textContent = r.numero ? 'WhatsApp ' + r.numero : '';
@@ -245,7 +249,17 @@
   });
   $('#r-prender').addEventListener('click', () => cambiarBot('prender'));
 
+  // Vista simple (31/12/2026, Budy, para Plomería Mansilla): el dueño ve sólo estas cinco secciones. La prende MyM por
+  // cliente (panelSimple, en la plataforma) y llega con la sesión y con el resumen. Las pestañas se esconden por CSS
+  // (body.panel-simple), así los otros archivos del panel no las pueden volver a mostrar.
+  const SECCIONES_SIMPLE = ['inicio', 'contenido', 'charlas', 'bot', 'avisos'];
+  const esSimple = () => { const c = S && S.clientes.find((k) => k.id === cliente()); return !!(c && c.simple); };
+  function aplicarSimple() {
+    document.body.classList.toggle('panel-simple', esSimple());
+    if (esSimple() && !SECCIONES_SIMPLE.includes(seccion)) verSeccion('inicio');
+  }
   function verSeccion(cual) {
+    if (esSimple() && !SECCIONES_SIMPLE.includes(cual)) cual = 'inicio';
     seccion = cual;
     for (const s of ['inicio', 'contenido', 'charlas', 'bot', 'seguimiento', 'ventas', 'precios', 'campanas', 'consultas', 'anuncios', 'pagos', 'avisos']) $('#s-' + s).hidden = s !== cual;
     document.querySelectorAll('.pestanas button').forEach((b) => { if (b.dataset.seccion === cual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -503,7 +517,8 @@
   // ---------- Calendario de redes (viene del CRM de MyM) ----------
   const RED = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube' };
   const FORMATO = { posteo: 'Posteo', carrusel: 'Carrusel', reel: 'Reel', historia: 'Historia', video: 'Video', short: 'Short' };
-  const ESTADO_PIEZA = { esperando_ok: ['Espera tu OK', 'pausa'], programado: ['Programada', 'revision'], publicado: ['Publicada', ''], vencida: ['Venció sin aprobar', 'vencida'] };
+  const ESTADO_PIEZA = { esperando_ok: ['Espera tu OK', 'pausa'], programado: ['Programada', 'revision'], publicado: ['Publicada', ''], vencida: ['Venció sin aprobar', 'vencida'],
+    aprobada: ['Aprobada, falta la hora', 'revision'], cambio: ['Pediste un cambio', 'revision'], rechazada: ['La rechazaste', 'vencida'] };
   const estadoPieza = (x) => ESTADO_PIEZA[x.vencida ? 'vencida' : x.estado] || ['', ''];
   function miniPieza(x) {
     const hueco = () => { const s = el('span', { class: 'mini-pieza', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-4 4 3 3-2 6 4"/></svg>'; return s; };
@@ -515,7 +530,7 @@
     return m;
   }
   // Contenido (3/12/2026): el calendario completo va en su pestaña; en Inicio queda un resumen que lleva ahí.
-  let vueltaContenido = 0;
+  let vueltaContenido = 0; let perfiles = null;
   async function refrescarContenido() {
     const cli = cliente(); if (!cli) return;
     const vuelta = ++vueltaContenido;
@@ -534,9 +549,10 @@
       caja.append(el('p', { class: 'paso' }, 'Lo que se publica en tus redes está en la pestaña Contenido.'), el('div', { class: 'fila-btns' }, ir));
       return;
     }
-    const prox = piezas.find((x) => x.estado !== 'publicado');
-    const cuantas = piezas.length === 1 ? '1 publicación' : `${piezas.length} publicaciones`;
-    caja.append(el('p', { class: 'paso' }, piezas.length ? `En los próximos 14 días salen ${cuantas}.` : 'Todavía no hay publicaciones cargadas para los próximos 14 días.'));
+    const prox = piezas.find((x) => ['esperando_ok', 'aprobada', 'programado'].includes(x.estado));
+    const van = piezas.filter((x) => x.estado !== 'rechazada').length;
+    const cuantas = van === 1 ? '1 publicación' : `${van} publicaciones`;
+    caja.append(el('p', { class: 'paso' }, van ? `En los próximos 14 días hay ${cuantas}.` : 'Todavía no hay publicaciones cargadas para los próximos 14 días.'));
     if (prox) caja.append(el('p', { class: 'chica' }, `La próxima: «${prox.titulo || 'Publicación'}», el ${diaMes(prox.fecha)}${prox.hora ? ` a las ${prox.hora}` : ''}.`));
     if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? '1 publicación espera tu OK para salir.' : `${esperan.length} publicaciones esperan tu OK para salir.`));
     caja.append(el('div', { class: 'fila-btns' }, ir));
@@ -553,22 +569,21 @@
     const abrir = (txt, clase) => el('a', { class: clase, href: d.link, target: '_blank', rel: 'noopener' }, txt);
     if (!d.disponible) {
       pintarResumenContenido(d, [], []);
+      // Sin link (vista simple) no se lo manda al tablero de MyM: se le dice qué pasa y se ofrece probar de nuevo.
+      if (!d.link) { caja.append(el('p', { class: 'paso' }, 'No pudimos traer tus publicaciones ahora. Probá de nuevo en un rato.'), el('div', { class: 'fila-btns' }, el('button', { class: 'btn sec', type: 'button', onclick: () => refrescarContenido() }, 'Probar de nuevo'))); return true; }
       caja.append(el('p', { class: 'paso' }, 'Tu calendario de publicaciones está en el tablero de redes de MyM. Entrás con tu cuenta de Google.'),
         el('div', { class: 'fila-btns' }, abrir('Abrir mi calendario', 'btn sec')));
       return true;
     }
     const piezas = d.piezas || [];
     // Tocar una publicación la abre entera en esta misma página (pieza.js). Si ese archivo no cargó, queda el CRM.
-    const visor = window.PiezaMyM;
+    const visor = window.PiezaMyM; perfiles = d.perfil || null;
     const ver = (x) => visor.abrir(x, piezas);
     const esperan = piezas.filter((x) => x.estado === 'esperando_ok' && !x.vencida);
     const globo = $('#globo-contenido'); globo.hidden = !esperan.length; globo.textContent = esperan.length || '';
     pintarResumenContenido(d, piezas, esperan);
-    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que vamos a publicar en tus redes en los próximos 14 días. Tocá una publicación para verla entera y aprobarla.' : 'Lo que vamos a publicar en tus redes en los próximos 14 días.'));
-    if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? 'Hay 1 publicación que espera tu OK para salir.' : `Hay ${esperan.length} publicaciones que esperan tu OK para salir.`, el('br'),
-      visor ? el('button', { class: 'btn', type: 'button', onclick: () => ver(esperan[0]) }, 'Revisar y aprobar') : abrir('Revisar y aprobar', 'btn')));
-    if (!piezas.length) caja.append(el('p', { class: 'chica' }, 'Todavía no hay publicaciones cargadas para estos días. Cuando las armemos, aparecen acá.'));
-    else {
+    // La lista de publicaciones, un renglón por cada una.
+    const filas = (piezas) => {
       const ul = el('ul', { class: 'piezas' }); let previa = null;
       for (const x of piezas) {
         const f = new Date(x.fecha + 'T12:00:00-03:00');
@@ -585,9 +600,18 @@
           !visor && x.enlace ? el('a', { href: x.enlace, target: '_blank', rel: 'noopener' }, 'Ver publicada') : null));
         previa = x.fecha;
       }
-      caja.append(ul);
+      return ul;
+    };
+    caja.append(el('p', { class: 'paso' }, visor ? 'Lo que vamos a publicar en tus redes en los próximos 14 días. Tocá una publicación para verla como sale en la red, aprobarla, pedir un cambio o rechazarla.' : 'Lo que vamos a publicar en tus redes en los próximos 14 días.'));
+    if (esperan.length) caja.append(el('div', { class: 'aviso' }, esperan.length === 1 ? 'Hay 1 publicación que espera tu OK para salir.' : `Hay ${esperan.length} publicaciones que esperan tu OK para salir.`, el('br'),
+      visor ? el('button', { class: 'btn', type: 'button', onclick: () => ver(esperan[0]) }, 'Revisar y aprobar') : abrir('Revisar y aprobar', 'btn')));
+    if (!piezas.length) caja.append(el('p', { class: 'chica' }, 'Todavía no hay publicaciones cargadas para estos días. Cuando las armemos, aparecen acá.'));
+    else {
+      caja.append(filas(piezas));
     }
-    caja.append(el('div', { class: 'fila-btns' }, abrir('Abrir mi calendario completo', 'btn-chico'), el('span', { class: 'chica' }, visor ? 'Es el tablero de redes de MyM: entrás con tu cuenta de Google.' : 'Entrás con tu cuenta de Google. Ahí aprobás o pedís cambios.')));
+    const antes = d.publicadas || [];
+    if (antes.length) caja.append(el('h3', { class: 'subtitulo ya-salio' }, 'Ya publicadas'), el('p', { class: 'chica' }, 'Lo que salió en los últimos 30 días.'), filas(antes));
+    if (d.link) caja.append(el('div', { class: 'fila-btns' }, abrir('Abrir mi calendario completo', 'btn-chico'), el('span', { class: 'chica' }, visor ? 'Es el tablero de redes de MyM: entrás con tu cuenta de Google.' : 'Entrás con tu cuenta de Google. Ahí aprobás o pedís cambios.')));
     return true;
   }
   // Lo que usa pieza.js (el visor de una publicación) de este archivo: los pedidos con la sesión, los avisos y los nombres.
@@ -602,7 +626,9 @@
     refrescarCharla: () => refrescarCharla(),
     negocio: () => { const c = S && S.clientes.find((k) => k.id === cliente()); return (c && c.negocio) || ''; },
     refrescarRedes: () => refrescarExtras(true),
-    RED, FORMATO, estadoPieza
+    RED, FORMATO, estadoPieza,
+    simple: () => esSimple(),
+    perfil: (red) => (perfiles && perfiles[red]) || null
   };
 
   // ---------- Material: la carpeta de Drive compartida y el cuestionario ----------
