@@ -49,6 +49,11 @@
     return f;
   }
 
+  // Primer renglón de la publicación, para los títulos.
+  const corto = (p) => { const t = String(p.titulo || p.tipo).split('\n')[0]; return t.length > 70 ? t.slice(0, 67).replace(/\s+\S*$/, '') + '…' : t; };
+  const ICONOS = { vistas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M6 4.5v15l13-7.5z"/></svg>', gusta: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0866ff"/><path fill="#fff" d="M6 11h2.4v7H6zM9.6 17.4V11l2.9-5.2c1.300 0 1.900 1 1.600 2.200L13.600 10h3.500c1 0 1.600.9 1.400 1.800l-1 4.700c-.2.9-.9 1.500-1.800 1.500h-4c-.8 0-1.500-.2-2.100-.6z"/></svg>' };
+  function icono(k) { const s = el('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = ICONOS[k]; return s; }
+
   // El video se ve acá mismo, en una ventana. Si no se puede reproducir, queda la foto y el link a la red.
   function verVideo({ titulo: t, archivo, tapa, link, r, datos }) {
     const v = archivo ? el('video', { src: archivo, poster: tapa, controls: true, playsinline: true, autoplay: true, referrerpolicy: 'no-referrer' }) : null;
@@ -142,23 +147,41 @@
       const dif = D.seguidores[dias[dias.length - 1]][k] - D.seguidores[dias[0]][k];
       return dif > 0 ? `${uno(dif, 'seguidor nuevo', 'seguidores nuevos')} desde el ${corta(dias[0])}.` : dif < 0 ? `${uno(-dif, 'seguidor menos', 'seguidores menos')} que el ${corta(dias[0])}.` : `Los mismos seguidores que el ${corta(dias[0])}.`;
     }
-    const pieza = (p) => {
-      const t = p.titulo || p.tipo;
-      return el('li', null, el('button', { type: 'button', class: 'tocar pieza', 'aria-label': `Ver ${p.tipo}: ${t}`, onclick: () => verVideo({ titulo: t, archivo: p.archivo, tapa: p.tapa, link: p.link, r: cual, datos: p }) },
-        foto(p.tapa, false), el('span', { class: 'vistas' }, p.vistas == null ? 'Sin datos' : uno(p.vistas, 'vista', 'vistas'))));
-    };
+    const abrir = (p) => verVideo({ titulo: corto(p), archivo: p.archivo, tapa: p.tapa, link: p.link, r: cual, datos: p });
+    const cara = (x) => el('span', { class: 'cara' }, x.foto ? el('img', { src: x.foto, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null);
+    const salir = (x) => (x.link ? el('a', { class: 'ir', href: x.link, target: '_blank', rel: 'noopener noreferrer' }, `Abrir en ${NOMBRE[cual]}`) : null);
+    // Instagram: encabezado con los tres números, biografía y grilla de a tres.
+    function comoInstagram(x, xs) {
+      const n = (v, t) => el('div', null, el('b', null, v == null ? '–' : num(v)), t);
+      return el('div', { class: 'red-ig' }, el('div', { class: 'ig-usuario' }, x.usuario || x.nombre),
+        el('div', { class: 'ig-cabeza' }, cara(x), el('div', { class: 'ig-numeros' }, n(x.total ?? x.publicaciones.length, 'publicaciones'), n(x.seguidores, 'seguidores'), n(x.siguiendo, 'seguidos'))),
+        el('div', { class: 'ig-bio' }, x.nombre ? el('b', null, x.nombre) : null, x.bio ? el('p', null, x.bio) : null, x.enlace ? el('a', { href: x.enlace, target: '_blank', rel: 'noopener noreferrer' }, x.enlace.replace(/^https?:\/\/(www\.)?|\/$/g, '')) : null),
+        salir(x),
+        el('ul', { class: 'grilla' }, xs.map((p) => el('li', null, el('button', { type: 'button', class: 'tocar pieza', 'aria-label': `Ver ${p.tipo}: ${corto(p)}`, onclick: () => abrir(p) }, foto(p.tapa, false), p.vistas == null ? null : el('span', { class: 'vistas' }, icono('vistas'), num(p.vistas), el('span', { class: 'solo-voz' }, ' vistas')))))));
+    }
+    // Facebook: portada, foto, nombre y las publicaciones una abajo de la otra.
+    function comoFacebook(x, xs) {
+      return el('div', { class: 'red-fb' }, el('div', { class: 'fb-portada' }, x.portada ? el('img', { src: x.portada, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null), cara(x),
+        el('div', { class: 'fb-datos' }, el('b', { class: 'fb-nombre' }, x.nombre), x.seguidores == null ? null : el('p', null, uno(x.seguidores, 'seguidor', 'seguidores')), x.bio ? el('p', null, x.bio) : null, salir(x)),
+        el('ul', { class: 'fb-muro' }, xs.map((p) => {
+          const pie = [p.meGusta == null ? null : `${num(p.meGusta)} me gusta`, p.comentarios == null ? null : uno(p.comentarios, 'comentario', 'comentarios'), p.vistas == null ? null : uno(p.vistas, 'vista', 'vistas')].filter(Boolean);
+          return el('li', null, el('div', { class: 'fb-autor' }, cara(x), el('div', null, el('b', null, x.nombre), el('small', null, cuando(p.cuando)))),
+            p.titulo ? el('p', { class: 'fb-texto' }, p.titulo) : null,
+            el('button', { type: 'button', class: 'tocar pieza', 'aria-label': `Ver ${p.tipo}: ${corto(p)}`, onclick: () => abrir(p) }, foto(p.tapa, !!p.archivo)),
+            pie.length ? el('div', { class: 'fb-pie' }, icono('gusta'), pie.map((t) => el('span', null, t))) : null);
+        })));
+    }
     const dibujar = () => {
       const x = r[cual]; const xs = x.publicaciones.slice().sort((a, b) => (orden === 'vistas' ? (b.vistas ?? -1) - (a.vistas ?? -1) : 0) || String(b.cuando).localeCompare(String(a.cuando)));
-      const g = ganados(cual); const nombreRed = NOMBRE[cual];
+      const g = ganados(cual); const nombreRed = NOMBRE[cual]; const tope = cual === 'instagram' ? 9 : 3;
       caja.replaceChildren(...[
         ambas ? el('div', { class: 'periodo', role: 'group', 'aria-label': 'Red' }, ['instagram', 'facebook'].map((k) => el('button', { type: 'button', 'aria-pressed': String(k === cual), onclick: () => { cual = k; todas = false; dibujar(); } }, logo(k), NOMBRE[k]))) : null,
-        el('div', { class: 'perfil' }, el('span', { class: 'cara' }, x.foto ? el('img', { src: x.foto, alt: '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null),
-          el('div', null, el('b', null, x.nombre || nombreRed), x.link ? el('a', { class: 'ver', href: x.link, target: '_blank', rel: 'noopener noreferrer' }, logo(cual), `Abrir ${nombreRed}`) : null)),
-        el('dl', { class: 'cifras' }, cifra(x.seguidores, x.seguidores === 1 ? 'seguidor' : 'seguidores'), cifra(suma(xs, 'vistas'), 'vistas'), cifra(suma(xs, 'meGusta'), 'me gusta'), cifra(suma(xs, 'comentarios'), 'comentarios')),
+        el('dl', { class: 'cifras' }, cifra(suma(xs, 'vistas'), suma(xs, 'vistas') === 1 ? 'vista' : 'vistas'), cifra(suma(xs, 'meGusta'), 'me gusta'), cifra(suma(xs, 'comentarios'), suma(xs, 'comentarios') === 1 ? 'comentario' : 'comentarios')),
         g ? el('p', { class: 'sub' }, g) : null,
-        xs.length ? el('div', { class: 'fila-orden' }, el('h3', null, uno(x.total ?? xs.length, 'publicación', 'publicaciones')), xs.length > 1 ? el('div', { role: 'group', 'aria-label': 'Orden' }, [['nuevas', 'Más nuevas'], ['vistas', 'Más vistas']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === orden), onclick: () => { orden = k; dibujar(); } }, t))) : null) : el('p', { class: 'sub' }, `Todavía no hay publicaciones en ${nombreRed}.`),
-        el('ul', { class: 'grilla' }, xs.slice(0, todas ? xs.length : 9).map(pieza)),
-        xs.length > 9 && !todas ? el('button', { type: 'button', class: 'mas', onclick: () => { todas = true; dibujar(); } }, `Ver las ${xs.length}`) : null,
+        xs.length > 1 ? el('div', { class: 'fila-orden', role: 'group', 'aria-label': 'Orden' }, [['nuevas', 'Más nuevas'], ['vistas', 'Más vistas']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === orden), onclick: () => { orden = k; dibujar(); } }, t))) : null,
+        (cual === 'instagram' ? comoInstagram : comoFacebook)(x, xs.slice(0, todas ? xs.length : tope)),
+        xs.length ? null : el('p', { class: 'sub' }, `Todavía no hay publicaciones en ${nombreRed}.`),
+        xs.length > tope && !todas ? el('button', { type: 'button', class: 'mas', onclick: () => { todas = true; dibujar(); } }, `Ver las ${xs.length}`) : null,
         x.total != null && x.total > xs.length && xs.length ? el('p', { class: 'sub' }, `Las vistas, los me gusta y los comentarios son de las últimas ${xs.length} publicaciones.`) : null,
       ].filter(Boolean));
     };
